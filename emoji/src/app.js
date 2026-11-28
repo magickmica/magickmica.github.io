@@ -37,6 +37,7 @@ async function copyText(text){
   catch(e){ const ta = el("textarea", "fb"); ta.value = text; document.body.appendChild(ta); ta.select(); let ok = false; try { ok = document.execCommand("copy"); } catch(_){} ta.remove(); return ok; }
 }
 async function copyEmoji(x, text, node){
+  if (typeof boxCatch === "function" && boxCatch(text, node)) return;   // Emoji Box open: add instead of copy
   const ok = await copyText(text);
   if (!ok){ toast("Couldn't copy: press and hold the emoji to copy it yourself"); return; }
   if (node){ node.classList.remove("flash"); void node.offsetWidth; node.classList.add("flash"); }
@@ -267,9 +268,29 @@ function pageNew(app){
   app.appendChild(el("p", "pagesub", "The latest emojis, newest first. Brand-new ones only show up on phones and computers that are up to date: on older ones they may look like an empty box."));
   const tb = el("div"); app.appendChild(tb); const body = el("div"); app.appendChild(body);
   const draw = () => { tb.innerHTML = ""; tb.appendChild(toneBar(draw)); body.innerHTML = "";
-    VERSIONS.filter(v => parseFloat(v) >= 13).forEach(v => { const list = ALL.filter(x => x.v === v);
-      body.appendChild(sec("Emoji " + v, (YEAR[v] ? YEAR[v] + " · " : "") + list.length + " emojis", grid(list, true))); }); };
+    body.appendChild(emoji18Panel());
+    VERSIONS.filter(v => parseFloat(v) >= 13).forEach(v => {
+      const list = ALL.filter(x => x.v === v);
+      const g = grid(list, true);
+      // newest release: also show every skin tone of the new people emojis (like the ballet dancer)
+      if (v === NEWEST) list.filter(x => x.skin).forEach(x => TONES.forEach((t, i) => { if (i === tone) return;
+        const txt = withTone(x, i); const b = el("button", "e"); b.title = x.name + ", " + t[2].toLowerCase() + " skin tone"; b.setAttribute("aria-label", "Copy " + b.title);
+        b.append(document.createTextNode(txt), el("small", null, x.name + " · " + t[2].toLowerCase()));
+        b.addEventListener("click", () => copyEmoji(x, txt, b)); g.appendChild(b); }));
+      body.appendChild(sec("Emoji " + v, (YEAR[v] ? YEAR[v] + " · " : "") + list.length + " emojis" + (v === NEWEST ? " plus skin tones" : ""), g)); }); };
   draw();
+}
+function emoji18Panel(){
+  const card = el("section", "card e18");
+  const h = el("div", "sh"); h.appendChild(el("h2", null, "🔮 Coming soon: Emoji 18.0"));
+  h.appendChild(el("span", "sub", "approved September 2026 · arriving on phones late 2026 to 2027")); card.appendChild(h);
+  card.appendChild(el("p", "pagesub", "These are real, approved emojis, but no phone or computer can draw them yet, so they'll show as boxes for now. You can still copy them: they'll turn into pictures once your device updates."));
+  const g = el("div", "grid named");
+  EMOJI_18.forEach(x => { const txt = String.fromCodePoint(...x.cp); const b = el("button", "e");
+    b.title = x.name + " (U+" + x.cp[0].toString(16).toUpperCase() + ")"; b.setAttribute("aria-label", "Copy " + x.name + ", coming in Emoji 18.0");
+    b.append(el("span", "e18g", txt), el("small", null, x.name), el("span", "e18n", x.note));
+    b.addEventListener("click", () => copyEmoji(null, txt, b)); g.appendChild(b); });
+  card.appendChild(g); return card;
 }
 
 function pageFavs(app){ if (HIERO_RE.test(savedText.join(""))) withHieroFont(app, () => drawFavs(app)); else drawFavs(app); }

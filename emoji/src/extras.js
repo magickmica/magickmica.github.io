@@ -135,3 +135,64 @@ function setupBookmark(){
   window.addEventListener("hashchange", close);
 }
 setupBookmark();
+
+/* ---------- Emoji Box: build your own sequence ----------
+   While the box is open, tapping any emoji (or combo) adds it to the box instead of copying.
+   Visitors can also type or paste straight into it. Saved in this browser. */
+let boxOpen = false;
+function boxCatch(text, node){
+  if (!boxOpen || !node) return false;
+  const ta = document.getElementById("boxText"); if (!ta) return false;
+  ta.value = ta.value + text; boxSave(); boxCount();
+  node.classList.remove("flash"); void node.offsetWidth; node.classList.add("flash");
+  return true;
+}
+function boxSave(){ const ta = document.getElementById("boxText"); if (ta) store.set("sme-box", ta.value.slice(0, 2000)); }
+function boxCount(){
+  const ta = document.getElementById("boxText"), n = document.getElementById("boxN"); if (!ta || !n) return;
+  const parts = graphemes(ta.value).filter(g => g.trim()); n.textContent = parts.length ? String(parts.length) : ""; n.hidden = !parts.length;
+}
+function graphemes(s){
+  try { return [...new Intl.Segmenter(undefined, {granularity: "grapheme"}).segment(s)].map(x => x.segment); }
+  catch(e){ return Array.from(s); }
+}
+function setupBox(){
+  const fab = el("button", "box-fab"); fab.type = "button"; fab.id = "boxFab"; fab.setAttribute("aria-expanded", "false"); fab.setAttribute("aria-controls", "boxPanel");
+  fab.append(el("span", "box-fi", "🧺"), el("span", "box-fl", "Emoji Box"));
+  const n = el("span", "box-n"); n.id = "boxN"; n.hidden = true; fab.appendChild(n);
+  const p = el("section", "box-panel"); p.id = "boxPanel"; p.hidden = true; p.setAttribute("aria-label", "My Emoji Box");
+  const head = el("div", "box-head"); head.appendChild(el("b", null, "🧺 My Emoji Box"));
+  const x = el("button", "box-x", "✕"); x.type = "button"; x.setAttribute("aria-label", "Close the Emoji Box"); head.appendChild(x); p.appendChild(head);
+  p.appendChild(el("p", "box-hint", "While this is open, tap any emoji to drop it in. You can type or paste here too."));
+  const ta = el("textarea"); ta.id = "boxText"; ta.rows = 2; ta.setAttribute("aria-label", "Your emoji sequence"); ta.placeholder = "Tap emojis to build your mix ✨";
+  ta.value = (() => { const v = store.get("sme-box", ""); return typeof v === "string" ? v : ""; })();
+  p.appendChild(ta);
+  const row = el("div", "box-row");
+  const bCopy = el("button", "btn", "📋 Copy all"); bCopy.type = "button";
+  const bSpace = el("button", "btn ghost", "␣ Space"); bSpace.type = "button";
+  const bBack = el("button", "btn ghost", "⌫"); bBack.type = "button"; bBack.setAttribute("aria-label", "Delete the last emoji");
+  const bSave = el("button", "btn ghost", "♡ Save"); bSave.type = "button";
+  const bClear = el("button", "btn ghost", "Clear"); bClear.type = "button";
+  row.append(bCopy, bSpace, bBack, bSave, bClear); p.appendChild(row);
+  const status = el("p", "box-status"); status.setAttribute("role", "status"); status.setAttribute("aria-live", "polite"); p.appendChild(status);
+  document.body.append(p, fab);
+
+  const open = on => { boxOpen = on; p.hidden = !on; fab.setAttribute("aria-expanded", String(on)); document.body.classList.toggle("box-on", on); if (on){ status.textContent = ""; } };
+  fab.addEventListener("click", () => open(!boxOpen));
+  x.addEventListener("click", () => { open(false); fab.focus(); });
+  ta.addEventListener("input", () => { boxSave(); boxCount(); });
+  bSpace.addEventListener("click", () => { ta.value += " "; boxSave(); });
+  bBack.addEventListener("click", () => { const g = graphemes(ta.value); g.pop(); while (g.length && g[g.length - 1] === " ") g.pop(); ta.value = g.join(""); boxSave(); boxCount(); });
+  bCopy.addEventListener("click", async () => {
+    const t = ta.value.trim(); if (!t){ status.textContent = "Your box is empty. Tap some emojis first!"; return; }
+    const ok = await copyText(t);
+    if (ok){ status.textContent = "Copied! " + t; bCopy.textContent = "✓ Copied!"; setTimeout(() => bCopy.textContent = "📋 Copy all", 1500); }
+    else { ta.focus(); ta.select(); status.textContent = "Couldn't copy automatically. It's selected, so copy it yourself."; }
+  });
+  bSave.addEventListener("click", () => { const t = ta.value.trim(); if (!t){ status.textContent = "Nothing to save yet."; return; }
+    if (isSaved(t)) status.textContent = "Already in your Favorites ♥"; else { toggleSaved(t); status.textContent = "Saved to Favorites ♥"; } });
+  bClear.addEventListener("click", () => { if (!confirmClear(bClear, "Tap again to clear")) return; ta.value = ""; boxSave(); boxCount(); status.textContent = "Box cleared."; });
+  document.addEventListener("keydown", e => { if (e.key === "Escape" && boxOpen && document.getElementById("bmPop").hidden){ open(false); fab.focus(); } });
+  boxCount();
+}
+setupBox();
