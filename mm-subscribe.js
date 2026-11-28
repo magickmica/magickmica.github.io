@@ -26,11 +26,10 @@
  *   data-pub="art"     point it at Magick Mica Art instead of Magick Mica TV
  *   data-mode="embed"  show Substack's own white sign-up box instead of the styled form
  *
- * After-game prompt: on any page that also loads mm-prizes.js (the circus
- * games), a small card slides in a moment after the first round that pays
- * out tickets. It shows at most once per visit, "Not now" hides it for a
- * week, and anyone who subscribes through it never sees it again.
- * Add data-no-subscribe-prompt to <body> to switch it off on a page.
+ * After-game prompt: switched off (28 Nov 2026). The circus games no longer
+ * get a subscribe pop-up after a round. The code is kept below; a page can
+ * still opt in by adding data-subscribe-prompt to <body>. The circus banners
+ * and the Menu card are not affected.
  *
  * The forms send the visitor to Substack's own subscribe page with their
  * email filled in, so Substack does the actual sign-up and confirmation.
@@ -421,7 +420,8 @@
   var popTimer = null;
 
   function promptAllowed() {
-    if (document.body && document.body.hasAttribute("data-no-subscribe-prompt")) return false;
+    if (!document.body || !document.body.hasAttribute("data-subscribe-prompt")) return false;   // off unless a page opts in
+    if (document.body.hasAttribute("data-no-subscribe-prompt")) return false;
     if (store(STORE_DONE) === "1") return false;
     if (+store(STORE_SNOOZE) > Date.now()) return false;
     try { if (sessionStorage.getItem(SESSION_SHOWN)) return false; } catch (e) {}
