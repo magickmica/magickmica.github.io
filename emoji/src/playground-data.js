@@ -39,3 +39,18 @@ const PLAYGROUND_TOOLS = [
 ];
 
 const SHUFFLE_COUNTS = [3, 5, 6, 10];
+
+/* Emoji 18.0: approved by Unicode in September 2026; phones and computers add the pictures
+   during late 2026 and 2027. Code points from Unicode's UTC #186 ESR report (L2/26-008).
+   They stay out of the main list until devices can draw them. */
+const EMOJI_18 = [
+  {cp:[0x1FAEB], name:"cracking face", note:"holding it together on the outside, cracking inside"},
+  {cp:[0x1FADD], name:"pickle", note:"finally its own thing, separate from 🥒 cucumber"},
+  {cp:[0x1FA8B], name:"meteor", note:"a falling space rock, different from ☄️ comet"},
+  {cp:[0x1FACC], name:"monarch butterfly", note:"the orange-and-black butterfly"},
+  {cp:[0x1F6D9], name:"lighthouse", note:"a light by the sea"},
+  {cp:[0x1FA8C], name:"eraser", note:"for undoing and starting over"},
+  {cp:[0x1FA8D], name:"net with handle", note:"for catching butterflies, bugs or fish"},
+  {cp:[0x1FAF9], name:"leftwards thumb sign", note:"a thumb pointing left, in 5 skin tones too", skin:true},
+  {cp:[0x1FAFA], name:"rightwards thumb sign", note:"a thumb pointing right, in 5 skin tones too", skin:true}
+];

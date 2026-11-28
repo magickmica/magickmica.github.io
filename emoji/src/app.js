@@ -37,6 +37,7 @@ async function copyText(text){
   catch(e){ const ta = el("textarea", "fb"); ta.value = text; document.body.appendChild(ta); ta.select(); let ok = false; try { ok = document.execCommand("copy"); } catch(_){} ta.remove(); return ok; }
 }
 async function copyEmoji(x, text, node){
+  if (typeof boxCatch === "function" && boxCatch(text, node)) return;   // Emoji Box open: add instead of copy
   const ok = await copyText(text);
   if (!ok){ toast("Couldn't copy: press and hold the emoji to copy it yourself"); return; }
   if (node){ node.classList.remove("flash"); void node.offsetWidth; node.classList.add("flash"); }
@@ -182,6 +183,26 @@ function pageCombos(app, which){
   app.appendChild(sec("🧬 Official combined emojis", ZWJ.length + " emojis made of other emojis, like 🐻‍❄️ ❤️‍🔥 🧑‍🚀", grid(ZWJ.slice(0, 40)), "#/combos/official", "All " + ZWJ.length + " →"));
 }
 
+/* ---- home: Explore cards ---- */
+function exploreGrid(){
+  const newest = "🫨 🩷 🪼 🫎 🪿 🫚";   // recent emojis most phones and computers can show
+  const cards = [
+    ["#/emotions", "💭", "Emotions", "16 moods, from happy to sleepy", "😊 🥰 😂 😢 😠 😱"],
+    ["#/combos", "🧩", "Combos", "ready-made emoji combinations", "😭🙏  💀💀💀  🤍☁️🌿"],
+    ["#/letters", "🔤", "A–Z Letters", "fancy letters in 20 styles", "𝓜𝓪𝓰𝓲𝓬𝓴 𝕸𝖎𝖈𝖆 ⓜⓘⓒⓐ"],
+    ["#/egyptian", "☥", "Egyptian", "hieroglyph combos and all 1,071 glyphs", "☥ 👁️ 🔺 🪲 🐫 ☀️"],
+    ["#/substack", "📰", "Substack", "for writers, readers and podcasters", "✍️ 📓 📚 🎙️ 💌"],
+    ["#/symbols", "✦", "Symbols", "stars, hearts, arrows and more", "★ ♡ ➜ ✓ ∞ ♫"],
+    ["#/new", "🆕", "New emojis", "the latest releases, newest first", newest],
+    ["#/favorites", "⭐", "Favorites", "everything you've saved", "♡ ☆ ✨"]
+  ];
+  const g = el("div", "explore");
+  cards.forEach(c => { const a = el("a", "xcard"); a.href = c[0];
+    const top = el("div", "xtop"); top.append(el("span", "xi", c[1]), el("b", null, c[2])); a.appendChild(top);
+    a.appendChild(el("span", "xd", c[3])); a.appendChild(el("span", "xp", c[4])); g.appendChild(a); });
+  return g;
+}
+
 /* ---- pages ---- */
 function pageHome(app, q){
   const hero = el("div", "hero");
@@ -211,16 +232,8 @@ function pageHome(app, q){
     }
     if (favs.length) body.appendChild(sec("⭐ Your favorites", null, grid(favs.map(s => BYSLUG[s]).filter(Boolean).slice(0, 40)), "#/favorites"));
     if (recent.length) body.appendChild(sec("🕘 Recently copied", null, grid(recent.map(s => BYSLUG[s]).filter(Boolean))));
-    body.appendChild(sec("🔥 Popular", "the emojis people use most", grid(POPULAR)));
-    const ms = sec("💭 Emotions", "how are you feeling?", moodBar(), "#/emotions", "All emotions →"); body.appendChild(ms);
-    const eg = el("div"); eg.appendChild(setBar([...EGYPT_SETS, {s:"hieroglyphs", n:"All 1,071 hieroglyphs", i:"📜"}], "egyptian"));
-    body.appendChild(sec("☥ Egyptian", "hieroglyph combos and every hieroglyph", eg, "#/egyptian", "Open Egyptian →"));
-    body.appendChild(sec("🔤 A–Z Letters", "fancy letters for names, titles and bios", null, "#/letters", "Open A–Z →"));
-    body.appendChild(sec("📰 Substack", "for writers, journalers, readers and podcasters", setBar(SUB_SETS, "substack"), "#/substack", "Open Substack →"));
-    body.appendChild(sec("🧩 Combined emojis", "ready-made combos", setBar([{s:"official", n:"Official combos", i:"🧬"}, ...COMBO_SETS], "combos"), "#/combos", "All combos →"));
-    body.appendChild(sec("✦ Special symbols", "stars, hearts, arrows and more", setBar(SYMBOL_SETS, "symbols"), "#/symbols", "All symbols →"));
-    const newest = ALL.filter(x => x.v === NEWEST);
-    body.appendChild(sec("🆕 Newest emojis", "Emoji " + NEWEST + (YEAR[NEWEST] ? " · " + YEAR[NEWEST] : ""), grid(newest, true), "#/new", "All new emojis →"));
+    body.appendChild(sec("🔥 Popular", "the emojis people use most", grid(POPULAR.slice(0, 40))));
+    body.appendChild(sec("✨ Explore", "pick a corner of the emoji universe", exploreGrid()));
     EMOJI_GROUPS.forEach(gr => { const list = ALL.filter(x => x.g === gr.s);
       body.appendChild(sec(ICON[gr.s] + " " + gr.n, list.length + " emojis", grid(list.slice(0, 48)), "#/g/" + gr.s, "All " + list.length + " →")); });
   }
@@ -255,9 +268,29 @@ function pageNew(app){
   app.appendChild(el("p", "pagesub", "The latest emojis, newest first. Brand-new ones only show up on phones and computers that are up to date: on older ones they may look like an empty box."));
   const tb = el("div"); app.appendChild(tb); const body = el("div"); app.appendChild(body);
   const draw = () => { tb.innerHTML = ""; tb.appendChild(toneBar(draw)); body.innerHTML = "";
-    VERSIONS.filter(v => parseFloat(v) >= 13).forEach(v => { const list = ALL.filter(x => x.v === v);
-      body.appendChild(sec("Emoji " + v, (YEAR[v] ? YEAR[v] + " · " : "") + list.length + " emojis", grid(list, true))); }); };
+    body.appendChild(emoji18Panel());
+    VERSIONS.filter(v => parseFloat(v) >= 13).forEach(v => {
+      const list = ALL.filter(x => x.v === v);
+      const g = grid(list, true);
+      // newest release: also show every skin tone of the new people emojis (like the ballet dancer)
+      if (v === NEWEST) list.filter(x => x.skin).forEach(x => TONES.forEach((t, i) => { if (i === tone) return;
+        const txt = withTone(x, i); const b = el("button", "e"); b.title = x.name + ", " + t[2].toLowerCase() + " skin tone"; b.setAttribute("aria-label", "Copy " + b.title);
+        b.append(document.createTextNode(txt), el("small", null, x.name + " · " + t[2].toLowerCase()));
+        b.addEventListener("click", () => copyEmoji(x, txt, b)); g.appendChild(b); }));
+      body.appendChild(sec("Emoji " + v, (YEAR[v] ? YEAR[v] + " · " : "") + list.length + " emojis" + (v === NEWEST ? " plus skin tones" : ""), g)); }); };
   draw();
+}
+function emoji18Panel(){
+  const card = el("section", "card e18");
+  const h = el("div", "sh"); h.appendChild(el("h2", null, "🔮 Coming soon: Emoji 18.0"));
+  h.appendChild(el("span", "sub", "approved September 2026 · arriving on phones late 2026 to 2027")); card.appendChild(h);
+  card.appendChild(el("p", "pagesub", "These are real, approved emojis, but no phone or computer can draw them yet, so they'll show as boxes for now. You can still copy them: they'll turn into pictures once your device updates."));
+  const g = el("div", "grid named");
+  EMOJI_18.forEach(x => { const txt = String.fromCodePoint(...x.cp); const b = el("button", "e");
+    b.title = x.name + " (U+" + x.cp[0].toString(16).toUpperCase() + ")"; b.setAttribute("aria-label", "Copy " + x.name + ", coming in Emoji 18.0");
+    b.append(el("span", "e18g", txt), el("small", null, x.name), el("span", "e18n", x.note));
+    b.addEventListener("click", () => copyEmoji(null, txt, b)); g.appendChild(b); });
+  card.appendChild(g); return card;
 }
 
 function pageFavs(app){ if (HIERO_RE.test(savedText.join(""))) withHieroFont(app, () => drawFavs(app)); else drawFavs(app); }
