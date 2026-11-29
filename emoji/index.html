@@ -1718,7 +1718,7 @@ function setupInstall(){
   const standalone = () => { try { return matchMedia("(display-mode: standalone)").matches || navigator.standalone === true; } catch(e){ return false; } };
   const onSite = location.pathname.startsWith("/emoji/") && (location.protocol === "https:" || location.hostname === "localhost" || location.hostname === "127.0.0.1");
   if (onSite && "serviceWorker" in navigator){ navigator.serviceWorker.register("/emoji/sw.js", {scope: "/emoji/"}).catch(() => {}); }
-  if (!btn || !pop) return;
+  if (!btn || !pop || !onSite) return;   // only offer installing on the real site, not in copies of the page
   const ua = navigator.userAgent || "";
   const ios = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && (navigator.maxTouchPoints || 0) > 1);
   const macSafari = !ios && /Macintosh/.test(ua) && /Safari/.test(ua) && !/Chrome|Chromium|Edg|Firefox/.test(ua);
