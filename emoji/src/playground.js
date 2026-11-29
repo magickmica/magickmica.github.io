@@ -71,7 +71,7 @@ function shufflerPanel(){
   const body = el("div", "pg-body"); win.appendChild(body);
   ["s1","s2","s3","s4"].forEach(c => body.appendChild(el("span", "px-star " + c)));
 
-  const h = el("h2", "pg-title", "✨ EMOJI SHUFFLER ✨"); h.id = "shuf-title"; body.appendChild(h);
+  const h = pgTitle("✨ EMOJI SHUFFLER ✨"); h.id = "shuf-title"; body.appendChild(h);
   body.appendChild(el("p", "pg-tag", "A little randomness makes life more magical."));
 
   // category picker
@@ -166,35 +166,38 @@ function shufflerPanel(){
 
 /* ---- Playground page ---- */
 function pagePlayground(app, tool){
+  const id = PG_PANELS[tool] ? tool : "shuffler";
   const head = el("div", "pg-hero");
   head.appendChild(el("h1", "pg-h1", "Magick Mica Emoji Playground"));
   head.appendChild(el("p", "pg-sub", "Collect • Shuffle • Play • Create"));
   app.appendChild(head);
-  app.appendChild(shufflerPanel());
 
-  const s = el("section"); const sh = el("div", "sh"); sh.appendChild(el("h2", null, "🎪 Explore the Playground")); sh.appendChild(el("span", "sub", "more toys are on the way"));
+  // tool switcher: one row of tabs, plus Surprise Me
+  const nav = el("nav", "pg-tabs"); nav.setAttribute("aria-label", "Playground tools");
+  PLAYGROUND_TOOLS.forEach(t => { const a = el("a", "pg-tab" + (t.id === id ? " on" : "")); a.href = "#/playground/" + t.id;
+    if (t.id === id) a.setAttribute("aria-current", "page");
+    a.append(el("span", null, t.icon), document.createTextNode(t.name)); nav.appendChild(a); });
+  const sur = el("button", "pg-tab surprise"); sur.type = "button"; sur.append(el("span", null, "🎁"), document.createTextNode("Surprise Me!"));
+  sur.addEventListener("click", () => { const others = PLAYGROUND_TOOLS.filter(t => t.id !== id); location.hash = "#/playground/" + others[Math.floor(Math.random() * others.length)].id; });
+  nav.appendChild(sur); app.appendChild(nav);
+
+  app.appendChild(PG_PANELS[id]());
+  if (tool && !PG_PANELS[tool]) app.insertBefore(el("p", "pg-status", "That tool isn't here, so here's the Shuffler!"), app.children[2]);
+
+  const s = el("section"); const sh = el("div", "sh"); sh.appendChild(el("h2", null, "🎪 Explore the Playground")); sh.appendChild(el("span", "sub", "8 little emoji toys"));
   s.appendChild(sh);
   const cards = el("div", "pg-cards");
   PLAYGROUND_TOOLS.forEach(t => {
-    const live = t.status === "live";
-    const c = el(live ? "a" : "div", "pg-card" + (live ? "" : " soon"));
-    if (live){ c.href = "#/playground/" + t.id; }
+    const c = el("a", "pg-card" + (t.id === id ? " here" : "")); c.href = "#/playground/" + t.id;
     c.appendChild(el("div", "pg-card-i", t.icon));
     c.appendChild(el("b", null, t.name));
     c.appendChild(el("span", null, t.blurb));
-    c.appendChild(el("em", "pg-badge" + (live ? " live" : ""), live ? "▶ Play now" : "Coming soon"));
-    if (!live) c.setAttribute("aria-label", t.name + ", coming soon");
+    c.appendChild(el("em", "pg-badge live", t.id === id ? "★ You're here" : "▶ Play now"));
     cards.appendChild(c);
   });
   s.appendChild(cards); app.appendChild(s);
-
   const back = el("p", "pg-back"); const a = el("a", "btn ghost", "← Back to the emoji directory"); a.href = "#/"; back.appendChild(a); app.appendChild(back);
-
-  if (tool){
-    const t = PLAYGROUND_TOOLS.find(x => x.id === tool);
-    if (t && t.status === "live"){ const target = document.getElementById(t.id); if (target) setTimeout(() => target.scrollIntoView({block:"start"}), 0); }
-    else if (t){ const n = el("p", "pg-status", t.icon + " " + t.name + " is coming soon. Try the Shuffler in the meantime!"); app.insertBefore(n, app.children[1]); }
-  }
+  if (tool && PG_PANELS[tool]) setTimeout(() => { const target = document.getElementById(id); if (target) target.scrollIntoView({block:"start"}); }, 0);
 }
 
 /* small banner used on the home page */

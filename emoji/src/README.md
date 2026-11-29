@@ -10,8 +10,9 @@ Edit these files, then rebuild. Don't edit `emoji/index.html` by hand.
 | `symbols.js` | Special symbols and combined-emoji sets |
 | `substack.js` | Substack category: script letters, writing, journals, reading, podcasting |
 | `app.js` | Directory pages, search, copy, favorites, routing (`#/…` links) |
-| `playground-data.js` | Playground data only: Shuffler categories, the tool list, counts |
+| `playground-data.js` | Playground data only: Shuffler categories, moods, aesthetics, fortunes, story types, tones, the tool list |
 | `playground.js` | Playground page and the Emoji Shuffler |
+| `playground-tools.js` | The other 7 Playground tools: Mood, Aesthetic, Dice, Fortune, Combo Maker, Sentence Decorator, Story Machine |
 | `egyptian-data.js` | Egyptian combos and the hieroglyph range |
 | `extras.js` | Egyptian and A–Z Letters pages, saving combos (♡) and the Bookmark button |
 | `../fonts/hieroglyphs.woff2` | Noto Sans Egyptian Hieroglyphs (OFL); only downloaded on pages that show hieroglyphs |
@@ -30,7 +31,7 @@ Add an entry to `SHUFFLE_CATEGORIES` in `playground-data.js` (an id, name, icon,
 
 ## Add a Playground tool
 
-Each tool has an entry in `PLAYGROUND_TOOLS`. `status: "soon"` shows a Coming soon card. When the tool is built, write its panel in `playground.js` (with an element whose id matches the tool id), add it to `pagePlayground`, and set `status: "live"`.
+Each tool has an entry in `PLAYGROUND_TOOLS` and a panel function in `PG_PANELS` (`playground-tools.js`). To add one: write a function that returns `toolWindow(...).win`, add it to `PG_PANELS` under the tool's id, and add the tool to `PLAYGROUND_TOOLS`. New moods, aesthetics, fortunes, story types and tones are just new entries in `playground-data.js`.
 
 ## What's saved in the visitor's browser
 
@@ -42,3 +43,8 @@ Everything is in localStorage; bad or old saved data is ignored safely.
 - `sme-shuffler`: the Shuffler's category, count, mix and locks
 - `sme-saved`: saved combos, mixes and letters (shown on Favorites)
 - `sme-az-style`: the A–Z page's alphabet style
+- `sme-box`: the Emoji Box contents
+- `sme-pg-mood`, `sme-pg-aesthetic`: last mood and aesthetic picked
+- `sme-pg-combo`: the Combo Maker sequence
+
+The Sentence Decorator never saves what people type.
