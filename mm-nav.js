@@ -52,6 +52,7 @@
     ]},
     { name: 'Play', items: [
       ['arcade.html', 'The Arcade'],
+      ['emoji/', 'Super Magick Emoji'],
       ['cosmic-clown-splash.html', 'Cosmic Clown Splash'],
       ['ring-toss.html', 'Saturn Ring Toss'],
       ['moon-striker.html', 'Moon Striker'],
@@ -169,6 +170,7 @@
     ['minimags.html', 'Magazine'],
     ['articles.html', 'Articles'],
     ['arcade.html', 'Arcade'],
+    ['emoji/', 'Emoji'],
     ['https://substack.com/@magickmica', 'Substack']
   ];
 
