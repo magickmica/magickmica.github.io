@@ -33,7 +33,7 @@ import sys
 
 SHOW_PROMO = True
 SHOW_ON_THIS_DAY = True
-NEW_LINKS = {"explore/"}            # Transmission Map links that get a NEW! tag
+NEW_LINKS = {"explore/", "emoji/"}   # Transmission Map links that get a NEW! tag
 
 M_CSS = ("<!-- mm-explore-new:css -->", "<!-- /mm-explore-new:css -->")
 M_CTA = ("<!-- mm-explore-new:cta -->", "<!-- /mm-explore-new:cta -->")
