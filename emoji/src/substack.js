@@ -54,6 +54,8 @@ const SUB_SETS = [
   t:["📌 Quick note","💡 Tip","📣 Announcement","🗓️ This week","🔗 Links I loved","📚 What I'm reading","🎧 What I'm listening to","📸 Photo dump","💭 Thoughts","✅ To-do","⭐ Highlights","🎁 Freebie","🔒 Behind the paywall","❓ Q&A","🧵 Thread","⏰ Reminder","🛍️ Shop update","🌙 Before you go"]},
  {s:"notes", n:"Notes & restacks", i:"🔁", d:"quick replies for Substack Notes",
   t:["this!! 🔥","saving this 🔖","restacking ✨","👏👏👏","so good 😭","needed this today 🫶","obsessed 💖","the way this made me feel 🥹","bookmarking 📌","yes yes yes 🙌","can't stop thinking about this 💭","welcome to Substack! 💌","congrats!! 🥳","sending love 🤍","new here 👋✨","gm ☀️","gn 🌙✨","following ⋆｡°✩"]},
+ {s:"xoxo", n:"XOXO & kisses", i:"💋", d:"xoxo in lookalike letters, kisses and hearts",
+  t:["ﾒ૦ﾒ૦💋","ﾒ૦ﾒ૦","ﾒ𝟶ﾒ𝟶","༝༚༝༚","𝚡𝚘𝚡𝚘","𝔁𝓸𝔁𝓸","𝒙𝒐𝒙𝒐","𝑿𝑶𝑿𝑶","𝐱𝐨𝐱𝐨","𝕩𝕠𝕩𝕠","𝔵𝔬𝔵𝔬","ⓧⓞⓧⓞ","ˣᵒˣᵒ","✗♡✗♡","✘♡✘♡","×○×○","ㄨㄖㄨㄖ","乂ㄖ乂ㄖ","ﾒ૦ﾒ૦ ♡","ﾒ૦ﾒ૦ ⋆.˚✮","⋆.˚✮ ﾒ𝟶ﾒ𝟶 ✮˚.⋆","˖⁺‧₊˚ ﾒ૦ﾒ૦ ˚₊‧⁺˖","♡ 𝔁𝓸𝔁𝓸 ♡","⊹₊⟡⋆ 𝒙𝒐𝒙𝒐 ♡","𝔁𝓸𝔁𝓸 💋","𝚡𝚘𝚡𝚘!","xoxo 💋","xoxo ♡","XOXO 💋💋","𝒙𝒐𝒙𝒐 𝒃𝒂𝒃𝒚 💋","ﾒ૦ﾒ૦ 🫶","ﾒ૦ﾒ૦ ✨","💋","💋💋💋","😘","😚","😙","😗","💋♡💋","♡","❤︎","𐙚","<3","<𝟑","♡ ⋆ ♡ ⋆ ♡","˚ʚ♡ɞ˚","𓆩♡𓆪","────୨ৎ────","💌 ﾒ૦ﾒ૦","ﾒ૦ﾒ૦, see you soon 💋"]},
  {s:"signoffs", n:"Sign-offs", i:"🪄", d:"ways to end your post",
   t:["ﾒ૦ﾒ૦💋","with love & magic 🪄","until next time ⋆｡°✩","stay magical 🔮","see you in your inbox 💌","keep shining 🌟","love always ♡","talk soon 🫶","sending stardust ✨🌙","be kind, make art 🎨","thanks for being here 🙏","catch you on the next one 📺","with sparkle 💎"]},
  {s:"lists", n:"Lists & numbers", i:"🔢", d:"numbers and bullets for list posts",
@@ -80,7 +82,7 @@ function pageSubstack(app, which){
     if (y.e){ const list = [...new Set(y.e.split(" ").map(c => BYCHAR[bare(c)]).filter(Boolean))]; const g = grid(list, !!x); g.style.marginTop = "8px"; box.appendChild(g); }
     return box;
   };
-  if (x){ app.appendChild(show(x)); return; }
+  if (x){ if (x.s === "xoxo") app.appendChild(xoxoMixer()); app.appendChild(show(x)); return; }
   SUB_SETS.forEach(y => app.appendChild(sec(y.i + " " + y.n, y.d, show(y), "#/substack/" + y.s, "Open →")));
 }
 let scriptInput = "Magick Mica";
@@ -101,4 +103,35 @@ function scriptBlock(full){
       alpha.appendChild(textGrid([..."abcdefghijklmnopqrstuvwxyz"].map(st.f), "sym")); });
   }
   return box;
+}
+
+
+/* Make your own XOXO: pick an X, an O and an extra, get a copyable sign-off. */
+const XO_X = ["x","ﾒ","✗","✘","×","𝚡","𝔁","𝒙","𝑿","𝐱","𝕩","𝔵","ⓧ","ˣ","ㄨ","乂"];
+const XO_O = ["o","૦","𝟶","♡","○","𝚘","𝓸","𝒐","𝑶","𝐨","𝕠","𝔬","ⓞ","ᵒ","ㄖ","❤︎"];
+const XO_EXTRA = ["","💋","♡","✨","🫶","⋆.˚✮","˖⁺‧₊˚♡","💌","🌙","🦋"];
+let xoPick = {x:"ﾒ", o:"૦", e:"💋", twice:true};
+function xoxoMixer(){
+  const card = el("div", "card xo-card");
+  card.appendChild(el("div", "lbl2", "💋 Make your own XOXO"));
+  const pv = el("div", "xo-preview"); pv.setAttribute("aria-live", "polite");
+  const text = () => { const pair = xoPick.x + xoPick.o; return (xoPick.twice ? pair + pair : pair) + xoPick.e; };   // joined like ﾒ૦ﾒ૦💋
+  const row = (label, list, key) => { const w = el("div", "xo-row"); w.appendChild(el("span", "xo-lab", label));
+    const g = el("div", "xo-opts"); w.appendChild(g);
+    const draw = () => { g.innerHTML = ""; list.forEach(v => { const b = el("button", "kw" + (xoPick[key] === v ? " on" : ""), v || "none"); b.type = "button";
+      b.setAttribute("aria-pressed", xoPick[key] === v); b.setAttribute("aria-label", label + ": " + (v || "none"));
+      b.addEventListener("click", () => { xoPick[key] = v; draw(); update(); }); g.appendChild(b); }); };
+    draw(); return w; };
+  card.append(row("X", XO_X, "x"), row("O", XO_O, "o"), row("Extra", XO_EXTRA, "e"));
+  const tw = el("label", "pagesub xo-twice"); const cb = el("input"); cb.type = "checkbox"; cb.checked = xoPick.twice;
+  cb.addEventListener("change", () => { xoPick.twice = cb.checked; update(); }); tw.append(cb, document.createTextNode(" Twice (xoxo instead of xo)")); card.appendChild(tw);
+  card.appendChild(pv);
+  const btns = el("div", "btns"); const bc = el("button", "btn", "📋 Copy"); bc.type = "button"; const bs = el("button", "btn ghost", "♡ Save"); bs.type = "button";
+  const bm = el("button", "btn ghost", "🎲 Surprise me"); bm.type = "button"; btns.append(bc, bs, bm); card.appendChild(btns);
+  const update = () => { pv.textContent = text(); };
+  bc.addEventListener("click", () => copyEmoji(null, text(), pv));
+  bs.addEventListener("click", () => { const t = text(); if (!isSaved(t)) toggleSaved(t); else toast("Already in your Favorites ♥"); });
+  bm.addEventListener("click", () => { const r = a => a[Math.floor(Math.random() * a.length)];
+    xoPick = {x:r(XO_X), o:r(XO_O), e:r(XO_EXTRA.filter(Boolean)), twice:xoPick.twice}; card.replaceWith(xoxoMixer()); });
+  update(); return card;
 }
