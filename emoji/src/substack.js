@@ -82,7 +82,9 @@ function pageSubstack(app, which){
     if (y.e){ const list = [...new Set(y.e.split(" ").map(c => BYCHAR[bare(c)]).filter(Boolean))]; const g = grid(list, !!x); g.style.marginTop = "8px"; box.appendChild(g); }
     return box;
   };
-  if (x){ if (x.s === "xoxo") app.appendChild(xoxoMixer()); app.appendChild(show(x)); return; }
+  if (x){ if (x.s === "xoxo") app.appendChild(xoxoMixer()); app.appendChild(show(x));
+    if (x.s === "dividers"){ const more = el("a", "btn", "〰 See all 200+ dividers and the Divider Maker →"); more.href = "#/dividers"; more.style.marginTop = "16px"; app.appendChild(more); }
+    return; }
   SUB_SETS.forEach(y => app.appendChild(sec(y.i + " " + y.n, y.d, show(y), "#/substack/" + y.s, "Open →")));
 }
 let scriptInput = "Magick Mica";
