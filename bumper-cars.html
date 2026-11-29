@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Cosmic Bumper Cars &middot; MagickMica</title>
+<meta name="description" content="A Cosmic Circus game: steer your bumper car around the snowy rink and bump the elves, aliens and snowmen. Premieres Christmas Day behind door 25 of Circus Advent. Win prizes for your shared prize shelf.">
+<link rel="canonical" href="https://magickmica.github.io/bumper-cars.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Magick Mica">
+<meta property="og:title" content="Cosmic Bumper Cars · Magick Mica Arcade">
+<meta property="og:description" content="The newest ride at the Cosmic Circus. Bump everybody, it's tradition. Premieres Christmas Day.">
+<meta property="og:url" content="https://magickmica.github.io/bumper-cars.html">
+<meta property="og:image" content="https://magickmica.github.io/og/bumper-cars.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Cosmic Bumper Cars · Magick Mica Arcade">
+<meta name="twitter:image" content="https://magickmica.github.io/og/bumper-cars.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=IBM+Plex+Mono:wght@400;500&family=Silkscreen&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="carnival.css?v=3">
+<style>
+/* candy-cane awning for the holidays, like Circus Advent */
+.awning{background:repeating-linear-gradient(90deg,#ff4fa3 0 34px,#fff4f9 34px 68px)}
+.scallop{background:radial-gradient(circle at 50% 0,#ff4fa3 0 12px,transparent 13px) 0 0/68px 14px repeat-x,
+  radial-gradient(circle at 50% 0,#fff4f9 0 12px,transparent 13px) 34px 0/68px 14px repeat-x}
+#cv{touch-action:none;-webkit-user-select:none;user-select:none}
+.premiere{display:inline-block;margin:0 0 10px;font-family:Silkscreen,monospace;font-size:.62rem;letter-spacing:.16em;padding:5px 12px;border-radius:999px;
+  color:#040509;background:linear-gradient(90deg,var(--gold),var(--pink));box-shadow:0 0 14px rgba(255,209,102,.5)}
+.soon{display:none}
+body.not-yet .soon{display:block}
+body.not-yet .ready-only{display:none}
+.newtag{font-family:Silkscreen,monospace;font-size:.6rem;letter-spacing:.14em;color:var(--gold);margin-left:6px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <p class="eyebrow"><a href="arcade.html">← Magick Mica Arcade</a> · <a href="circus-advent.html">Circus Advent</a></p>
+    <h1>BUMPER CARS</h1>
+    <p class="tag">The newest ride at the Cosmic Circus. Bump everybody, it's tradition.</p>
+  </header>
+
+  <div class="booth">
+    <div class="bulbs" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    <div class="awning"><div class="sign"><span>★ NEW FOR CHRISTMAS ★</span></div></div>
+    <div class="scallop" aria-hidden="true"></div>
+    <div class="stage" id="stage">
+      <canvas id="cv" aria-label="Bumper cars rink. Steer your pink car and bump the other cars."></canvas>
+
+      <div class="veil" id="startVeil" data-on="true">
+        <div class="card">
+          <div class="soon">
+            <span class="premiere">🎄 PREMIERES CHRISTMAS DAY</span>
+            <h2>OPENING SOON!</h2>
+            <p>The newest ride at the Cosmic Circus opens on <b>December 25</b>, behind door 25 of Circus Advent. <span id="sleeps"></span></p>
+            <a class="go" href="circus-advent.html">🎁 OPEN TODAY'S DOOR</a>
+          </div>
+          <div class="ready-only">
+            <h2>HOP IN!</h2>
+            <p>Forty-five seconds on the snowy rink. Bump the other cars to score. The harder you hit, the more points: 1, 2 or 3. Santa's golden car is worth 2 more, if you can catch him. If they bump you first, you spin out. Grab peppermints for a turbo boost.</p>
+            <div class="lbl">How busy</div>
+            <div class="seg" id="diffSeg">
+              <button type="button" data-diff="easy" aria-pressed="false">Easy</button>
+              <button type="button" data-diff="normal" aria-pressed="true">Normal</button>
+              <button type="button" data-diff="wild" aria-pressed="false">Wild</button>
+            </div>
+            <button class="go" id="startBtn" type="button">🚗 START YOUR ENGINE</button>
+            <div class="howto"><b>Touch or mouse:</b> hold down and your car drives toward your finger.<br><b>Keyboard:</b> ↑ or W to drive, ← → or A D to steer, ↓ or S to back up.<br><b>Prizes:</b> 20 points for a small prize, 35 for a big one, 55 for a JUMBO.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="veil" id="endVeil">
+        <div class="card">
+          <h2 id="endTitle"></h2>
+          <p id="endText"></p>
+          <div id="endPrize"></div>
+          <div>
+            <button class="go" id="againBtn" type="button">🚗 RIDE AGAIN</button>
+            <a class="ghost" href="circus-advent.html">Back to Circus Advent</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="bar">
+    <div class="stats">
+      <span class="stat">BEST<b id="sBest">0</b></span>
+      <span class="stat">BUMPS<b id="sBumps">0</b></span>
+      <span class="stat">RIDES<b id="sRounds">0</b></span>
+    </div>
+    <button class="mini" id="soundBtn" type="button">♪ Sound: on</button>
+  </div>
+
+  <section class="shelf" aria-label="Your prize shelf">
+    <h3>Your Prize Shelf</h3>
+    <p>20 points for a small prize, 35 for a big one, 55 for a JUMBO. Prizes from every game at the circus land here, and every prize earns a bonus spin on the <a href="prize-wheel.html">Prize Wheel</a>.</p>
+    <div class="shelf-row" id="shelf"></div>
+  </section>
+
+  <a class="back" href="circus-advent.html">← Back to Circus Advent</a>
+</div>
+
+<script src="mm-prizes.js?v=8"></script>
+<script src="carnival.js?v=1"></script>
+<script>
+(function () {
+'use strict';
+/* Premieres on Christmas Day in the visitor's own time zone. Add ?preview to the address to try it early. */
+var PREMIERE = new Date(2026, 11, 25);
+var preview = /[?&]preview\b/.test(location.search);
+var isOpen = function () { return preview || new Date() >= PREMIERE; };
+
+var cv = document.getElementById('cv'), stage = document.getElementById('stage');
+var startVeil = document.getElementById('startVeil'), endVeil = document.getElementById('endVeil');
+var S = MMC.Sound, bits = MMC.Bits(), reduce = MMC.reduce;
+var st = MMC.store('mm_bumper_v1', { best: 0, bumps: 0, rounds: 0 });
+MMC.soundButton(document.getElementById('soundBtn'));
+MMC.shelf(document.getElementById('shelf'));
+var view = MMC.canvas(cv, stage, function (w) { return Math.round(Math.min(Math.max(innerHeight * .64, 470), 600)); });
+var ctx = view.ctx;
+
+var DIFF = { easy: { n: 3, top: 165, acc: 260 }, normal: { n: 5, top: 195, acc: 300 }, wild: { n: 7, top: 235, acc: 360 } };
+var diffKey = 'normal', TIME = 45;
+/* the other riders: body colour, trim colour, driver */
+var RIDERS = [
+  { c: '#5ff3e8', t: '#2f2f70', who: 'elf' },
+  { c: '#ffd166', t: '#ff4fa3', who: 'santa', gold: true },
+  { c: '#9667ba', t: '#5ff3e8', who: 'alien' },
+  { c: '#e8f0ff', t: '#5ff3e8', who: 'snowman' },
+  { c: '#7dffb0', t: '#2f2f70', who: 'alien' },
+  { c: '#ff7ac8', t: '#ffd166', who: 'elf' },
+  { c: '#b48cff', t: '#e8f0ff', who: 'snowman' }
+];
+var rink = { x: 0, y: 0, w: 0, h: 0 }, R = 20;
+var cars = [], me = null, candy = null, candyT = 4;
+var score = 0, bumps = 0, combo = 0, comboT = 0, state = 'menu', clock = TIME, msgs = [], endT = 0, t = 0;
+var steer = null, keys = {};
+var pairCool = {};
+
+function layout() {
+  var W = view.W, H = view.H, pad = 14;
+  rink = { x: pad, y: 44 + pad, w: W - pad * 2, h: H - 44 - pad * 2 };
+  R = Math.max(15, Math.min(24, Math.min(rink.w, rink.h) * .05));
+  cars.forEach(function (c) { c.r = R; c.x = Math.max(rink.x + R, Math.min(rink.x + rink.w - R, c.x)); c.y = Math.max(rink.y + R, Math.min(rink.y + rink.h - R, c.y)); });
+}
+function car(x, y, a, rider, isMe) {
+  return { x: x, y: y, vx: 0, vy: 0, a: a, r: R, spin: 0, me: !!isMe, rider: rider, tx: x, ty: y, think: 0, turbo: 0, flash: 0 };
+}
+function setup(n) {
+  layout(); cars = [];
+  var cx = rink.x + rink.w / 2, cy = rink.y + rink.h / 2;
+  me = car(cx, rink.y + rink.h * .78, -Math.PI / 2, { c: '#ff4fa3', t: '#ffd166', who: 'you' }, true);
+  cars.push(me);
+  for (var i = 0; i < n; i++) {
+    var ang = -Math.PI / 2 + (i - (n - 1) / 2) * (Math.PI * .9 / Math.max(1, n - 1));
+    var x = cx + Math.cos(ang) * rink.w * .34, y = cy - rink.h * .05 + Math.sin(ang) * rink.h * .3;
+    var c = car(x, y, Math.PI / 2 + (Math.random() - .5), RIDERS[i % RIDERS.length], false);
+    c.think = Math.random(); cars.push(c);
+  }
+}
+function newRound() {
+  setup(DIFF[diffKey].n); score = 0; bumps = 0; combo = 0; comboT = 0; clock = TIME; msgs = []; candy = null; candyT = 3; pairCool = {}; state = 'play';
+}
+
+/* ---------- driving */
+function angDiff(a, b) { var d = b - a; while (d > Math.PI) d -= 2 * Math.PI; while (d < -Math.PI) d += 2 * Math.PI; return d; }
+function drive(c, dt, thrust, turn) {
+  var turbo = c.turbo > 0, top = c.me ? (turbo ? 440 : 300) : DIFF[diffKey].top * (c.rider.gold ? 1.2 : 1);
+  var acc = c.me ? (turbo ? 820 : 560) : DIFF[diffKey].acc;
+  if (c.spin > 0) { c.spin -= dt; c.a += dt * 11; thrust = 0; turn = 0; }
+  c.a += turn * dt;
+  c.vx += Math.cos(c.a) * acc * thrust * dt; c.vy += Math.sin(c.a) * acc * thrust * dt;
+  // grip: sideways sliding fades faster than rolling forward
+  var fx = Math.cos(c.a), fy = Math.sin(c.a), fwd = c.vx * fx + c.vy * fy, side = -c.vx * fy + c.vy * fx;
+  fwd *= Math.exp(-1.1 * dt); side *= Math.exp(-3.2 * dt);
+  c.vx = fx * fwd - fy * side; c.vy = fy * fwd + fx * side;
+  var sp = Math.hypot(c.vx, c.vy); if (sp > top) { c.vx *= top / sp; c.vy *= top / sp; }
+  c.x += c.vx * dt; c.y += c.vy * dt;
+  if (c.turbo > 0) c.turbo -= dt;
+  if (c.flash > 0) c.flash -= dt;
+}
+function aim(c, tx, ty, rate) {
+  var d = angDiff(c.a, Math.atan2(ty - c.y, tx - c.x));
+  return { turn: Math.max(-rate, Math.min(rate, d * 8)), off: Math.abs(d) };
+}
+function control(dt) {
+  var thrust = 0, turn = 0;
+  if (steer) {
+    var dist = Math.hypot(steer.x - me.x, steer.y - me.y), m = aim(me, steer.x, steer.y, 5);
+    turn = m.turn; thrust = dist < R * 1.1 ? 0 : m.off < 1.3 ? 1 : .25;
+  } else {
+    if (keys.up) thrust = 1; else if (keys.down) thrust = -.6;
+    if (keys.left) turn = -4.2; if (keys.right) turn = 4.2;
+    if (thrust < 0) turn = -turn;   // backing up steers like a real car
+  }
+  drive(me, dt, thrust, turn);
+}
+function ai(c, dt) {
+  c.think -= dt;
+  var near = Math.hypot(c.tx - c.x, c.ty - c.y) < R * 2;
+  if (c.think <= 0 || near) {
+    c.think = 1.2 + Math.random() * 1.8;
+    if (c.rider.gold) {   // Santa keeps his distance
+      var ax = c.x - me.x, ay = c.y - me.y, l = Math.hypot(ax, ay) || 1;
+      c.tx = c.x + ax / l * rink.w * .4 + (Math.random() - .5) * rink.w * .3; c.ty = c.y + ay / l * rink.h * .4 + (Math.random() - .5) * rink.h * .3;
+    } else if (Math.random() < (diffKey === 'wild' ? .45 : .3) && state === 'play') { c.tx = me.x + me.vx * .4; c.ty = me.y + me.vy * .4; }
+    else { c.tx = rink.x + R * 2 + Math.random() * (rink.w - R * 4); c.ty = rink.y + R * 2 + Math.random() * (rink.h - R * 4); }
+    c.tx = Math.max(rink.x + R * 1.5, Math.min(rink.x + rink.w - R * 1.5, c.tx)); c.ty = Math.max(rink.y + R * 1.5, Math.min(rink.y + rink.h - R * 1.5, c.ty));
+  }
+  var m = aim(c, c.tx, c.ty, 3.2);
+  drive(c, dt, m.off < 1.4 ? 1 : .2, m.turn);
+}
+
+/* ---------- bumping */
+function walls(c) {
+  var L = rink.x + c.r, Rr = rink.x + rink.w - c.r, T = rink.y + c.r, B = rink.y + rink.h - c.r, hit = 0;
+  if (c.x < L) { c.x = L; hit = Math.max(hit, -c.vx); c.vx = Math.abs(c.vx) * .75; }
+  if (c.x > Rr) { c.x = Rr; hit = Math.max(hit, c.vx); c.vx = -Math.abs(c.vx) * .75; }
+  if (c.y < T) { c.y = T; hit = Math.max(hit, -c.vy); c.vy = Math.abs(c.vy) * .75; }
+  if (c.y > B) { c.y = B; hit = Math.max(hit, c.vy); c.vy = -Math.abs(c.vy) * .75; }
+  if (hit > 120 && c.me && state === 'play') { S.thud(); bits.sparkle(c.x, c.y, '#ffd166', 6); }
+}
+function collide(dt) {
+  for (var k in pairCool) { pairCool[k] -= dt; if (pairCool[k] <= 0) delete pairCool[k]; }
+  for (var i = 0; i < cars.length; i++) for (var j = i + 1; j < cars.length; j++) {
+    var a = cars[i], b = cars[j], dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy), min = a.r + b.r;
+    if (d >= min || d === 0) continue;
+    var nx = dx / d, ny = dy / d, push = (min - d) / 2;
+    a.x -= nx * push; a.y -= ny * push; b.x += nx * push; b.y += ny * push;
+    var va = a.vx * nx + a.vy * ny, vb = b.vx * nx + b.vy * ny, rel = va - vb;
+    if (rel <= 0) continue;
+    var J = rel * (1 + .9) / 2;
+    a.vx -= J * nx; a.vy -= J * ny; b.vx += J * nx; b.vy += J * ny;
+    var key = i + '-' + j;
+    if (pairCool[key]) continue;
+    pairCool[key] = .35;
+    var mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
+    if (rel > 70) bits.sparkle(mx, my, '#fff6a8', Math.min(14, 3 + rel / 30));
+    if (!a.me || state !== 'play') { if (rel > 140 && state === 'play') S.click(); continue; }
+    // a is the player (always index 0). Who did the bumping? Whoever was driving into the other harder.
+    var mine = va, theirs = -vb;
+    if (rel < 70) continue;
+    if (mine >= theirs) {
+      var pts = rel > 300 ? 3 : rel > 190 ? 2 : 1, gold = b.rider.gold;
+      if (gold) pts += 2;
+      comboT > 0 ? combo++ : combo = 1; comboT = 2.5;
+      if (combo >= 3) pts += 1;
+      score += pts; bumps++;
+      b.spin = .55 + Math.min(.5, rel / 600); b.flash = .3;
+      S.thud(); gold ? S.ding(true) : S.pop(pts >= 3);
+      bits.burst(mx, my, gold ? '#ffd166' : b.rider.c, pts >= 3);
+      msgs.push({ txt: '+' + pts + (gold ? ' SANTA!' : pts >= 3 ? ' WHAM!' : combo >= 3 ? ' COMBO' : ' BUMP'), x: mx, y: my - 26, life: 1, gold: gold || pts >= 3 });
+    } else {
+      a.spin = .45; combo = 0; comboT = 0;
+      rel > 160 ? S.thud() : S.click();
+      msgs.push({ txt: 'BUMPED!', x: a.x, y: a.y - 30, life: .9, gold: false });
+    }
+  }
+}
+function candyStep(dt) {
+  if (state !== 'play') { candy = null; return; }
+  if (!candy) { candyT -= dt; if (candyT <= 0) candy = { x: rink.x + R * 2 + Math.random() * (rink.w - R * 4), y: rink.y + R * 2 + Math.random() * (rink.h - R * 4), life: 6 }; return; }
+  candy.life -= dt;
+  if (Math.hypot(candy.x - me.x, candy.y - me.y) < R * 1.5) {
+    me.turbo = 3; score += 1; S.ding(false); bits.sparkle(candy.x, candy.y, '#ff4fa3', 14);
+    msgs.push({ txt: '+1 TURBO!', x: candy.x, y: candy.y - 26, life: 1, gold: true });
+    candy = null; candyT = 4 + Math.random() * 3; return;
+  }
+  if (candy.life <= 0) { candy = null; candyT = 2 + Math.random() * 2; }
+}
+
+function step(dt) {
+  t += dt;
+  if (state === 'play') {
+    clock -= dt; comboT -= dt;
+    if (clock <= 0) { clock = 0; state = 'ending'; endT = 1.1; steer = null; S.bell(); }
+  }
+  if (state === 'play') control(dt); else if (me) drive(me, dt, 0, 0);
+  cars.forEach(function (c) { if (!c.me) ai(c, dt); });
+  collide(dt);
+  cars.forEach(walls);
+  candyStep(dt);
+  msgs.forEach(function (m) { m.life -= dt; m.y -= dt * 34; }); msgs = msgs.filter(function (m) { return m.life > 0; });
+  if (state === 'ending') { endT -= dt; if (endT <= 0) end(); }
+  bits.step(dt, view.H);
+}
+function end() {
+  state = 'done';
+  if (window.MMPrizes) MMPrizes.addTickets(1 + Math.floor(score / 6), 'Bumper Cars');
+  st.data.rounds++; st.data.bumps += bumps; var isBest = score > st.data.best; if (isBest) st.data.best = score; st.save(); stats();
+  var tier = score >= 55 ? 'jumbo' : score >= 35 ? 'medium' : score >= 20 ? 'small' : null;
+  var title = document.getElementById('endTitle'), text = document.getElementById('endText'), pz = document.getElementById('endPrize');
+  if (tier) {
+    var p = MMC.award(tier, 'Bumper Cars'); S.fanfare(); bits.confetti(view.W, view.H);
+    title.textContent = tier === 'jumbo' ? 'RINK CHAMPION!' : 'WINNER!';
+    text.textContent = score + ' points from ' + bumps + ' bumps.' + (isBest ? ' New best!' : '');
+    pz.innerHTML = p ? MMC.prizeCard(p) : '';
+  } else {
+    S.womp(); title.textContent = 'BUMPED OUT!';
+    text.textContent = score + ' points. You need 20 for a prize. Hit them hard and head-on, and chase Santa’s golden car.';
+    pz.innerHTML = '';
+  }
+  endVeil.dataset.on = 'true'; document.getElementById('againBtn').focus({ preventScroll: true });
+}
+function stats() {
+  document.getElementById('sBest').textContent = st.data.best;
+  document.getElementById('sBumps').textContent = st.data.bumps;
+  document.getElementById('sRounds').textContent = st.data.rounds;
+}
+
+/* ---------- drawing */
+function rinkDraw(time) {
+  var x = rink.x, y = rink.y, w = rink.w, h = rink.h;
+  var g = ctx.createLinearGradient(0, y, 0, y + h); g.addColorStop(0, '#2a3a7a'); g.addColorStop(1, '#1a2152');
+  MMC.rr(ctx, x - 6, y - 6, w + 12, h + 12, 18); ctx.fillStyle = '#e8f0ff'; ctx.fill();
+  ctx.save(); MMC.rr(ctx, x - 6, y - 6, w + 12, h + 12, 18); ctx.clip();
+  ctx.strokeStyle = '#ff4fa3'; ctx.lineWidth = 9;
+  for (var s = -h; s < w + h; s += 26) { ctx.beginPath(); ctx.moveTo(x + s, y - 8); ctx.lineTo(x + s - h - 16, y + h + 8); ctx.stroke(); }
+  ctx.restore();
+  MMC.rr(ctx, x, y, w, h, 12); ctx.fillStyle = g; ctx.fill();
+  ctx.save(); MMC.rr(ctx, x, y, w, h, 12); ctx.clip();
+  // the electric ceiling grid reflected on the floor
+  ctx.strokeStyle = 'rgba(95,243,232,.07)'; ctx.lineWidth = 1;
+  for (var gx = x + 30; gx < x + w; gx += 40) { ctx.beginPath(); ctx.moveTo(gx, y); ctx.lineTo(gx, y + h); ctx.stroke(); }
+  for (var gy = y + 30; gy < y + h; gy += 40) { ctx.beginPath(); ctx.moveTo(x, gy); ctx.lineTo(x + w, gy); ctx.stroke(); }
+  // snowflakes painted on the floor
+  ctx.fillStyle = 'rgba(232,240,255,.08)';
+  [[.18, .3, 26], [.8, .22, 20], [.5, .6, 34], [.12, .82, 18], [.86, .78, 24]].forEach(function (f) { MMC.star(ctx, x + f[0] * w, y + f[1] * h, f[2], 6, .25); ctx.fill(); });
+  ctx.restore();
+  // twinkly lights round the rail
+  var n = Math.max(12, Math.round((w + h) * 2 / 46)), per = 2 * (w + h);
+  for (var i = 0; i < n; i++) {
+    var p = i / n * per, lx, ly;
+    if (p < w) { lx = x + p; ly = y - 3; } else if (p < w + h) { lx = x + w + 3; ly = y + p - w; } else if (p < 2 * w + h) { lx = x + w - (p - w - h); ly = y + h + 3; } else { lx = x - 3; ly = y + h - (p - 2 * w - h); }
+    var on = reduce ? 1 : (Math.floor(time * 3) + i) % 3 !== 0;
+    ctx.fillStyle = ['#ffd166', '#5ff3e8', '#ff4fa3'][i % 3]; ctx.globalAlpha = on ? 1 : .3;
+    ctx.beginPath(); ctx.arc(lx, ly, 3.2, 0, 6.28); ctx.fill();
+  }
+  ctx.globalAlpha = 1;
+}
+function driver(who, s) {
+  // a little top-down head in the seat
+  if (who === 'snowman') {
+    ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(0, 0, s, 0, 6.28); ctx.fill();
+    ctx.fillStyle = '#1a1033'; ctx.beginPath(); ctx.arc(0, 0, s * .62, 0, 6.28); ctx.fill();   // top hat
+    ctx.fillStyle = '#ff4fa3'; ctx.fillRect(-s * .62, -s * .12, s * 1.24, s * .24);
+    ctx.fillStyle = '#ff9a3c'; ctx.beginPath(); ctx.moveTo(s * .9, -s * .14); ctx.lineTo(s * 1.45, 0); ctx.lineTo(s * .9, s * .14); ctx.fill();
+  } else if (who === 'alien') {
+    ctx.fillStyle = '#7dffb0'; ctx.beginPath(); ctx.arc(0, 0, s, 0, 6.28); ctx.fill();
+    ctx.fillStyle = '#ff4fa3'; [-1, 1].forEach(function (k) { ctx.beginPath(); ctx.arc(-s * .2, k * s * .9, s * .26, 0, 6.28); ctx.fill(); });
+    ctx.fillStyle = '#1a1033'; [-1, 1].forEach(function (k) { ctx.beginPath(); ctx.ellipse(s * .5, k * s * .38, s * .2, s * .14, 0, 0, 6.28); ctx.fill(); });
+  } else if (who === 'santa') {
+    ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(0, 0, s * 1.05, 0, 6.28); ctx.fill();
+    ctx.fillStyle = '#e8304f'; ctx.beginPath(); ctx.arc(-s * .12, 0, s * .78, 0, 6.28); ctx.fill();
+    ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(-s * .9, s * .2, s * .26, 0, 6.28); ctx.fill();
+  } else if (who === 'elf') {
+    ctx.fillStyle = '#ffe0c7'; ctx.beginPath(); ctx.arc(0, 0, s, 0, 6.28); ctx.fill();
+    ctx.fillStyle = '#2fbf71'; ctx.beginPath(); ctx.moveTo(-s * .9, -s * .8); ctx.lineTo(-s * 1.9, 0); ctx.lineTo(-s * .9, s * .8); ctx.arc(0, 0, s * .95, 2.4, -2.4, true); ctx.fill();
+    ctx.fillStyle = '#ffd166'; ctx.beginPath(); ctx.arc(-s * 1.9, 0, s * .25, 0, 6.28); ctx.fill();
+    ctx.fillStyle = '#ffe0c7'; [-1, 1].forEach(function (k) { ctx.beginPath(); ctx.moveTo(0, k * s * .8); ctx.lineTo(-s * .3, k * s * 1.45); ctx.lineTo(s * .35, k * s * .9); ctx.fill(); });
+  } else {
+    // you: a star-studded helmet
+    ctx.fillStyle = '#ffd166'; ctx.beginPath(); ctx.arc(0, 0, s, 0, 6.28); ctx.fill();
+    ctx.fillStyle = '#2f2f70'; ctx.beginPath(); ctx.arc(s * .3, 0, s * .62, -1.1, 1.1); ctx.lineTo(s * .3, 0); ctx.fill();
+    ctx.fillStyle = '#ff4fa3'; MMC.star(ctx, -s * .3, 0, s * .42, 5, .45); ctx.fill();
+  }
+}
+function carDraw(c, time) {
+  var r = c.r, L = r * 1.12, Wd = r * .94;
+  ctx.save(); ctx.translate(c.x, c.y);
+  ctx.fillStyle = 'rgba(0,0,0,.35)'; ctx.beginPath(); ctx.ellipse(3, 5, L * 1.02, Wd * 1.05, c.a, 0, 6.28); ctx.fill();
+  if (c.me) {   // a glow ring so you can always find yourself
+    ctx.strokeStyle = 'rgba(255,209,102,' + (reduce ? .6 : .35 + .3 * Math.sin(time * 6)) + ')'; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.arc(0, 0, r * 1.45, 0, 6.28); ctx.stroke();
+    if (c.turbo > 0) { ctx.strokeStyle = 'rgba(255,79,163,.8)'; ctx.setLineDash([6, 6]); ctx.lineDashOffset = -time * 60; ctx.beginPath(); ctx.arc(0, 0, r * 1.7, 0, 6.28); ctx.stroke(); ctx.setLineDash([]); }
+  }
+  ctx.rotate(c.a);
+  // rubber bumper all the way round
+  MMC.rr(ctx, -L, -Wd, L * 2, Wd * 2, Wd * .8); ctx.fillStyle = '#231b45'; ctx.fill();
+  ctx.strokeStyle = 'rgba(255,255,255,.18)'; ctx.lineWidth = 2; ctx.stroke();
+  // shiny body
+  var bl = L * .8, bw = Wd * .74, g = ctx.createLinearGradient(0, -bw, 0, bw);
+  g.addColorStop(0, MMC.shade(c.rider.c, .35)); g.addColorStop(.5, c.rider.c); g.addColorStop(1, MMC.shade(c.rider.c, -.3));
+  MMC.rr(ctx, -bl, -bw, bl * 2, bw * 2, bw * .7); ctx.fillStyle = c.flash > 0 ? '#ffffff' : g; ctx.fill();
+  // trim stripe and a hood star
+  ctx.fillStyle = c.rider.t; ctx.fillRect(bl * .15, -bw * .18, bl * .7, bw * .36);
+  ctx.fillStyle = '#fff6a8'; MMC.star(ctx, bl * .55, 0, bw * .3, 5, .45); ctx.fill();
+  // headlights
+  ctx.fillStyle = '#fff6a8'; [-1, 1].forEach(function (k) { ctx.beginPath(); ctx.arc(bl * .92, k * bw * .62, r * .1, 0, 6.28); ctx.fill(); });
+  // driver
+  ctx.save(); ctx.translate(-bl * .25, 0); driver(c.rider.who, r * .36); ctx.restore();
+  // the pole at the back that touches the ceiling, with a spark
+  ctx.fillStyle = '#c9bff0'; ctx.beginPath(); ctx.arc(-bl * .85, 0, r * .13, 0, 6.28); ctx.fill();
+  if (!reduce && Math.random() < .5) { ctx.fillStyle = Math.random() < .5 ? '#5ff3e8' : '#ffffff'; MMC.star(ctx, -bl * .85, 0, r * (.2 + Math.random() * .18), 4, .3); ctx.fill(); }
+  ctx.restore();
+  if (c.rider.gold) MMC.label(ctx, '+2', c.x, c.y - r * 1.6, '#ffd166', 10);
+  if (c.me && state !== 'menu') MMC.label(ctx, 'YOU', c.x, c.y - r * 1.75, '#ffd166', 10);
+}
+function candyDraw(time) {
+  if (!candy) return;
+  var s = R * .62, a = time * 2, fade = Math.min(1, candy.life * 2);
+  ctx.save(); ctx.globalAlpha = fade; ctx.translate(candy.x, candy.y + Math.sin(time * 4) * 2);
+  ctx.fillStyle = 'rgba(255,79,163,.25)'; ctx.beginPath(); ctx.arc(0, 0, s * 1.7, 0, 6.28); ctx.fill();
+  ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(0, 0, s, 0, 6.28); ctx.fill();
+  ctx.fillStyle = '#ff2e6e';
+  for (var i = 0; i < 4; i++) { ctx.beginPath(); ctx.moveTo(0, 0); ctx.arc(0, 0, s, a + i * Math.PI / 2, a + i * Math.PI / 2 + .7); ctx.closePath(); ctx.fill(); }
+  ctx.restore();
+}
+function draw(time) {
+  var W = view.W, H = view.H;
+  MMC.sky(ctx, W, H, time);
+  rinkDraw(time);
+  candyDraw(time);
+  cars.forEach(function (c) { carDraw(c, time); });
+  if (steer && state === 'play') { ctx.strokeStyle = 'rgba(95,243,232,.6)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(steer.x, steer.y, 12, 0, 6.28); ctx.stroke(); }
+  // top bar
+  ctx.fillStyle = 'rgba(4,5,9,.55)'; ctx.fillRect(0, 0, W, 44);
+  MMC.label(ctx, 'SCORE ' + score, 14, 28, '#ffd166', 13, 'left');
+  MMC.label(ctx, Math.ceil(clock) + 's', W - 14, 28, clock < 8 && state === 'play' ? '#ff4fa3' : '#5ff3e8', 13, 'right');
+  ctx.fillStyle = 'rgba(255,255,255,.12)'; ctx.fillRect(W * .3, 18, W * .4, 10);
+  ctx.fillStyle = clock < 8 ? '#ff4fa3' : '#5ff3e8'; ctx.fillRect(W * .3, 18, W * .4 * (clock / TIME), 10);
+  if (combo >= 3 && comboT > 0) MMC.label(ctx, 'COMBO ×' + combo, W / 2, 62, '#ffd166', 11);
+  msgs.forEach(function (m) { ctx.globalAlpha = Math.max(0, Math.min(1, m.life)); MMC.bigText(ctx, m.txt, Math.max(90, Math.min(W - 90, m.x)), m.y, m.gold ? 24 : 18, m.gold ? '#ffd166' : '#ff4fa3'); ctx.globalAlpha = 1; });
+  bits.draw(ctx);
+}
+
+/* ---------- input */
+function steerTo(e) { var p = MMC.pt(cv, e); steer = { x: p.x, y: p.y }; }
+cv.addEventListener('pointerdown', function (e) { if (state !== 'play') return; e.preventDefault(); S.boot(); try { cv.setPointerCapture(e.pointerId); } catch (x) {} steerTo(e); });
+cv.addEventListener('pointermove', function (e) { if (steer) steerTo(e); });
+['pointerup', 'pointercancel', 'lostpointercapture'].forEach(function (n) { cv.addEventListener(n, function () { steer = null; }); });
+var KEYS = { ArrowUp: 'up', w: 'up', W: 'up', ArrowDown: 'down', s: 'down', S: 'down', ArrowLeft: 'left', a: 'left', A: 'left', ArrowRight: 'right', d: 'right', D: 'right' };
+addEventListener('keydown', function (e) { var k = KEYS[e.key]; if (!k || state !== 'play') return; e.preventDefault(); keys[k] = true; steer = null; });
+addEventListener('keyup', function (e) { var k = KEYS[e.key]; if (k) keys[k] = false; });
+addEventListener('blur', function () { keys = {}; steer = null; });
+
+document.getElementById('diffSeg').addEventListener('click', function (e) {
+  var b = e.target.closest('button'); if (!b) return; diffKey = b.dataset.diff;
+  this.querySelectorAll('button').forEach(function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
+});
+function begin() { if (!isOpen()) return; S.boot(); startVeil.dataset.on = 'false'; endVeil.dataset.on = 'false'; keys = {}; newRound(); }
+document.getElementById('startBtn').addEventListener('click', begin);
+document.getElementById('againBtn').addEventListener('click', begin);
+view.onResize = function () { layout(); };
+
+/* before Christmas Day: the rink runs on its own behind an "opening soon" sign */
+function gate() {
+  var soon = !isOpen();
+  document.body.classList.toggle('not-yet', soon);
+  if (soon) {
+    var now = new Date(), mid = new Date(now.getFullYear(), now.getMonth(), now.getDate()), n = Math.max(1, Math.round((PREMIERE - mid) / 864e5));
+    document.getElementById('sleeps').textContent = n === 1 ? 'Just 1 more sleep! ✨' : n + ' sleeps to go. ✨';
+  }
+  return soon;
+}
+gate();
+setInterval(function () { if (document.body.classList.contains('not-yet')) gate(); }, 30000);
+setup(5); stats();
+MMC.loop(function (dt, time) { step(dt); draw(time); });
+window.__bump = { get state() { return state; }, cars: function () { return cars; }, get score() { return score; }, get clock() { return clock; },
+  steer: function (x, y) { steer = x == null ? null : { x: x, y: y }; }, begin: begin, set diff(d) { diffKey = d; }, skip: function (s) { clock = s; } };
+})();
+</script>
+<script src="mm-nav.js?v=3" defer></script>
+<script src="mm-store.js?v=1" defer></script>
+</body>
+</html>
