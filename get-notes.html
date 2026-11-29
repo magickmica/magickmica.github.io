@@ -194,6 +194,8 @@ a{color:inherit}
 .drop input{position:absolute; inset:0; opacity:0; cursor:pointer}
 .drop strong{display:block; font-family:var(--f-mono); font-size:.7rem; letter-spacing:.18em; text-transform:uppercase; color:var(--yellow)}
 .drop small{display:block; margin-top:.3rem; color:var(--ink-dim); font-size:.95rem}
+.since-row{display:flex; align-items:center; gap:.7rem; flex-wrap:wrap; margin-bottom:.9rem; font-family:var(--f-mono); font-size:.7rem; letter-spacing:.08em; color:var(--cream)}
+.since-row input{font:inherit; padding:.45rem .6rem; border-radius:10px; border:1px solid var(--line); background:rgba(11,4,23,.6); color:var(--cream); color-scheme:dark}
 .status{margin-top:.9rem; font-family:var(--f-mono); font-size:.72rem; letter-spacing:.06em; line-height:1.6; color:var(--mint)}
 .status.warn{color:var(--pink)}
 .status:empty{display:none}
@@ -315,14 +317,16 @@ footer a{color:var(--mint); text-decoration:none; border-bottom:1px solid rgba(9
         <input id="site" type="text" placeholder="yourname.substack.com" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
       <div class="seg" role="radiogroup" aria-label="First time or update">
         <label><input type="radio" name="mode" value="first" checked><span>First time</span></label>
-        <label><input type="radio" name="mode" value="update"><span>I have a file</span></label>
+        <label><input type="radio" name="mode" value="update"><span>Just new notes</span></label>
       </div>
     </div>
     <div id="updateBox" hidden>
+      <label class="since-row">Stop at <input type="date" id="sinceDate" aria-label="Stop collecting at this date">
+        <span class="hint" style="font-family:inherit">we remember your newest note, so this fills itself in</span></label>
       <div class="drop" id="oldDrop">
         <input type="file" id="oldFile" accept=".json,application/json" multiple aria-label="Your last GET NOTES! file">
-        <strong>⤓ drop last time's file here</strong>
-        <small>The <code>get-notes-….json</code> you saved before. We read your newest note and only fetch what came after it.</small>
+        <strong>⤓ or drop last time's file here</strong>
+        <small>The <code>get-notes-….json</code> you saved before. We read your newest note, stop there, and fold the old notes into your new file in step 3.</small>
       </div>
     </div>
     <div class="status" id="s1Status" aria-live="polite"></div>
@@ -396,13 +400,13 @@ footer a{color:var(--mint); text-decoration:none; border-bottom:1px solid rgba(9
   <details><summary>Is anything sent to Magick Mica or anyone else?</summary>
     <p>No. The collector talks only to Substack, from your own logged-in browser, and saves the file to your computer. Merging and exporting happen on this page, in your browser. Nothing is uploaded anywhere.</p></details>
   <details><summary>How does the second time work?</summary>
-    <p>Keep the JSON from step 4. Next time, choose <b>I have a file</b> and drop it in. We find your newest note and make a collector that stops a few days before it, so it's quick. Then drop the new file in step 3 and save the combined JSON again.</p></details>
+    <p>Keep the JSON from step 4. Next time, this page remembers your newest note and picks <b>Just new notes</b> for you, so the collector stops a few days before it. Drop last time's file in too if you want one combined JSON. Use a fresh copy of the collector each time: a button you dragged to your bookmarks bar earlier keeps the stop date it had then, and one dragged in <b>First time</b> mode collects everything.</p></details>
   <details><summary>Can I collect someone else's notes?</summary>
     <p>It's built for your own notes. It reads the same public profile feed Substack shows on a notes page, so please only use it for accounts that are yours.</p></details>
   <details><summary>What's in the file?</summary>
     <p>For each note: its date, text, hearts, restacks and replies, the first image, a video still, any link it shares, and the note's address on Substack.</p></details>
   <details><summary>It stopped partway, or the counter never appeared.</summary>
-    <p>Make sure you're on Substack and logged in — either <code>substack.com/@you/notes</code> or your newsletter's own <code>/notes</code> tab is fine. If Substack stops answering partway, you still get a file with what was collected. Run it again as an update to fill the rest.</p></details>
+    <p>Make sure you're on Substack and logged in — either <code>substack.com/@you/notes</code> or your newsletter's own <code>/notes</code> tab is fine. If Substack stops answering partway, you still get a file with what was collected. You can also press <b>stop here</b> on the counter at any time to finish early and download what it has. Run it again as an update to fill the rest.</p></details>
 </section>
 
 <footer>
@@ -466,8 +470,10 @@ async function getNotesCollector(CFG) {
         'or try it on <b>' + elsewhere + '</b> instead.');
     return;
   }
-  var notes = [], seen = {}, cursor = null, page = 0, oldest = null, stop = false, note = '';
-  while (!stop && page < MAX_PAGES) {
+  var notes = [], seen = {}, cursor = null, page = 0, oldest = null, stop = false, halted = false, note = '';
+  /* a "stop here" button on the counter: finish early and download what we have */
+  box.onclick = function (e) { if (e.target && e.target.id === 'gn-stop') { e.preventDefault(); halted = true; e.target.textContent = 'stopping…'; } };
+  while (!stop && !halted && page < MAX_PAGES) {
     page++;
     var url = '/api/v1/reader/feed/profile/' + uid + '?types%5B%5D=note&limit=50';
     if (cursor != null) url += '&cursor=' + encodeURIComponent(cursor);
@@ -504,7 +510,10 @@ async function getNotesCollector(CFG) {
     }
     cursor = data.nextCursor != null ? data.nextCursor : (data.next_cursor != null ? data.next_cursor : null);
     say('<b style="font-size:18px">' + notes.length + '</b> notes · page ' + page +
-        '<br>back to ' + (oldest || '…') + (since ? '<br><span style="opacity:.7">stopping at ' + since + '</span>' : ''));
+        '<br>back to ' + (oldest || '…') +
+        (since ? '<br><span style="opacity:.7">stopping at ' + since + '</span>'
+               : '<br><span style="opacity:.7">collecting everything</span>') +
+        '<div style="margin-top:8px"><a href="#" id="gn-stop" style="color:#FFF6FB;opacity:.8">stop here &amp; download</a></div>');
     if (cursor == null) break;
     await new Promise(function (r) { setTimeout(r, PAUSE); });
   }
@@ -517,7 +526,9 @@ async function getNotesCollector(CFG) {
   a2.download = 'get-notes-' + handle + '-' + out.collected_at.slice(0, 10) + (since ? '-update' : '') + '.json';
   document.body.appendChild(a2); a2.click();
   window.__getNotes = out;
+  box.onclick = null;
   say('Done: <b>' + notes.length + '</b> ' + (since ? 'new ' : '') + 'notes' + (oldest && !since ? ', back to ' + oldest : '') + '.' +
+      (halted ? '<br>You stopped it early, so this is everything down to ' + (oldest || 'where it stopped') + '.' : '') +
       (note ? '<br><span style="color:#E9557F">' + note + '</span>' : '') +
       '<br>Your file is downloading. Take it back to GET NOTES! (step 3).' +
       '<div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap">' +
@@ -547,7 +558,7 @@ async function getNotesCollector(CFG) {
      Mica console collector saves, and the compact {d,l,r,id,b,t} archive. */
   function normalise(json) {
     if (json && json.app === 'GET NOTES!' && Array.isArray(json.notes)) {
-      return { handle: json.handle || '', collected: json.collected_at || '', notes: json.notes };
+      return { handle: json.handle || '', collected: json.collected_at || '', since: json.since || '', notes: json.notes };
     }
     if (Array.isArray(json) && json.length && json[0] && json[0].comment) {
       var h = '', out = [];
@@ -632,9 +643,10 @@ async function getNotesCollector(CFG) {
     }
     var line = $('scopeLine');
     if (state.mode === 'update' && state.since) {
-      line.innerHTML = 'Collecting only notes from <b>' + esc(nice(state.since)) + '</b> on (a few days of overlap, so nothing is missed).';
+      line.innerHTML = 'Collecting only notes from <b>' + esc(nice(state.since)) + '</b> on (a few days of overlap, so nothing is missed). ' +
+        'Copy or drag a fresh collector now: an older one in your bookmarks bar won\'t know this date.';
     } else if (state.mode === 'update') {
-      line.innerHTML = '<span style="color:var(--pink)">Drop last time\'s file in step 1 first</span>, or switch to <b>First time</b> to collect everything.';
+      line.innerHTML = '<span style="color:var(--pink)">Pick a stop date or drop last time\'s file in step 1 first</span>, or switch to <b>First time</b> to collect everything.';
     } else {
       line.innerHTML = 'Collecting <b>everything</b>. Big accounts take a few minutes, since it reads 50 notes at a time.';
     }
@@ -665,6 +677,17 @@ async function getNotesCollector(CFG) {
     });
   });
 
+  $('sinceDate').addEventListener('change', function (e) {
+    state.since = e.target.value || '';
+    refreshCollector();
+  });
+  function setSince(iso) { state.since = iso; $('sinceDate').value = iso; }
+  function setMode(m) {
+    state.mode = m;
+    [].forEach.call(document.querySelectorAll('input[name=mode]'), function (r) { r.checked = r.value === m; });
+    $('updateBox').hidden = m !== 'update';
+  }
+
   function takeOld(files) {
     readFiles(files).then(function (res) {
       var good = res.filter(function (r) { return !r.error && r.notes.length; });
@@ -673,7 +696,7 @@ async function getNotesCollector(CFG) {
       if (!good.length) { st.className = 'status warn'; st.textContent = 'That doesn\'t look like a GET NOTES! file. Pick the .json you saved last time.'; return; }
       state.prior = good;
       var all = merge(good), newest = all[0].date;
-      state.since = isoMinusDays(newest, 3);
+      setSince(isoMinusDays(newest, 3));
       var h = good.map(function (g) { return g.handle; }).filter(Boolean)[0];
       if (h && !state.handle) { state.handle = h; $('handle').value = h; }
       st.className = 'status';
@@ -703,17 +726,32 @@ async function getNotesCollector(CFG) {
   function takeNew(files) {
     readFiles(files).then(function (res) {
       var good = res.filter(function (r) { return !r.error; });
+      var bad = res.filter(function (r) { return r.error; });
       var st = $('s3Status');
       if (!good.length) { st.className = 'status warn'; st.textContent = 'Those files don\'t look like notes files.'; return; }
+      var span = function (ns) {
+        if (!ns.length) return '';
+        var ds = ns.map(function (n) { return n.date || ''; }).filter(Boolean).sort();
+        return ds.length ? ', ' + nice(ds[0]) + ' to ' + nice(ds[ds.length - 1]) : '';
+      };
+      var perFile = good.map(function (g) {
+        return esc(g.name) + ': ' + g.notes.length.toLocaleString() + ' notes' + esc(span(g.notes));
+      });
       var sets = state.prior.concat(good);
       var before = state.prior.length ? merge(state.prior).length : 0;
       state.merged = merge(sets);
       state.handle = state.handle || good.map(function (g) { return g.handle; }).filter(Boolean)[0] || '';
       var added = state.merged.length - before;
       st.className = 'status';
+      var onlyNew = !before && good.every(function (g) { return g.since; });
       st.innerHTML = '✓ ' + state.merged.length.toLocaleString() + ' notes' +
-        (before ? ' (' + added.toLocaleString() + ' new since last time)' : '') + '. Ready in step 4.';
-      remember({ handle: state.handle, newest: state.merged[0] ? state.merged[0].date : '', count: state.merged.length, at: new Date().toISOString() });
+        (before ? ' (' + added.toLocaleString() + ' new since last time)' : '') + '. Ready in step 4.' +
+        '<br><span style="opacity:.75">' + perFile.join('<br>') + '</span>' +
+        (onlyNew ? '<br><span style="color:var(--yellow)">This holds only your newest notes. To keep one complete file, drop last time\'s full JSON here too (or in step 1).</span>' : '') +
+        (bad.length ? '<br><span style="color:var(--pink)">Skipped ' + bad.length + ' file(s) that weren\'t notes files: ' + esc(bad.map(function (b) { return b.name; }).join(', ')) + '</span>' : '');
+      var prev = recall() || {};
+      remember({ handle: state.handle, newest: state.merged[0] ? state.merged[0].date : '',
+                 count: Math.max(state.merged.length, onlyNew && prev.handle === state.handle ? (prev.count || 0) : 0), at: new Date().toISOString() });
       showResults();
       $('s4').scrollIntoView({ behavior: 'smooth', block: 'start' });
     });
@@ -820,8 +858,14 @@ async function getNotesCollector(CFG) {
   if (back && back.handle) {
     state.handle = back.handle; $('handle').value = back.handle;
     var st = $('s1Status'); st.className = 'status';
-    st.innerHTML = '✦ Welcome back, @' + esc(back.handle) + '. Last time you had ' + Number(back.count || 0).toLocaleString() +
-      ' notes up to ' + esc(nice(back.newest)) + '. Choose <b>I have a file</b> and drop that JSON to fetch only what\'s new.';
+    if (back.newest) {
+      setMode('update');
+      setSince(isoMinusDays(back.newest, 3));
+      st.innerHTML = '✦ Welcome back, @' + esc(back.handle) + '. Your newest saved note is from ' + esc(nice(back.newest)) +
+        ', so the collector will stop at ' + esc(nice(state.since)) + '. Want everything again? Pick <b>First time</b>.';
+    } else {
+      st.innerHTML = '✦ Welcome back, @' + esc(back.handle) + '. Choose <b>Just new notes</b> and drop last time\'s file to fetch only what\'s new.';
+    }
   }
   refreshCollector();
 })();
