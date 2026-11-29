@@ -441,6 +441,21 @@ body.box-on .wrap{padding-bottom:320px}
 .grid.phrase .tw > .e{flex-direction:row;align-items:center;font-size:17px;line-height:1.35;min-height:58px;justify-content:flex-start;text-align:left;padding:12px 46px 12px 16px;overflow-wrap:normal;word-break:normal}
 .grid.phrase .sv{top:50%;transform:translateY(-50%)}
 @media (max-width:640px){.grid.combo.phrase{grid-template-columns:1fr}.grid.phrase .tw > .e{font-size:16px;min-height:52px}}
+
+/* ===== Fancy Text: easier to find ===== */
+.fx-navlink{background:linear-gradient(100deg,#fff1c7,#ffe0f5 55%,#e6dcff);color:#6b21a8!important}
+@media (prefers-color-scheme:dark){.fx-navlink{background:linear-gradient(100deg,#4a3a10,#4a1f45 55%,#2e2357);color:#fff!important}}
+.fx-teaser{max-width:760px;margin:12px auto 4px;padding:16px 18px;border-radius:20px;border:2.5px solid transparent;background:linear-gradient(var(--card),var(--card)) padding-box,var(--holo) border-box;box-shadow:var(--shadow)}
+.fx-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.fx-head b{font-size:18px}
+.fx-head span{color:var(--ink2);font-size:14px}
+.fx-head a{margin-left:auto;font-weight:800;font-size:13px;letter-spacing:.06em;color:#fff;background:linear-gradient(100deg,#f59e0b,#ec4899 50%,#8b5cf6);border-radius:999px;padding:9px 14px;text-decoration:none;white-space:nowrap}
+.fx-teaser input{width:100%;font-size:17px}
+.fx-rows{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px;margin-top:10px}
+.fx-rows .e{aspect-ratio:auto;min-height:52px;font-size:19px;padding:8px 12px;justify-content:flex-start;text-align:left;overflow-wrap:anywhere;flex-direction:column;align-items:flex-start;gap:2px}
+.fx-rows .e small{font-size:11px;color:var(--ink2);font-family:system-ui,sans-serif;font-weight:600}
+.fx-title{font-size:clamp(26px,4.4vw,40px)}
+@media (max-width:640px){.fx-head a{margin-left:0}.fx-rows{grid-template-columns:1fr 1fr}.fx-rows .e{font-size:16px}}
 </style>
 </head>
 <body>
@@ -451,7 +466,7 @@ body.box-on .wrap{padding-bottom:320px}
     <a href="#/playground" data-r="playground" class="pg-navlink">🎲 Playground</a>
     <a href="#/emotions" data-r="emotions">💭 Emotions</a>
     <a href="#/egyptian" data-r="egyptian">☥ Egyptian</a>
-    <a href="#/letters" data-r="letters">🔤 A–Z</a>
+    <a href="#/letters" data-r="letters" class="fx-navlink">𝒜 Fancy Text</a>
     <a href="#/substack" data-r="substack">📰 Substack</a>
     <a href="#/combos" data-r="combos">🧩 Combos</a>
     <a href="#/symbols" data-r="symbols">✦ Symbols</a>
@@ -618,6 +633,7 @@ function scriptBlock(full){
   const draw = () => { scriptInput = inp.value; g.innerHTML = ""; const raw = inp.value || "Magick Mica";
     (full ? SCRIPT_STYLES : SCRIPT_STYLES.slice(0, 8)).forEach(st => { g.appendChild(savableTile(scriptText(raw, st), st.n)); }); };
   inp.addEventListener("input", draw); draw();
+  const more = el("a", "chip", "𝒜 More styles in Fancy Text →"); more.href = "#/letters"; more.style.marginTop = "12px"; box.appendChild(more);
   if (full){
     alpha.appendChild(el("div", "pagesub", "Script alphabets (tap a letter to copy it):")).style.marginTop = "18px";
     SCRIPT_STYLES.slice(0, 4).forEach(st => { alpha.appendChild(el("div", "lbl2", st.n));
@@ -820,7 +836,7 @@ function exploreGrid(){
   const cards = [
     ["#/emotions", "💭", "Emotions", "16 moods, from happy to sleepy", "😊 🥰 😂 😢 😠 😱"],
     ["#/combos", "🧩", "Combos", "ready-made emoji combinations", "😭🙏  💀💀💀  🤍☁️🌿"],
-    ["#/letters", "🔤", "A–Z Letters", "fancy letters in 20 styles", "𝓜𝓪𝓰𝓲𝓬𝓴 𝕸𝖎𝖈𝖆 ⓜⓘⓒⓐ"],
+    ["#/letters", "𝒜", "Fancy Text", "your words in 20 fancy styles", "𝓜𝓪𝓰𝓲𝓬𝓴 𝕸𝖎𝖈𝖆 ⓜⓘⓒⓐ"],
     ["#/egyptian", "☥", "Egyptian", "hieroglyph combos and all 1,071 glyphs", "☥ 👁️ 🔺 🪲 🐫 ☀️"],
     ["#/substack", "📰", "Substack", "for writers, readers and podcasters", "✍️ 📓 📚 🎙️ 💌"],
     ["#/symbols", "✦", "Symbols", "stars, hearts, arrows and more", "★ ♡ ➜ ✓ ∞ ♫"],
@@ -847,6 +863,7 @@ function pageHome(app, q){
   hero.appendChild(tl);
   app.appendChild(hero);
   app.appendChild(playgroundTeaser());
+  app.appendChild(fancyTeaser());
   const tb = el("div"); app.appendChild(tb);
   app.appendChild(groupBar());
   const body = el("div"); app.appendChild(body);
@@ -1022,7 +1039,7 @@ function route(){
   else if (h === "emotions" || h.startsWith("emotions/")){ key = "emotions"; pageEmotions(app, h.startsWith("emotions/") ? h.slice(9) : null); }
   else if (h === "egyptian/hieroglyphs"){ key = "egyptian"; pageHieroglyphs(app); }
   else if (h === "egyptian" || h.startsWith("egyptian/")){ key = "egyptian"; pageEgyptian(app, h.startsWith("egyptian/") ? h.slice(9) : null); }
-  else if (h === "letters"){ key = "letters"; pageLetters(app); }
+  else if (h === "letters" || h === "fancy-text" || h === "fancy"){ key = "letters"; pageLetters(app); }
   else if (h === "saved"){ key = "favorites"; pageFavs(app); }
   else if (h === "playground" || h.startsWith("playground/")){ key = "playground"; pagePlayground(app, h.startsWith("playground/") ? h.slice(11) : null); }
   else if (h === "substack" || h.startsWith("substack/")){ key = "substack"; pageSubstack(app, h.startsWith("substack/") ? h.slice(9) : null); }
@@ -1480,14 +1497,15 @@ const AZ_EMOJI = {A:"👽",B:"🦋",C:"🏰",D:"💎",E:"👁️",F:"🔥",G:"�
 let azStyle = store.get("sme-az-style", 0); if (!(Number.isInteger(azStyle) && azStyle >= 0 && azStyle < LETTER_STYLES.length)) azStyle = 0;
 let azText = "Magick Mica";
 function pageLetters(app){
-  app.appendChild(el("h1", "pagetitle", "🔤 A–Z Letters"));
-  app.appendChild(el("p", "pagesub", "Fancy letters for names, titles and bios. Best for short bits: screen readers and search may not read them as normal words."));
+  app.appendChild(el("h1", "pagetitle", "𝒜 Fancy Text Generator"));
+  app.appendChild(el("p", "pagesub", "Type anything and get it in 20 styles: 𝓼𝓬𝓻𝓲𝓹𝓽, 𝔤𝔬𝔱𝔥𝔦𝔠, ⓑⓤⓑⓑⓛⓔ, 𝕠𝕦𝕥𝕝𝕚𝕟𝕖, ꜱᴍᴀʟʟ ᴄᴀᴘꜱ and more. Tap a style to copy it."));
   const card = el("div", "card");
   card.appendChild(el("div", "lbl2", "✍️ Fancy letter typer"));
   const inp = el("input"); inp.type = "search"; inp.value = azText; inp.style.width = "100%"; inp.setAttribute("aria-label", "Text to turn into fancy letters"); card.appendChild(inp);
   const lab = el("label", "pagesub"); lab.style.display = "flex"; lab.style.gap = "8px"; lab.style.alignItems = "center"; lab.style.marginTop = "10px";
   const cb = el("input"); cb.type = "checkbox"; lab.append(cb, document.createTextNode("Add a sparkle frame ⋆｡°✩ … ✩°｡⋆")); card.appendChild(lab);
   const cg = el("div", "grid combo script"); cg.style.marginTop = "10px"; card.appendChild(cg); app.appendChild(card);
+  app.appendChild(el("p", "pagesub fx-note", "Tip: these work best for names, titles and bios. Screen readers and search may not read fancy letters as normal words."));
   const drawConv = () => { azText = inp.value; cg.innerHTML = ""; const raw = inp.value || "Magick Mica";
     LETTER_STYLES.forEach(st => { let t = scriptText(raw, st); if (cb.checked) t = "⋆｡°✩ " + t + " ✩°｡⋆"; cg.appendChild(savableTile(t, st.n)); }); };
   inp.addEventListener("input", drawConv); cb.addEventListener("change", drawConv); drawConv();
@@ -1607,6 +1625,22 @@ function setupBox(){
   boxCount();
 }
 setupBox();
+
+
+/* Home page: a mini fancy-text typer so people discover the effects */
+function fancyTeaser(){
+  const box = el("section", "fx-teaser"); box.setAttribute("aria-label", "Fancy Text");
+  const head = el("div", "fx-head");
+  head.append(el("b", null, "𝒜 Fancy Text"), el("span", null, "type anything, get 20 styles"));
+  const go = el("a", null, "ALL 20 STYLES →"); go.href = "#/letters"; head.appendChild(go); box.appendChild(head);
+  const inp = el("input"); inp.type = "search"; inp.value = azText; inp.placeholder = "Type your name or a title…"; inp.setAttribute("aria-label", "Type text to make it fancy"); box.appendChild(inp);
+  const rows = el("div", "fx-rows"); box.appendChild(rows);
+  const pick = ["Bold Script", "Gothic", "Bubble", "Outline", "Small Caps", "Sparkle"].map(n => LETTER_STYLES.find(s => s.n === n)).filter(Boolean);
+  const draw = () => { azText = inp.value; rows.innerHTML = ""; const raw = inp.value || "Magick Mica";
+    pick.forEach(st => { const t = scriptText(raw, st); const b = textTile(t); b.appendChild(el("small", null, st.n)); rows.appendChild(b); }); };
+  inp.addEventListener("input", draw); draw();
+  return box;
+}
 
 </script>
 <script>

@@ -189,7 +189,7 @@ function exploreGrid(){
   const cards = [
     ["#/emotions", "💭", "Emotions", "16 moods, from happy to sleepy", "😊 🥰 😂 😢 😠 😱"],
     ["#/combos", "🧩", "Combos", "ready-made emoji combinations", "😭🙏  💀💀💀  🤍☁️🌿"],
-    ["#/letters", "🔤", "A–Z Letters", "fancy letters in 20 styles", "𝓜𝓪𝓰𝓲𝓬𝓴 𝕸𝖎𝖈𝖆 ⓜⓘⓒⓐ"],
+    ["#/letters", "𝒜", "Fancy Text", "your words in 20 fancy styles", "𝓜𝓪𝓰𝓲𝓬𝓴 𝕸𝖎𝖈𝖆 ⓜⓘⓒⓐ"],
     ["#/egyptian", "☥", "Egyptian", "hieroglyph combos and all 1,071 glyphs", "☥ 👁️ 🔺 🪲 🐫 ☀️"],
     ["#/substack", "📰", "Substack", "for writers, readers and podcasters", "✍️ 📓 📚 🎙️ 💌"],
     ["#/symbols", "✦", "Symbols", "stars, hearts, arrows and more", "★ ♡ ➜ ✓ ∞ ♫"],
@@ -216,6 +216,7 @@ function pageHome(app, q){
   hero.appendChild(tl);
   app.appendChild(hero);
   app.appendChild(playgroundTeaser());
+  app.appendChild(fancyTeaser());
   const tb = el("div"); app.appendChild(tb);
   app.appendChild(groupBar());
   const body = el("div"); app.appendChild(body);
@@ -391,7 +392,7 @@ function route(){
   else if (h === "emotions" || h.startsWith("emotions/")){ key = "emotions"; pageEmotions(app, h.startsWith("emotions/") ? h.slice(9) : null); }
   else if (h === "egyptian/hieroglyphs"){ key = "egyptian"; pageHieroglyphs(app); }
   else if (h === "egyptian" || h.startsWith("egyptian/")){ key = "egyptian"; pageEgyptian(app, h.startsWith("egyptian/") ? h.slice(9) : null); }
-  else if (h === "letters"){ key = "letters"; pageLetters(app); }
+  else if (h === "letters" || h === "fancy-text" || h === "fancy"){ key = "letters"; pageLetters(app); }
   else if (h === "saved"){ key = "favorites"; pageFavs(app); }
   else if (h === "playground" || h.startsWith("playground/")){ key = "playground"; pagePlayground(app, h.startsWith("playground/") ? h.slice(11) : null); }
   else if (h === "substack" || h.startsWith("substack/")){ key = "substack"; pageSubstack(app, h.startsWith("substack/") ? h.slice(9) : null); }
