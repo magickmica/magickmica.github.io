@@ -49,3 +49,13 @@ Everything is in localStorage; bad or old saved data is ignored safely.
 - `sme-pg-combo`: the Combo Maker sequence
 
 The Sentence Decorator never saves what people type.
+
+## Install as an app
+
+The site is an installable web app:
+
+- `emoji/manifest.webmanifest`: the app's name, colors, icons and shortcuts
+- `emoji/sw.js`: the offline helper. Pages load from the network first, so updates show up right away; the saved copy is used only when offline. To force everyone's saved copy to refresh, change `CACHE` (for example `magick-emoji-v2`).
+- Icons: `icon-192.png`, `icon-512.png`, `maskable-192.png`, `maskable-512.png`, `apple-touch-icon.png`
+
+Copies of the manifest and the offline helper live in `emoji/src/app-files/`. The 📲 Get the app button (in `extras.js`) only shows where installing works: Chrome, Edge and Android get the real install prompt, and iPhone, iPad and Mac Safari get step-by-step instructions.
