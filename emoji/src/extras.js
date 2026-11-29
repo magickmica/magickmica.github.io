@@ -69,14 +69,15 @@ const AZ_EMOJI = {A:"👽",B:"🦋",C:"🏰",D:"💎",E:"👁️",F:"🔥",G:"�
 let azStyle = store.get("sme-az-style", 0); if (!(Number.isInteger(azStyle) && azStyle >= 0 && azStyle < LETTER_STYLES.length)) azStyle = 0;
 let azText = "Magick Mica";
 function pageLetters(app){
-  app.appendChild(el("h1", "pagetitle", "🔤 A–Z Letters"));
-  app.appendChild(el("p", "pagesub", "Fancy letters for names, titles and bios. Best for short bits: screen readers and search may not read them as normal words."));
+  app.appendChild(el("h1", "pagetitle", "𝒜 Fancy Text Generator"));
+  app.appendChild(el("p", "pagesub", "Type anything and get it in 20 styles: 𝓼𝓬𝓻𝓲𝓹𝓽, 𝔤𝔬𝔱𝔥𝔦𝔠, ⓑⓤⓑⓑⓛⓔ, 𝕠𝕦𝕥𝕝𝕚𝕟𝕖, ꜱᴍᴀʟʟ ᴄᴀᴘꜱ and more. Tap a style to copy it."));
   const card = el("div", "card");
   card.appendChild(el("div", "lbl2", "✍️ Fancy letter typer"));
   const inp = el("input"); inp.type = "search"; inp.value = azText; inp.style.width = "100%"; inp.setAttribute("aria-label", "Text to turn into fancy letters"); card.appendChild(inp);
   const lab = el("label", "pagesub"); lab.style.display = "flex"; lab.style.gap = "8px"; lab.style.alignItems = "center"; lab.style.marginTop = "10px";
   const cb = el("input"); cb.type = "checkbox"; lab.append(cb, document.createTextNode("Add a sparkle frame ⋆｡°✩ … ✩°｡⋆")); card.appendChild(lab);
   const cg = el("div", "grid combo script"); cg.style.marginTop = "10px"; card.appendChild(cg); app.appendChild(card);
+  app.appendChild(el("p", "pagesub fx-note", "Tip: these work best for names, titles and bios. Screen readers and search may not read fancy letters as normal words."));
   const drawConv = () => { azText = inp.value; cg.innerHTML = ""; const raw = inp.value || "Magick Mica";
     LETTER_STYLES.forEach(st => { let t = scriptText(raw, st); if (cb.checked) t = "⋆｡°✩ " + t + " ✩°｡⋆"; cg.appendChild(savableTile(t, st.n)); }); };
   inp.addEventListener("input", drawConv); cb.addEventListener("change", drawConv); drawConv();
@@ -196,3 +197,19 @@ function setupBox(){
   boxCount();
 }
 setupBox();
+
+
+/* Home page: a mini fancy-text typer so people discover the effects */
+function fancyTeaser(){
+  const box = el("section", "fx-teaser"); box.setAttribute("aria-label", "Fancy Text");
+  const head = el("div", "fx-head");
+  head.append(el("b", null, "𝒜 Fancy Text"), el("span", null, "type anything, get 20 styles"));
+  const go = el("a", null, "ALL 20 STYLES →"); go.href = "#/letters"; head.appendChild(go); box.appendChild(head);
+  const inp = el("input"); inp.type = "search"; inp.value = azText; inp.placeholder = "Type your name or a title…"; inp.setAttribute("aria-label", "Type text to make it fancy"); box.appendChild(inp);
+  const rows = el("div", "fx-rows"); box.appendChild(rows);
+  const pick = ["Bold Script", "Gothic", "Bubble", "Outline", "Small Caps", "Sparkle"].map(n => LETTER_STYLES.find(s => s.n === n)).filter(Boolean);
+  const draw = () => { azText = inp.value; rows.innerHTML = ""; const raw = inp.value || "Magick Mica";
+    pick.forEach(st => { const t = scriptText(raw, st); const b = textTile(t); b.appendChild(el("small", null, st.n)); rows.appendChild(b); }); };
+  inp.addEventListener("input", draw); draw();
+  return box;
+}

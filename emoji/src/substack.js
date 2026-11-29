@@ -93,6 +93,7 @@ function scriptBlock(full){
   const draw = () => { scriptInput = inp.value; g.innerHTML = ""; const raw = inp.value || "Magick Mica";
     (full ? SCRIPT_STYLES : SCRIPT_STYLES.slice(0, 8)).forEach(st => { g.appendChild(savableTile(scriptText(raw, st), st.n)); }); };
   inp.addEventListener("input", draw); draw();
+  const more = el("a", "chip", "𝒜 More styles in Fancy Text →"); more.href = "#/letters"; more.style.marginTop = "12px"; box.appendChild(more);
   if (full){
     alpha.appendChild(el("div", "pagesub", "Script alphabets (tap a letter to copy it):")).style.marginTop = "18px";
     SCRIPT_STYLES.slice(0, 4).forEach(st => { alpha.appendChild(el("div", "lbl2", st.n));
