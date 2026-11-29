@@ -13,6 +13,7 @@ Edit these files, then rebuild. Don't edit `emoji/index.html` by hand.
 | `playground-data.js` | Playground data only: Shuffler categories, moods, aesthetics, fortunes, story types, tones, the tool list |
 | `playground.js` | Playground page and the Emoji Shuffler |
 | `playground-tools.js` | The other 7 Playground tools: Mood, Aesthetic, Dice, Fortune, Combo Maker, Sentence Decorator, Story Machine |
+| `dividers.js` | Dividers page: 200+ dividers in 12 sets and the Divider Maker |
 | `egyptian-data.js` | Egyptian combos and the hieroglyph range |
 | `extras.js` | Egyptian and A–Z Letters pages, saving combos (♡) and the Bookmark button |
 | `../fonts/hieroglyphs.woff2` | Noto Sans Egyptian Hieroglyphs (OFL); only downloaded on pages that show hieroglyphs |
