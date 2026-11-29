@@ -29,13 +29,13 @@ const SHUFFLE_CATEGORIES = [
    "soon" = shown as a Coming soon card (never presented as working). */
 const PLAYGROUND_TOOLS = [
   {id:"shuffler", name:"Emoji Shuffler", icon:"🎲", blurb:"Shuffle a mix, lock the ones you love, copy it.", status:"live"},
-  {id:"mood", name:"Mood Generator", icon:"💭", blurb:"Pick a mood. Find your emojis.", status:"soon"},
-  {id:"aesthetic", name:"Aesthetic Generator", icon:"🌈", blurb:"Y2K, fairycore, cosmic and more.", status:"soon"},
-  {id:"dice", name:"Emoji Dice", icon:"🎯", blurb:"Roll up to three emoji dice.", status:"soon"},
-  {id:"fortune", name:"Fortune Teller", icon:"🔮", blurb:"A tiny surprise from the emoji universe.", status:"soon"},
-  {id:"combo", name:"Combo Maker", icon:"🧩", blurb:"Build, reorder and copy your own sequence.", status:"soon"},
-  {id:"decorator", name:"Sentence Decorator", icon:"✍️", blurb:"Add the right emojis to your own words.", status:"soon"},
-  {id:"story", name:"Story Machine", icon:"📖", blurb:"Emoji sequences that start a story.", status:"soon"}
+  {id:"mood", name:"Mood Generator", icon:"💭", blurb:"Pick a mood. Find your emojis.", status:"live"},
+  {id:"aesthetic", name:"Aesthetic Generator", icon:"🌈", blurb:"Y2K, fairycore, cosmic and more.", status:"live"},
+  {id:"dice", name:"Emoji Dice", icon:"🎯", blurb:"Roll up to three emoji dice.", status:"live"},
+  {id:"fortune", name:"Fortune Teller", icon:"🔮", blurb:"A tiny surprise from the emoji universe.", status:"live"},
+  {id:"combo", name:"Combo Maker", icon:"🧩", blurb:"Build, reorder and copy your own sequence.", status:"live"},
+  {id:"decorator", name:"Sentence Decorator", icon:"✍️", blurb:"Add the right emojis to your own words.", status:"live"},
+  {id:"story", name:"Story Machine", icon:"📖", blurb:"Emoji sequences that start a story.", status:"live"}
 ];
 
 const SHUFFLE_COUNTS = [3, 5, 6, 10];
@@ -54,3 +54,86 @@ const EMOJI_18 = [
   {cp:[0x1FAF9], name:"leftwards thumb sign", note:"a thumb pointing left, in 5 skin tones too", skin:true},
   {cp:[0x1FAFA], name:"rightwards thumb sign", note:"a thumb pointing right, in 5 skin tones too", skin:true}
 ];
+
+/* ===== Playground tools: data ===== */
+
+/* Mood Generator: a curated starter mix, then a pool to shuffle from. */
+const PG_MOODS = [
+  {id:"happy", name:"Happy", icon:"😊", starter:"☀️ 🌈 🍓 💛 🎉", pool:"☀️ 🌈 🍓 💛 🎉 😊 😁 🌻 🥳 ✨ 🍋 🌼 🎈 🙌 💃 🧁 🌞 🐥 🎶 😄"},
+  {id:"dreamy", name:"Dreamy", icon:"🌙", starter:"🌙 ☁️ 🦋 ✨ 🫧", pool:"🌙 ☁️ 🦋 ✨ 🫧 🌌 💭 🪐 🌸 🦄 🌠 💤 🕊️ 🌫️ 🩵 🪽 🌷 💫"},
+  {id:"romantic", name:"Romantic", icon:"🌹", starter:"🌹 💌 🥂 💞 🕯️", pool:"🌹 💌 🥂 💞 🕯️ 💋 🥰 💘 🍓 🍫 💐 💍 🩷 ❤️ 🌙 🎻 🦢 💕"},
+  {id:"mysterious", name:"Mysterious", icon:"🔮", starter:"🔮 🌑 🗝️ 🕯️ 🐈‍⬛", pool:"🔮 🌑 🗝️ 🕯️ 🐈‍⬛ 🦉 🌫️ 🃏 🕸️ 🪞 🧿 🌘 🦇 🖤 📜 ⏳ 🌒"},
+  {id:"sassy", name:"Sassy", icon:"💅", starter:"💅 😏 👑 💋 ✨", pool:"💅 😏 👑 💋 ✨ 💁 🙄 🔥 💄 👠 🕶️ 💸 🍸 😼 💯 🌶️ 💃"},
+  {id:"peaceful", name:"Peaceful", icon:"🕊️", starter:"🕊️ 🌿 🌊 🤍 🌸", pool:"🕊️ 🌿 🌊 🤍 🌸 🍃 ☁️ 🧘 🌙 🪷 🍵 🌾 🐚 🫧 🌤️ 🌱 🕯️"},
+  {id:"magical", name:"Magical", icon:"🪄", starter:"🪄 🔮 🧚 💎 ✨", pool:"🪄 🔮 🧚 💎 ✨ 🦄 🌟 🍄 🌈 🫧 🪽 🧿 💫 🌙 🏰 🐉 🪞"},
+  {id:"sleepy", name:"Sleepy", icon:"😴", starter:"😴 🌙 🧸 ☁️ 💤", pool:"😴 🌙 🧸 ☁️ 💤 🛌 🥱 🌛 ⭐ 🍵 🕯️ 🐑 🌌 🫖 🩵"},
+  {id:"excited", name:"Excited", icon:"🤩", starter:"🤩 🎉 🚀 ⚡ 🙌", pool:"🤩 🎉 🚀 ⚡ 🙌 🔥 🥳 💥 🎊 🏃 🤸 ✨ 💯 🎢 🪅 😆"},
+  {id:"playful", name:"Playful", icon:"🤪", starter:"🤪 🎈 🍭 🐶 🛝", pool:"🤪 🎈 🍭 🐶 🛝 🎮 🪀 🧃 🐸 😜 🎨 🦄 🍦 🪁 🐒 🎠"},
+  {id:"grateful", name:"Grateful", icon:"🙏", starter:"🙏 💐 🤍 🌻 ✨", pool:"🙏 💐 🤍 🌻 ✨ 🥹 🫶 💖 🌸 🍂 🤗 🌟 🕯️ 💌 🌿"},
+  {id:"inspired", name:"Inspired", icon:"💡", starter:"💡 ✍️ 🎨 🌟 🚀", pool:"💡 ✍️ 🎨 🌟 🚀 📚 🌈 🧠 🖋️ 🎶 🌱 🔭 ✨ 📸 🪄"}
+];
+
+/* Aesthetic Generator */
+const PG_AESTHETICS = [
+  {id:"y2k", name:"Y2K", icon:"💿", d:"glossy, chrome and very 2000", pool:"💿 🦋 💖 📱 🪩 ⭐ 💅 🕶️ 🎧 📟 💎 🌈 👛 🛼 ✨"},
+  {id:"fairycore", name:"Fairycore", icon:"🧚", d:"mushrooms, moss and tiny wings", pool:"🧚 🌸 🍄 🦋 🌿 🍃 🌷 🐌 🪺 🌼 🫧 🪽 🍓 🐞 ✨"},
+  {id:"cosmic", name:"Cosmic", icon:"🪐", d:"planets, stars and stardust", pool:"🌙 🪐 🌌 ⭐ 💫 ☄️ 🌠 🛸 👽 🔭 🌑 🌕 🚀 ✨"},
+  {id:"cottagecore", name:"Cottagecore", icon:"🧺", d:"bread, gardens and gingham", pool:"🧺 🍞 🌻 🐓 🍓 🫖 🌾 🐝 🌷 🥧 🐑 🍯 🌿 🏡 🧶"},
+  {id:"celestial", name:"Celestial", icon:"🌕", d:"golden moons and night skies", pool:"🌕 🌙 ⭐ 🌟 ✨ 💫 🌌 ☀️ 🌛 🌠 🔮 👑 💛 🕊️"},
+  {id:"ocean", name:"Ocean", icon:"🌊", d:"shells, bubbles and tides", pool:"🐚 🫧 🐬 🌊 🪸 🐠 🐳 🦀 🧜 🐙 🪼 🏝️ 🐢 💙"},
+  {id:"vintage", name:"Vintage", icon:"🕰️", d:"film, letters and old roses", pool:"🕰️ 📜 🎞️ 📷 🌹 🫖 💌 🕯️ 🎻 🗝️ 🪞 📻 🎩 ✒️"},
+  {id:"kawaii", name:"Kawaii", icon:"🎀", d:"pastel, squishy and sweet", pool:"🎀 🧸 🐰 🍓 🍡 🌸 💗 🐱 🍭 🧁 ☁️ 🐥 🍰 🩷"},
+  {id:"dreamcore", name:"Dreamcore", icon:"☁️", d:"soft, strange and half-asleep", pool:"☁️ 🌈 👁️ 🚪 🫧 🌫️ 🦋 🪞 🌙 🎠 💤 🌷 🧸 ✨"},
+  {id:"glittercore", name:"Glittercore", icon:"💎", d:"sparkles on sparkles", pool:"💎 ✨ 🌈 💖 🪩 💫 🌟 👑 💅 🦄 💍 🫧 ⭐"},
+  {id:"angelcore", name:"Angelcore", icon:"👼", d:"wings, halos and clouds", pool:"👼 🪽 ☁️ 🤍 🕊️ 😇 ✨ 🌸 🦢 🫧 🌤️ 💫"},
+  {id:"pastel", name:"Pastel", icon:"🩷", d:"soft colors, soft vibes", pool:"🩷 🩵 💜 🤍 🌸 🧁 🍦 🦄 🐰 🫧 🌷 🍬 🎀"},
+  {id:"goth", name:"Goth", icon:"🖤", d:"black lace and candlelight", pool:"🖤 🦇 🥀 🕸️ 🕯️ ⛓️ 🌑 💀 🐈‍⬛ 🔮 🍷 🗝️ ⚰️"},
+  {id:"mermaid", name:"Mermaid", icon:"🧜", d:"pearls, scales and sea glass", pool:"🧜 🐚 🫧 🌊 🔱 🐠 🪸 💎 🐬 🩵 🌙 ✨ 🦪"},
+  {id:"holiday", name:"Christmas & Holiday", icon:"🎄", d:"twinkle lights and cocoa", pool:"🎄 🎁 ❄️ ⛄ 🦌 🔔 🕯️ ⭐ 🍪 ☕ 🧦 🎅 ✨ 🍬"}
+];
+
+/* Fortune Teller: each emoji brings a word; templates turn three words into a fortune. */
+const PG_FORTUNE_WORDS = {"🌙":"dreams","🦋":"change","🍓":"sweetness","💎":"your inner sparkle","🌈":"hope","🪄":"a little magic","🐈":"curiosity","✨":"wonder","🪐":"big ideas","🍄":"something unexpected","💖":"love","🧚":"playfulness","🌸":"new beginnings","☀️":"warmth","🦄":"your weird, wonderful self","🔮":"your intuition","🫧":"lightness","⭐":"a wish","🍒":"a happy surprise","🪷":"calm","🌊":"going with the flow","🌻":"good friends","🕊️":"peace","🍀":"luck","🎈":"joy","📚":"a good story","☕":"a slow morning","🌱":"growth","🗝️":"an open door","🎶":"a song you love","🌟":"courage","🧁":"a treat","🐚":"quiet moments","🦢":"grace","🕯️":"cozy evenings","🎨":"creativity","💌":"a kind message","🌷":"patience","🐝":"busy little wins","🍋":"fresh energy"};
+const PG_FORTUNES = [
+  "A little {a} is finding its way into an ordinary day. Follow {b}, and let {c} lead you somewhere bright.",
+  "Today trades worry for {a}. Say yes to {b}; {c} is closer than it looks.",
+  "The emoji universe whispers: make room for {a}. {B} is on its way, and {c} will make it sparkle.",
+  "When in doubt, choose {a}. {B} will surprise you, and {c} will carry you home.",
+  "Your week has a soundtrack: {a} in the morning, {b} by afternoon, and {c} before bed.",
+  "Look for {a} in small places. Someone is about to share {b}, and you'll answer with {c}.",
+  "Plant a seed of {a}. Water it with {b}. Watch {c} bloom.",
+  "Your next chapter opens with {a}, turns the page on {b}, and ends with plenty of {c}."
+];
+
+/* Emoji Dice + Story Machine */
+const PG_STORY_TYPES = [
+  {id:"tiny", name:"Tiny Tale", icon:"🐭", pool:"🐭 🧀 🏠 🌧️ ☂️ 🐌 🍄 🎈 🍪 🐥 🚲 🗝️ 🧺 🌻 🐞 💌"},
+  {id:"cosmic", name:"Cosmic Adventure", icon:"🚀", pool:"🚀 🪐 👽 🛸 🌌 ☄️ 🌙 🔭 👩‍🚀 🌍 ⭐ 🛰️ 👾 💫 🌠"},
+  {id:"fairy", name:"Fairy Story", icon:"🧚", pool:"🧚 🏰 🐉 👑 🍄 🦄 🗡️ 🪄 🐸 🌹 🧙 🗝️ 🌙 🦢 🍎"},
+  {id:"mystery", name:"Mystery", icon:"🕵️", pool:"🕵️ 🔍 🗝️ 🕯️ 📜 🚪 🐈‍⬛ 🌫️ ⏰ 🎩 💎 🦉 🪞 📦 🧩"},
+  {id:"silly", name:"Silly Story", icon:"🤪", pool:"🤪 🦆 🍌 🧦 🐒 🎺 🍕 🦖 🛼 🥸 🐸 🎪 🧻 🦩 🌭"},
+  {id:"dream", name:"Dream Sequence", icon:"💭", pool:"💭 ☁️ 🌙 🦋 🎠 🚪 🫧 🌈 🪞 🐋 🌷 🕰️ 👁️ 🎈 ✨"}
+];
+const PG_CHALLENGES = ["Write a tiny poem using all of them.", "Invent a character from these emojis.", "Turn them into a caption for your next post.", "Make a mini story, one sentence per emoji.", "Imagine a new world where these are everyday things.", "Use them as the title of a Substack post."];
+
+/* Sentence Decorator: tones and their emojis (wording is never changed). */
+const PG_TONES = [
+  {id:"sweet", name:"Sweet", icon:"🍬", pool:"🍬 🌸 💕 🧁 🍓 🎀 🥰 🌷 ✨"},
+  {id:"playful", name:"Playful", icon:"🤪", pool:"🤪 🎈 😜 🎉 🌈 🍭 🙃 🎠"},
+  {id:"professional", name:"Professional", icon:"💼", pool:"💼 📈 ✅ 📌 💡 🗓️ 📝 🤝 🎯"},
+  {id:"dreamy", name:"Dreamy", icon:"🌙", pool:"🌙 ☁️ 🦋 ✨ 🫧 💭 🌌 🌷"},
+  {id:"cosmic", name:"Cosmic", icon:"🪐", pool:"🪐 🌌 ⭐ 💫 🌙 🚀 ✨ 🌠"},
+  {id:"romantic", name:"Romantic", icon:"🌹", pool:"🌹 💞 💌 🥂 💋 🕯️ ❤️ 🥰"},
+  {id:"funny", name:"Funny", icon:"😂", pool:"😂 🤣 💀 😹 🙈 🤡 😜 😅"},
+  {id:"celebratory", name:"Celebratory", icon:"🎉", pool:"🎉 🥳 🎊 🍾 🎂 🏆 🥂 🎈 ✨"},
+  {id:"peaceful", name:"Peaceful", icon:"🕊️", pool:"🕊️ 🌿 🌊 🤍 🍃 🪷 ☁️ 🌸"}
+];
+
+/* Combo Maker themes come from the Shuffler categories (SHUFFLE_CATEGORIES). */
+
+/* Sentence Decorator: favorite picks for common words (checked before the name search). */
+const PG_WORD_EMOJI = {coffee:"☕", tea:"🍵", new:"✨", read:"📖", reading:"📖", book:"📚", newsletter:"📰", post:"📝", blog:"📝", podcast:"🎙️", episode:"🎧",
+  friend:"🤗", meeting:"🗓️", thank:"🙏", thanks:"🙏", birthday:"🎂", sleep:"😴", tired:"😴", moon:"🌙", sun:"☀️", sunny:"☀️", rain:"🌧️", rainy:"🌧️",
+  party:"🎉", work:"💼", write:"✍️", writing:"✍️", art:"🎨", music:"🎶", song:"🎶", dog:"🐶", cat:"🐈", food:"🍽️", pizza:"🍕", money:"💸",
+  travel:"✈️", trip:"✈️", home:"🏡", flower:"🌸", garden:"🌷", magic:"🪄", magick:"🪄", star:"⭐", dream:"💭", heart:"💖", sale:"🏷️", launch:"🚀",
+  win:"🏆", goal:"🎯", idea:"💡", mail:"💌", subscribe:"💌", video:"🎬", photo:"📸", live:"🔴", weekend:"🎈", morning:"🌅", night:"🌙"};
