@@ -213,3 +213,39 @@ function fancyTeaser(){
   inp.addEventListener("input", draw); draw();
   return box;
 }
+
+/* ---------- Install as an app ---------- */
+function setupInstall(){
+  const btn = document.getElementById("appBtn"), pop = document.getElementById("appPop");
+  const standalone = () => { try { return matchMedia("(display-mode: standalone)").matches || navigator.standalone === true; } catch(e){ return false; } };
+  const onSite = location.pathname.startsWith("/emoji/") && (location.protocol === "https:" || location.hostname === "localhost" || location.hostname === "127.0.0.1");
+  if (onSite && "serviceWorker" in navigator){ navigator.serviceWorker.register("/emoji/sw.js", {scope: "/emoji/"}).catch(() => {}); }
+  if (!btn || !pop) return;
+  const ua = navigator.userAgent || "";
+  const ios = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && (navigator.maxTouchPoints || 0) > 1);
+  const macSafari = !ios && /Macintosh/.test(ua) && /Safari/.test(ua) && !/Chrome|Chromium|Edg|Firefox/.test(ua);
+  let deferred = null;
+  const show = on => { btn.hidden = !on || standalone(); };
+  const close = () => { pop.hidden = true; btn.setAttribute("aria-expanded", "false"); };
+  const steps = lines => { pop.innerHTML = ""; pop.appendChild(el("div", "bm-t", "📲 Get the Magick Emoji app"));
+    const ol = el("ol", "app-steps"); lines.forEach(l => ol.appendChild(el("li", null, l))); pop.appendChild(ol);
+    pop.appendChild(el("p", "bm-note", "It opens full screen with the 🔮 icon and works offline. Free, no app store needed."));
+    pop.hidden = false; btn.setAttribute("aria-expanded", "true"); };
+  window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); deferred = e; show(true); });
+  window.addEventListener("appinstalled", () => { deferred = null; show(false); close(); toast("Installed! Find 🔮 Magick Emoji with your apps"); });
+  if (ios) show(true);
+  else if (macSafari) show(true);
+  btn.addEventListener("click", async e => {
+    e.stopPropagation();
+    if (!pop.hidden){ close(); return; }
+    if (deferred){ deferred.prompt(); const r = await deferred.userChoice.catch(() => null); deferred = null; if (!r || r.outcome !== "accepted") show(false); return; }
+    if (ios) steps(["Tap the Share button ⬆︎ at the bottom of Safari.", "Scroll down and tap “Add to Home Screen”.", "Tap “Add”. 🔮 Magick Emoji is now on your home screen."]);
+    else if (macSafari) steps(["In the menu bar, choose File ▸ Add to Dock.", "Click “Add”. 🔮 Magick Emoji opens like an app from your Dock."]);
+  });
+  pop.addEventListener("click", e => e.stopPropagation());
+  document.addEventListener("click", close);
+  document.addEventListener("keydown", e => { if (e.key === "Escape" && !pop.hidden){ close(); btn.focus(); } });
+  window.addEventListener("hashchange", close);
+  if (standalone()) document.body.classList.add("is-app");
+}
+setupInstall();

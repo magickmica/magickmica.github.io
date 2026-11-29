@@ -11,6 +11,11 @@
 <link rel="icon" type="image/png" sizes="32x32" href="/emoji/favicon-32.png">
 <link rel="icon" type="image/png" sizes="192x192" href="/emoji/icon-192.png">
 <link rel="apple-touch-icon" href="/emoji/apple-touch-icon.png">
+<link rel="manifest" href="/emoji/manifest.webmanifest">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Magick Emoji">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Magick Mica">
 <meta property="og:title" content="Super Magick Emoji: every emoji, one tap away ✨">
@@ -261,7 +266,7 @@ a.pg-card:hover{transform:translateY(-2px)}
 .kw.on{background:var(--violet);color:#fff}
 .grid.combo.azemo{grid-template-columns:repeat(auto-fill,minmax(92px,1fr))}
 .grid.combo.azemo .e{font-size:26px}
-.bm{position:relative}
+.bm{position:relative;display:flex;gap:8px;align-items:center}
 .bm-btn{position:relative;display:inline-flex;align-items:center;gap:7px;border:0;border-radius:999px;padding:9px 15px 9px 12px;font-weight:800;font-size:14px;color:#fff;cursor:pointer;white-space:nowrap;background:linear-gradient(100deg,#ec4899,#a855f7 45%,#06b6d4);box-shadow:0 0 0 2px #fff inset,0 0 16px #ec489955,0 3px 0 #7c3aed;overflow:hidden}
 .bm-btn::after{content:"";position:absolute;top:0;bottom:0;width:40%;left:-60%;background:linear-gradient(100deg,transparent,#ffffff99,transparent);transform:skewX(-20deg)}
 .bm-star{font-size:17px;color:#fff6a8;text-shadow:0 0 8px #fff6a8}
@@ -422,6 +427,14 @@ body.box-on .wrap{padding-bottom:320px}
 .grid.divider .tw > .e{font-size:18px;min-height:58px;white-space:nowrap;overflow:hidden;text-overflow:clip;overflow-wrap:normal;flex-direction:row;justify-content:center}
 .dm-preview{white-space:nowrap;overflow-x:auto;font-size:clamp(20px,3.4vw,30px)}
 @media (max-width:640px){.grid.combo.divider{grid-template-columns:1fr}.grid.divider .tw > .e{font-size:16px}}
+
+/* Install-as-app button */
+.app-btn{display:inline-flex;align-items:center;gap:6px;border:1.5px solid var(--line);border-radius:999px;padding:8px 14px 8px 11px;font-weight:800;font-size:14px;cursor:pointer;background:var(--card);color:var(--ink);white-space:nowrap}
+.app-btn:hover{border-color:#a855f7}
+.app-steps{margin:8px 0 4px;padding-left:22px;text-align:left;color:var(--ink);font-size:14px;line-height:1.5}
+.app-steps li{margin:4px 0}
+body.is-app header.top{padding-top:env(safe-area-inset-top)}
+@media (max-width:640px){.app-btn{padding:10px 12px}}
 </style>
 </head>
 <body>
@@ -443,6 +456,9 @@ body.box-on .wrap{padding-bottom:320px}
   </nav>
   <div class="minisearch"><input type="search" id="miniq" placeholder="Search emojis…" aria-label="Search emojis"></div>
   <div class="bm">
+    <button class="app-btn" id="appBtn" type="button" aria-expanded="false" aria-controls="appPop" hidden><span aria-hidden="true">📲</span><span class="bm-label">Get the app</span></button>
+    <div class="bm-pop" id="appPop" role="region" aria-label="How to install the app" hidden></div>
+
     <button class="bm-btn" id="bmBtn" type="button" aria-expanded="false" aria-controls="bmPop"><span class="bm-star" aria-hidden="true">★</span><span class="bm-label">Bookmark</span></button>
     <div class="bm-pop" id="bmPop" role="region" aria-label="How to bookmark this page" hidden></div>
   </div>
