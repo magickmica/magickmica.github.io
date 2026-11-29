@@ -9,7 +9,7 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Magick Mica">
 <meta property="og:title" content="Cosmic Circus Advent · Magick Mica Arcade">
-<meta property="og:description" content="25 circus doors, one a day, December 1 to Christmas Day. Every door hides a prize you can only find here.">
+<meta property="og:description" content="25 circus doors, one a day, December 1 to Christmas Day. Every door hides a prize, and door 25 hides a brand-new surprise game.">
 <meta property="og:url" content="https://magickmica.github.io/circus-advent.html">
 <meta property="og:image" content="https://magickmica.github.io/og/circus-advent.png">
 <meta property="og:image:width" content="1200">
@@ -183,6 +183,22 @@
 .finale.on{display:block}
 .finale b{font-family:Orbitron,sans-serif;display:block;font-size:1.05rem;margin-bottom:4px;color:var(--gold)}
 
+/* the surprise behind door 25: a reason to bookmark */
+.secret{position:relative;display:flex;align-items:center;gap:14px;max-width:560px;margin:16px auto 0;padding:14px 16px;border-radius:18px;text-align:left;text-decoration:none;color:#fff;
+  background:repeating-linear-gradient(135deg,rgba(255,209,102,.13) 0 14px,rgba(255,79,163,.08) 14px 28px),linear-gradient(160deg,#2f2f70,#131c3f);
+  border:2px dashed var(--gold);box-shadow:0 0 24px rgba(255,209,102,.25)}
+.secret:hover{box-shadow:0 0 32px rgba(255,209,102,.45)}
+.secret .sq{flex:none;font-size:2.6rem;line-height:1;filter:drop-shadow(0 0 12px rgba(255,209,102,.8))}
+.secret .stx{min-width:0;font-size:.8rem;line-height:1.45;color:rgba(232,240,255,.9)}
+.secret small{display:block;font-family:Silkscreen,monospace;font-size:.6rem;letter-spacing:.18em;color:var(--pink)}
+.secret b{display:block;font-family:Orbitron,sans-serif;font-weight:900;font-size:1rem;line-height:1.25;color:var(--gold);margin:2px 0 3px}
+.secret.live{border-style:solid;border-color:var(--aqua);box-shadow:0 0 26px rgba(95,243,232,.35)}
+.secret.live small{color:var(--aqua)}
+@media (prefers-reduced-motion:no-preference){.secret .sq{animation:shake 2.8s ease-in-out infinite}}
+@keyframes shake{0%,70%,100%{transform:none}75%{transform:rotate(-12deg) scale(1.08)}80%{transform:rotate(10deg) scale(1.08)}85%{transform:rotate(-8deg)}90%{transform:rotate(5deg)}}
+.door .flag.sur{background:linear-gradient(90deg,var(--aqua),#b48cff)}
+@media (max-width:520px){.secret{gap:10px;padding:12px}.secret .sq{font-size:2.1rem}.secret b{font-size:.9rem}}
+
 /* keep it close: get the app + bookmark */
 .keep{position:relative;display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:14px 0 4px}
 .kb{position:relative;display:inline-flex;align-items:center;gap:7px;font-family:Silkscreen,monospace;font-size:.72rem;letter-spacing:.08em;
@@ -223,6 +239,10 @@ body.is-app #appBtn{display:none}
     <p class="eyebrow"><a href="arcade.html">← Magick Mica Arcade</a> · <a href="winter-carnival.html">Winter Carnival</a></p>
     <h1>CIRCUS ADVENT</h1>
     <p class="tag">25 little circus doors. One a day, December 1 to Christmas Day. Every door hides a prize you can only find here.</p>
+    <a class="secret" id="secret" href="#doors">
+      <span class="sq" aria-hidden="true">🎁</span>
+      <span class="stx"><small id="secretKick">TOP SECRET · DOOR 25</small><b id="secretTitle">A brand-new game is hiding behind the last door</b><span id="secretText">Nobody has played it yet. It premieres on Christmas Day, only here. Bookmark Circus Advent so you don't miss it!</span></span>
+    </a>
     <div class="keep">
       <button class="kb" id="appBtn" type="button" aria-expanded="false" aria-controls="appPop" hidden><span aria-hidden="true">📲</span>GET THE APP</button>
       <button class="kb alt" id="bmBtn" type="button" aria-expanded="false" aria-controls="bmPop"><span class="st" aria-hidden="true">★</span>BOOKMARK</button>
@@ -409,8 +429,8 @@ body.is-app #appBtn{display:none}
       var d = +b.dataset.d, o = isOpen(d), ready = !o && d <= today, isToday = d === today;
       b.classList.toggle('open', o); b.classList.toggle('ready', ready); b.classList.toggle('locked', !o && !ready);
       b.classList.toggle('today', isToday && !o);
-      var f = b.querySelector('.flag');
-      if (isToday && !o) { if (!f) { f = document.createElement('span'); f.className = 'flag'; f.textContent = 'TODAY'; b.appendChild(f); } }
+      var f = b.querySelector('.flag'), fl = !o && isToday ? 'TODAY' : !o && d === LAST ? 'SURPRISE GAME' : '';
+      if (fl) { if (!f) { f = document.createElement('span'); b.appendChild(f); } f.className = 'flag' + (fl === 'TODAY' ? '' : ' sur'); f.textContent = fl; }
       else if (f) f.remove();
       b.setAttribute('aria-label', 'Door ' + d + ', ' + (o ? 'opened: ' + P[d - 1][1] : ready ? 'ready to open' : 'opens December ' + d));
     });
@@ -436,7 +456,7 @@ body.is-app #appBtn{display:none}
     var html = '';
     P.forEach(function (p, i) {
       var g = isOpen(i + 1);
-      html += '<div class="cp' + (g ? ' got' : '') + '"><span class="d">' + (i + 1) + '</span><span class="em">' + (g ? p[0] : (i === 23 ? '🌟' : i === 24 ? '🎄' : '🎁')) + '</span><span class="nm">' + (g ? esc(p[1]) : i === 24 ? 'New ride · Dec 25' : '???') + '</span>' +
+      html += '<div class="cp' + (g ? ' got' : '') + '"><span class="d">' + (i + 1) + '</span><span class="em">' + (g ? p[0] : (i === 23 ? '🌟' : i === 24 ? '🎄' : '🎁')) + '</span><span class="nm">' + (g ? esc(p[1]) : i === 24 ? 'Surprise new game!' : '???') + '</span>' +
         (g ? '<a class="cpl" href="' + K[i][0] + '">\u25b8 ' + esc(K[i][2]) + '</a>' : '') + '</div>';
     });
     $('cgrid').innerHTML = html;
@@ -444,6 +464,23 @@ body.is-app #appBtn{display:none}
     tp.classList.toggle('on', showT);
     if (showT) setPick(tp, today, 'TODAY AT THE CIRCUS \u00b7 DOOR ' + today);
     $('ccount').textContent = 'You have ' + open + ' of ' + LAST + ' advent prizes.';
+    /* the surprise card: a teaser until door 25 is open, then it points straight to the new game */
+    var sc = $('secret'), live = isOpen(LAST);
+    sc.classList.toggle('live', live);
+    if (live) {
+      sc.href = K[LAST - 1][0];
+      $('secretKick').textContent = 'NEW · BEHIND DOOR 25';
+      $('secretTitle').textContent = 'Cosmic Bumper Cars is open!';
+      $('secretText').textContent = 'The newest ride at the circus. Tap to hop in and bump everybody.';
+      sc.querySelector('.sq').textContent = '🚗';
+    } else {
+      sc.href = '#doors';
+      var z = today >= LAST ? 0 : today === 0 ? sleeps(LAST) : LAST - today;
+      $('secretKick').textContent = today >= LAST ? 'IT\u2019S HERE · DOOR 25' : 'TOP SECRET · DOOR 25';
+      $('secretTitle').textContent = today >= LAST ? 'The surprise game is waiting behind door 25!' : 'A brand-new game is hiding behind the last door';
+      $('secretText').textContent = today >= LAST ? 'Open the big door to play it first.' :
+        'Nobody has played it yet. It premieres on Christmas Day, only here' + (z ? ' (' + z + (z === 1 ? ' sleep' : ' sleeps') + ' to go)' : '') + '. Bookmark Circus Advent so you don\u2019t miss it!';
+    }
   }
 
   function sleeps(d) {
@@ -478,7 +515,7 @@ body.is-app #appBtn{display:none}
       b.classList.remove('wiggle'); void b.offsetWidth; b.classList.add('wiggle');
       S.thud();
       var n = sleeps(d);
-      bubble('Not yet! Door ' + d + ' opens on ' + (d === 25 ? 'Christmas Day, with a brand-new ride' : 'December ' + d) + '. ' + (n === 1 ? 'Just 1 more sleep ✨' : n + ' sleeps to go ✨'));
+      bubble('Not yet! Door ' + d + ' opens on ' + (d === 25 ? 'Christmas Day, with a brand-new surprise game' : 'December ' + d) + '. ' + (n === 1 ? 'Just 1 more sleep ✨' : n + ' sleeps to go ✨'));
       return;
     }
     // open it!
@@ -609,7 +646,7 @@ body.is-app #appBtn{display:none}
       bmPop.appendChild(el('p', null, 'Press these together to bookmark Circus Advent.'));
     }
     linkRow(bmPop);
-    bmPop.appendChild(el('p', 'note', 'Come back every day in December: a new door opens each morning.'));
+    bmPop.appendChild(el('p', 'note', 'A new door opens every morning, and door 25 hides a brand-new surprise game on Christmas Day. 🎁'));
     bm.open();
   });
 
