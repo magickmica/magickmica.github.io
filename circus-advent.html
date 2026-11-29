@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Cosmic Circus Advent &middot; MagickMica</title>
-<meta name="description" content="The Cosmic Circus Advent Calendar: 24 little circus doors, one a day from December 1 to 24. Every door hides a prize you can only find here, plus tickets and bonus spins for the Prize Wheel.">
+<meta name="description" content="The Cosmic Circus Advent Calendar: 25 little circus doors, one a day from December 1 to Christmas Day. Every door hides a prize you can only find here, plus tickets and bonus spins for the Prize Wheel.">
 <link rel="canonical" href="https://magickmica.github.io/circus-advent.html">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Magick Mica">
 <meta property="og:title" content="Cosmic Circus Advent · Magick Mica Arcade">
-<meta property="og:description" content="24 circus doors, one a day, December 1 to 24. Every door hides a prize you can only find here.">
+<meta property="og:description" content="25 circus doors, one a day, December 1 to Christmas Day. Every door hides a prize you can only find here.">
 <meta property="og:url" content="https://magickmica.github.io/circus-advent.html">
 <meta property="og:image" content="https://magickmica.github.io/og/circus-advent.png">
 <meta property="og:image:width" content="1200">
@@ -17,6 +17,13 @@
 <meta property="og:image:alt" content="Cosmic Circus Advent · Magick Mica Arcade">
 <meta name="twitter:image" content="https://magickmica.github.io/og/circus-advent.png">
 <meta name="twitter:card" content="summary_large_image">
+<link rel="manifest" href="/circus-advent-app/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/circus-advent-app/apple-touch-icon.png">
+<meta name="theme-color" content="#131c3f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Circus Advent">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=IBM+Plex+Mono:wght@400;500&family=Silkscreen&display=swap" rel="stylesheet">
@@ -176,6 +183,34 @@
 .finale.on{display:block}
 .finale b{font-family:Orbitron,sans-serif;display:block;font-size:1.05rem;margin-bottom:4px;color:var(--gold)}
 
+/* keep it close: get the app + bookmark */
+.keep{position:relative;display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:14px 0 4px}
+.kb{position:relative;display:inline-flex;align-items:center;gap:7px;font-family:Silkscreen,monospace;font-size:.72rem;letter-spacing:.08em;
+  padding:10px 16px;border-radius:999px;cursor:pointer;white-space:nowrap;overflow:hidden;color:#040509;border:0;
+  background:linear-gradient(90deg,var(--gold),var(--pink));box-shadow:0 0 0 2px rgba(255,255,255,.55) inset,0 0 16px rgba(255,79,163,.35),0 3px 0 #8a1a55}
+.kb.alt{color:#fff;background:linear-gradient(90deg,#2f2f70,#5146a2);box-shadow:0 0 0 2px var(--aqua) inset,0 0 14px rgba(95,243,232,.3),0 3px 0 #131c3f}
+.kb[hidden]{display:none}
+.kb:hover{filter:brightness(1.08)}
+.kb[aria-expanded="true"]{transform:translateY(2px)}
+.kb .st{font-size:1rem;line-height:1;color:#fff6a8;text-shadow:0 0 8px #fff6a8}
+.kb::after{content:"";position:absolute;top:0;bottom:0;width:40%;left:-60%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.6),transparent);transform:skewX(-20deg)}
+@media (prefers-reduced-motion:no-preference){.kb::after{animation:kshine 3.4s ease-in-out infinite}.kb.alt::after{animation-delay:1.7s}}
+@keyframes kshine{0%,60%{left:-60%}100%{left:130%}}
+.kpop{position:absolute;left:50%;top:calc(100% + 10px);transform:translateX(-50%);width:320px;max-width:calc(100vw - 24px);z-index:60;padding:16px;border-radius:18px;text-align:center;
+  background:linear-gradient(160deg,#2f2f70,#131c3f);border:2px solid var(--gold);box-shadow:0 14px 40px rgba(0,0,0,.6),0 0 22px rgba(255,209,102,.25);color:#fff}
+.kpop[hidden]{display:none}
+.kpop .kt{font-family:Orbitron,sans-serif;font-weight:900;font-size:.95rem;color:var(--gold);margin-bottom:8px}
+.kpop p,.kpop li{font-size:.8rem;line-height:1.5;color:rgba(232,240,255,.9)}
+.kpop p{margin:6px 0}
+.kpop ol{text-align:left;margin:6px 0;padding-left:22px}
+.kpop .note{font-size:.7rem;color:rgba(213,194,220,.75)}
+.kpop .keys{display:flex;align-items:center;justify-content:center;gap:8px;margin:4px 0}
+.kpop kbd{min-width:50px;padding:9px 12px;border-radius:12px;background:linear-gradient(#fff,#ffe9f4);border:1.5px solid var(--pink);box-shadow:0 4px 0 var(--pink);font:800 18px/1 system-ui,sans-serif;color:#3a0e33}
+.kpop .row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:10px}
+.kpop .row button{font-family:Silkscreen,monospace;font-size:.66rem;letter-spacing:.06em;padding:9px 13px;border-radius:999px;cursor:pointer;color:#fff;background:rgba(4,5,9,.4);border:1.5px solid var(--aqua)}
+.kpop .row button:hover{background:rgba(95,243,232,.18)}
+body.is-app #appBtn{display:none}
+
 @media (prefers-reduced-motion:reduce){
   .snow,.lights i,.door.ready .lid::after,.door.today .lid,.door.open .in .pz,.rays{animation:none}
   .lid{transition:none}.reveal.on .rbig{animation:none}
@@ -187,12 +222,18 @@
   <header>
     <p class="eyebrow"><a href="arcade.html">← Magick Mica Arcade</a> · <a href="winter-carnival.html">Winter Carnival</a></p>
     <h1>CIRCUS ADVENT</h1>
-    <p class="tag">24 little circus doors. One a day, December 1 to 24. Every door hides a prize you can only find here.</p>
+    <p class="tag">25 little circus doors. One a day, December 1 to Christmas Day. Every door hides a prize you can only find here.</p>
+    <div class="keep">
+      <button class="kb" id="appBtn" type="button" aria-expanded="false" aria-controls="appPop" hidden><span aria-hidden="true">📲</span>GET THE APP</button>
+      <button class="kb alt" id="bmBtn" type="button" aria-expanded="false" aria-controls="bmPop"><span class="st" aria-hidden="true">★</span>BOOKMARK</button>
+      <div class="kpop" id="appPop" role="region" aria-label="How to get the Circus Advent app" hidden></div>
+      <div class="kpop" id="bmPop" role="region" aria-label="How to bookmark Circus Advent" hidden></div>
+    </div>
   </header>
 
   <div class="booth">
     <div class="bulbs" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
-    <div class="awning"><div class="sign"><span>★ 24 DOORS · 24 SURPRISES ★</span></div></div>
+    <div class="awning"><div class="sign"><span>★ 25 DOORS · 25 SURPRISES ★</span></div></div>
     <div class="scallop" aria-hidden="true"></div>
     <div class="stage">
       <div class="window">
@@ -207,14 +248,14 @@
 
   <div class="bar">
     <div class="stats">
-      <span class="stat">OPENED<b id="sOpen">0/24</b></span>
+      <span class="stat">OPENED<b id="sOpen">0/25</b></span>
       <span class="stat" id="sNextWrap">NEXT DOOR<b id="sNext">–</b></span>
       <span class="stat">TICKETS<b id="sTix">0</b></span>
     </div>
     <button class="mini" id="soundBtn" type="button">♪ Sound: on</button>
   </div>
 
-  <div class="finale" id="finale"><b>★ You opened every door! ★</b>All 24 advent prizes are on your shelf. Merry Christmas from the Cosmic Circus. 🎪✨</div>
+  <div class="finale" id="finale"><b>★ You opened every door! ★</b>All 25 advent prizes are on your shelf. Merry Christmas from the Cosmic Circus. 🎪✨</div>
 
   <section class="coll" aria-label="Advent prizes">
     <h2>✦ ADVENT PRIZES ✦</h2>
@@ -252,7 +293,7 @@
 <script>
 (function () {
   'use strict';
-  /* the 24 advent prizes: [emoji, name, a little note] — door 24 is the big one */
+  /* the 25 advent prizes: [emoji, name, a little note] — door 24 is Christmas Eve, door 25 is the big one */
   var P = [
     ['🎪', 'Snow-globe Big Top', 'Shake it gently. A tiny circus is snowing inside.'],
     ['🧦', 'Stripy circus stocking', 'Long enough for a juggler’s legs. Or a lot of candy.'],
@@ -277,7 +318,8 @@
     ['🏮', 'Lantern of the longest night', 'Tonight is the longest night of the year. This lantern keeps it cozy.'],
     ['🪩', 'Mirror-ball snowflake', 'Turns any room into a winter disco.'],
     ['🧝', 'Elf acrobat', 'Does triple flips off the top of the tree.'],
-    ['🌟', 'The Christmas Star of the Big Top', 'The brightest star in the whole cosmic sky, and it’s yours. Merry Christmas from the Cosmic Circus.']
+    ['🌟', 'The Christmas Star of the Big Top', 'The brightest star in the whole cosmic sky, for the very top of the tree. One more sleep!'],
+    ['🎄', 'The Big Top Christmas Tree', 'Every prize from your doors hangs on its branches. Merry Christmas from the Cosmic Circus!']
   ];
   /* each door also points to one thing to play at the circus or the Winter Carnival that day:
      [page, emoji, name, a line that ties it to the door's prize] */
@@ -305,7 +347,8 @@
     ['snowman-builder.html', '⛄', 'Snowman Builder', 'The longest night means the least sun. Perfect for a snowman that won\u2019t melt.'],
     ['photo-booth.html', '📸', 'Photo Booth', 'Strike a pose under your disco snowflake and save a card to share.'],
     ['santa-vs-snowmen.html', '🎅', 'Santa vs. the Snowmen', 'Your elf is reporting for duty. Help Santa gather every gift.'],
-    ['ticket-booth.html', '🎟️', 'Ticket Booth', 'All those advent tickets add up. Trade them in for a collectible, maybe even the full moon itself.']
+    ['ticket-booth.html', '🎟️', 'Ticket Booth', 'All those advent tickets add up. Trade them in for a collectible, maybe even the full moon itself.'],
+    ['bumper-cars.html', '🚗', 'Cosmic Bumper Cars', 'NEW TODAY! The circus\u2019s newest ride premieres on Christmas Day. Hop in and bump everybody.']
   ];
   function setPick(el, d, label) {
     var k = K[d - 1];
@@ -314,16 +357,17 @@
     el.querySelector('small').textContent = label;
     el.querySelector('b').textContent = k[2];
     el.querySelector('.pt > span').textContent = k[3];
-    el.querySelector('.pg').textContent = (d === 24 ? 'TRADE' : d === 12 ? 'SPIN' : d === 1 ? 'RIDE' : 'PLAY') + ' \u25b8';
+    el.querySelector('.pg').textContent = (d === 24 ? 'TRADE' : d === 12 ? 'SPIN' : d === 1 || d === 25 ? 'RIDE' : 'PLAY') + ' \u25b8';
   }
   /* where each door sits on the wall (shuffled, like a real advent calendar), and which ones are big */
-  var ORDER = [7, 19, 3, 24, 12, 1, 15, 9, 21, 5, 17, 11, 2, 22, 14, 8, 20, 4, 16, 10, 23, 6, 18, 13];
-  var SIZE = { 24: 'xl', 12: 'w', 6: 'w', 18: 'w' };
+  var ORDER = [7, 19, 3, 24, 12, 1, 15, 9, 21, 5, 17, 11, 2, 22, 14, 8, 25, 20, 4, 16, 10, 23, 6, 18, 13];
+  var SIZE = { 25: 'xl', 24: 'xl', 12: 'w', 6: 'w', 18: 'w', 1: 'w', 15: 'w' };
   var COL = [['#ff4fa3', '#ffd0e6'], ['#5ff3e8', '#2f2f70'], ['#ffd166', '#ff4fa3'], ['#9667ba', '#5ff3e8'],
              ['#e8f0ff', '#ff4fa3'], ['#2f2f70', '#ffd166'], ['#ff7ac8', '#9667ba'], ['#5ff3e8', '#e8f0ff']];
   var ICON = ['❄', '★', '🎀', '✦'];
-  function tickets(d) { return d === 24 ? 100 : 10 + d * 2; }
-  function spins(d) { return d === 24 ? 3 : d % 6 === 0 ? 1 : 0; }
+  var LAST = 25;   // door 25 is Christmas Day
+  function tickets(d) { return d === 25 ? 150 : d === 24 ? 100 : 10 + d * 2; }
+  function spins(d) { return d >= 24 ? 3 : d % 6 === 0 ? 1 : 0; }
 
   /* the season: doors unlock on their December day in the visitor's own time zone.
      In January the past season stays open for catching up; February to November waits for next December. */
@@ -370,36 +414,36 @@
       else if (f) f.remove();
       b.setAttribute('aria-label', 'Door ' + d + ', ' + (o ? 'opened: ' + P[d - 1][1] : ready ? 'ready to open' : 'opens December ' + d));
     });
-    var waiting = 0; for (var d = 1; d <= Math.min(24, today); d++) if (!isOpen(d)) waiting++;
+    var waiting = 0; for (var d = 1; d <= Math.min(LAST, today); d++) if (!isOpen(d)) waiting++;
     var mq = $('mq'), sub = $('mqSub');
     if (today === 0) {
       var n = sleeps(1);
       mq.innerHTML = '★ The doors open <b>December 1</b> ★';
       sub.textContent = n === 1 ? 'Just 1 more sleep! Come back tomorrow for door 1.' : n + ' sleeps to go. The circus is wrapping your presents.';
-    } else if (open === 24) {
+    } else if (open === LAST) {
       mq.innerHTML = '★ <b>Merry Christmas!</b> ★';
       sub.textContent = 'Every door is open. Thank you for coming to the circus this December.';
-    } else if (today >= 24) {
-      mq.innerHTML = waiting === 1 && !isOpen(24) ? '★ <b>Door 24</b> is waiting! ★' : '★ <b>' + waiting + '</b> doors to open ★';
+    } else if (today >= LAST) {
+      mq.innerHTML = waiting === 1 && !isOpen(LAST) ? '★ <b>Door 25</b> is waiting! ★' : '★ <b>' + waiting + '</b> doors to open ★';
       sub.textContent = 'Every door is unlocked now. Open the rest whenever you like.';
     } else {
       mq.innerHTML = waiting ? '★ Day <b>' + today + '</b> · ' + (waiting === 1 ? (isOpen(today) ? '1 door to catch up' : 'tap today’s door') : waiting + ' doors to open') + ' ★' : '★ Day <b>' + today + '</b> · all caught up ★';
       sub.textContent = waiting ? 'Look for the glowing door' + (waiting > 1 ? 's' : '') + '. Missed one? It’s still waiting for you.' : 'Come back tomorrow for door ' + (today + 1) + '.';
     }
-    $('sOpen').textContent = open + '/24';
+    $('sOpen').textContent = open + '/' + LAST;
     $('sTix').textContent = MMPrizes.tickets();
-    $('finale').classList.toggle('on', open === 24);
+    $('finale').classList.toggle('on', open === LAST);
     var html = '';
     P.forEach(function (p, i) {
       var g = isOpen(i + 1);
-      html += '<div class="cp' + (g ? ' got' : '') + '"><span class="d">' + (i + 1) + '</span><span class="em">' + (g ? p[0] : (i === 23 ? '🌟' : '🎁')) + '</span><span class="nm">' + (g ? esc(p[1]) : '???') + '</span>' +
+      html += '<div class="cp' + (g ? ' got' : '') + '"><span class="d">' + (i + 1) + '</span><span class="em">' + (g ? p[0] : (i === 23 ? '🌟' : i === 24 ? '🎄' : '🎁')) + '</span><span class="nm">' + (g ? esc(p[1]) : i === 24 ? 'New ride · Dec 25' : '???') + '</span>' +
         (g ? '<a class="cpl" href="' + K[i][0] + '">\u25b8 ' + esc(K[i][2]) + '</a>' : '') + '</div>';
     });
     $('cgrid').innerHTML = html;
-    var tp = $('tPick'), showT = today >= 1 && today <= 24 && isOpen(today);
+    var tp = $('tPick'), showT = today >= 1 && today <= LAST && isOpen(today);
     tp.classList.toggle('on', showT);
     if (showT) setPick(tp, today, 'TODAY AT THE CIRCUS \u00b7 DOOR ' + today);
-    $('ccount').textContent = 'You have ' + open + ' of 24 advent prizes.';
+    $('ccount').textContent = 'You have ' + open + ' of ' + LAST + ' advent prizes.';
   }
 
   function sleeps(d) {
@@ -409,7 +453,7 @@
   }
   function tick() {
     var s = season(new Date()), el = $('sNext'), wrap = $('sNextWrap');
-    if (s.day >= 24) { wrap.firstChild.nodeValue = 'SEASON'; el.textContent = 'ALL OPEN'; return; }
+    if (s.day >= LAST) { wrap.firstChild.nodeValue = 'SEASON'; el.textContent = 'ALL OPEN'; return; }
     var now = new Date(), next = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
     if (s.day === 0) { wrap.firstChild.nodeValue = 'DOOR 1 IN'; var n = sleeps(1); el.textContent = n === 1 ? fmt(next - now) : n + ' DAYS'; return; }
     wrap.firstChild.nodeValue = 'DOOR ' + (s.day + 1) + ' IN';
@@ -434,7 +478,7 @@
       b.classList.remove('wiggle'); void b.offsetWidth; b.classList.add('wiggle');
       S.thud();
       var n = sleeps(d);
-      bubble('Not yet! Door ' + d + ' opens on December ' + d + '. ' + (n === 1 ? 'Just 1 more sleep ✨' : n + ' sleeps to go ✨'));
+      bubble('Not yet! Door ' + d + ' opens on ' + (d === 25 ? 'Christmas Day, with a brand-new ride' : 'December ' + d) + '. ' + (n === 1 ? 'Just 1 more sleep ✨' : n + ' sleeps to go ✨'));
       return;
     }
     // open it!
@@ -451,7 +495,7 @@
   var lastFocus = null;
   function show(d, fresh) {
     var p = P[d - 1];
-    $('rKick').textContent = 'DOOR ' + d + ' · DECEMBER ' + d;
+    $('rKick').textContent = 'DOOR ' + d + ' · ' + (d === 25 ? 'CHRISTMAS DAY' : d === 24 ? 'CHRISTMAS EVE' : 'DECEMBER ' + d);
     $('rEm').textContent = p[0];
     $('rName').textContent = p[1];
     $('rFl').textContent = p[2];
@@ -462,10 +506,10 @@
     }
     $('rChips').innerHTML = c;
     setPick($('rPick'), d, d === sea().day ? 'TODAY AT THE CIRCUS' : 'DOOR ' + d + '\u2019S PICK');
-    $('rOk').textContent = fresh ? (d === 24 ? 'MERRY CHRISTMAS! 🎄' : 'YAY! ✨') : 'CLOSE';
+    $('rOk').textContent = fresh ? (d === 25 ? 'MERRY CHRISTMAS! 🎄' : d === 24 ? 'ONE MORE SLEEP! 🌟' : 'YAY! ✨') : 'CLOSE';
     var r = $('reveal'); r.classList.remove('on'); void r.offsetWidth; r.classList.add('on');
     lastFocus = document.activeElement; $('rOk').focus({ preventScroll: true });
-    if (fresh) { d === 24 ? S.fanfare() : S.ding(true); setTimeout(function () { S.bell(); }, 350); confetti(d === 24 ? 260 : 140); }
+    if (fresh) { d >= 24 ? S.fanfare() : S.ding(true); setTimeout(function () { S.bell(); }, 350); confetti(d === 25 ? 320 : d === 24 ? 220 : 140); }
   }
   function hide() { $('reveal').classList.remove('on'); if (lastFocus && lastFocus.focus) lastFocus.focus({ preventScroll: true }); }
   $('rOk').addEventListener('click', hide);
@@ -502,6 +546,101 @@
   setInterval(function () { var before = season(new Date()).day; tick(); if (before !== lastDay) { lastDay = before; draw(); } }, 1000);
   var lastDay = season(new Date()).day;
   addEventListener('mm-prizes', function () { $('sTix').textContent = MMPrizes.tickets(); });
+})();
+</script>
+<script>
+/* Get the app + Bookmark: browsers don't let a page install itself or add a bookmark,
+   so these open the real prompt where there is one, and short steps where there isn't. */
+(function () {
+  'use strict';
+  var URL0 = 'https://magickmica.github.io/circus-advent.html';
+  var ua = navigator.userAgent || '', touches = navigator.maxTouchPoints || 0;
+  var ios = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && touches > 1);
+  var mobile = ios || /Android|Mobi/.test(ua);
+  var isMac = /Mac/.test(navigator.platform || ua);
+  var macSafari = !ios && /Macintosh/.test(ua) && /Safari/.test(ua) && !/Chrome|Chromium|Edg|Firefox/.test(ua);
+  var edge = /Edg\//.test(ua), chromeDesk = !mobile && /Chrome|Chromium/.test(ua) && !/OPR|Firefox/.test(ua);
+  var canSteps = ios || macSafari || /Android/.test(ua) || chromeDesk;
+  var standalone = function () { try { return matchMedia('(display-mode: standalone)').matches || navigator.standalone === true; } catch (e) { return false; } };
+  if (standalone()) document.body.classList.add('is-app');
+  function el(tag, cls, txt) { var e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; }
+  var pops = [];
+  function wire(btn, pop) {
+    var close = function () { pop.hidden = true; btn.setAttribute('aria-expanded', 'false'); };
+    pops.push(close);
+    pop.addEventListener('click', function (e) { e.stopPropagation(); });
+    document.addEventListener('click', close);
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !pop.hidden) { close(); btn.focus(); } });
+    return {
+      close: close,
+      open: function () { pops.forEach(function (c) { c(); }); pop.hidden = false; btn.setAttribute('aria-expanded', 'true'); }
+    };
+  }
+  function copyLink(b) {
+    var done = function (ok) { b.textContent = ok ? '✓ LINK COPIED!' : 'COULDN\u2019T COPY'; };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(URL0).then(function () { done(true); }, function () { done(false); });
+    else done(false);
+  }
+  function linkRow(pop) {
+    var row = el('div', 'row');
+    if (navigator.share && mobile) {
+      var s = el('button', null, '📤 SHARE / SAVE'); s.type = 'button';
+      s.addEventListener('click', function () { navigator.share({ title: 'Cosmic Circus Advent', url: URL0 }).catch(function () {}); });
+      row.appendChild(s);
+    }
+    var c = el('button', null, '🔗 COPY LINK'); c.type = 'button';
+    c.addEventListener('click', function () { copyLink(c); });
+    row.appendChild(c); pop.appendChild(row);
+  }
+
+  /* bookmark */
+  var bmBtn = document.getElementById('bmBtn'), bmPop = document.getElementById('bmPop'), bm = wire(bmBtn, bmPop);
+  bmBtn.addEventListener('click', function (e) {
+    e.stopPropagation();
+    if (!bmPop.hidden) { bm.close(); return; }
+    bmPop.innerHTML = '';
+    bmPop.appendChild(el('div', 'kt', '★ Save the circus ★'));
+    if (mobile) {
+      bmPop.appendChild(el('p', null, ios ? 'Tap the Share button ⬆︎ in Safari, then \u201cAdd Bookmark\u201d.' : 'Open your browser menu ⋮, then tap the ☆ star.'));
+    } else {
+      var k = el('div', 'keys');
+      (isMac ? ['⌘', 'D'] : ['Ctrl', 'D']).forEach(function (x, i) { if (i) k.appendChild(el('span', null, '+')); k.appendChild(el('kbd', null, x)); });
+      bmPop.appendChild(k);
+      bmPop.appendChild(el('p', null, 'Press these together to bookmark Circus Advent.'));
+    }
+    linkRow(bmPop);
+    bmPop.appendChild(el('p', 'note', 'Come back every day in December: a new door opens each morning.'));
+    bm.open();
+  });
+
+  /* get the app (add to home screen) */
+  var appBtn = document.getElementById('appBtn'), appPop = document.getElementById('appPop'), app = wire(appBtn, appPop), deferred = null;
+  var onSite = location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1';
+  var show = function (on) { appBtn.hidden = !on || standalone() || !onSite; };
+  function steps(lines) {
+    appPop.innerHTML = '';
+    appPop.appendChild(el('div', 'kt', '📲 Get the Circus Advent app'));
+    var ol = el('ol'); lines.forEach(function (l) { ol.appendChild(el('li', null, l)); }); appPop.appendChild(ol);
+    appPop.appendChild(el('p', 'note', mobile ? 'It opens full screen with the 🎪 circus tent icon, right from your home screen. Free, no app store needed.' : 'It opens in its own window with the 🎪 circus tent icon. Free, no app store needed.'));
+    app.open();
+  }
+  addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); deferred = e; show(true); });
+  addEventListener('appinstalled', function () { deferred = null; show(false); app.close(); });
+  if (canSteps) show(true);
+  appBtn.addEventListener('click', function (e) {
+    e.stopPropagation();
+    if (!appPop.hidden) { app.close(); return; }
+    if (deferred) {
+      deferred.prompt();
+      deferred.userChoice.then(function (r) { deferred = null; if (!r || r.outcome !== 'accepted') show(canSteps); }, function () { deferred = null; });
+      return;
+    }
+    if (ios) steps(['Tap the Share button ⬆︎ at the bottom of Safari.', 'Scroll down and tap \u201cAdd to Home Screen\u201d.', 'Tap \u201cAdd\u201d. 🎪 Circus Advent is now on your home screen.']);
+    else if (macSafari) steps(['In the menu bar, choose File ▸ Add to Dock.', 'Click \u201cAdd\u201d. 🎪 Circus Advent opens like an app from your Dock.']);
+    else if (chromeDesk) steps(edge ? ['Open the menu … at the top right.', 'Choose Apps ▸ \u201cInstall this site as an app\u201d.', 'Click \u201cInstall\u201d. 🎪 Circus Advent opens in its own window.']
+      : ['Click the install icon ⊕ at the right end of the address bar,', 'or open the menu ⋮ ▸ Cast, save and share ▸ \u201cInstall page as app\u201d.', 'Click \u201cInstall\u201d. 🎪 Circus Advent opens in its own window.']);
+    else steps(['Open your browser menu ⋮ at the top right.', 'Tap \u201cAdd to Home screen\u201d or \u201cInstall app\u201d.', 'Tap \u201cInstall\u201d. 🎪 Circus Advent is now with your apps.']);
+  });
 })();
 </script>
 <script src="mm-nav.js?v=3" defer></script>
