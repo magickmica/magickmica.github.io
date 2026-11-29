@@ -54,7 +54,22 @@ textarea{width:100%;min-height:86px;resize:vertical;font:italic 600 1.05rem/1.3 
 .save .go{margin-top:0;flex:1 1 auto}
 .save .ghost{margin:0}
 .saved{font-size:.72rem;color:var(--gold);min-height:1.2em;margin:0}
-@media (max-width:760px){.studio{grid-template-columns:1fr;padding:16px 12px}}
+@media (max-width:760px){.studio{grid-template-columns:1fr;padding:16px 12px}
+  /* on a phone the card stays in view while you change it below */
+  .stage{overflow:clip}
+  .preview{position:sticky;top:60px;z-index:4;display:flex;flex-direction:column;align-items:center;padding:6px 0 8px;margin:-6px -12px 0;
+    background:linear-gradient(180deg,#1b2554 calc(100% - 10px),rgba(27,37,84,0))}
+  .preview canvas{width:auto;height:min(32vh,300px);max-width:100%}
+  .preview .flash{left:50%;right:auto;width:min(calc(32vh * .8),240px);transform:translateX(-50%);height:min(32vh,300px);top:6px;bottom:auto}
+  .preview .drag{margin-top:4px}}
+/* the saved card, for phones: press and hold to keep it */
+.keepcard{position:fixed;inset:0;z-index:10001;display:grid;place-items:center;padding:16px;background:rgba(4,5,9,.88)}
+.keepcard[hidden]{display:none}
+.keepcard .kc{max-width:420px;width:100%;text-align:center}
+.keepcard img{display:block;width:100%;max-height:68vh;object-fit:contain;border-radius:12px;box-shadow:0 18px 50px rgba(0,0,0,.6);-webkit-touch-callout:default;user-select:auto}
+.keepcard p{margin:12px 0 4px;font-size:.84rem;color:#fff}
+.keepcard p b{color:var(--gold)}
+.keepcard .go,.keepcard .ghost{margin-top:10px}
 @media (prefers-reduced-motion:reduce){.flash.on{animation:none}}
 </style>
 </head>
@@ -127,9 +142,18 @@ textarea{width:100%;min-height:86px;resize:vertical;font:italic 600 1.05rem/1.3 
   <a class="back" href="arcade.html#circus">← Back to the Circus</a>
 </div>
 
+<div class="keepcard" id="keepCard" role="dialog" aria-modal="true" aria-label="Your saved card" hidden>
+  <div class="kc">
+    <img id="kcImg" alt="Your Cosmic Photo Booth card">
+    <p>Press and hold the card, then tap <b>Save to Photos</b>.</p>
+    <button class="go" id="kcShare" type="button" hidden>📤 SHARE</button>
+    <button class="ghost" id="kcClose" type="button">DONE</button>
+  </div>
+</div>
+
 <script src="mm-prizes.js?v=7"></script>
 <script src="carnival.js?v=1"></script>
-<script src="circus-notes.js?v=1"></script>
+<script src="circus-notes.js?v=2"></script>
 <script>
 (function () {
 'use strict';
@@ -299,22 +323,30 @@ var fileEl = document.getElementById('file'), clearBtn = document.getElementById
 fileEl.addEventListener('change', function () {
   var f = fileEl.files && fileEl.files[0]; if (!f) return;
   var url = URL.createObjectURL(f), im = new Image();
-  im.onload = function () { state.img = im; state.zoom = 1; state.ox = state.oy = 0; document.getElementById('zoom').value = 1; clearBtn.hidden = false; photoCtl.hidden = false;
+  im.onload = function () {
+    var big = Math.max(im.width, im.height);
+    if (big > 2000) { var k = 2000 / big, c = document.createElement('canvas'); c.width = Math.round(im.width * k); c.height = Math.round(im.height * k); c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); URL.revokeObjectURL(url); im = c; }
+    state.img = im; cv.style.touchAction = 'none'; state.zoom = 1; state.ox = state.oy = 0; document.getElementById('zoom').value = 1; clearBtn.hidden = false; photoCtl.hidden = false;
     document.getElementById('dragHint').textContent = 'Drag the picture to line it up. Your photo never leaves this device.'; draw(); };
   im.src = url;
 });
-function clearPhoto() { state.img = null; clearBtn.hidden = true; photoCtl.hidden = true; fileEl.value = ''; document.getElementById('dragHint').textContent = 'Your photo never leaves this device.'; }
+function clearPhoto() { state.img = null; cv.style.touchAction = 'pan-y'; clearBtn.hidden = true; photoCtl.hidden = true; fileEl.value = ''; document.getElementById('dragHint').textContent = 'Your photo never leaves this device.'; }
 clearBtn.addEventListener('click', function () { clearPhoto(); draw(); });
 document.getElementById('zoom').addEventListener('input', function (e) { state.zoom = +e.target.value; draw(); });
 var drag = null;
 cv.addEventListener('pointerdown', function (e) { if (!state.img) return; drag = { x: e.clientX, y: e.clientY, ox: state.ox, oy: state.oy }; cv.setPointerCapture(e.pointerId); cv.classList.add('grab'); });
 cv.addEventListener('pointermove', function (e) { if (!drag) return; var k = W / cv.clientWidth; state.ox = drag.ox + (e.clientX - drag.x) * k; state.oy = drag.oy + (e.clientY - drag.y) * k; draw(); });
 cv.addEventListener('pointerup', function () { drag = null; cv.classList.remove('grab'); });
-cv.style.touchAction = 'none';
+cv.addEventListener('pointercancel', function () { drag = null; cv.classList.remove('grab'); });
+cv.style.touchAction = 'pan-y';   // swiping over the card scrolls the page until there's a photo to drag
 
 /* ---------------------------------------------------------------- the line */
 function setNote(n) { state.note = n; lineEl.value = n ? n.text : ''; draw(); }
-document.getElementById('shuffle').addEventListener('click', function () { if (!state.pool.length) return; S.boot(); S.click(); setNote(state.pool[Math.floor(Math.random() * state.pool.length)]); });
+document.getElementById('shuffle').addEventListener('click', function () {
+  if (!state.pool.length) return; S.boot(); S.click();
+  var n, tries = 0; do { n = state.pool[Math.floor(Math.random() * state.pool.length)]; } while (state.note && n.text === state.note.text && ++tries < 8);
+  setNote(n);
+});
 lineEl.addEventListener('input', draw);
 var spBtn = document.getElementById('sparkle');
 spBtn.addEventListener('click', function () { state.sparkle = !state.sparkle; spBtn.setAttribute('aria-pressed', state.sparkle); spBtn.textContent = '✦ Sparkles: ' + (state.sparkle ? 'on' : 'off'); draw(); });
@@ -330,10 +362,22 @@ function reward() {
   st.save();
 }
 function snap() { var fl = document.getElementById('flash'); fl.classList.remove('on'); void fl.offsetWidth; fl.classList.add('on'); S.boot(); S.noise(.12, .3, 6000, 'highpass'); S.tone(1400, .02, .08, .08, 'square'); }
+var phone = (navigator.maxTouchPoints || 0) > 0 && /iPhone|iPad|iPod|Android|Mobi/.test(navigator.userAgent || '') ||
+  (/Macintosh/.test(navigator.userAgent || '') && (navigator.maxTouchPoints || 0) > 1);
+var keepCard = document.getElementById('keepCard'), kcImg = document.getElementById('kcImg'), kcShare = document.getElementById('kcShare'), kcUrl = null;
+document.getElementById('kcClose').addEventListener('click', function () { keepCard.hidden = true; });
+keepCard.addEventListener('click', function (e) { if (e.target === keepCard) keepCard.hidden = true; });
+kcShare.addEventListener('click', function () { shareBtn.click(); });
 document.getElementById('saveBtn').addEventListener('click', function () {
   snap();
   blob().then(function (b) {
     if (!b) return;
+    if (phone) {
+      if (kcUrl) URL.revokeObjectURL(kcUrl);
+      kcUrl = URL.createObjectURL(b); kcImg.src = kcUrl; kcShare.hidden = shareBtn.hidden; keepCard.hidden = false;
+      reward(); savedEl.textContent = 'Your card is ready! Press and hold it to save.';
+      return;
+    }
     var a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = 'magickmica-photo-booth.png';
     document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
     reward(); savedEl.textContent = 'Saved! Look for magickmica-photo-booth.png in your downloads.';
@@ -356,9 +400,9 @@ var fontsReady = document.fonts && document.fonts.load ? Promise.all([
 ]).catch(function () {}) : Promise.resolve();
 draw();
 Promise.all([fontsReady, MMNotes.load()]).then(function (r) {
-  state.pool = r[1] || [];
+  state.pool = MMNotes.picks ? MMNotes.picks() : (r[1] || []);
   var want = (location.search.match(/[?&]note=(\d+)/) || [])[1], pick = null;
-  if (want) pick = state.pool.filter(function (n) { return String(n.id) === want; })[0];
+  if (want) pick = state.pool.concat(r[1] || []).filter(function (n) { return String(n.id) === want; })[0];
   if (!pick && state.pool.length) pick = state.pool[Math.floor(Math.random() * state.pool.length)];
   if (pick) setNote(pick); else { lineEl.value = 'Somewhere beneath the noise, your original signal is still transmitting.'; draw(); }
 });
