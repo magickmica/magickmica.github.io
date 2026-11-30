@@ -1,0 +1,758 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Gingerbread House Rescue &middot; MagickMica</title>
+<meta name="description" content="A Winter Carnival game at the Cosmic Circus: catch the gingerbread friends and sweet treats falling over the candy village, and dodge the coal, icy snowballs and gingerbread monsters. Win holiday prizes for your shared prize shelf.">
+<link rel="canonical" href="https://magickmica.github.io/gingerbread-house-rescue.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Magick Mica">
+<meta property="og:title" content="Gingerbread House Rescue · Magick Mica Arcade">
+<meta property="og:description" content="Catch the gingerbread friends and sweet treats. Dodge the troublemakers!">
+<meta property="og:url" content="https://magickmica.github.io/gingerbread-house-rescue.html">
+<meta property="og:image" content="https://magickmica.github.io/og/gingerbread-house-rescue.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Gingerbread House Rescue · Magick Mica Arcade">
+<meta name="twitter:image" content="https://magickmica.github.io/og/gingerbread-house-rescue.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=IBM+Plex+Mono:wght@400;500&family=Silkscreen&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="carnival.css?v=2">
+<style>
+/* candy-village booth: peppermint and mint stripes */
+.awning{background:repeating-linear-gradient(90deg,#e2463f 0 34px,#fff4e2 34px 68px,#4fd1a5 68px 102px,#fff4e2 102px 136px);box-shadow:0 0 30px rgba(226,70,63,.35)}
+.scallop{background:radial-gradient(circle at 50% 0,#e2463f 0 12px,transparent 13px) 0 0/68px 14px repeat-x,
+  radial-gradient(circle at 50% 0,#fff4e2 0 12px,transparent 13px) 34px 0/68px 14px repeat-x}
+.stage{background:#1a1030;border-color:rgba(255,209,102,.22)}
+canvas{cursor:none}
+.card h2{text-shadow:0 0 18px rgba(226,70,63,.7),2px 2px 0 #7a3b1c}
+.go{background:linear-gradient(180deg,#e2463f,#a9242b);box-shadow:0 5px 0 #5e1216,0 0 28px rgba(226,70,63,.5)}
+.go:active{box-shadow:0 1px 0 #5e1216}
+.seg button[aria-pressed="true"]{background:#4fd1a5;border-color:#4fd1a5;box-shadow:0 0 16px rgba(79,209,165,.5)}
+
+.hud{position:relative;z-index:2;display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:20px 10px 8px;
+  background:linear-gradient(180deg,#3a1d12,#24110a);border-bottom:1px solid rgba(255,209,102,.25)}
+.chip{font-family:Silkscreen,monospace;font-size:.62rem;letter-spacing:.05em;color:rgba(255,244,226,.8);display:flex;align-items:center;gap:4px;white-space:nowrap}
+.chip b{font-weight:400;color:#ffd166;font-size:1rem;letter-spacing:0}
+.chip.low b{color:#ff7a7a}
+.lives{font-size:1.15rem;letter-spacing:1px;line-height:1}
+.lives .gone{filter:grayscale(1) brightness(.5);opacity:.45}
+.lives.hurt{animation:hurt .4s ease}
+@keyframes hurt{30%{transform:translateX(-4px)}60%{transform:translateX(4px)}}
+.streak{margin-left:auto}
+.streak b{color:#4fd1a5}
+.pz{width:36px;height:36px;flex:none;border-radius:10px;border:1px solid rgba(255,244,226,.3);color:#fff4e2;font-size:.9rem;display:grid;place-items:center}
+.pz:hover{border-color:#5ff3e8}
+.power{position:relative;z-index:2;margin:0;padding:0 10px 6px;background:#24110a;font-family:Silkscreen,monospace;font-size:.6rem;letter-spacing:.06em;color:#5ff3e8;min-height:0}
+.power:empty{display:none}
+.keys{position:relative;z-index:2;margin:0;padding:7px 10px 9px;background:#24110a;text-align:center;font-size:.64rem;color:rgba(255,244,226,.55)}
+.keys b{color:#5ff3e8;font-weight:500}
+.rules{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:10px auto 4px;max-width:380px;text-align:left;font-size:.72rem}
+.rules div{padding:7px 9px;border-radius:10px;background:rgba(255,244,226,.06);border:1px solid rgba(255,244,226,.15)}
+.rules b{display:block;font-family:Silkscreen,monospace;font-size:.6rem;letter-spacing:.12em;margin-bottom:3px}
+.rules .good b{color:#4fd1a5}.rules .bad b{color:#ff7a7a}
+.rules .em{font-size:1.05rem;letter-spacing:2px}
+.tally{margin:4px auto 8px;max-width:300px;padding:0;list-style:none;font-size:.78rem;text-align:left}
+.tally li{display:flex;justify-content:space-between;gap:10px;padding:3px 2px;border-bottom:1px dotted rgba(213,194,220,.2);color:rgba(255,244,226,.85)}
+.tally li b{font-weight:500;color:#ffd166}
+.medal{display:inline-block;margin:0 0 8px;font-family:Silkscreen,monospace;font-size:.66rem;letter-spacing:.12em;color:#2c1018;border-radius:999px;padding:5px 12px}
+.pbtns{display:flex;flex-direction:column;align-items:center;gap:8px}
+.pbtns .go{margin-top:8px}
+.pbtns .ghost{margin:0}
+.veil{overflow-y:auto;place-items:safe center;padding:14px 12px}
+.veil .card p{margin-bottom:8px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+@media (hover:none){.keys{display:none}}
+@media (max-width:420px){.chip{font-size:.56rem}.lives{font-size:1rem}}
+@media (prefers-reduced-motion:reduce){.lives.hurt{animation:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <p class="eyebrow"><a href="winter-carnival.html">← Winter Carnival</a> · Cosmic Circus</p>
+    <h1>GINGERBREAD HOUSE RESCUE</h1>
+    <p class="tag">Catch the gingerbread friends and sweet treats. Dodge the troublemakers!</p>
+  </header>
+
+  <div class="booth">
+    <div class="bulbs" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    <div class="awning"><div class="sign"><span>★ WINTER CARNIVAL · GINGERBREAD RESCUE ★</span></div></div>
+    <div class="scallop" aria-hidden="true"></div>
+    <div class="stage" id="stage">
+      <div class="hud">
+        <span class="chip" title="Score">★ <b id="hScore">0</b></span>
+        <span class="chip" id="cTime" title="Time left">⏱ <b id="hTime">60</b></span>
+        <span class="chip lives" id="hLives" aria-label="3 lives"><span>❤️</span><span>❤️</span><span>❤️</span></span>
+        <span class="chip" title="Gingerbread friends rescued"><span aria-hidden="true">🍪</span><b id="hSaved">0</b></span>
+        <span class="chip streak" title="Streak">STREAK <b id="hStreak">0</b></span>
+        <button class="pz" id="pauseBtn" type="button" aria-label="Pause">❚❚</button>
+      </div>
+      <p class="power" id="hPower"></p>
+      <canvas id="cv" aria-label="The candy village. Slide or move left and right to catch falling gingerbread friends and treats, and dodge coal, snowballs and gingerbread monsters."></canvas>
+      <p class="keys"><b>Keys:</b> ← → or A D to move · P or Esc to pause · M for sound. Or just move your mouse.</p>
+
+      <div class="veil" id="startVeil" data-on="true">
+        <div class="card">
+          <h2>READY, SET, RESCUE!</h2>
+          <p>The gingerbread gang is tumbling out of the sky! Catch them in your basket and dodge the troublemakers. You have 3 hearts and 60 seconds.</p>
+          <div class="rules">
+            <div class="good"><b>CATCH</b>Gingerbread friends (100) and candy, stars and gifts.</div>
+            <div class="bad"><b>DODGE</b>Coal, spiky snowballs and horned monsters.</div>
+            <div class="good"><b>DON'T DROP</b>A friend who hits the snow costs a heart. Missed candy is fine.</div>
+            <div class="good"><b>STREAKS</b>Good catches in a row: up to 3× points.</div>
+          </div>
+          <div class="lbl">Pick a pace</div>
+          <div class="seg" id="diffSeg">
+            <button type="button" data-diff="cozy" aria-pressed="false">Cozy</button>
+            <button type="button" data-diff="classic" aria-pressed="true">Classic</button>
+            <button type="button" data-diff="rush" aria-pressed="false">Sugar Rush</button>
+          </div>
+          <button class="go" id="startBtn" type="button">🍪 PLAY</button>
+          <div class="howto"><b>Phone:</b> slide your finger anywhere in the village. <b>Desktop:</b> mouse or ← →.<br><b>Prizes:</b> bronze, silver or gold medal = small, big or JUMBO holiday prize.</div>
+        </div>
+      </div>
+
+      <div class="veil" id="pauseVeil">
+        <div class="card">
+          <h2>PAUSED</h2>
+          <p>The gingerbread gang is hanging in mid-air, waiting for you.</p>
+          <div class="pbtns">
+            <button class="go" id="resumeBtn" type="button">▶ RESUME</button>
+            <button class="ghost" id="restartBtn" type="button">↻ Restart</button>
+            <button class="ghost" id="pSoundBtn" type="button">♪ Sound</button>
+            <a class="ghost" href="winter-carnival.html">Back to the Winter Carnival</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="veil" id="endVeil">
+        <div class="card">
+          <h2 id="endTitle"></h2>
+          <p id="endText"></p>
+          <div id="endMedal"></div>
+          <ul class="tally" id="endTally"></ul>
+          <div id="endPrize"></div>
+          <div>
+            <button class="go" id="againBtn" type="button">🍪 PLAY AGAIN</button>
+            <a class="ghost" href="winter-carnival.html">Back to the Winter Carnival</a>
+          </div>
+        </div>
+      </div>
+      <p class="sr" id="live" aria-live="polite"></p>
+    </div>
+  </div>
+
+  <div class="bar">
+    <div class="stats">
+      <span class="stat">BEST<b id="sBest">0</b></span>
+      <span class="stat">FRIENDS SAVED<b id="sSaved">0</b></span>
+      <span class="stat">BEST STREAK<b id="sStreak">0</b></span>
+    </div>
+    <button class="mini" id="soundBtn" type="button">♪ Sound: on</button>
+  </div>
+
+  <section class="shelf" aria-label="Your prize shelf">
+    <h3>Your Prize Shelf</h3>
+    <p>Gingerbread House Rescue gives out holiday prizes: bronze (2,000 points) for a small one, silver (4,000) for a big one, gold (6,500) for a JUMBO. Prizes from every game at the circus land here, and every prize earns a bonus spin on the <a href="prize-wheel.html">Prize Wheel</a>.</p>
+    <div class="shelf-row" id="shelf"></div>
+  </section>
+
+  <a class="back" href="winter-carnival.html">← Back to the Winter Carnival</a>
+</div>
+
+<script src="mm-prizes.js?v=7"></script>
+<script src="carnival.js?v=1"></script>
+<script>
+(function () {
+'use strict';
+var $ = function (id) { return document.getElementById(id); };
+var cv = $('cv'), stage = $('stage');
+var S = MMC.Sound, bits = MMC.Bits(), reduce = MMC.reduce;
+var st = MMC.store('mm_gingerrescue_v1', { best: 0, games: 0, saved: 0, streak: 0 });
+MMC.soundButton($('soundBtn'));
+MMC.shelf($('shelf'));
+
+/* ============================================================
+   WORLD: 600 units tall, 400 to 760 wide depending on the screen.
+   k converts world units to CSS pixels.
+   ============================================================ */
+var WH = 600, GROUND = 548, CATCH_Y = 500;
+var k = 1, Wd = 400, ox = 0, fullW = 400, fullH = 600;
+var view = MMC.canvas(cv, stage, function (w) {
+  var ideal = w < 560 ? w * WH / 400 : WH, avail = innerHeight - 150;
+  return Math.round(Math.max(360, Math.min(ideal, avail, 640)));
+});
+var ctx = view.ctx, bg = document.createElement('canvas'), bgc = bg.getContext('2d');
+function fit() {
+  k = Math.min(view.H / WH, view.W / 400);
+  fullW = view.W / k; fullH = view.H / k; Wd = Math.min(fullW, 760); ox = (fullW - Wd) / 2;
+  paintBackground();
+  if (G) G.px = Math.max(G.half, Math.min(Wd - G.half, G.px));
+}
+
+/* ============================================================
+   WHAT FALLS. w: spawn weight · pts: points · r: catch radius
+   hazards are dark, spiky or horned so they never look like treats
+   ============================================================ */
+var KINDS = {
+  ginger:  { good: true,  pts: 100, r: 22, w: 24, name: 'Gingerbread friend' },
+  cane:    { good: true,  pts: 25,  r: 16, w: 14, name: 'Candy cane' },
+  gumdrop: { good: true,  pts: 15,  r: 14, w: 16, name: 'Gumdrop' },
+  mint:    { good: true,  pts: 20,  r: 15, w: 15, name: 'Peppermint' },
+  star:    { good: true,  pts: 50,  r: 16, w: 7,  name: 'Christmas star' },
+  gift:    { good: true,  pts: 40,  r: 16, w: 6,  name: 'Gift-wrapped sweet' },
+  golden:  { good: true,  pts: 150, r: 17, w: 2,  name: 'Golden cookie' },
+  coal:    { good: false, r: 16, w: 6, name: 'Coal' },
+  snow:    { good: false, r: 16, w: 5, name: 'Icy snowball' },
+  monster: { good: false, r: 21, w: 4, name: 'Gingerbread monster' },
+  shield:  { power: true, r: 16, w: 0, name: 'Candy Shield' },
+  slow:    { power: true, r: 16, w: 0, name: 'Snowflake Slowdown' }
+};
+// pace per difficulty: fall speed and time between drops, at the start and at the end of the round
+var DIFF = {
+  cozy:    { v0: 95,  v1: 170, gap0: 1.0,  gap1: .58, haz: .75 },
+  classic: { v0: 115, v1: 215, gap0: .9,   gap1: .46, haz: 1 },
+  rush:    { v0: 140, v1: 265, gap0: .78,  gap1: .38, haz: 1.2 }
+};
+var TIME = 60, LIVES = 3, INVULN = 1.3, SPEED = 560;
+var TIERS = [[6500, 'jumbo', 'GOLD', '#ffd166'], [4000, 'medium', 'SILVER', '#e8f0ff'], [2000, 'small', 'BRONZE', '#e0a36a']];
+var diffKey = 'classic';
+
+/* ============================================================
+   STATE. state: menu -> count -> play -> (paused) -> ending -> over
+   newGame() rebuilds everything, so restart never inherits old objects.
+   ============================================================ */
+var state = 'menu', paused = false, G = null, t = 0, nextId = 1;
+var keys = { l: false, r: false }, pointerX = null;
+function newGame() {
+  var D = DIFF[diffKey];
+  G = {
+    D: D, time: TIME, lives: LIVES, score: 0, saved: 0, treats: 0, streak: 0, bestStreak: 0,
+    px: Wd / 2, half: 40, items: [], spawnT: 1.2, lastHaz: -9, count: 3.4, hurt: 0, happy: 0, sparkle: 0,
+    shield: false, slowT: 0, powerT: 14 + Math.random() * 8, msgs: [], endT: 0, lowWarned: false, lastTick: 99,
+    musicT: 0, beat: 0, celebrate: false
+  };
+  state = 'count'; paused = false; pointerX = null; keys.l = keys.r = false;
+  bits.list.length = 0; hudCache = {}; hud();
+}
+function elapsed() { return TIME - G.time; }
+function prog() { return Math.min(1, elapsed() / TIME); }
+
+/* weighted spawner. Early on: slow and hardly any hazards. Hazards are kept apart
+   so there is always time to react. */
+function pickKind() {
+  var e = elapsed(), hazScale = (e < 10 ? .15 : e < 40 ? .8 : 1.15) * G.D.haz;
+  var canHaz = e - G.lastHaz > (e < 40 ? 1.4 : 1.0);
+  var pool = [], tot = 0;
+  Object.keys(KINDS).forEach(function (key) {
+    var K = KINDS[key]; if (!K.w) return;
+    var w = K.good ? K.w : (canHaz ? K.w * hazScale : 0);
+    if (key === 'ginger' && e < 3) w *= .5;
+    pool.push([key, w]); tot += w;
+  });
+  var r = Math.random() * tot;
+  for (var i = 0; i < pool.length; i++) { r -= pool[i][1]; if (r <= 0) return pool[i][0]; }
+  return 'gumdrop';
+}
+function spawn(kind) {
+  var K = KINDS[kind], p = prog();
+  var v = (G.D.v0 + (G.D.v1 - G.D.v0) * p) * (.88 + Math.random() * .24);
+  if (kind === 'ginger') v *= .9;                           // friends fall a touch slower, so they can be saved
+  var x = 30 + Math.random() * (Wd - 60);
+  G.items.push({ id: nextId++, k: kind, x: x, y: -30, v: v, r: K.r, rot: Math.random() * 6, vr: (Math.random() - .5) * 2.4, wob: Math.random() * 6, done: false });
+  if (!K.good && !K.power) G.lastHaz = elapsed();
+}
+
+/* ============================================================
+   UPDATE
+   ============================================================ */
+function step(dt) {
+  t += dt;
+  if (!G || paused) { bits.step(dt, fullH); return; }
+  if (state === 'count') {
+    var before = Math.ceil(G.count - 1);
+    G.count -= dt;
+    var now = Math.ceil(G.count - 1);
+    if (now !== before) { if (now > 0) S.tone(660, 0, .12, .1, 'square'); else { S.tone(1320, 0, .3, .12, 'square'); say('Go!'); } }
+    if (G.count <= 0) { state = 'play'; }
+    moveCatcher(dt);
+  } else if (state === 'play') {
+    G.time -= dt;
+    var sec = Math.ceil(G.time);
+    if (sec <= 5 && sec < G.lastTick && sec > 0) { G.lastTick = sec; S.tone(1500, 0, .05, .06, 'square'); }
+    if (G.time <= 0) { G.time = 0; finish(); }
+    moveCatcher(dt);
+    var slow = G.slowT > 0 ? .55 : 1; if (G.slowT > 0) G.slowT -= dt;
+    // spawning
+    G.spawnT -= dt * slow;
+    if (G.spawnT <= 0) {
+      spawn(pickKind());
+      var p = prog(); G.spawnT = (G.D.gap0 + (G.D.gap1 - G.D.gap0) * p) * (.75 + Math.random() * .5);
+    }
+    G.powerT -= dt; if (G.powerT <= 0) { spawn(Math.random() < .5 ? 'shield' : 'slow'); G.powerT = 16 + Math.random() * 10; }
+    // falling + catching
+    var rimL = G.px - G.half, rimR = G.px + G.half;
+    for (var i = 0; i < G.items.length; i++) {
+      var o = G.items[i]; if (o.done) continue;
+      var oldY = o.y;
+      o.y += o.v * dt * slow; o.rot += o.vr * dt; o.wob += dt * 5;
+      // caught when it crosses the basket rim anywhere over the (forgiving) opening
+      if (oldY < CATCH_Y && o.y >= CATCH_Y - 4 && o.x > rimL - o.r * .6 && o.x < rimR + o.r * .6) { o.done = true; caught(o); continue; }
+      if (o.y > GROUND + 10) { o.done = true; missed(o); }
+    }
+    G.items = G.items.filter(function (o) { return !o.done; });
+    if (G.hurt > 0) G.hurt -= dt;
+    music(dt);
+  } else if (state === 'ending') {
+    G.endT -= dt; moveCatcher(dt); if (G.endT <= 0) showEnd();
+  }
+  if (G.happy > 0) G.happy -= dt; if (G.sparkle > 0) G.sparkle -= dt;
+  G.msgs.forEach(function (m) { m.life -= dt; m.y -= dt * 34; }); G.msgs = G.msgs.filter(function (m) { return m.life > 0; });
+  bits.step(dt, fullH);
+  hud();
+}
+function moveCatcher(dt) {
+  var sp = SPEED, dir = (keys.r ? 1 : 0) - (keys.l ? 1 : 0);
+  if (dir) { G.px += dir * sp * dt; pointerX = null; }
+  else if (pointerX != null) {
+    // follow the finger or mouse quickly, but not instantly, so it feels smooth
+    var d = pointerX - G.px; G.px += Math.sign(d) * Math.min(Math.abs(d), Math.max(sp * 1.6 * dt, Math.abs(d) * Math.min(1, dt * 18)));
+  }
+  G.px = Math.max(G.half, Math.min(Wd - G.half, G.px));
+}
+function mult() { return G.streak >= 20 ? 3 : G.streak >= 12 ? 2.5 : G.streak >= 8 ? 2 : G.streak >= 4 ? 1.5 : 1; }
+function caught(o) {
+  var K = KINDS[o.k];
+  if (K.power) {
+    if (o.k === 'shield') { G.shield = true; toast('Candy Shield! It blocks one troublemaker.', '#5ff3e8'); }
+    else { G.slowT = 6; toast('Snowflake Slowdown!', '#5ff3e8'); }
+    S.ding(true); bits.sparkle(o.x, CATCH_Y, '#5ff3e8', 14); return;
+  }
+  if (!K.good) {
+    if (G.shield) { G.shield = false; toast('Shield saved you!', '#5ff3e8'); S.clink(); bits.burst(o.x, CATCH_Y, '#5ff3e8', false); return; }
+    if (G.hurt > 0) { bits.sparkle(o.x, CATCH_Y, '#ffffff', 6); return; }  // still flashing from the last hit: no double damage
+    hurt('Oops! Watch out!');
+    if (o.k === 'snow') bits.burst(o.x, CATCH_Y, '#cfe6ff', false); else bits.burst(o.x, CATCH_Y, '#3a3036', false);
+    return;
+  }
+  // a good catch: grow the streak (a rescued friend counts double) and score with the multiplier
+  var m0 = mult();
+  G.streak += o.k === 'ginger' ? 2 : 1; G.bestStreak = Math.max(G.bestStreak, G.streak);
+  var m = mult(), pts = Math.round(K.pts * m);
+  G.score += pts;
+  G.msgs.push({ txt: '+' + pts, x: o.x, y: CATCH_Y - 30, life: .9, c: o.k === 'ginger' ? '#ffd166' : '#ffffff' });
+  if (o.k === 'ginger') {
+    G.saved++; G.happy = .7; S.ding(false); S.tone(784, .08, .25, .1, 'triangle');
+    bits.burst(o.x, CATCH_Y - 10, '#e0a36a', false); bits.sparkle(o.x, CATCH_Y - 10, '#ffffff', 8);
+    if (G.saved % 5 === 0) toast(G.saved + ' friends saved! The village lights up!', '#ffd166');
+    else if (G.saved === 1) toast('One sweet friend saved!', '#ffd166');
+    else say('Rescued! ' + G.saved + ' saved.');
+  } else if (o.k === 'golden') {
+    G.sparkle = 1; S.ding(true); S.tone(2093, .1, .4, .08, 'sine'); bits.burst(o.x, CATCH_Y - 10, '#ffd166', true); toast('Sugar sparkle bonus!', '#ffd166'); G.treats++;
+  } else { G.treats++; S.clink(); bits.sparkle(o.x, CATCH_Y - 6, o.k === 'mint' ? '#ff6b6b' : o.k === 'gumdrop' ? '#4fd1a5' : '#ffd166', 8); }
+  if (mult() > m0) toast('Sweet streak! ' + mult() + '× points', '#4fd1a5');
+}
+function missed(o) {
+  if (o.k !== 'ginger') return;                     // missing ordinary candy is fine
+  if (G.hurt > 0) return;
+  bits.burst(o.x, GROUND, '#e0a36a', false);
+  hurt('Oh no, a friend fell!');
+}
+function hurt(msg) {
+  G.lives--; G.streak = 0; G.hurt = INVULN; S.thud(); S.noise(.15, .2, 900);
+  var el = $('hLives'); el.classList.remove('hurt'); void el.offsetWidth; el.classList.add('hurt');
+  if (G.lives <= 0) { toast("Out of hearts!", '#ff7a7a'); finish(); }
+  else if (G.lives === 1) { toast('Careful! Only one heart left!', '#ff7a7a'); S.tone(440, .15, .3, .1, 'square'); S.tone(330, .4, .4, .1, 'square'); }
+  else toast(msg, '#ff7a7a');
+}
+/* the one way a round ends. The state check means it can only ever run once. */
+function finish() {
+  if (state !== 'play') return;
+  state = 'ending'; G.endT = 1.6; G.items.length = 0;
+  var won = G.lives > 0;
+  G.celebrate = won;
+  if (won) { S.fanfare(); bits.confetti(Wd, fullH); } else S.womp();
+}
+function toast(txt, c) { G.msgs = G.msgs.filter(function (m) { return !m.toast; }); G.msgs.push({ txt: txt, x: Wd / 2, y: 150, life: 1.8, c: c, toast: true }); say(txt); }
+function say(txt) { $('live').textContent = txt; }
+
+/* ---------- music: a bouncy little tune, written for this game */
+var TUNE = [523, 659, 784, 659, 698, 880, 784, 0, 659, 784, 1046, 784, 880, 784, 659, 0, 587, 698, 880, 698, 784, 659, 523, 0, 587, 659, 698, 587, 523, 0, 523, 0];
+function music(dt) {
+  G.musicT -= dt; if (G.musicT > 0) return;
+  G.musicT += G.time < 10 ? .17 : .21;
+  var n = TUNE[G.beat++ % TUNE.length];
+  if (n) S.tone(n, 0, .18, .025, 'square');
+  if (G.beat % 4 === 1) S.tone(TUNE[(G.beat - 1) % TUNE.length] / 4 || 131, 0, .3, .03, 'triangle');
+}
+
+/* ============================================================
+   END OF ROUND
+   ============================================================ */
+function award(tier) { if (!window.MMPrizes) return null; var p = MMPrizes.pick(tier, 'winter'); MMPrizes.add(p, 'Gingerbread House Rescue'); MMPrizes.addToken(1); return p; }
+function showEnd() {
+  if (state !== 'ending') return;
+  state = 'over';
+  var score = G.score;
+  if (window.MMPrizes) MMPrizes.addTickets(1 + Math.floor(score / 400), 'Gingerbread House Rescue');
+  st.data.games++; st.data.saved += G.saved; st.data.streak = Math.max(st.data.streak, G.bestStreak);
+  var isBest = score > st.data.best; if (isBest) st.data.best = score; st.save(); stats();
+  var tier = null; TIERS.some(function (x) { if (score >= x[0]) { tier = x; return true; } });
+  $('endTitle').textContent = G.lives > 0 ? 'SWEET RESCUE!' : 'OUT OF HEARTS!';
+  $('endText').textContent = (tier ? 'You saved the sweetest little village!' : 'The gingerbread gang needs you. Try again!') + (isBest ? ' New personal best!' : '') + (tier ? '' : ' You need 2,000 points for a prize.');
+  $('endMedal').innerHTML = tier ? '<span class="medal" style="background:' + tier[3] + '">★ ' + tier[2] + ' MEDAL ★</span>' : '';
+  $('endTally').innerHTML = [['Final score', score.toLocaleString()], ['Gingerbread friends rescued', G.saved], ['Treats collected', G.treats], ['Best streak', G.bestStreak]]
+    .map(function (r) { return '<li><span>' + r[0] + '</span><b>' + r[1] + '</b></li>'; }).join('');
+  if (tier) { var p = award(tier[1]); $('endPrize').innerHTML = p ? MMC.prizeCard(p) : ''; } else $('endPrize').innerHTML = '';
+  $('endVeil').dataset.on = 'true'; $('againBtn').focus({ preventScroll: true });
+}
+function stats() { $('sBest').textContent = st.data.best.toLocaleString(); $('sSaved').textContent = st.data.saved; $('sStreak').textContent = st.data.streak; }
+
+/* ============================================================
+   HUD (touches the page only when something changed)
+   ============================================================ */
+var hudCache = {};
+function setTxt(id, v) { if (hudCache[id] !== v) { hudCache[id] = v; $(id).textContent = v; } }
+function hud() {
+  var g = G || { score: 0, time: TIME, lives: LIVES, saved: 0, streak: 0 };
+  setTxt('hScore', g.score.toLocaleString());
+  setTxt('hTime', String(Math.ceil(g.time)));
+  var low = G && g.time <= 10 && state === 'play';
+  if (hudCache.low !== low) { hudCache.low = low; $('cTime').classList.toggle('low', !!low); }
+  if (hudCache.lives !== g.lives) {
+    hudCache.lives = g.lives; var h = '';
+    for (var i = 0; i < LIVES; i++) h += '<span class="' + (i < g.lives ? '' : 'gone') + '">❤️</span>';
+    $('hLives').innerHTML = h; $('hLives').setAttribute('aria-label', g.lives + (g.lives === 1 ? ' life' : ' lives') + ' left');
+  }
+  setTxt('hSaved', String(g.saved));
+  setTxt('hStreak', g.streak + (G && mult() > 1 ? ' · ' + mult() + '×' : ''));
+  var pw = G ? [(G.shield ? '🍭 CANDY SHIELD READY' : ''), (G.slowT > 0 ? '❄ SLOWDOWN ' + Math.ceil(G.slowT) + 's' : '')].filter(Boolean).join(' · ') : '';
+  setTxt('hPower', pw);
+}
+
+/* ============================================================
+   INPUT
+   ============================================================ */
+function wx(e) { return MMC.pt(cv, e).x / k - ox; }
+cv.addEventListener('pointerdown', function (e) { if (!G || paused) return; e.preventDefault(); S.boot(); pointerX = wx(e); try { cv.setPointerCapture(e.pointerId); } catch (x) {} });
+cv.addEventListener('pointermove', function (e) { if (!G || paused) return; if (e.pointerType === 'mouse' || e.buttons || e.pressure > 0) pointerX = wx(e); });
+addEventListener('keydown', function (e) {
+  var kk = e.key;
+  if (kk === 'm' || kk === 'M') { $('soundBtn').click(); return; }
+  if (!G || state === 'over' || state === 'menu') return;
+  if (kk === 'p' || kk === 'P' || kk === 'Escape') { e.preventDefault(); togglePause(); return; }
+  if (paused) return;
+  if (kk === 'ArrowLeft' || kk === 'a' || kk === 'A') { keys.l = true; e.preventDefault(); }
+  if (kk === 'ArrowRight' || kk === 'd' || kk === 'D') { keys.r = true; e.preventDefault(); }
+});
+addEventListener('keyup', function (e) {
+  if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') keys.l = false;
+  if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') keys.r = false;
+});
+function playing() { return G && (state === 'count' || state === 'play'); }
+function togglePause(force) {
+  if (!playing()) return;
+  paused = force != null ? force : !paused; keys.l = keys.r = false;
+  $('pauseVeil').dataset.on = paused ? 'true' : 'false';
+  if (paused) { $('pSoundBtn').textContent = '♪ Sound: ' + (MMC.store('mm_carnival_prefs_v1', { sound: true }).data.sound ? 'on' : 'off'); $('resumeBtn').focus({ preventScroll: true }); }
+}
+$('pauseBtn').addEventListener('click', function () { togglePause(); });
+$('resumeBtn').addEventListener('click', function () { togglePause(false); });
+$('restartBtn').addEventListener('click', function () { $('pauseVeil').dataset.on = 'false'; begin(); });
+$('pSoundBtn').addEventListener('click', function () { $('soundBtn').click(); this.textContent = $('soundBtn').textContent; });
+document.addEventListener('visibilitychange', function () { if (document.hidden) togglePause(true); });
+addEventListener('blur', function () { keys.l = keys.r = false; togglePause(true); });
+
+/* ============================================================
+   DRAWING
+   The village backdrop is painted once per resize into its own canvas;
+   only the twinkly bits, snow and falling things are drawn every frame.
+   ============================================================ */
+var WIN = [];          // window positions that light up as friends are saved
+function paintBackground() {
+  var dpr = Math.min(window.devicePixelRatio || 1, 2);
+  bg.width = Math.round(view.W * dpr); bg.height = Math.round(view.H * dpr);
+  var c = bgc; c.setTransform(dpr * k, 0, 0, dpr * k, dpr * k * ox, 0);
+  var L0 = -ox, FW = fullW;
+  var g = c.createLinearGradient(0, 0, 0, fullH); g.addColorStop(0, '#120b2e'); g.addColorStop(.6, '#2c1f5a'); g.addColorStop(1, '#4a2f6e');
+  c.fillStyle = g; c.fillRect(L0, 0, FW, fullH);
+  for (var i = 0; i < 60; i++) { c.fillStyle = 'rgba(255,255,255,' + (.25 + (i % 5) * .1) + ')'; c.beginPath(); c.arc(L0 + ((i * 97) % 1000) / 1000 * FW, ((i * 53) % 260), (i % 3) * .5 + .5, 0, 6.28); c.fill(); }
+  // far candy hills
+  c.fillStyle = '#f2e9ff'; c.beginPath(); c.moveTo(L0, 420);
+  for (var x = L0; x <= L0 + FW + 40; x += 40) c.quadraticCurveTo(x + 20, 380 + Math.sin(x / 70) * 18, x + 40, 410 + Math.cos(x / 50) * 10);
+  c.lineTo(L0 + FW, fullH); c.lineTo(L0, fullH); c.fill();
+  // distant cottages
+  WIN = [];
+  var cot = Math.max(3, Math.round(Wd / 150));
+  for (i = 0; i < cot; i++) {
+    var cx = (i + .5) / cot * Wd + (i % 2 ? 18 : -18), cy = 420 + (i % 2) * 10, s = .7 + (i % 3) * .1;
+    if (i === Math.floor(cot / 2)) continue;  // leave room for the big house
+    cottage(c, cx, cy, s);
+  }
+  // the big gingerbread house, a little back so it doesn't crowd the play area
+  bigHouse(c, Wd * .5, 452);
+  // lollipop lamps and peppermint trees along the street
+  for (i = 0; i < Math.max(4, Math.round(Wd / 110)); i++) {
+    var lx = (i + .5) / Math.max(4, Math.round(Wd / 110)) * Wd;
+    if (Math.abs(lx - Wd * .5) < 90) continue;
+    if (i % 2) lollipop(c, lx, 490); else mintTree(c, lx, 492);
+  }
+  // snowy ground and a candy-cane fence
+  var gg = c.createLinearGradient(0, 486, 0, fullH); gg.addColorStop(0, '#ffffff'); gg.addColorStop(1, '#cfd9ff');
+  c.fillStyle = gg; c.beginPath(); c.moveTo(L0, 500);
+  for (x = L0; x <= L0 + FW + 30; x += 30) c.quadraticCurveTo(x + 15, 490, x + 30, 498);
+  c.lineTo(L0 + FW, fullH); c.lineTo(L0, fullH); c.fill();
+  for (x = L0 + 10; x < L0 + FW; x += 26) {
+    c.strokeStyle = '#fff'; c.lineWidth = 5; c.lineCap = 'round'; c.beginPath(); c.moveTo(x, GROUND + 30); c.lineTo(x, GROUND + 6); c.arc(x + 5, GROUND + 6, 5, Math.PI, 0); c.stroke();
+    c.strokeStyle = '#e2463f'; c.lineWidth = 2; for (var yy = GROUND + 10; yy < GROUND + 30; yy += 6) { c.beginPath(); c.moveTo(x - 2.5, yy); c.lineTo(x + 2.5, yy + 3); c.stroke(); }
+  }
+  c.lineCap = 'butt';
+}
+function cottage(c, x, y, s) {
+  c.save(); c.translate(x, y); c.scale(s, s);
+  c.fillStyle = '#b36a35'; c.fillRect(-30, -34, 60, 34);
+  c.fillStyle = '#fff'; c.beginPath(); c.moveTo(-38, -32); c.lineTo(0, -62); c.lineTo(38, -32); c.closePath(); c.fill();
+  c.fillStyle = '#e2463f'; c.beginPath(); c.moveTo(-32, -34); c.lineTo(0, -58); c.lineTo(32, -34); c.closePath(); c.fill();
+  c.strokeStyle = '#fff'; c.lineWidth = 3; c.beginPath(); for (var i = -26; i <= 26; i += 8) { c.moveTo(i, -34); c.arc(i + 4, -34, 4, Math.PI, 0); } c.stroke();
+  c.restore();
+  WIN.push({ x: x - 12 * s, y: y - 22 * s, w: 9 * s, h: 9 * s }); WIN.push({ x: x + 4 * s, y: y - 22 * s, w: 9 * s, h: 9 * s });
+}
+function bigHouse(c, x, y) {
+  c.save(); c.translate(x, y);
+  // walls with cookie texture
+  c.fillStyle = '#c47a3e'; MMC.rr(c, -78, -86, 156, 86, 6); c.fill();
+  c.fillStyle = 'rgba(122,59,28,.35)'; for (var i = 0; i < 26; i++) { c.beginPath(); c.arc(-70 + (i * 37) % 140, -78 + (i * 23) % 74, 1.6, 0, 6.28); c.fill(); }
+  // icing roof
+  c.fillStyle = '#fff4e2'; c.beginPath(); c.moveTo(-96, -80); c.lineTo(0, -150); c.lineTo(96, -80); c.quadraticCurveTo(80, -70, 70, -80); c.quadraticCurveTo(56, -68, 44, -80); c.quadraticCurveTo(30, -68, 18, -80); c.quadraticCurveTo(4, -68, -8, -80); c.quadraticCurveTo(-22, -68, -34, -80); c.quadraticCurveTo(-48, -68, -60, -80); c.quadraticCurveTo(-74, -68, -96, -80); c.fill();
+  c.fillStyle = '#8a4a22'; c.beginPath(); c.moveTo(-86, -84); c.lineTo(0, -142); c.lineTo(86, -84); c.closePath(); c.fill();
+  // gumdrops on the roof
+  ['#e2463f', '#4fd1a5', '#ffd166', '#ff7ac8', '#5ff3e8'].forEach(function (col, n) { var gx = -60 + n * 30, gy = -92 - (60 - Math.abs(gx)) * .62; c.fillStyle = col; c.beginPath(); c.arc(gx, gy, 6, Math.PI, 0); c.fill(); });
+  // candy-cane pillars
+  [-74, 74].forEach(function (px) { c.fillStyle = '#fff'; c.fillRect(px - 5, -86, 10, 86); c.fillStyle = '#e2463f'; for (var yy = -84; yy < 0; yy += 10) c.fillRect(px - 5, yy, 10, 4); });
+  // glowing doorway
+  var dg = c.createLinearGradient(0, -52, 0, 0); dg.addColorStop(0, '#ffe9a8'); dg.addColorStop(1, '#ffb347');
+  c.fillStyle = dg; c.beginPath(); c.moveTo(-15, 0); c.lineTo(-15, -36); c.arc(0, -36, 15, Math.PI, 0); c.lineTo(15, 0); c.fill();
+  c.strokeStyle = '#fff4e2'; c.lineWidth = 3; c.stroke();
+  // wreath over the door
+  c.strokeStyle = '#2f8a57'; c.lineWidth = 5; c.beginPath(); c.arc(0, -66, 8, 0, 6.28); c.stroke(); c.fillStyle = '#e2463f'; c.fillRect(-3, -60, 6, 4);
+  c.restore();
+  // gumdrop windows (these light up)
+  [[-52, -62], [-52, -32], [34, -62], [34, -32]].forEach(function (w) { WIN.push({ x: x + w[0], y: y + w[1], w: 18, h: 16, big: true }); });
+}
+function lollipop(c, x, y) {
+  c.fillStyle = '#fff'; c.fillRect(x - 2, y - 70, 4, 70);
+  c.fillStyle = '#ff7ac8'; c.beginPath(); c.arc(x, y - 78, 13, 0, 6.28); c.fill();
+  c.strokeStyle = '#fff'; c.lineWidth = 3; c.beginPath(); for (var a = 0; a < 12; a += .4) c.lineTo(x + Math.cos(a) * a, y - 78 + Math.sin(a) * a); c.stroke();
+}
+function mintTree(c, x, y) {
+  c.fillStyle = '#7a3b1c'; c.fillRect(x - 3, y - 14, 6, 14);
+  c.fillStyle = '#4fd1a5'; c.beginPath(); c.moveTo(x, y - 64); c.lineTo(x - 20, y - 12); c.lineTo(x + 20, y - 12); c.closePath(); c.fill();
+  c.fillStyle = '#fff'; for (var i = 0; i < 3; i++) { c.beginPath(); c.arc(x - 8 + i * 8, y - 24 - (i % 2) * 14, 3, 0, 6.28); c.fill(); }
+}
+
+/* ---------- falling things */
+function gingerbread(x, y, s, rot, face, monster) {
+  ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.scale(s, s);
+  var body = monster ? '#6b4a8a' : '#c47a3e';
+  ctx.fillStyle = 'rgba(0,0,0,.28)'; ctx.beginPath(); ctx.ellipse(1, 3, 20, 22, 0, 0, 6.28); ctx.fill();
+  ctx.fillStyle = body;
+  // arms + legs + body as rounded shapes
+  ctx.lineCap = 'round'; ctx.strokeStyle = body; ctx.lineWidth = 9;
+  var sw = reduce ? 0 : Math.sin(t * 8 + x) * .25;
+  ctx.beginPath(); ctx.moveTo(-6, -2); ctx.lineTo(-17, -10 + sw * 10); ctx.moveTo(6, -2); ctx.lineTo(17, -10 - sw * 10); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(-5, 8); ctx.lineTo(-10, 20); ctx.moveTo(5, 8); ctx.lineTo(10, 20); ctx.stroke();
+  ctx.beginPath(); ctx.ellipse(0, 3, 9, 12, 0, 0, 6.28); ctx.fill();
+  ctx.beginPath(); ctx.arc(0, -12, 10, 0, 6.28); ctx.fill();
+  if (monster) {
+    // horns, jagged teeth and angry brows: a different silhouette from a friend
+    ctx.fillStyle = '#2b1a3a'; ctx.beginPath(); ctx.moveTo(-9, -18); ctx.lineTo(-14, -30); ctx.lineTo(-4, -20); ctx.fill(); ctx.beginPath(); ctx.moveTo(9, -18); ctx.lineTo(14, -30); ctx.lineTo(4, -20); ctx.fill();
+    ctx.strokeStyle = '#b8ff5a'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(-7, -17); ctx.lineTo(-2, -14); ctx.moveTo(7, -17); ctx.lineTo(2, -14); ctx.stroke();
+    ctx.fillStyle = '#b8ff5a'; ctx.beginPath(); ctx.arc(-4, -12, 2, 0, 6.28); ctx.arc(4, -12, 2, 0, 6.28); ctx.fill();
+    ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.moveTo(-6, -6); for (var i = 0; i < 4; i++) { ctx.lineTo(-6 + i * 3 + 1.5, -3); ctx.lineTo(-6 + (i + 1) * 3, -6); } ctx.fill();
+    ctx.strokeStyle = '#b8ff5a'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(-6, 0); ctx.lineTo(-3, 3); ctx.lineTo(0, 0); ctx.lineTo(3, 3); ctx.lineTo(6, 0); ctx.stroke();
+  } else {
+    // icing face, rosy cheeks and gumdrop buttons
+    ctx.fillStyle = '#2b1a12'; ctx.beginPath(); ctx.arc(-3.5, -14, 1.6, 0, 6.28); ctx.arc(3.5, -14, 1.6, 0, 6.28); ctx.fill();
+    ctx.fillStyle = 'rgba(255,120,140,.7)'; ctx.beginPath(); ctx.arc(-6, -10, 2, 0, 6.28); ctx.arc(6, -10, 2, 0, 6.28); ctx.fill();
+    ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.arc(0, -11, 4, .2, Math.PI - .2); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(-15, -12); ctx.lineTo(-13, -8); ctx.moveTo(15, -12); ctx.lineTo(13, -8); ctx.moveTo(-9, 17); ctx.lineTo(-7, 15); ctx.moveTo(9, 17); ctx.lineTo(7, 15); ctx.stroke();
+    ['#e2463f', '#4fd1a5', '#ffd166'].forEach(function (c2, n) { ctx.fillStyle = c2; ctx.beginPath(); ctx.arc(0, -1 + n * 5, 2, 0, 6.28); ctx.fill(); });
+    if (face === 'happy') { ctx.fillStyle = '#fff'; ctx.fillRect(-5, -16, 3, 1.5); ctx.fillRect(2, -16, 3, 1.5); }
+  }
+  ctx.restore();
+}
+function drawItem(o) {
+  var x = o.x, y = o.y, K = KINDS[o.k], wob = reduce ? 0 : Math.sin(o.wob) * .15;
+  if (o.k === 'ginger') { gingerbread(x, y, 1, reduce ? 0 : Math.sin(o.wob * .6) * .5, '', false); return; }
+  if (o.k === 'monster') {
+    // warning glow ring so troublemakers stand out
+    ctx.strokeStyle = 'rgba(184,255,90,' + (reduce ? .5 : .3 + .25 * Math.sin(t * 8)) + ')'; ctx.lineWidth = 2; ctx.setLineDash([4, 4]); ctx.beginPath(); ctx.arc(x, y - 4, 27, 0, 6.28); ctx.stroke(); ctx.setLineDash([]);
+    gingerbread(x, y, 1, wob, '', true); return;
+  }
+  ctx.save(); ctx.translate(x, y);
+  if (o.k === 'cane') {
+    ctx.rotate(o.rot); ctx.lineCap = 'round';
+    ctx.strokeStyle = '#2b1a12'; ctx.lineWidth = 9; ctx.beginPath(); ctx.moveTo(0, 14); ctx.lineTo(0, -6); ctx.arc(6, -6, 6, Math.PI, 0); ctx.stroke();
+    ctx.strokeStyle = '#fff'; ctx.lineWidth = 6.5; ctx.stroke();
+    ctx.strokeStyle = '#e2463f'; ctx.lineWidth = 2.5; for (var yy = 12; yy > -6; yy -= 5) { ctx.beginPath(); ctx.moveTo(-3, yy); ctx.lineTo(3, yy - 3); ctx.stroke(); }
+  } else if (o.k === 'gumdrop') {
+    ctx.scale(1 + wob, 1 - wob);
+    ctx.fillStyle = '#2b1a12'; ctx.beginPath(); ctx.moveTo(-14, 10); ctx.quadraticCurveTo(-14, -14, 0, -14); ctx.quadraticCurveTo(14, -14, 14, 10); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = ['#4fd1a5', '#ff7ac8', '#ffd166'][o.id % 3]; ctx.beginPath(); ctx.moveTo(-12, 8); ctx.quadraticCurveTo(-12, -12, 0, -12); ctx.quadraticCurveTo(12, -12, 12, 8); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = 'rgba(255,255,255,.8)'; for (var i = 0; i < 5; i++) ctx.fillRect(-7 + (i * 5) % 14, -6 + (i * 7) % 12, 2, 2);
+  } else if (o.k === 'mint') {
+    ctx.rotate(o.rot);
+    ctx.fillStyle = '#2b1a12'; ctx.beginPath(); ctx.arc(0, 0, 14, 0, 6.28); ctx.fill();
+    ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(0, 0, 12, 0, 6.28); ctx.fill();
+    ctx.fillStyle = '#e2463f'; for (i = 0; i < 6; i++) { ctx.beginPath(); ctx.moveTo(0, 0); ctx.arc(0, 0, 12, i * 1.047, i * 1.047 + .5); ctx.fill(); }
+  } else if (o.k === 'star' || o.k === 'golden') {
+    if (o.k === 'golden' && !reduce && Math.random() < .5) bits.sparkle(x, y, '#ffd166', 1);
+    ctx.shadowColor = '#ffd166'; ctx.shadowBlur = reduce ? 6 : 10 + 6 * Math.sin(t * 6 + o.id);
+    if (o.k === 'star') { ctx.rotate(o.rot * .3); ctx.fillStyle = '#ffd166'; MMC.star(ctx, 0, 0, 15, 5, .45); ctx.fill(); ctx.strokeStyle = '#a86a00'; ctx.lineWidth = 1.5; ctx.stroke(); }
+    else { ctx.fillStyle = '#ffcf4a'; ctx.beginPath(); ctx.arc(0, 0, 14, 0, 6.28); ctx.fill(); ctx.shadowBlur = 0; ctx.strokeStyle = '#fff4d6'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(0, 0, 10, 0, 6.28); ctx.stroke(); ctx.fillStyle = '#a86a00'; [[-4, -3], [4, -2], [0, 4], [-3, 5]].forEach(function (d) { ctx.beginPath(); ctx.arc(d[0], d[1], 1.6, 0, 6.28); ctx.fill(); }); }
+    ctx.shadowBlur = 0;
+  } else if (o.k === 'gift') {
+    ctx.rotate(wob);
+    ctx.fillStyle = '#2b1a12'; ctx.fillRect(-14, -12, 28, 26);
+    ctx.fillStyle = '#5ff3e8'; ctx.fillRect(-12, -10, 24, 22);
+    ctx.fillStyle = '#e2463f'; ctx.fillRect(-2, -10, 4, 22); ctx.fillRect(-12, 0, 24, 4);
+    ctx.beginPath(); ctx.ellipse(-5, -12, 5, 3, -.5, 0, 6.28); ctx.ellipse(5, -12, 5, 3, .5, 0, 6.28); ctx.fill();
+  } else if (o.k === 'coal') {
+    // jagged dark lump with a grumpy face
+    ctx.rotate(o.rot * .4);
+    ctx.fillStyle = '#16121a'; ctx.beginPath();
+    for (i = 0; i < 9; i++) { var a = i / 9 * 6.28, rr = 15 + (i % 2 ? -3 : 2); ctx.lineTo(Math.cos(a) * rr, Math.sin(a) * rr); }
+    ctx.closePath(); ctx.fill(); ctx.strokeStyle = '#6b6370'; ctx.lineWidth = 1.5; ctx.stroke();
+    ctx.fillStyle = '#ff6b6b'; ctx.beginPath(); ctx.arc(-5, -2, 2, 0, 6.28); ctx.arc(5, -2, 2, 0, 6.28); ctx.fill();
+    ctx.strokeStyle = '#ff6b6b'; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.moveTo(-8, -7); ctx.lineTo(-2, -5); ctx.moveTo(8, -7); ctx.lineTo(2, -5); ctx.moveTo(-4, 6); ctx.quadraticCurveTo(0, 2, 4, 6); ctx.stroke();
+  } else if (o.k === 'snow') {
+    // frosty trail, spiky icicle ring and a scowl
+    ctx.fillStyle = 'rgba(207,230,255,.25)'; ctx.beginPath(); ctx.moveTo(-10, -6); ctx.lineTo(0, -46); ctx.lineTo(10, -6); ctx.fill();
+    ctx.fillStyle = '#8fb8e8'; for (i = 0; i < 8; i++) { a = i / 8 * 6.28 + o.rot * .3; ctx.beginPath(); ctx.moveTo(Math.cos(a - .2) * 12, Math.sin(a - .2) * 12); ctx.lineTo(Math.cos(a) * 19, Math.sin(a) * 19); ctx.lineTo(Math.cos(a + .2) * 12, Math.sin(a + .2) * 12); ctx.fill(); }
+    ctx.fillStyle = '#eaf4ff'; ctx.beginPath(); ctx.arc(0, 0, 13, 0, 6.28); ctx.fill(); ctx.strokeStyle = '#5a86c0'; ctx.lineWidth = 1.5; ctx.stroke();
+    ctx.fillStyle = '#2a4a7a'; ctx.beginPath(); ctx.arc(-4, -2, 1.8, 0, 6.28); ctx.arc(4, -2, 1.8, 0, 6.28); ctx.fill();
+    ctx.strokeStyle = '#2a4a7a'; ctx.beginPath(); ctx.moveTo(-7, -6); ctx.lineTo(-2, -4); ctx.moveTo(7, -6); ctx.lineTo(2, -4); ctx.moveTo(-4, 5); ctx.lineTo(4, 5); ctx.stroke();
+  } else if (o.k === 'shield' || o.k === 'slow') {
+    ctx.strokeStyle = '#5ff3e8'; ctx.lineWidth = 2.5; ctx.shadowColor = '#5ff3e8'; ctx.shadowBlur = 10;
+    ctx.beginPath(); ctx.arc(0, 0, 16, 0, 6.28); ctx.stroke(); ctx.shadowBlur = 0;
+    ctx.fillStyle = 'rgba(95,243,232,.2)'; ctx.fill();
+    ctx.font = '18px serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(o.k === 'shield' ? '🍭' : '❄️', 0, 1);
+  }
+  ctx.restore();
+}
+
+/* ---------- the elf and the rescue basket */
+function drawElf() {
+  var x = G ? G.px : Wd / 2, y = CATCH_Y, half = G ? G.half : 40;
+  var hurt = G && G.hurt > 0, happy = G && (G.happy > 0 || G.sparkle > 0);
+  var bob = reduce ? 0 : Math.sin(t * 4) * 1.5, shake = hurt && !reduce ? Math.sin(t * 60) * 2.5 : 0;
+  var lift = 0, sad = false;
+  if (state === 'ending' || state === 'over') { if (G && G.celebrate) lift = reduce ? 0 : Math.abs(Math.sin(t * 7)) * 14; else sad = true; }
+  ctx.save(); ctx.translate(x + shake, y + bob - lift);
+  if (hurt && Math.floor(t * 12) % 2) ctx.globalAlpha = .6;
+  // shadow
+  ctx.fillStyle = 'rgba(0,0,0,.2)'; ctx.beginPath(); ctx.ellipse(0, GROUND - y - bob + lift + 2, half + 6, 6, 0, 0, 6.28); ctx.fill();
+  // elf, standing behind the basket
+  ctx.fillStyle = '#2f8a57'; MMC.rr(ctx, -13, -30, 26, 30, 9); ctx.fill();
+  ctx.fillStyle = '#ffd166'; ctx.fillRect(-13, -14, 26, 4);
+  ctx.fillStyle = '#ffd9c2'; ctx.beginPath(); ctx.arc(0, -40, 11, 0, 6.28); ctx.fill();
+  ctx.beginPath(); ctx.moveTo(-10, -42); ctx.lineTo(-19, -48); ctx.lineTo(-10, -37); ctx.fill(); ctx.beginPath(); ctx.moveTo(10, -42); ctx.lineTo(19, -48); ctx.lineTo(10, -37); ctx.fill();
+  ctx.fillStyle = '#e2463f'; ctx.beginPath(); ctx.moveTo(-11, -47); ctx.quadraticCurveTo(0, -78, 16 + (reduce ? 0 : Math.sin(t * 3) * 2), -66); ctx.quadraticCurveTo(6, -60, 11, -47); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = '#fff'; MMC.rr(ctx, -12, -50, 24, 5, 2.5); ctx.fill();
+  ctx.fillStyle = '#ffd166'; ctx.beginPath(); ctx.arc(16 + (reduce ? 0 : Math.sin(t * 3) * 2), -66, 3.5, 0, 6.28); ctx.fill();
+  ctx.fillStyle = 'rgba(255,120,140,.6)'; ctx.beginPath(); ctx.arc(-6, -36, 2.5, 0, 6.28); ctx.arc(6, -36, 2.5, 0, 6.28); ctx.fill();
+  ctx.strokeStyle = '#2b1a12'; ctx.fillStyle = '#2b1a12'; ctx.lineWidth = 1.6;
+  if (hurt) { ctx.beginPath(); ctx.moveTo(-6, -44); ctx.lineTo(-2, -40); ctx.moveTo(-2, -44); ctx.lineTo(-6, -40); ctx.moveTo(2, -44); ctx.lineTo(6, -40); ctx.moveTo(6, -44); ctx.lineTo(2, -40); ctx.stroke(); ctx.beginPath(); ctx.arc(0, -34, 2.5, 0, 6.28); ctx.stroke(); }
+  else if (happy || lift) { ctx.beginPath(); ctx.arc(-4, -41, 2.2, Math.PI * 1.1, Math.PI * 1.9); ctx.arc(4, -41, 2.2, Math.PI * 1.1, Math.PI * 1.9); ctx.stroke(); ctx.beginPath(); ctx.arc(0, -36, 4, .1, Math.PI - .1); ctx.fill(); }
+  else if (sad) { ctx.beginPath(); ctx.arc(-4, -40, 1.6, 0, 6.28); ctx.arc(4, -40, 1.6, 0, 6.28); ctx.fill(); ctx.beginPath(); ctx.arc(0, -31, 4, Math.PI + .3, -0.3); ctx.stroke(); }
+  else { ctx.beginPath(); ctx.arc(-4, -41, 1.7, 0, 6.28); ctx.arc(4, -41, 1.7, 0, 6.28); ctx.fill(); ctx.beginPath(); ctx.arc(0, -37, 3.5, .2, Math.PI - .2); ctx.stroke(); }
+  // arms holding the basket
+  ctx.strokeStyle = '#2f8a57'; ctx.lineWidth = 6; ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.moveTo(-11, -24); ctx.lineTo(-half + 8, -6); ctx.moveTo(11, -24); ctx.lineTo(half - 8, -6); ctx.stroke();
+  // candy-striped rescue basket
+  ctx.fillStyle = '#7a3b1c'; ctx.beginPath(); ctx.moveTo(-half, -6); ctx.lineTo(half, -6); ctx.lineTo(half - 8, 26); ctx.lineTo(-half + 8, 26); ctx.closePath(); ctx.fill();
+  ctx.save(); ctx.clip();
+  ctx.fillStyle = '#fff'; ctx.fillRect(-half, -6, half * 2, 32);
+  ctx.fillStyle = '#e2463f'; for (var sx = -half - 30; sx < half + 10; sx += 14) { ctx.beginPath(); ctx.moveTo(sx, 26); ctx.lineTo(sx + 8, 26); ctx.lineTo(sx + 28, -6); ctx.lineTo(sx + 20, -6); ctx.fill(); }
+  ctx.restore();
+  ctx.fillStyle = G && G.shield ? '#5ff3e8' : '#ffd166'; MMC.rr(ctx, -half - 3, -10, half * 2 + 6, 7, 3.5); ctx.fill();
+  if (G && G.shield) { ctx.strokeStyle = 'rgba(95,243,232,.55)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(0, -10, half + 14, Math.PI, 0); ctx.stroke(); }
+  ctx.restore();
+}
+
+function draw(time) {
+  var c = ctx, dpr = cv.width / view.W;
+  c.setTransform(1, 0, 0, 1, 0, 0);
+  c.drawImage(bg, 0, 0);
+  c.setTransform(dpr * k, 0, 0, dpr * k, dpr * k * ox, 0);
+  // windows twinkle, and one more lights up for every friend you save
+  var lit = G ? G.saved : 0;
+  WIN.forEach(function (w, i) {
+    var on = i < lit + 2, fl = reduce ? 1 : .8 + .2 * Math.sin(time * 3 + i);
+    c.fillStyle = on ? 'rgba(255,214,120,' + fl + ')' : 'rgba(40,30,60,.85)';
+    if (w.big) { c.beginPath(); c.moveTo(w.x, w.y + w.h); c.lineTo(w.x, w.y + w.h * .45); c.arc(w.x + w.w / 2, w.y + w.h * .45, w.w / 2, Math.PI, 0); c.lineTo(w.x + w.w, w.y + w.h); c.fill(); }
+    else c.fillRect(w.x, w.y, w.w, w.h);
+  });
+  // snow
+  if (!reduce) { c.fillStyle = 'rgba(255,255,255,.75)'; for (var i = 0; i < 40; i++) { var fx = ((i * 131) % 1000) / 1000, fy = (((i * 71) % 1000) / 1000 + time * (.02 + (i % 4) * .008)) % 1; c.beginPath(); c.arc(-ox + fx * fullW + Math.sin(time + i) * 6, fy * fullH, (i % 3) * .6 + .7, 0, 6.28); c.fill(); } }
+  if (G) {
+    G.items.forEach(drawItem);
+  }
+  drawElf();
+  bits.draw(c);
+  if (G) {
+    G.msgs.forEach(function (m) {
+      c.globalAlpha = Math.max(0, Math.min(1, m.life * 2));
+      if (m.toast) {
+        c.font = '14px Silkscreen, monospace'; var w = Math.min(Wd - 20, c.measureText(m.txt).width + 24);
+        c.fillStyle = 'rgba(36,17,10,.85)'; MMC.rr(c, Wd / 2 - w / 2, m.y - 16, w, 28, 10); c.fill();
+        c.fillStyle = m.c; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(m.txt, Wd / 2, m.y - 1, Wd - 30);
+      } else { c.font = '14px Silkscreen, monospace'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.lineWidth = 4; c.strokeStyle = '#24110a'; c.strokeText(m.txt, m.x, m.y); c.fillStyle = m.c; c.fillText(m.txt, m.x, m.y); }
+      c.globalAlpha = 1;
+    });
+    if (state === 'count') {
+      var n = Math.ceil(G.count - 1);
+      MMC.bigText(c, n > 0 ? String(n) : 'GO!', Wd / 2, 250, 70, '#e2463f');
+      if (n === 3) MMC.label(c, 'SLIDE TO MOVE YOUR BASKET', Wd / 2, 320, '#fff4e2', 13);
+    }
+  } else {
+    // title screen extra: a friendly gingerbread waving
+    gingerbread(Wd / 2 - 70, 300, 1.8, reduce ? 0 : Math.sin(time * 3) * .15, 'happy', false);
+  }
+}
+
+/* ============================================================
+   START
+   ============================================================ */
+$('diffSeg').addEventListener('click', function (e) {
+  var b = e.target.closest('button'); if (!b) return; diffKey = b.dataset.diff;
+  this.querySelectorAll('button').forEach(function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
+});
+function begin() {
+  S.boot(); $('startVeil').dataset.on = 'false'; $('endVeil').dataset.on = 'false'; $('pauseVeil').dataset.on = 'false';
+  newGame();
+  var r = stage.getBoundingClientRect();
+  if (r.top < 0 || r.bottom > innerHeight) stage.scrollIntoView({ block: r.height > innerHeight ? 'start' : 'center', behavior: reduce ? 'auto' : 'smooth' });
+  say('Ready, set, rescue!');
+}
+$('startBtn').addEventListener('click', begin);
+$('againBtn').addEventListener('click', begin);
+view.onResize = fit; fit(); stats(); hud();
+MMC.loop(function (dt, time) { step(dt); draw(time); });
+
+// hooks for automated testing
+window.__ginger = {
+  get state() { return state; }, get G() { return G; }, get paused() { return paused; }, begin: begin, pause: togglePause, spawn: spawn, KINDS: KINDS,
+  setDiff: function (d) { diffKey = d; }, get Wd() { return Wd; },
+  tick: function (sec) { var n = Math.round(sec * 60); for (var q = 0; q < n; q++) step(1 / 60); }
+};
+})();
+</script>
+<script src="mm-nav.js?v=3" defer></script>
+<script src="mm-store.js?v=1" defer></script>
+</body>
+</html>

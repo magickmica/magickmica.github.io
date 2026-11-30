@@ -73,6 +73,7 @@
       ['snowball-splat.html', 'Snowball Splat'],
       ['cocoa-catch.html', 'Cocoa Catch'],
       ['santas-chimney-dash.html', 'Santa\'s Chimney Dash'],
+      ['gingerbread-house-rescue.html', 'Gingerbread House Rescue'],
       ['crystal-chaos.html', 'Crystal Chaos'],
       ['sled-hill.html', 'Sled Hill'],
       ['snowman-builder.html', 'Snowman Builder'],
