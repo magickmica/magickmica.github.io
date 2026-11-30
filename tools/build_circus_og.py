@@ -54,6 +54,7 @@ PAGES = {
     'santas-chimney-dash':    ("Santa's Chimney Dash", '🎅', True),
     'sled-hill':              ('Sled Hill', '🛷', True),
     'snowman-builder':        ('Snowman Builder', '⛄', True),
+    'gingerbread-house-rescue': ('Gingerbread House Rescue', '🍪', True),
     'snowball-splat':         ('Snowball Splat', '❄️', True),
     'cocoa-catch':            ('Cocoa Catch', '☕', True),
 }
