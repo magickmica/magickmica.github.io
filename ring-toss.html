@@ -30,7 +30,7 @@
   <header>
     <p class="eyebrow"><a href="arcade.html">← Magick Mica Arcade</a> · Cosmic Circus</p>
     <h1>SATURN RING TOSS</h1>
-    <p class="tag">Flick a ring onto a planet bottle. The back rows are worth more.</p>
+    <p class="tag">Aim at a planet bottle and toss. The back rows are worth more.</p>
   </header>
 
   <div class="booth">
@@ -38,12 +38,12 @@
     <div class="awning"><div class="sign"><span>★ RING A PLANET · WIN A PRIZE ★</span></div></div>
     <div class="scallop" aria-hidden="true"></div>
     <div class="stage" id="stage">
-      <canvas id="cv" aria-label="Ring toss. Flick upward to throw a ring at the planet bottles."></canvas>
+      <canvas id="cv" aria-label="Ring toss. Point at a planet bottle and click or let go to toss a ring."></canvas>
 
       <div class="veil" id="startVeil" data-on="true">
         <div class="card">
           <h2>STEP RIGHT UP!</h2>
-          <p>Ten glowing rings. Flick one up at the planet bottles and land it around a neck. Front row scores 1, middle 2, back 3, and the gold bottle 5.</p>
+          <p>Ten glowing rings. Aim at a planet bottle and toss one around its neck. Front row scores 1, middle 2, back 3. Ring the gold bottle for 5 points <b>and a free ring</b>. Three ringers in a row and you're on fire: every ringer after that scores +1.</p>
           <div class="lbl">How wild</div>
           <div class="seg" id="diffSeg">
             <button type="button" data-diff="easy" aria-pressed="false">Easy</button>
@@ -51,7 +51,7 @@
             <button type="button" data-diff="wild" aria-pressed="false">Wild</button>
           </div>
           <button class="go" id="startBtn" type="button">💫 START TOSSING</button>
-          <div class="howto"><b>Touch or mouse:</b> press near the bottom and flick up. The direction aims, the speed decides how far it flies.<br><b>Keyboard:</b> ← / → to aim, hold space to power up, let go to throw.<br><b>Prizes:</b> 6 points for a small prize, 12 for a big one, 20 for a JUMBO.</div>
+          <div class="howto"><b>Mouse:</b> point at a bottle and click. The target glows when you're on one.<br><b>Touch:</b> drag to move the target, let go to toss.<br><b>Keyboard:</b> arrow keys move the target, space tosses.<br><b>Prizes:</b> 10 points for a small prize, 20 for a big one, 32 for a JUMBO.</div>
         </div>
       </div>
 
@@ -80,7 +80,7 @@
 
   <section class="shelf" aria-label="Your prize shelf">
     <h3>Your Prize Shelf</h3>
-    <p>Score 6 for a small prize, 12 for a big one, 20 for a JUMBO. Prizes from every game at the circus land here, and every prize earns a bonus spin on the <a href="prize-wheel.html">Prize Wheel</a>.</p>
+    <p>Score 10 for a small prize, 20 for a big one, 32 for a JUMBO. Prizes from every game at the circus land here, and every prize earns a bonus spin on the <a href="prize-wheel.html">Prize Wheel</a>.</p>
     <div class="shelf-row" id="shelf"></div>
   </section>
 
@@ -101,14 +101,19 @@ MMC.shelf(document.getElementById('shelf'));
 var view = MMC.canvas(cv, stage, function (w) { return Math.round(Math.min(Math.max(innerHeight * .64, 460), 600)); });
 var ctx = view.ctx;
 
-var DIFF = { easy: { drift: [0, 0, .25], tol: 1.35 }, normal: { drift: [0, .5, .8], tol: 1 }, wild: { drift: [.5, .9, 1.2], tol: .85 } };
+var DIFF = {
+  easy:   { drift: [0, 0, .2],    tol: 1.5,  sway: 2,  lucky: .65 },
+  normal: { drift: [0, .3, .55],  tol: 1.2,  sway: 6,  lucky: .45 },
+  wild:   { drift: [.4, .8, 1.1], tol: .95, sway: 11, lucky: .25 }
+};
+var TIERS = [10, 20, 32];
 var diffKey = 'normal';
 var COLORS = ['#ff4fa3', '#5ff3e8', '#9667ba', '#d5c2dc', '#ff7ac8', '#7fd8ff'];
 var RINGCOL = ['#5ff3e8', '#ff4fa3', '#ffd166'];
 var TOTAL = 10;
 
 var rows = [], ring = null, landed = [], score = 0, left = TOTAL, state = 'menu', ringers = 0, msg = null, endT = 0;
-var aimAng = 0, charging = false, power = 0, keys = {}, drag = null, t = 0;
+var keys = {}, drag = null, t = 0, aim = { x: 0, y: 0, on: false }, streak = 0, bonus = 0, lastPtr = 'mouse';
 
 function horizon() { return view.H * .2; }
 function baseY() { return view.H - 92; }
@@ -128,78 +133,110 @@ function makeRows() {
 function bottleX(row, b) { return cx() + b.bx + Math.sin(t * .9 + row.ph) * row.amp * DIFF[diffKey].drift[rows.indexOf(row)]; }
 
 function newRound() {
-  makeRows(); landed = []; score = 0; left = TOTAL; ringers = 0; ring = null; msg = null; state = 'play'; aimAng = 0;
+  makeRows(); landed = []; score = 0; left = TOTAL; ringers = 0; ring = null; msg = null; state = 'play';
+  streak = 0; bonus = 0; aim = { x: cx(), y: rowY(rows[1].z) - 50 * rows[1].s, on: lastPtr !== 'mouse' };
+}
+function neckY(row) { return rowY(row.z) - 50 * row.s; }
+function tolAt(row) { return 13 * row.s * DIFF[diffKey].tol; }
+function clampAim() {
+  aim.x = Math.max(10, Math.min(view.W - 10, aim.x));
+  aim.y = Math.max(horizon() - 40, Math.min(baseY() - 6, aim.y));
+}
+function sway() {
+  var a = reduce ? DIFF[diffKey].sway * .5 : DIFF[diffKey].sway;
+  return { x: a * Math.sin(t * 1.9), y: a * .6 * Math.sin(t * 2.7 + 1) };
+}
+function target() { var w = sway(); return { x: aim.x + w.x, y: aim.y + w.y }; }
+function nearestRow(y) {
+  var best = rows[0], bd = 1e9;
+  rows.forEach(function (r) { var d = Math.abs(y - neckY(r)); if (d < bd) { bd = d; best = r; } });
+  return best;
+}
+function hoverBottle(T) {
+  var row = nearestRow(T.y), hit = null, bd = 1e9;
+  row.list.forEach(function (b) { var dx = Math.abs(T.x - bottleX(row, b)); if (dx < bd) { bd = dx; hit = b; } });
+  return bd < tolAt(row) ? { row: row, b: hit } : null;
 }
 
 /* ---------- throwing */
-function throwRing(vx, vy) {
+function toss() {
   if (state !== 'play' || ring || left <= 0) return;
-  if (vy > -80) return; // needs an upward flick
   S.boot();
-  var d = Math.max(.05, Math.min(.98, (-vy) / (view.H * 2.4)));
-  var sx = cx(), sy = baseY() + 52, ly = rowY(d);
-  var lx = sx + (vx / -vy) * (sy - ly);
-  lx += (Math.random() - .5) * 4;
-  ring = { sx: sx, sy: sy, lx: lx, ly: ly, d: d, u: 0, T: .55 + d * .3, col: RINGCOL[(TOTAL - left) % 3], spin: Math.random() * 6, fall: null };
+  var T = target(), row = nearestRow(T.y);
+  var sx = cx(), sy = baseY() + 52;
+  ring = { sx: sx, sy: sy, lx: T.x + (Math.random() - .5) * 3, ly: rowY(row.z), d: row.z, u: 0, T: .5 + row.z * .3, col: RINGCOL[(TOTAL - left) % 3], spin: Math.random() * 6, fall: null };
   left--; S.whoosh();
 }
+function throwRing(vx, vy) { // kept for tests: aim from a flick vector, then toss
+  var d = Math.max(.05, Math.min(.98, (-vy) / (view.H * 2.4))), ly = rowY(d), sy = baseY() + 52;
+  aim.x = cx() + (vx / -vy) * (sy - ly); aim.y = ly - 50 * scaleAt(d); toss();
+}
+function aimAt(e) {
+  var p = MMC.pt(cv, e), off = e.pointerType === 'mouse' ? 0 : 90;
+  aim.x = p.x; aim.y = p.y - off; aim.on = true; clampAim();
+}
+cv.addEventListener('pointermove', function (e) {
+  lastPtr = e.pointerType;
+  if (state !== 'play') return;
+  if (e.pointerType === 'mouse' || drag) aimAt(e);
+});
+cv.addEventListener('pointerleave', function (e) { if (e.pointerType === 'mouse' && !drag) aim.on = false; });
 cv.addEventListener('pointerdown', function (e) {
+  lastPtr = e.pointerType;
   if (state !== 'play') return; e.preventDefault(); S.boot();
-  var p = MMC.pt(cv, e); drag = { s: [{ x: p.x, y: p.y, t: performance.now() }] };
+  drag = { id: e.pointerId }; aimAt(e);
   try { cv.setPointerCapture(e.pointerId); } catch (_) {}
 });
-cv.addEventListener('pointermove', function (e) {
-  if (!drag) return; var p = MMC.pt(cv, e); drag.s.push({ x: p.x, y: p.y, t: performance.now() }); if (drag.s.length > 8) drag.s.shift();
-});
-function up() {
-  if (!drag) return; var s = drag.s; drag = null; if (s.length < 2) return;
-  var b = s[s.length - 1], a = s[0];
-  for (var i = s.length - 1; i >= 0; i--) { if (b.t - s[i].t > 110) break; a = s[i]; }
-  var dt = Math.max(.016, (b.t - a.t) / 1000);
-  throwRing((b.x - a.x) / dt, (b.y - a.y) / dt);
+function up(e) {
+  if (!drag) return; drag = null;
+  if (e.type === 'pointercancel') return;
+  aimAt(e); toss();
+  if (e.pointerType !== 'mouse') aim.on = true;
 }
 cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
 addEventListener('keydown', function (e) {
   if (state !== 'play') return;
-  if (e.key === 'ArrowLeft' || e.key === 'ArrowRight' || e.key === ' ') e.preventDefault();
+  if (/^Arrow/.test(e.key) || e.key === ' ') { e.preventDefault(); aim.on = true; lastPtr = 'key'; }
   keys[e.key] = true;
-  if (e.key === ' ' && !charging && !ring) { charging = true; power = 0; S.boot(); }
+  if ((e.key === ' ' || e.key === 'Enter') && !e.repeat) toss();
 });
-addEventListener('keyup', function (e) {
-  keys[e.key] = false;
-  if (e.key === ' ' && charging) {
-    charging = false; var pw = .15 + power * .87, vy = -pw * view.H * 2.4;
-    throwRing(Math.tan(aimAng) * -vy, vy);
-  }
-});
+addEventListener('keyup', function (e) { keys[e.key] = false; });
 
 /* ---------- simulation */
 function land() {
-  var r = ring, best = null, bestRow = null, bestDx = 1e9;
-  rows.forEach(function (row) {
-    if (Math.abs(r.d - row.z) > .1) return;
-    row.list.forEach(function (b) { var dx = Math.abs(r.lx - bottleX(row, b)); if (dx < bestDx) { bestDx = dx; best = b; bestRow = row; } });
-  });
-  var tol = 9 * (bestRow ? bestRow.s : 1) * DIFF[diffKey].tol;
-  if (best && bestDx < tol) {
-    var pts = best.gold ? 5 : bestRow.pts;
+  var r = ring, row = null, best = null, bestDx = 1e9;
+  rows.forEach(function (rw) { if (Math.abs(r.d - rw.z) < .02) row = rw; });
+  if (row) row.list.forEach(function (b) { var dx = Math.abs(r.lx - bottleX(row, b)); if (dx < bestDx) { bestDx = dx; best = b; } });
+  var tol = row ? tolAt(row) : 0, lucky = false;
+  if (best && bestDx >= tol && bestDx < tol * 1.9 && Math.random() < DIFF[diffKey].lucky) lucky = true;
+  if (best && (bestDx < tol || lucky)) {
+    streak++;
+    var pts = (best.gold ? 5 : row.pts) + (streak >= 3 ? 1 : 0), bx = bottleX(row, best), extra = '';
     best.rings.push(r.col); score += pts; ringers++;
-    msg = { txt: '+' + pts, x: bottleX(bestRow, best), y: rowY(bestRow.z) - 70 * bestRow.s, life: 1 };
-    S.clink(); setTimeout(function () { S.ding(best.gold); }, 80);
-    bits.sparkle(bottleX(bestRow, best), rowY(bestRow.z) - 50 * bestRow.s, best.gold ? '#ffd166' : r.col, 16);
+    if (best.gold && bonus < 3) { left++; bonus++; extra = ' · FREE RING!'; }
+    var lbl = (lucky ? 'LUCKY! ' : '') + '+' + pts + (streak >= 3 ? ' 🔥' : '') + extra;
+    msg = { txt: lbl, x: Math.max(90, Math.min(view.W - 90, bx)), y: rowY(row.z) - 70 * row.s, life: 1.2, big: best.gold || streak >= 3 };
+    S.clink(); setTimeout(function () { S.ding(best.gold || streak >= 3); }, 80);
+    bits.sparkle(bx, rowY(row.z) - 50 * row.s, best.gold ? '#ffd166' : r.col, best.gold ? 30 : 16);
+    if (best.gold) { // the gold star hops to another back-row bottle
+      var back = row.list.filter(function (b) { return b !== best; });
+      best.gold = false; back[Math.floor(Math.random() * back.length)].gold = true;
+    }
     ring = null;
   } else {
+    streak = 0;
     var near = best && bestDx < tol * 3;
     if (near) S.clink(); else S.thud();
-    r.fall = { x: r.lx, y: r.ly - (near ? 50 * scaleAt(r.d) : 6), vx: (Math.random() - .5) * (near ? 160 : 60), vy: near ? -160 : -40, s: scaleAt(r.d), life: 1 };
+    var s0 = scaleAt(r.d);
+    r.fall = { x: r.lx, y: r.ly - (near ? 50 * s0 : 6), vx: (Math.random() - .5) * (near ? 160 : 60), vy: near ? -160 : -40, s: s0, life: 1 };
+    if (near) msg = { txt: 'SO CLOSE!', x: Math.max(70, Math.min(view.W - 70, r.lx)), y: r.ly - 70 * s0, life: .9 };
   }
 }
 function step(dt) {
   t += dt;
   if (state === 'play') {
-    var dir = (keys.ArrowRight ? 1 : 0) - (keys.ArrowLeft ? 1 : 0);
-    aimAng = Math.max(-.6, Math.min(.6, aimAng + dir * dt * .8));
-    if (charging) power = (Math.sin((t * 2.2) % 6.28 - Math.PI / 2) + 1) / 2;
+    var dx = (keys.ArrowRight ? 1 : 0) - (keys.ArrowLeft ? 1 : 0), dy = (keys.ArrowDown ? 1 : 0) - (keys.ArrowUp ? 1 : 0);
+    if (dx || dy) { aim.x += dx * dt * 320; aim.y += dy * dt * 220; clampAim(); }
   }
   if (ring) {
     if (!ring.fall) { ring.u += dt / ring.T; ring.spin += dt * 9; if (ring.u >= 1) { ring.u = 1; land(); } }
@@ -213,7 +250,7 @@ function step(dt) {
 function end() {
   state = 'done';
   if (window.MMPrizes) MMPrizes.addTickets(1 + Math.floor(score / 3), 'Ring Toss'); st.data.rounds++; st.data.ringers += ringers; var isBest = score > st.data.best; if (isBest) st.data.best = score; st.save(); stats();
-  var tier = score >= 20 ? 'jumbo' : score >= 12 ? 'medium' : score >= 6 ? 'small' : null;
+  var tier = score >= TIERS[2] ? 'jumbo' : score >= TIERS[1] ? 'medium' : score >= TIERS[0] ? 'small' : null;
   var title = document.getElementById('endTitle'), text = document.getElementById('endText'), pz = document.getElementById('endPrize');
   if (tier) {
     var p = MMC.award(tier, 'Ring Toss'); S.fanfare(); bits.confetti(view.W, view.H);
@@ -222,7 +259,7 @@ function end() {
     pz.innerHTML = p ? MMC.prizeCard(p) : '';
   } else {
     S.womp(); title.textContent = 'SO CLOSE!';
-    text.textContent = score + ' point' + (score === 1 ? '' : 's') + ' this time. You need 6 for a prize. Flick a little softer for the front row.';
+    text.textContent = score + ' point' + (score === 1 ? '' : 's') + ' this time. You need ' + TIERS[0] + ' for a prize. Wait for the target to glow, then toss!';
     pz.innerHTML = '';
   }
   endVeil.dataset.on = 'true'; document.getElementById('againBtn').focus({ preventScroll: true });
@@ -279,6 +316,23 @@ function drawFlying() {
   var x = r.sx + (r.lx - r.sx) * u, y = r.sy + (r.ly - 34 * scaleAt(r.d) - r.sy) * u - (60 + 120 * r.d) * Math.sin(Math.PI * u);
   drawRingShape(x, y, s, r.col, r.spin);
 }
+function drawAim(col, time) {
+  var T = target(), row = nearestRow(T.y), h = hoverBottle(T), s = row.s;
+  var sx = cx(), sy = baseY() + 40, c = h ? (h.b.gold ? '#ffd166' : '#7dffb0') : 'rgba(213,194,220,.8)';
+  ctx.save();
+  ctx.strokeStyle = h ? c : 'rgba(95,243,232,.45)'; ctx.setLineDash([4, 7]); ctx.lineWidth = 2;
+  ctx.lineDashOffset = -time * 30;
+  ctx.beginPath(); ctx.moveTo(sx, sy);
+  ctx.quadraticCurveTo((sx + T.x) / 2, Math.min(sy, T.y) - 60 - 80 * row.z, T.x, T.y); ctx.stroke();
+  ctx.setLineDash([]);
+  var pulse = reduce ? 1 : 1 + .08 * Math.sin(time * 8);
+  ctx.strokeStyle = c; ctx.lineWidth = h ? 3 : 2; ctx.shadowColor = c; ctx.shadowBlur = h ? 14 : 0;
+  ctx.beginPath(); ctx.ellipse(T.x, T.y, 22 * s * pulse, 8 * s * pulse, 0, 0, 6.28); ctx.stroke();
+  ctx.shadowBlur = 0; ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.moveTo(T.x - 6, T.y); ctx.lineTo(T.x + 6, T.y); ctx.moveTo(T.x, T.y - 6); ctx.lineTo(T.x, T.y + 6); ctx.stroke();
+  ctx.restore();
+  if (h) MMC.label(ctx, h.b.gold ? '★ 5 + FREE RING' : '+' + h.row.pts, T.x, T.y - 20 * s - 8, c, 11);
+}
 function ringZ() { return ring && !ring.fall ? ring.d * ring.u : -1; }
 function draw(time) {
   var W = view.W, H = view.H;
@@ -304,19 +358,16 @@ function draw(time) {
   MMC.label(ctx, 'SCORE ' + score, W - 12, cy + 26, '#ffd166', 12, 'right');
   // ring in hand
   if (state === 'play' && !ring && left > 0) {
-    drawRingShape(cx(), baseY() + 52, 1, RINGCOL[(TOTAL - left) % 3], time * 2);
-    if (charging || keys.ArrowLeft || keys.ArrowRight) {
-      ctx.save(); ctx.strokeStyle = 'rgba(95,243,232,.6)'; ctx.setLineDash([5, 6]); ctx.lineWidth = 2;
-      ctx.beginPath(); ctx.moveTo(cx(), baseY() + 40); ctx.lineTo(cx() + Math.tan(aimAng) * 260, baseY() + 40 - 260); ctx.stroke(); ctx.restore();
-    }
-    if (charging) { MMC.rr(ctx, W - 24, H * .3, 10, H * .4, 5); ctx.fillStyle = 'rgba(4,5,9,.6)'; ctx.fill();
-      ctx.fillStyle = '#ff4fa3'; ctx.fillRect(W - 22, H * .3 + H * .4 * (1 - power), 6, H * .4 * power); }
-    if (left === TOTAL && !charging) {
+    var col = RINGCOL[(TOTAL - left) % 3];
+    drawRingShape(cx(), baseY() + 52, 1, col, time * 2);
+    if (aim.on) drawAim(col, time);
+    else if (left === TOTAL) {
       var a = reduce ? 1 : .5 + .5 * Math.sin(time * 4);
-      ctx.globalAlpha = a; MMC.label(ctx, '↑ FLICK UP ↑', cx(), baseY() + 18, '#5ff3e8', 12); ctx.globalAlpha = 1;
+      ctx.globalAlpha = a; MMC.label(ctx, lastPtr === 'mouse' ? 'POINT AT A BOTTLE · CLICK TO TOSS' : 'DRAG TO AIM · LET GO TO TOSS', cx(), baseY() + 18, '#5ff3e8', 12); ctx.globalAlpha = 1;
     }
   }
-  if (msg) { ctx.globalAlpha = Math.max(0, msg.life); MMC.bigText(ctx, msg.txt, msg.x, msg.y, 30, '#ffd166'); ctx.globalAlpha = 1; }
+  if (state === 'play' && streak >= 3) MMC.label(ctx, '🔥 ON FIRE ×' + streak, 12, 22, '#ff7ac8', 13, 'left');
+  if (msg) { ctx.globalAlpha = Math.max(0, Math.min(1, msg.life)); MMC.bigText(ctx, msg.txt, msg.x, msg.y, msg.big ? 30 : 24, msg.txt === 'SO CLOSE!' ? '#d5c2dc' : '#ffd166'); ctx.globalAlpha = 1; }
   bits.draw(ctx);
 }
 
@@ -332,7 +383,7 @@ view.onResize = function () { if (!rows.length || state === 'menu') makeRows(); 
 
 makeRows(); stats();
 MMC.loop(function (dt, time) { step(dt); draw(time); });
-window.__ring = { throwRing: throwRing, get state() { return state; }, get score() { return score; }, rows: function () { return rows; }, bottleX: bottleX, rowY: rowY, get ring() { return ring; } };
+window.__ring = { throwRing: throwRing, toss: toss, aim: aim, target: target, tolAt: tolAt, neckY: neckY, get left() { return left; }, get streak() { return streak; }, get state() { return state; }, get score() { return score; }, rows: function () { return rows; }, bottleX: bottleX, rowY: rowY, get ring() { return ring; } };
 })();
 </script>
 <script src="mm-nav.js?v=3" defer></script>
