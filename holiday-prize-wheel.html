@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Holiday Prize Wheel &middot; MagickMica</title>
+<meta name="description" content="The Holiday Edition of the Cosmic Prize Wheel: one free spin a day for Winter Carnival holiday prizes, holiday wishes, and maybe a lump of coal. Prizes land on your shared prize shelf.">
+<link rel="canonical" href="https://magickmica.github.io/holiday-prize-wheel.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Magick Mica">
+<meta property="og:title" content="Holiday Prize Wheel · Magick Mica Arcade">
+<meta property="og:description" content="The holiday edition: spin for Winter Carnival prizes and holiday wishes.">
+<meta property="og:url" content="https://magickmica.github.io/holiday-prize-wheel.html">
+<meta property="og:image" content="https://magickmica.github.io/og/holiday-prize-wheel.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Holiday Prize Wheel · Magick Mica Arcade">
+<meta name="twitter:image" content="https://magickmica.github.io/og/holiday-prize-wheel.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=IBM+Plex+Mono:wght@400;500&family=Silkscreen&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="carnival.css?v=2">
+<style>
+.spinbar{position:absolute;left:0;right:0;bottom:14px;display:flex;justify-content:center;z-index:3;pointer-events:none}
+.spinbar .go{pointer-events:auto;margin:0}
+.spinbar .go:disabled{opacity:.45;filter:grayscale(.6);cursor:not-allowed}
+.awning{background:repeating-linear-gradient(90deg,#c8303c 0 34px,#fff4e2 34px 68px);box-shadow:0 0 30px rgba(200,48,60,.4)}
+.scallop{background:radial-gradient(circle at 50% 0,#c8303c 0 12px,transparent 13px) 0 0/68px 14px repeat-x,
+  radial-gradient(circle at 50% 0,#fff4e2 0 12px,transparent 13px) 34px 0/68px 14px repeat-x}
+.stage{border-color:rgba(255,209,102,.22)}
+.card h2{text-shadow:0 0 18px rgba(200,48,60,.7),2px 2px 0 #6b1f2e}
+.go{background:linear-gradient(180deg,#e2463f,#a9242b);box-shadow:0 5px 0 #5e1216,0 0 28px rgba(226,70,63,.5)}
+.go:active{box-shadow:0 1px 0 #5e1216}
+.fortune{font-family:Orbitron,sans-serif;font-size:1.05rem;line-height:1.5;color:#fff;margin:6px 0 14px;text-shadow:0 0 14px rgba(255,209,102,.5)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <p class="eyebrow"><a href="circus-advent.html">← Circus Advent</a> · Winter Carnival</p>
+    <h1>HOLIDAY PRIZE WHEEL</h1>
+    <p class="tag">The holiday edition! One free spin a day for Winter Carnival prizes, plus your bonus spins (up to 3 a day, shared with the Cosmic Prize Wheel).</p>
+  </header>
+
+  <div class="booth">
+    <div class="bulbs" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    <div class="awning"><div class="sign"><span>★ HOLIDAY EDITION · GIVE IT A WHIRL ★</span></div></div>
+    <div class="scallop" aria-hidden="true"></div>
+    <div class="stage" id="stage">
+      <canvas id="cv" aria-label="Holiday prize wheel. Tap the middle or flick the wheel to spin."></canvas>
+
+      <div class="veil" id="startVeil" data-on="true">
+        <div class="card">
+          <h2>STEP RIGHT UP!</h2>
+        </div>
+      </div>
+
+      <div class="veil" id="endVeil">
+        <div class="card">
+          <h2 id="endTitle"></h2>
+          <p id="endText"></p>
+          <div id="endPrize"></div>
+          <div>
+            <button class="go" id="againBtn" type="button">🎡 BACK TO THE WHEEL</button>
+            <a class="ghost" href="circus-advent.html">Back to the advent doors</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="bar">
+    <div class="stats">
+      <span class="stat">FREE SPIN<b id="sFree">–</b></span>
+      <span class="stat">BONUS SPINS<b id="sTok">0</b></span>
+      <span class="stat">SPINS<b id="sSpins">0</b></span>
+    </div>
+    <button class="mini" id="soundBtn" type="button">♪ Sound: on</button>
+  </div>
+
+  <section class="shelf" aria-label="Your prize shelf">
+    <h3>Your Prize Shelf</h3>
+    <p>Whatever the holiday wheel gives you goes straight on the shelf, next to your advent prizes. It spins for the Winter Carnival's holiday prizes, and every prize earns a bonus spin you can use here or on the <a href="prize-wheel.html">Cosmic Prize Wheel</a> (up to 3 bonus spins a day across both).</p>
+    <div class="shelf-row" id="shelf"></div>
+  </section>
+
+  <a class="back" href="circus-advent.html">← Back to Circus Advent</a>
+  <a class="back" href="winter-carnival.html" style="margin-top:10px">❄ Winter Carnival</a>
+</div>
+
+<script src="mm-prizes.js?v=7"></script>
+<script src="carnival.js?v=1"></script>
+<script>
+(function () {
+'use strict';
+var cv = document.getElementById('cv'), stage = document.getElementById('stage');
+var startVeil = document.getElementById('startVeil'), endVeil = document.getElementById('endVeil');
+startVeil.dataset.on = 'false';
+var S = MMC.Sound, bits = MMC.Bits(), reduce = MMC.reduce;
+var st = MMC.store('mm_holidaywheel_v1', { day: '', spins: 0, won: 0, coal: 0 });
+// the holiday wheel has its own free spin each day, but bonus spins come out of the same
+// daily allowance as the Cosmic Prize Wheel, so having two wheels doesn't double the cap
+var cosmic = MMC.store('mm_prizewheel_v1', { day: '', spins: 0, won: 0, bonusDay: '', bonusUsed: 0 });
+var BONUS_PER_DAY = 3;
+MMC.soundButton(document.getElementById('soundBtn'));
+MMC.shelf(document.getElementById('shelf'));
+
+var view = MMC.canvas(cv, stage, function (w) { return Math.round(Math.min(Math.max(w * .95, 420), 560)); });
+var ctx = view.ctx;
+
+var SEG = [
+  { k: 'small',  e: '🔔', t: 'PRIZE',  c: '#c8303c' },
+  { k: 'wish',   e: '🌟', t: 'WISH',   c: '#1f5a3a' },
+  { k: 'small',  e: '🧦', t: 'PRIZE',  c: '#fff4e2' },
+  { k: 'medium', e: '🦌', t: 'BIG',    c: '#23794d' },
+  { k: 'small',  e: '🍬', t: 'PRIZE',  c: '#c8303c' },
+  { k: 'again',  e: '↻',  t: 'AGAIN',  c: '#ffd166' },
+  { k: 'small',  e: '❄️', t: 'PRIZE',  c: '#fff4e2' },
+  { k: 'wish',   e: '🕯️', t: 'WISH',   c: '#1f5a3a' },
+  { k: 'medium', e: '⛄', t: 'BIG',    c: '#23794d' },
+  { k: 'small',  e: '🧤', t: 'PRIZE',  c: '#c8303c' },
+  { k: 'coal',   e: '🪨', t: 'COAL',   c: '#2a2226' },
+  { k: 'jumbo',  e: '🎁', t: 'JUMBO',  c: '#ffd166' }
+];
+var N = SEG.length, ARC = Math.PI * 2 / N;
+var FORTUNES = [
+  'May your cocoa stay warm and your socks stay dry.',
+  'Someone is about to send you a card that makes you laugh out loud.',
+  'This year, the best present is the one you make with your own two hands.',
+  'A snow day is coming. Use it to do absolutely nothing.',
+  'You will find the perfect gift for the hardest person on your list.',
+  'An old friend is thinking about calling. Call them first.',
+  'Leave a cookie out tonight. Somebody will appreciate it.',
+  'The lights you hang this year will make a stranger smile.',
+  'Your wish is already on its way. It\u2019s just stuck behind a reindeer.',
+  'Next year starts with something small and brave. You already know what it is.',
+  'Somewhere, a penguin in a scarf is cheering you on.',
+  'The longest night is almost here, and then the days get longer.'
+];
+
+var flakes = [];
+for (var fi = 0; fi < 50; fi++) flakes.push({ x: Math.random(), y: Math.random(), r: Math.random() * 1.8 + .6, v: Math.random() * .6 + .4, w: Math.random() * 6 });
+var rot = Math.random() * 6.28, w = 0, spinning = false, flap = 0, lastPeg = 0, freeAgain = false, t0 = 0;
+var drag = null;
+
+function today() { var d = new Date(); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); }
+function freeReady() { return st.data.day !== today(); }
+function bonusLeft() { cosmic = MMC.store('mm_prizewheel_v1', cosmic.data); return cosmic.data.bonusDay === today() ? Math.max(0, BONUS_PER_DAY - (cosmic.data.bonusUsed || 0)) : BONUS_PER_DAY; }
+function canUseBonus() { return MMPrizes.tokens() > 0 && bonusLeft() > 0; }
+function canSpin() { return !spinning && (freeAgain || freeReady() || canUseBonus()); }
+function geo() { var W = view.W, H = view.H; var R = Math.min(W * .42, (H - 130) * .48); return { cx: W / 2, cy: 34 + R + 18, R: R }; }
+
+/* spin button lives in the stage */
+var bar = document.createElement('div'); bar.className = 'spinbar';
+bar.innerHTML = '<button class="go" id="spinBtn" type="button">🎡 SPIN</button>';
+stage.appendChild(bar);
+var spinBtn = document.getElementById('spinBtn');
+spinBtn.addEventListener('click', function () { spin(10 + Math.random() * 5); });
+
+function refresh() {
+  document.getElementById('sFree').textContent = freeReady() ? 'READY' : 'TOMORROW';
+  document.getElementById('sTok').textContent = MMPrizes.tokens();
+  document.getElementById('sSpins').textContent = st.data.spins;
+  var label = freeAgain ? '🎡 FREE RE-SPIN' : freeReady() ? '🎡 SPIN (FREE TODAY)' : canUseBonus() ? '🎡 BONUS SPIN (' + bonusLeft() + ' LEFT TODAY)' : 'NO SPINS LEFT · BACK TOMORROW';
+  spinBtn.textContent = spinning ? 'SPINNING…' : label;
+  spinBtn.disabled = !canSpin();
+}
+addEventListener('mm-prizes', refresh);
+
+function spin(speed) {
+  if (!canSpin()) { refresh(); return; }
+  S.boot();
+  if (freeAgain) freeAgain = false;
+  else if (freeReady()) st.data.day = today();
+  else {
+    if (!MMPrizes.useToken()) { refresh(); return; }
+    if (cosmic.data.bonusDay !== today()) { cosmic.data.bonusDay = today(); cosmic.data.bonusUsed = 0; }
+    cosmic.data.bonusUsed++; cosmic.save();
+  }
+  st.data.spins++; st.save();
+  w = Math.max(7, Math.min(17, speed)); spinning = true; t0 = 0;
+  refresh();
+}
+
+/* flick the wheel itself */
+cv.addEventListener('pointerdown', function (e) {
+  var p = MMC.pt(cv, e), g = geo(), dx = p.x - g.cx, dy = p.y - g.cy;
+  if (dx * dx + dy * dy > g.R * g.R * 1.1) return;
+  if (dx * dx + dy * dy < (g.R * .22) * (g.R * .22)) { spin(10 + Math.random() * 5); return; }
+  if (spinning) return;
+  drag = { a: Math.atan2(dy, dx), r0: rot, samples: [] };
+  try { cv.setPointerCapture(e.pointerId); } catch (_) {}
+});
+cv.addEventListener('pointermove', function (e) {
+  if (!drag) return; var p = MMC.pt(cv, e), g = geo(), a = Math.atan2(p.y - g.cy, p.x - g.cx);
+  var d = a - drag.a; while (d > Math.PI) d -= 6.28; while (d < -Math.PI) d += 6.28;
+  rot = drag.r0 + d; drag.samples.push({ t: performance.now(), r: rot }); if (drag.samples.length > 6) drag.samples.shift();
+});
+function release() {
+  if (!drag) return; var s = drag.samples; drag = null;
+  if (s.length < 2) return;
+  var a = s[0], b = s[s.length - 1], dt = (b.t - a.t) / 1000; if (dt <= 0) return;
+  var v = (b.r - a.r) / dt;
+  if (Math.abs(v) > 3) spin(Math.abs(v) * 1.1 * (v < 0 ? 1 : 1)); // wheel always spins clockwise for fairness
+}
+cv.addEventListener('pointerup', release); cv.addEventListener('pointercancel', release);
+addEventListener('keydown', function (e) { if ((e.key === ' ' || e.key === 'Enter') && document.activeElement === document.body) { e.preventDefault(); spin(10 + Math.random() * 5); } });
+
+function segAtPointer() {
+  // pointer at angle -PI/2 (top). segment i spans [rot + i*ARC, rot + (i+1)*ARC]
+  var a = (-Math.PI / 2 - rot) % 6.283185; if (a < 0) a += 6.283185;
+  return Math.floor(a / ARC) % N;
+}
+
+function finish() {
+  var seg = SEG[segAtPointer()], title = '', text = '', prizeHtml = '';
+  if (seg.k === 'small' || seg.k === 'medium' || seg.k === 'jumbo') {
+    var p = MMPrizes.pick(seg.k, 'winter'); MMPrizes.add(p, 'Holiday Prize Wheel'); st.data.won++; st.save();
+    title = seg.k === 'jumbo' ? 'JUMBO WIN!' : seg.k === 'medium' ? 'BIG PRIZE!' : 'WINNER!';
+    text = 'A holiday prize for your shelf!'; prizeHtml = MMC.prizeCard(p);
+    S.fanfare(); bits.confetti(view.W, view.H);
+  } else if (seg.k === 'wish') {
+    title = 'A HOLIDAY WISH'; text = ''; prizeHtml = '<p class="fortune">“' + FORTUNES[Math.floor(Math.random() * FORTUNES.length)] + '”</p>'; S.bell();
+  } else if (seg.k === 'again') {
+    freeAgain = true; title = 'SPIN AGAIN!'; text = 'This one is on the house.'; S.ding(true);
+  } else {
+    st.data.coal = (st.data.coal || 0) + 1; st.save();
+    title = 'A LUMP OF COAL!'; text = 'Ho ho… oh no. Don\u2019t worry, it\u2019s the sparkly kind, and the wheel will be back tomorrow.'; S.womp();
+  }
+  document.getElementById('endTitle').textContent = title;
+  document.getElementById('endText').textContent = text;
+  document.getElementById('endPrize').innerHTML = prizeHtml;
+  setTimeout(function () { endVeil.dataset.on = 'true'; document.getElementById('againBtn').focus({ preventScroll: true }); }, 500);
+  refresh();
+}
+document.getElementById('againBtn').addEventListener('click', function () { endVeil.dataset.on = 'false'; refresh(); });
+
+function step(dt) {
+  if (spinning) {
+    t0 += dt;
+    w -= (0.9 + w * 0.32) * dt;
+    if (w <= 0.05) { w = 0; spinning = false; finish(); }
+    rot += w * dt;
+  }
+  var peg = Math.floor((rot + Math.PI / 2) / ARC);
+  if (peg !== lastPeg) { lastPeg = peg; flap = 1; if (spinning || drag) S.click(); }
+  flap = Math.max(0, flap - dt * (6 + w));
+  bits.step(dt, view.H);
+}
+
+function draw(t) {
+  var W = view.W, H = view.H, g = geo(), R = g.R;
+  MMC.sky(ctx, W, H, t);
+  if (!reduce) { ctx.fillStyle = 'rgba(255,255,255,.8)'; flakes.forEach(function (f) { ctx.beginPath(); ctx.arc(f.x * W + Math.sin(t + f.w) * 8, ((f.y + t * f.v * .05) % 1) * H, f.r, 0, 6.28); ctx.fill(); }); }
+  // glow
+  var gl = ctx.createRadialGradient(g.cx, g.cy, R * .6, g.cx, g.cy, R * 1.35);
+  gl.addColorStop(0, 'rgba(255,209,102,.25)'); gl.addColorStop(1, 'rgba(200,48,60,0)');
+  ctx.fillStyle = gl; ctx.fillRect(0, 0, W, H);
+  // stand
+  ctx.fillStyle = '#6b3d22'; ctx.beginPath(); ctx.moveTo(g.cx - R * .12, g.cy); ctx.lineTo(g.cx + R * .12, g.cy); ctx.lineTo(g.cx + R * .45, H); ctx.lineTo(g.cx - R * .45, H); ctx.closePath(); ctx.fill();
+  // rim
+  // candy-cane rim
+  ctx.fillStyle = '#fff4e2'; ctx.beginPath(); ctx.arc(g.cx, g.cy, R * 1.08, 0, 6.28); ctx.fill();
+  ctx.fillStyle = '#c8303c';
+  for (var cs = 0; cs < 36; cs += 2) { var c0 = cs / 36 * 6.28, c1 = (cs + 1) / 36 * 6.28; ctx.beginPath(); ctx.arc(g.cx, g.cy, R * 1.08, c0, c1); ctx.arc(g.cx, g.cy, R * 1.0, c1, c0, true); ctx.closePath(); ctx.fill(); }
+  ctx.strokeStyle = '#1f5a3a'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(g.cx, g.cy, R * 1.08, 0, 6.28); ctx.stroke();
+  // segments
+  ctx.save(); ctx.translate(g.cx, g.cy); ctx.rotate(rot);
+  for (var i = 0; i < N; i++) {
+    var s = SEG[i], a0 = i * ARC, a1 = a0 + ARC;
+    var sg = ctx.createRadialGradient(0, 0, R * .15, 0, 0, R);
+    sg.addColorStop(0, MMC.shade(s.c, .35)); sg.addColorStop(1, s.c);
+    ctx.fillStyle = sg; ctx.beginPath(); ctx.moveTo(0, 0); ctx.arc(0, 0, R, a0, a1); ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = 'rgba(4,5,9,.5)'; ctx.lineWidth = 2; ctx.stroke();
+    ctx.save(); ctx.rotate(a0 + ARC / 2);
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.font = Math.round(R * .15) + 'px serif'; ctx.fillText(s.e, R * .8, 0);
+    var dark = s.c === '#fff4e2' || s.c === '#ffd166';
+    ctx.font = Math.max(8, Math.round(R * .055)) + 'px Silkscreen, monospace'; ctx.fillStyle = dark ? '#6b1f2e' : '#ffffff';
+    ctx.fillText(s.t, R * .47, 1);
+    ctx.restore();
+  }
+  // pegs
+  for (var k = 0; k < N; k++) { var pa = k * ARC; ctx.fillStyle = '#ffd166'; ctx.beginPath(); ctx.arc(Math.cos(pa) * R * .99, Math.sin(pa) * R * .99, Math.max(3, R * .022), 0, 6.28); ctx.fill(); }
+  ctx.restore();
+  // chasing rim bulbs
+  var nb = 28;
+  for (var b = 0; b < nb; b++) {
+    var ba = b / nb * 6.28, on = reduce ? b % 2 === 0 : (Math.floor(t * 6) + b) % 3 === 0;
+    var bc = ['#ff4b4b', '#ffd166', '#7dffb0', '#5ff3e8'][b % 4]; ctx.fillStyle = on ? bc : 'rgba(255,244,226,.3)';
+    if (on) { ctx.shadowColor = bc; ctx.shadowBlur = 10; }
+    ctx.beginPath(); ctx.arc(g.cx + Math.cos(ba) * R * 1.045, g.cy + Math.sin(ba) * R * 1.125, Math.max(2.5, R * .02), 0, 6.28); ctx.fill();
+    ctx.shadowBlur = 0;
+  }
+  // hub
+  var hg = ctx.createRadialGradient(g.cx - R * .05, g.cy - R * .05, 2, g.cx, g.cy, R * .2);
+  hg.addColorStop(0, '#ffffff'); hg.addColorStop(.4, '#e2463f'); hg.addColorStop(1, '#7a1820');
+  ctx.fillStyle = hg; ctx.beginPath(); ctx.arc(g.cx, g.cy, R * .2, 0, 6.28); ctx.fill();
+  ctx.strokeStyle = '#ffd166'; ctx.lineWidth = 3; ctx.stroke();
+  MMC.label(ctx, spinning ? '★' : 'SPIN', g.cx, g.cy + R * .03, '#ffffff', Math.max(10, Math.round(R * .08)));
+  // flapper
+  ctx.save(); ctx.translate(g.cx, g.cy - R * 1.1); ctx.rotate(-flap * .5);
+  ctx.fillStyle = '#1f6b44'; ctx.strokeStyle = '#ffd166'; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(-R * .07, -R * .05); ctx.lineTo(R * .07, -R * .05); ctx.lineTo(0, R * .13); ctx.closePath(); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = '#ffd166'; ctx.beginPath(); ctx.arc(0, -R * .05, R * .035, 0, 6.28); ctx.fill();
+  ctx.restore();
+  bits.draw(ctx);
+}
+
+refresh();
+MMC.loop(function (dt, t) { step(dt); draw(t); });
+window.__hwheel = { seg: function () { return SEG[segAtPointer()]; }, get spinning() { return spinning; } };
+})();
+</script>
+<script src="mm-nav.js?v=3" defer></script>
+<script src="mm-store.js?v=1" defer></script>
+<script src="mm-subscribe.js?v=3" defer></script>
+</body>
+</html>
