@@ -1,7 +1,7 @@
 """Build the single-file site (emoji/index.html) from the source files in this folder."""
 import sys, os
 SRC = os.path.dirname(os.path.abspath(__file__)) + "/"
-ORDER = ["emoji-data.js", "symbols.js", "substack.js", "app.js", "playground-data.js", "playground.js", "egyptian-data.js", "extras.js", "playground-tools.js", "dividers.js"]
+ORDER = ["emoji-data.js", "symbols.js", "substack.js", "app.js", "playground-data.js", "playground.js", "egyptian-data.js", "extras.js", "playground-tools.js", "dividers.js", "holiday.js"]
 h = open(SRC + "index.html", encoding="utf8").read()
 for f in ORDER:
     tag = f'<script src="{f}"></script>'
