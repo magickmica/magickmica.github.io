@@ -62,6 +62,7 @@
       ['ticket-booth.html', 'Circus Ticket Booth'],
       ['my-prizes.html', 'My Prizes'],
       ['photo-booth.html', 'Cosmic Snap-O-Matic'],
+      ['camera-rush.html', 'Cosmic Camera Rush'],
       ['duck-pond.html', 'Cosmic Duck Pond'],
       ['claw-machine.html', 'Cosmic Claw Machine'],
       ['whack-an-alien.html', 'Whack-an-Alien'],

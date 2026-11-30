@@ -1,0 +1,786 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Cosmic Camera Rush &middot; MagickMica</title>
+<meta name="description" content="Cosmic Camera Rush at the Magick Mica Cosmic Circus: twenty seconds, one camera, countless cosmic moments. Snap yourself with your own camera, or snap the universe with no camera at all.">
+<link rel="canonical" href="https://magickmica.github.io/camera-rush.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Magick Mica">
+<meta property="og:title" content="Cosmic Camera Rush · Magick Mica Arcade">
+<meta property="og:description" content="Twenty seconds. One camera. Countless cosmic moments.">
+<meta property="og:url" content="https://magickmica.github.io/camera-rush.html">
+<meta property="og:image" content="https://magickmica.github.io/og/camera-rush.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Cosmic Camera Rush · Magick Mica Arcade">
+<meta name="twitter:image" content="https://magickmica.github.io/og/camera-rush.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=IBM+Plex+Mono:wght@400;500&family=Silkscreen&family=Cormorant+Garamond:ital,wght@1,500;1,600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="carnival.css?v=3">
+<style>
+/* COSMIC CAMERA RUSH: a twenty-second photo frenzy at the Cosmic Circus, in two modes.
+   Real Camera Rush snaps the player through their own camera (asked for only when they press start);
+   Cosmic Scene Rush snaps drawn cosmic scenes and never touches a camera. */
+.wrap{max-width:1100px;padding-bottom:calc(48px + env(safe-area-inset-bottom))}
+:root{--butter:#ffe38a;--chrome:linear-gradient(135deg,#f4f6ff,#9aa3c7 30%,#eef0fb 52%,#7d86ab 78%,#dfe3f5)}
+
+/* marquee (same family as the Snap-O-Matic) */
+.mq{position:relative;margin:6px auto 0;max-width:820px;padding:20px 24px 16px;border-radius:28px;text-align:center;
+  background:radial-gradient(90% 120% at 50% 0,rgba(95,243,232,.2),transparent 60%),linear-gradient(180deg,#2a1b5e,#170f3a);
+  box-shadow:0 0 0 3px #b9c0de,0 0 0 6px #2a1b5e,0 18px 50px rgba(0,0,0,.55),0 0 60px rgba(95,243,232,.16)}
+.mq::after{content:"";position:absolute;inset:0;border-radius:25px;pointer-events:none;opacity:.35;background:radial-gradient(circle,rgba(255,255,255,.14) 1px,transparent 1.5px) 0 0/6px 6px}
+.lamps{position:absolute;left:18px;right:18px;display:flex;justify-content:space-between;pointer-events:none}
+.lamps.t{top:-9px}.lamps.b{bottom:-9px}
+.lamps i{width:13px;height:13px;border-radius:50%;background:#5c4f2a;animation:chase 2.4s linear infinite}
+@keyframes chase{0%,22%{background:var(--butter);box-shadow:0 0 12px 4px rgba(255,227,138,.75)}30%,100%{background:#6b5d33;box-shadow:none}}
+.mq .eyebrow{margin:0 0 8px}
+.mq h1{font-size:clamp(1.6rem,6vw,3rem);background:linear-gradient(180deg,#fff 0%,#ffd6ec 38%,#ff4fa3 55%,#b48cff 78%,#5ff3e8 100%);
+  -webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 3px 0 #3a1650) drop-shadow(0 0 18px rgba(95,243,232,.4))}
+.mq .lede{margin:8px 0 0;font:italic 600 clamp(1.05rem,2.6vw,1.3rem)/1.3 "Cormorant Garamond",Georgia,serif;color:#fff3dc}
+
+.screen{margin-top:24px}
+.screen[hidden]{display:none}
+h2.big{margin:0 0 14px;text-align:center;font-family:Orbitron,sans-serif;font-weight:900;font-size:clamp(1.05rem,3.4vw,1.5rem);letter-spacing:.06em;color:#fff}
+
+/* ---------- mode picker ---------- */
+.modes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+.mode{position:relative;display:flex;flex-direction:column;border-radius:26px;padding:14px 14px 18px;text-align:center;
+  background:linear-gradient(180deg,#221a55,#140f38);box-shadow:0 0 0 3px #b9c0de,0 0 0 6px #241a52,0 22px 50px rgba(0,0,0,.5)}
+.mode .art{position:relative;border-radius:18px;overflow:hidden;aspect-ratio:4/3;background:#0b0726;box-shadow:inset 0 0 0 2px rgba(255,255,255,.08)}
+.mode .art canvas{display:block;width:100%;height:100%}
+.mode .tag2{position:absolute;top:10px;left:10px;font-family:Silkscreen,monospace;font-size:.56rem;letter-spacing:.14em;padding:5px 9px;border-radius:999px;color:#040509;background:var(--aqua)}
+.mode.a .tag2{background:#ff9ad0}
+.mode h3{margin:14px 0 2px;font-family:Orbitron,sans-serif;font-weight:900;font-size:1.25rem;letter-spacing:.05em;color:#fff}
+.mode .hook{margin:0;font:italic 600 1.2rem/1.3 "Cormorant Garamond",Georgia,serif;color:var(--butter)}
+.mode p.d{margin:8px 6px 0;font-size:.8rem;line-height:1.5;color:rgba(232,240,255,.86)}
+.mode .priv{display:flex;gap:8px;align-items:flex-start;text-align:left;margin:12px 6px 0;padding:9px 11px;border-radius:12px;font-size:.72rem;line-height:1.45;color:#e8f0ff;background:rgba(4,5,9,.45);box-shadow:inset 0 0 0 1px rgba(95,243,232,.3)}
+.mode .priv b{color:var(--aqua)}
+.mode .go2{margin-top:auto;padding-top:14px}
+.btn{font-family:Orbitron,sans-serif;font-weight:900;font-size:.95rem;letter-spacing:.07em;padding:15px 22px;min-height:52px;border-radius:999px;border:0;cursor:pointer;color:#fff;
+  background:linear-gradient(180deg,#ff8fc8,#ff4fa3 45%,#d4237f);box-shadow:0 6px 0 #8a1a55,0 0 24px rgba(255,79,163,.45),inset 0 2px 0 rgba(255,255,255,.45);transition:transform .1s,box-shadow .1s}
+.btn:hover{transform:translateY(-1px)}
+.btn:active{transform:translateY(5px);box-shadow:0 1px 0 #8a1a55,inset 0 2px 0 rgba(255,255,255,.3)}
+.btn.aq{color:#040509;background:linear-gradient(180deg,#e6fffa,#5ff3e8 50%,#2fbfb5);box-shadow:0 6px 0 #1f7a74,0 0 24px rgba(95,243,232,.4),inset 0 2px 0 rgba(255,255,255,.6)}
+.btn.aq:active{box-shadow:0 1px 0 #1f7a74}
+.btn2{font-family:Silkscreen,monospace;font-size:.64rem;letter-spacing:.12em;padding:12px 16px;min-height:46px;border-radius:999px;cursor:pointer;color:#bff9f4;background:rgba(4,5,9,.5);border:2px solid rgba(95,243,232,.6)}
+.btn2:hover{color:#fff;border-color:var(--aqua)}
+.how{margin:18px auto 0;max-width:640px;text-align:center;font-family:Silkscreen,monospace;font-size:.62rem;letter-spacing:.14em;color:rgba(255,243,220,.8)}
+
+/* ---------- the game ---------- */
+.rig{position:relative;border-radius:30px;padding:16px;background:linear-gradient(180deg,#1d1647,#120d31);
+  box-shadow:0 0 0 3px #b9c0de,0 0 0 7px #241a52,0 30px 70px rgba(0,0,0,.6)}
+.topbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px}
+.badge{display:inline-flex;align-items:center;gap:8px;font-family:Silkscreen,monospace;font-size:.62rem;letter-spacing:.16em;padding:7px 12px;border-radius:999px;color:#040509;background:var(--aqua)}
+.badge.real{background:#ff9ad0}
+.camon{display:none;align-items:center;gap:7px;font-family:Silkscreen,monospace;font-size:.6rem;letter-spacing:.14em;color:#fff;padding:7px 11px;border-radius:999px;background:rgba(212,35,127,.55);box-shadow:inset 0 0 0 1.5px #ff4fa3}
+.camon.on{display:inline-flex}
+.camon i{width:9px;height:9px;border-radius:50%;background:#ff3b7a;box-shadow:0 0 10px #ff3b7a;animation:blink 1.2s ease-in-out infinite}
+@keyframes blink{50%{opacity:.3}}
+.tb-right{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.hud{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:12px;margin-bottom:12px}
+.meter{min-width:96px;text-align:center;padding:8px 12px;border-radius:16px;background:rgba(4,5,9,.55);box-shadow:inset 0 0 0 1.5px rgba(185,192,222,.3)}
+.meter span{display:block;font-family:Silkscreen,monospace;font-size:.54rem;letter-spacing:.16em;color:rgba(255,243,220,.75)}
+.meter b{display:block;font-family:Orbitron,sans-serif;font-weight:900;font-size:1.7rem;line-height:1.1;color:#fff;font-variant-numeric:tabular-nums}
+.meter.time.hurry b{color:#ff4fa3;animation:hurry .5s ease-in-out infinite alternate}
+@keyframes hurry{to{transform:scale(1.12)}}
+.prompt{min-height:44px;display:grid;place-items:center;text-align:center;font-family:Orbitron,sans-serif;font-weight:900;font-size:clamp(.78rem,2.4vw,1.05rem);letter-spacing:.06em;color:var(--butter);
+  padding:6px 10px;border-radius:14px;background:rgba(4,5,9,.4)}
+.prompt.pop{animation:pop .35s ease}
+@keyframes pop{0%{transform:scale(.85);opacity:.3}100%{transform:none;opacity:1}}
+.prompt.half{color:#5ff3e8}
+
+.vfwrap{position:relative;margin:0 auto;max-width:max(300px,calc((100vh - 400px) * 4 / 3));max-width:max(300px,calc((100svh - 400px) * 4 / 3));border-radius:24px;padding:10px;background:linear-gradient(135deg,#ff4fa3,#5ff3e8);box-shadow:0 0 26px rgba(255,79,163,.35),0 0 40px rgba(95,243,232,.25)}
+.vfbulbs{position:absolute;inset:-6px;pointer-events:none;border-radius:28px}
+.vfbulbs i{position:absolute;width:9px;height:9px;border-radius:50%;background:var(--butter);box-shadow:0 0 8px 2px rgba(255,227,138,.7);animation:tw 1.6s ease-in-out infinite}
+@keyframes tw{50%{opacity:.35}}
+.vf{position:relative;aspect-ratio:4/3;border-radius:16px;overflow:hidden;background:#05060c}
+.vf video,.vf canvas.live{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.vf video.mirror{transform:scaleX(-1)}
+.vf .label{position:absolute;left:12px;bottom:12px;font-family:Silkscreen,monospace;font-size:.6rem;letter-spacing:.14em;color:#fff;padding:6px 10px;border-radius:999px;background:rgba(4,5,9,.6)}
+.vf .label[hidden]{display:none}
+.flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}
+.flash.on{animation:flash .18s ease-out}
+.flash.soft.on{animation:flashsoft .18s ease-out}
+@keyframes flash{0%{opacity:.9}100%{opacity:0}}
+@keyframes flashsoft{0%{opacity:.4}100%{opacity:0}}
+.vf.edge{box-shadow:inset 0 0 0 6px #fff}
+.toast{position:absolute;top:12px;left:50%;transform:translateX(-50%);font-family:Silkscreen,monospace;font-size:.62rem;letter-spacing:.12em;color:#040509;padding:7px 12px;border-radius:999px;background:var(--butter);white-space:nowrap;opacity:0;pointer-events:none}
+.toast.on{animation:toast 1s ease}
+@keyframes toast{0%{opacity:0;transform:translate(-50%,-6px)}15%,70%{opacity:1;transform:translate(-50%,0)}100%{opacity:0}}
+.over{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:18px;background:radial-gradient(70% 70% at 50% 50%,rgba(20,15,56,.78),rgba(4,5,9,.88))}
+.over[hidden]{display:none}
+.over .in{max-width:440px}
+.over h3{margin:0 0 6px;font-family:Orbitron,sans-serif;font-weight:900;font-size:clamp(1rem,3.6vw,1.4rem);letter-spacing:.05em;color:#fff}
+.over p{margin:0 0 14px;font-size:.8rem;line-height:1.5;color:#e8f0ff}
+.over .acts{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+.count{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;text-align:center}
+.count[hidden]{display:none}
+.count b{display:block;font-family:Orbitron,sans-serif;font-weight:900;font-size:clamp(5rem,22vw,11rem);line-height:1;color:#fff;text-shadow:0 0 30px #ff4fa3,0 6px 0 #5a1e6e}
+.count span{display:block;margin-top:8px;font-family:Orbitron,sans-serif;font-weight:900;font-size:clamp(.8rem,2.6vw,1.1rem);letter-spacing:.08em;color:var(--butter);text-shadow:0 2px 0 #000}
+.count.tick b{animation:tick .9s ease-out}
+@keyframes tick{0%{transform:scale(1.5);opacity:0}25%{opacity:1}100%{transform:scale(.9);opacity:.85}}
+
+.controls{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:12px;margin-top:16px}
+.controls .l{justify-self:start}.controls .r{justify-self:end}
+.shutter{position:relative;width:112px;height:112px;border-radius:50%;border:0;cursor:pointer;font-family:Orbitron,sans-serif;font-weight:900;font-size:1.25rem;letter-spacing:.04em;color:#fff;
+  background:radial-gradient(circle at 35% 28%,#ffc2e0,#ff4fa3 45%,#c01f73 80%);text-shadow:0 2px 0 rgba(90,10,50,.6);
+  box-shadow:0 0 0 7px #e9ecf7,0 0 0 9px #9aa3c7,0 8px 0 9px #6b7499,0 0 34px 12px rgba(95,243,232,.35);transition:transform .08s,box-shadow .08s;touch-action:manipulation}
+.shutter:active,.shutter.press{transform:translateY(5px) scale(.97);box-shadow:0 0 0 7px #e9ecf7,0 0 0 9px #9aa3c7,0 3px 0 9px #6b7499,0 0 24px 8px rgba(95,243,232,.3)}
+.shutter:disabled{filter:grayscale(.7) brightness(.7);cursor:default}
+.mini2{font-family:Silkscreen,monospace;font-size:.58rem;letter-spacing:.1em;padding:10px 12px;min-height:42px;border-radius:999px;cursor:pointer;color:#fff3dc;background:rgba(4,5,9,.5);border:1.5px solid rgba(185,192,222,.4)}
+.mini2:hover{border-color:var(--aqua)}
+.mini2[hidden]{display:none}
+.settings{display:flex;flex-wrap:wrap;justify-content:center;gap:8px 14px;margin-top:14px}
+.settings[hidden]{display:none}
+.switch{display:inline-flex;align-items:center;gap:9px;border:0;background:transparent;cursor:pointer;color:#fff3dc;font-family:Silkscreen,monospace;font-size:.58rem;letter-spacing:.1em;min-height:40px;padding:4px}
+.switch .trk{position:relative;width:46px;height:26px;border-radius:999px;background:rgba(4,5,9,.6);box-shadow:inset 0 0 0 1.5px rgba(185,192,222,.4)}
+.switch .trk::after{content:"";position:absolute;top:4px;left:4px;width:18px;height:18px;border-radius:50%;background:var(--chrome);transition:left .2s}
+.switch[aria-checked="true"] .trk{background:linear-gradient(90deg,#ff4fa3,#c43ab8)}
+.switch[aria-checked="true"] .trk::after{left:24px}
+.switch .st{color:var(--butter)}
+.seg{display:inline-flex;align-items:center;gap:6px;font-family:Silkscreen,monospace;font-size:.58rem;letter-spacing:.1em;color:#fff3dc}
+.seg button{font:inherit;padding:8px 10px;min-height:36px;border-radius:999px;cursor:pointer;color:#fff3dc;background:rgba(4,5,9,.5);border:1.5px solid rgba(185,192,222,.35)}
+.seg button[aria-pressed="true"]{color:#040509;background:var(--aqua);border-color:transparent}
+.seg button[aria-pressed="true"]::before{content:"✓ "}
+
+.strip{display:flex;gap:8px;overflow-x:auto;margin-top:16px;padding:8px 4px 10px;min-height:86px;scroll-snap-type:x proximity;
+  background:repeating-linear-gradient(90deg,#0a0820 0 14px,#16123a 14px 18px) top/100% 8px no-repeat,repeating-linear-gradient(90deg,#0a0820 0 14px,#16123a 14px 18px) bottom/100% 8px no-repeat,#05060c;border-radius:10px}
+.strip img{flex:none;height:64px;width:auto;aspect-ratio:4/3;object-fit:cover;border-radius:4px;scroll-snap-align:end;box-shadow:0 0 0 2px #fff3dc;animation:drop .3s ease}
+@keyframes drop{from{transform:translateY(-10px) scale(1.2);opacity:0}}
+.strip .empty{margin:auto;font-family:Silkscreen,monospace;font-size:.56rem;letter-spacing:.12em;color:rgba(255,243,220,.5)}
+
+/* ---------- results ---------- */
+.res{border-radius:30px;padding:22px 18px;text-align:center;background:linear-gradient(180deg,#221a55,#140f38);box-shadow:0 0 0 3px #b9c0de,0 0 0 7px #241a52,0 30px 70px rgba(0,0,0,.6)}
+.res h2{margin:0;font-family:Orbitron,sans-serif;font-weight:900;font-size:clamp(1.3rem,4.6vw,2.2rem);letter-spacing:.04em;color:#fff;text-shadow:0 0 24px rgba(255,79,163,.6)}
+.res .sub{margin:6px 0 0;font:italic 600 1.25rem/1.3 "Cormorant Garamond",Georgia,serif;color:var(--butter)}
+.res .tally{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:14px 0 4px}
+.chip{font-family:Silkscreen,monospace;font-size:.6rem;letter-spacing:.1em;padding:7px 12px;border-radius:999px;color:#fff;background:rgba(4,5,9,.5);box-shadow:inset 0 0 0 1.5px rgba(255,209,102,.5)}
+.chip b{color:var(--butter);font-weight:400}
+.note{margin:6px 0 0;font-size:.74rem;color:#ffb3d6}
+.gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px;margin:18px 0 0;text-align:left}
+.ph{position:relative;border-radius:12px;padding:6px 6px 8px;background:#fff8ee;box-shadow:0 8px 20px rgba(0,0,0,.4)}
+.ph img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:6px}
+.ph .cap{display:block;margin:6px 2px 4px;font-family:Silkscreen,monospace;font-size:.5rem;letter-spacing:.08em;color:#7a3b9a;line-height:1.3;min-height:1.3em}
+.ph .cap b{color:#d4237f;font-weight:400}
+.ph .row{display:flex;gap:6px}
+.ph button{flex:1;font-family:Silkscreen,monospace;font-size:.5rem;letter-spacing:.06em;padding:8px 4px;min-height:36px;border-radius:999px;cursor:pointer;color:#2a1640;background:transparent;border:1.5px solid #9667ba}
+.ph button[aria-pressed="true"]{color:#fff;background:linear-gradient(90deg,#ff4fa3,#c43ab8);border-color:transparent}
+.ph.fav{box-shadow:0 0 0 4px #ff4fa3,0 0 22px rgba(255,79,163,.6)}
+.emptyres{margin:20px auto 0;max-width:420px;padding:18px;border-radius:16px;background:rgba(4,5,9,.45);font-size:.84rem;color:#e8f0ff}
+.emptyres b{display:block;margin-bottom:4px;font-family:Orbitron,sans-serif;font-size:1rem;color:#fff}
+.resacts{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:20px}
+.done{min-height:1.3em;margin:12px 0 0;font-family:Silkscreen,monospace;font-size:.62rem;letter-spacing:.1em;color:var(--butter)}
+
+/* save viewer for phones */
+.keep{position:fixed;inset:0;z-index:10001;display:grid;place-items:center;padding:16px;background:rgba(4,5,9,.92)}
+.keep[hidden]{display:none}
+.keep .kc{max-width:440px;width:100%;text-align:center}
+.keep h2{margin:0 0 10px;font-family:Orbitron,sans-serif;font-weight:900;font-size:1rem;letter-spacing:.06em;color:#fff}
+.keep img{display:block;width:100%;max-height:62vh;object-fit:contain;border-radius:12px;-webkit-touch-callout:default;user-select:auto}
+.keep p{margin:12px 0 10px;font-size:.84rem;color:#fff}
+.keep p b{color:var(--gold)}
+.keep .acts{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+
+.btn:focus-visible,.btn2:focus-visible,.mini2:focus-visible,.shutter:focus-visible,.switch:focus-visible,.seg button:focus-visible,.ph button:focus-visible,.mq a:focus-visible{outline:3px solid var(--aqua);outline-offset:4px}
+.vh{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+@media (max-width:760px){
+  .modes{grid-template-columns:1fr}
+  .rig{padding:10px;border-radius:24px}
+  .hud{grid-template-columns:auto 1fr auto;gap:8px}
+  .meter{min-width:74px;padding:6px 8px}.meter b{font-size:1.35rem}
+  .vfwrap{padding:7px;border-radius:20px}
+  .shutter{width:96px;height:96px;font-size:1.1rem}
+  .controls{gap:8px}
+}
+@media (prefers-reduced-motion:reduce){
+  .lamps i,.camon i,.vfbulbs i,.meter.time.hurry b,.prompt.pop,.strip img,.count.tick b,.toast.on{animation:none}
+  .lamps i:nth-child(3n){background:var(--butter)}
+  .toast.on{opacity:1}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="mq">
+    <div class="lamps t" aria-hidden="true"></div>
+    <p class="eyebrow"><a href="arcade.html#circus">← Magick Mica Arcade</a> · Cosmic Circus</p>
+    <h1>COSMIC CAMERA RUSH</h1>
+    <p class="lede">Twenty seconds. One camera. Countless cosmic moments.</p>
+    <div class="lamps b" aria-hidden="true"></div>
+  </header>
+
+  <!-- ============ choose a mode ============ -->
+  <section class="screen" id="menu" aria-labelledby="menuTitle">
+    <h2 class="big" id="menuTitle">WELCOME TO THE COSMIC CAMERA RUSH</h2>
+    <div class="modes">
+      <article class="mode a" aria-labelledby="mA">
+        <div class="art"><canvas id="artA" width="480" height="360" aria-hidden="true"></canvas><span class="tag2">MODE A · YOUR CAMERA</span></div>
+        <h3 id="mA">REAL CAMERA RUSH</h3>
+        <p class="hook">YOU are the star of the show.</p>
+        <p class="d">Turn on your webcam or phone camera and snap real pictures of yourself before time runs out.</p>
+        <p class="priv"><span aria-hidden="true">🔒</span><span>Your browser asks for the camera <b>only when you press play</b>. Never the microphone. Your photos stay on this device unless you choose to save or share them.</span></p>
+        <div class="go2"><button class="btn" id="pickReal" type="button">PLAY WITH MY CAMERA</button></div>
+      </article>
+      <article class="mode b" aria-labelledby="mB">
+        <div class="art"><canvas id="artB" width="480" height="360" aria-hidden="true"></canvas><span class="tag2">MODE B · NO CAMERA</span></div>
+        <h3 id="mB">COSMIC SCENE RUSH</h3>
+        <p class="hook">SNAP THE UNIVERSE.</p>
+        <p class="d">A pretend arcade camera points at magical planets, portals, cosmic creatures and dreamy scenes. Snap them as they float by.</p>
+        <p class="priv"><span aria-hidden="true">✨</span><span><b>No camera, no permission.</b> This mode never turns on your webcam and never takes pictures of you.</span></p>
+        <div class="go2"><button class="btn aq" id="pickScene" type="button">PLAY THE COSMIC SCENES</button></div>
+      </article>
+    </div>
+    <p class="how">3 · 2 · 1 … then 20 seconds · snap as many as you can · keep your favorites</p>
+  </section>
+
+  <!-- ============ the game ============ -->
+  <section class="screen" id="game" aria-label="Camera Rush" hidden>
+    <div class="rig">
+      <div class="topbar">
+        <span class="badge" id="modeBadge">COSMIC SCENES</span>
+        <span class="camon" id="camOn" role="status"><i aria-hidden="true"></i>CAMERA ON</span>
+        <div class="tb-right">
+          <button class="mini2" id="exitBtn" type="button">✕ EXIT</button>
+        </div>
+      </div>
+      <div class="hud">
+        <div class="meter time" id="timeMeter"><span>TIME LEFT</span><b id="timeLeft" role="timer" aria-label="Seconds left">20</b></div>
+        <div class="prompt" id="prompt" aria-hidden="true"></div>
+        <div class="meter"><span>SNAPS</span><b id="snapCount">0</b></div>
+      </div>
+      <div class="vfwrap">
+        <div class="vfbulbs" id="vfBulbs" aria-hidden="true"></div>
+        <div class="vf" id="vf">
+          <video id="video" playsinline muted autoplay hidden aria-label="Your camera preview"></video>
+          <canvas class="live" id="stage" width="1200" height="900" hidden aria-label="The cosmic scene in the viewfinder"></canvas>
+          <span class="label" id="sceneLabel" hidden></span>
+          <span class="toast" id="toast" aria-hidden="true"></span>
+          <div class="flash" id="flash" aria-hidden="true"></div>
+          <div class="count" id="count" hidden><div><b id="countNum">3</b><span>GET READY, COSMIC CUTIE!</span></div></div>
+          <div class="over" id="ready" hidden><div class="in">
+            <h3 id="readyTitle">READY WHEN YOU ARE</h3>
+            <p id="readyText"></p>
+            <div class="acts"><button class="btn" id="startBtn" type="button">START THE RUSH</button></div>
+          </div></div>
+          <div class="over" id="err" role="alert" hidden><div class="in">
+            <h3 id="errTitle">THE CAMERA DIDN'T START</h3>
+            <p id="errText"></p>
+            <div class="acts"><button class="btn" id="retryBtn" type="button">TRY AGAIN</button><button class="btn2" id="toScenes" type="button">PLAY THE COSMIC SCENES</button></div>
+          </div></div>
+        </div>
+      </div>
+      <div class="controls">
+        <div class="l"><button class="mini2" id="switchCam" type="button" hidden>⟲ SWITCH CAMERA</button></div>
+        <button class="shutter" id="shutter" type="button" disabled aria-label="Snap a photo">SNAP!</button>
+        <div class="r"></div>
+      </div>
+      <div class="settings" id="settings">
+        <button class="switch" id="promptsSw" type="button" role="switch" aria-checked="true"><span class="trk" aria-hidden="true"></span>SURPRISE PROMPTS <span class="st">ON</span></button>
+        <span class="seg" role="group" aria-label="Camera flash">FLASH
+          <button type="button" data-f="bright" aria-pressed="false">BRIGHT</button><button type="button" data-f="soft" aria-pressed="false">SOFT</button><button type="button" data-f="off" aria-pressed="false">OFF</button></span>
+        <button class="mini2" id="soundBtn" type="button">♪ Sound: on</button>
+      </div>
+      <div class="strip" id="strip" aria-label="Your film strip"><span class="empty">YOUR SNAPS LAND HERE</span></div>
+    </div>
+  </section>
+
+  <!-- ============ results ============ -->
+  <section class="screen" id="results" aria-labelledby="resTitle" hidden>
+    <div class="res">
+      <h2 id="resTitle" tabindex="-1">TIME'S UP, COSMIC CUTIE!</h2>
+      <p class="sub">Look what the universe made!</p>
+      <div class="tally" id="tally"></div>
+      <p class="note" id="resNote"></p>
+      <div class="gallery" id="gallery"></div>
+      <div class="resacts" id="resActs">
+        <button class="btn" id="souvBtn" type="button">✦ SAVE MY COSMIC SOUVENIR ✦</button>
+        <button class="btn aq" id="stripBtn" type="button">DOWNLOAD MY PHOTO STRIP</button>
+        <button class="btn2" id="cardBtn" type="button">MAKE IT A STAR CARD ▸</button>
+      </div>
+      <div class="resacts">
+        <button class="btn2" id="againBtn" type="button">↻ PLAY AGAIN</button>
+        <button class="btn2" id="otherBtn" type="button">TRY THE OTHER CAMERA</button>
+        <button class="btn2" id="menuBtn" type="button">CHOOSE A MODE</button>
+      </div>
+      <p class="done" id="done" role="status" aria-live="polite"></p>
+    </div>
+  </section>
+
+  <section class="shelf" aria-label="Your prize shelf">
+    <h3>Your Prize Shelf</h3>
+    <p>Each round with at least one snap pays 3 tickets, up to 3 rounds a day. Spend them at the <a href="ticket-booth.html">Ticket Booth</a>.</p>
+    <div class="shelf-row" id="shelf"></div>
+  </section>
+  <a class="back" href="arcade.html#circus">← Back to the Circus</a>
+</div>
+
+<div class="keep" id="keep" role="dialog" aria-modal="true" aria-labelledby="keepTitle" hidden>
+  <div class="kc">
+    <h2 id="keepTitle">LOOK WHAT THE UNIVERSE MADE!</h2>
+    <img id="keepImg" alt="">
+    <p>Press and hold the picture, then tap <b>Save to Photos</b>.</p>
+    <div class="acts"><button class="btn" id="keepShare" type="button" hidden>↗ SHARE</button><button class="btn2" id="keepClose" type="button">DONE</button></div>
+  </div>
+</div>
+<div class="vh" id="live" aria-live="polite"></div>
+
+<script src="mm-prizes.js?v=8"></script>
+<script src="carnival.js?v=1"></script>
+<script src="camera-rush-scenes.js?v=1"></script>
+<script>
+(function () {
+'use strict';
+var S = MMC.Sound, reduce = MMC.reduce, SC = window.MMRushScenes;
+var $ = function (id) { return document.getElementById(id); };
+MMC.soundButton($('soundBtn'));
+MMC.shelf($('shelf'));
+var st = MMC.store('mm_camerarush_v1', { flash: reduce ? 'soft' : 'bright', prompts: true, day: '', paid: 0, best: { real: 0, scene: 0 } });
+var ROUND = 20, PREP = 3, SCENE_EVERY = 3.6, DISSOLVE = .6;
+
+/* ---------- marquee + viewfinder bulbs ---------- */
+['t', 'b'].forEach(function (k) {
+  var el = document.querySelector('.lamps.' + k), n = innerWidth < 520 ? 14 : 22, h = '';
+  for (var i = 0; i < n; i++) h += '<i style="animation-delay:' + (-(k === 't' ? i : n - i) * 2.4 / n).toFixed(2) + 's"></i>';
+  el.innerHTML = h;
+});
+(function () { var h = ''; for (var i = 0; i < 12; i++) { var p = i / 12 * 100; h += '<i style="left:' + p + '%;top:-1px;animation-delay:' + (i * .13) + 's"></i><i style="left:' + p + '%;bottom:-1px;animation-delay:' + (i * .13 + .6) + 's"></i>'; } $('vfBulbs').innerHTML = h; })();
+
+/* ---------- state ---------- */
+var G = { mode: null, phase: 'menu', shots: [], fav: -1, stream: null, facing: 'user', deadline: 0, timers: [], raf: 0, sceneT0: 0,
+  sceneIdx: 0, prevIdx: -1, swapAt: 0, special: null, nextSpecial: 0, prompt: '', promptAt: 0, lastSnap: 0, lastFlash: 0, half: false, hurry: false, endedEarly: '', paidNow: false, newBest: false };
+var stage = $('stage'), sctx = stage.getContext('2d'), video = $('video');
+var bufA = document.createElement('canvas'), bufB = document.createElement('canvas');
+bufA.width = bufB.width = SC.W; bufA.height = bufB.height = SC.H;
+
+function show(id) { ['menu', 'game', 'results'].forEach(function (s) { $(s).hidden = s !== id; }); }
+function say(msg) { $('live').textContent = ''; setTimeout(function () { $('live').textContent = msg; }, 30); }
+function later(fn, ms) { var t = setTimeout(fn, ms); G.timers.push(t); return t; }
+function clearTimers() { G.timers.forEach(clearTimeout); G.timers = []; cancelAnimationFrame(G.raf); G.raf = 0; }
+function today() { var d = new Date(); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); }
+
+/* ---------- settings ---------- */
+function setSwitch(b, on) { b.setAttribute('aria-checked', on); b.querySelector('.st').textContent = on ? 'ON' : 'OFF'; }
+setSwitch($('promptsSw'), st.data.prompts);
+$('promptsSw').addEventListener('click', function () { st.data.prompts = !st.data.prompts; st.save(); setSwitch(this, st.data.prompts); S.boot(); S.click(); if (!st.data.prompts) setPrompt(''); });
+var seg = document.querySelectorAll('.seg button');
+function syncFlash() { [].forEach.call(seg, function (b) { b.setAttribute('aria-pressed', b.dataset.f === st.data.flash); }); $('flash').classList.toggle('soft', st.data.flash === 'soft'); }
+[].forEach.call(seg, function (b) { b.addEventListener('click', function () { st.data.flash = b.dataset.f; st.save(); syncFlash(); S.boot(); S.click(); }); });
+syncFlash();
+
+/* ---------- mode art on the menu ---------- */
+var artA = $('artA').getContext('2d'), artB = $('artB').getContext('2d'), menuRaf = 0;
+function drawCameraArt(c, t) {
+  c.setTransform(.4, 0, 0, .4, 0, 0);
+  var g = c.createLinearGradient(0, 0, 0, 900); g.addColorStop(0, '#2a1450'); g.addColorStop(1, '#5a1e6e'); c.fillStyle = g; c.fillRect(0, 0, 1200, 900);
+  var sp = c.createRadialGradient(600, 380, 30, 600, 420, 560); sp.addColorStop(0, 'rgba(255,227,138,.55)'); sp.addColorStop(1, 'rgba(255,227,138,0)'); c.fillStyle = sp; c.fillRect(0, 0, 1200, 900);
+  for (var i = 0; i < 16; i++) { c.fillStyle = i % 2 ? '#7a1f5c' : '#5a1450'; c.fillRect(i * 32, 0, 32, 900); c.fillRect(1200 - (i + 1) * 32, 0, 32, 900); }
+  var y = 470 + Math.sin(t * 1.4) * 10;
+  c.save(); c.translate(600, y); c.rotate(Math.sin(t * .8) * .05);
+  var body = c.createLinearGradient(0, -170, 0, 170); body.addColorStop(0, '#f4f6ff'); body.addColorStop(.5, '#9aa3c7'); body.addColorStop(1, '#6b7499');
+  c.fillStyle = body; c.beginPath(); c.roundRect ? c.roundRect(-300, -170, 600, 340, 50) : c.rect(-300, -170, 600, 340); c.fill();
+  c.fillStyle = '#ff4fa3'; c.beginPath(); c.roundRect ? c.roundRect(-300, -80, 600, 150, 0) : c.rect(-300, -80, 600, 150); c.fill();
+  c.fillStyle = '#dfe3f5'; c.fillRect(-220, -215, 130, 50); c.fillStyle = '#ffd166'; c.beginPath(); c.arc(200, -120, 30, 0, Math.PI * 2); c.fill();
+  SC.ball(c, 0, 0, 140, '#e6fffa', '#2f2f70'); c.strokeStyle = '#eef0fb'; c.lineWidth = 18; c.beginPath(); c.arc(0, 0, 150, 0, Math.PI * 2); c.stroke();
+  SC.ball(c, 0, 0, 80, '#ff9ad0', '#3a1a6e'); SC.sparkle(c, -30, -34, 26, '#fff');
+  c.restore();
+  var fl = (t % 2.2) < .12; if (fl) { c.fillStyle = 'rgba(255,255,255,.7)'; c.fillRect(0, 0, 1200, 900); }
+  c.font = '900 92px Orbitron, sans-serif'; c.textAlign = 'center'; c.fillStyle = '#fff'; c.shadowColor = '#ff4fa3'; c.shadowBlur = 30; c.fillText('★ YOU ★', 600, 820); c.shadowBlur = 0;
+  c.setTransform(1, 0, 0, 1, 0, 0);
+}
+function menuLoop(ts) {
+  var t = ts / 1000;
+  drawCameraArt(artA, t);
+  var n = SC.list.length, i = Math.floor(t / 2.6) % n; artB.setTransform(.4, 0, 0, .4, 0, 0); SC.list[i].draw(artB, t); artB.setTransform(1, 0, 0, 1, 0, 0);
+  if (!reduce) menuRaf = requestAnimationFrame(menuLoop);
+}
+function startMenuArt() { cancelAnimationFrame(menuRaf); menuRaf = requestAnimationFrame(menuLoop); }
+
+/* ---------- cosmic scenes engine ---------- */
+var order = [];
+function shuffleOrder() { order = SC.list.map(function (_, i) { return i; }).slice(1); for (var i = order.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var x = order[i]; order[i] = order[j]; order[j] = x; } order.unshift(0); }
+function sceneAt(k) { return SC.list[order[k % order.length]]; }
+function renderScene(c, t) {
+  var k = G.sceneIdx, cur = sceneAt(k), into = t - G.swapAt;
+  var ca = bufA.getContext('2d'); ca.setTransform(1, 0, 0, 1, 0, 0); ca.globalAlpha = 1; ca.globalCompositeOperation = 'source-over'; cur.draw(ca, t);
+  c.setTransform(1, 0, 0, 1, 0, 0); c.globalAlpha = 1;
+  if (G.prevIdx >= 0 && into < DISSOLVE) {
+    var cb = bufB.getContext('2d'); cb.setTransform(1, 0, 0, 1, 0, 0); cb.globalAlpha = 1; sceneAt(G.prevIdx).draw(cb, t);
+    c.drawImage(bufB, 0, 0); c.globalAlpha = Math.max(0, into / DISSOLVE); c.drawImage(bufA, 0, 0); c.globalAlpha = 1;
+  } else c.drawImage(bufA, 0, 0);
+  var sp = G.special, onFrame = null;
+  if (sp) { var p = (t - sp.t0) / sp.def.dur; if (p >= 0 && p <= 1) { sp.def.draw(c, p, t); if (p > .08 && p < .92) onFrame = sp; } }
+  return onFrame;
+}
+function sceneTick(t) {
+  if (G.phase === 'play' && t - G.swapAt >= SCENE_EVERY) { G.prevIdx = G.sceneIdx; G.sceneIdx++; G.swapAt = t; }
+  if ((G.phase === 'play' || G.phase === 'ready') && t >= G.nextSpecial && !G.special) {
+    var keys = Object.keys(SC.specials), key = keys[Math.floor(Math.random() * keys.length)];
+    G.special = { key: key, def: SC.specials[key], t0: t };
+  }
+  if (G.special && t - G.special.t0 > G.special.def.dur) { G.special = null; G.nextSpecial = t + 6 + Math.random() * 6; }
+}
+function loop(ts) {
+  var t = ts / 1000;
+  if (G.mode === 'scene') { sceneTick(t); renderScene(sctx, t); var sc = sceneAt(G.sceneIdx); $('sceneLabel').textContent = sc.name; }
+  if (G.phase === 'play') promptTick(t);
+  G.raf = requestAnimationFrame(loop);
+}
+
+/* ---------- prompts ---------- */
+var REAL_PROMPTS = ['SMILE, COSMIC CUTIE!', 'WINK AT THE STARS!', 'YOUR BEST ALIEN FACE!', 'YOU JUST FOUND A PORTAL!', 'BIGGEST MAGIC GRIN!', 'POSE LIKE A COSMIC SUPERSTAR!', 'WAVE TO YOUR FUTURE SELF!'];
+function setPrompt(txt, cls) {
+  var el = $('prompt'); if (el.textContent === txt && !cls) return;
+  el.textContent = txt; el.className = 'prompt' + (cls ? ' ' + cls : ''); if (txt && !reduce) { void el.offsetWidth; el.classList.add('pop'); }
+}
+function promptTick(t) {
+  if (t < G.promptHold) return;
+  if (!st.data.prompts) { setPrompt(G.hurry ? 'HURRY! SNAP! SNAP! SNAP!' : 'SNAP! SNAP! SNAP!'); return; }
+  if (G.mode === 'scene') {
+    var want = G.special ? G.special.def.prompt : sceneAt(G.sceneIdx).prompt;
+    setPrompt(G.hurry ? want.replace(/!$/, '') + ' · HURRY!' : want);
+  } else if (t - G.promptAt > 3.4 || !G.prompt) {
+    var n; do { n = REAL_PROMPTS[Math.floor(Math.random() * REAL_PROMPTS.length)]; } while (n === G.prompt);
+    G.prompt = n; G.promptAt = t; setPrompt(n);
+  }
+}
+
+/* ---------- camera ---------- */
+var ERR = {
+  denied: ['CAMERA PERMISSION IS OFF', 'Your browser said no to the camera. To play, allow the camera for this site in your browser settings (look for the camera icon in the address bar), then try again.'],
+  missing: ['NO CAMERA FOUND', 'This device doesn\'t seem to have a camera we can use. You can still play with the cosmic scenes!'],
+  busy: ['THE CAMERA IS BUSY', 'Another app or tab may be using your camera. Close it, then try again.'],
+  unsupported: ['THIS BROWSER CAN\'T SHARE A CAMERA', 'Try a recent version of Chrome, Safari, Edge or Firefox, or play with the cosmic scenes instead.'],
+  insecure: ['THE CAMERA NEEDS A SECURE PAGE', 'Cameras only work on secure (https) pages. Open magickmica.github.io/camera-rush.html directly and try again.'],
+  interrupted: ['THE CAMERA STOPPED', 'Your camera was switched off or unplugged. Try again, or play with the cosmic scenes.'],
+  other: ['THE CAMERA DIDN\'T START', 'Something got in the way. Try again, or play with the cosmic scenes.']
+};
+function camError(kind) {
+  stopCamera(); clearTimers(); G.phase = 'error';
+  $('errTitle').textContent = ERR[kind][0]; $('errText').textContent = ERR[kind][1]; $('err').hidden = false;
+  $('retryBtn').hidden = kind === 'missing' || kind === 'unsupported' || kind === 'insecure';
+  $('ready').hidden = true; $('count').hidden = true; $('shutter').disabled = true; $('settings').hidden = false;
+  say(ERR[kind][0] + '. ' + ERR[kind][1]);
+}
+function stopCamera() {
+  if (G.stream) { G.stream.getTracks().forEach(function (tr) { tr.onended = null; tr.stop(); }); G.stream = null; }
+  video.srcObject = null; $('camOn').classList.remove('on'); $('switchCam').hidden = true;
+}
+function getCamera(facing) {
+  if (!window.isSecureContext) return Promise.reject({ kind: 'insecure' });
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return Promise.reject({ kind: 'unsupported' });
+  return navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: { ideal: facing }, width: { ideal: 1280 }, height: { ideal: 960 } } })
+    .catch(function (e) {
+      var n = e && e.name;
+      throw { kind: n === 'NotAllowedError' || n === 'SecurityError' || n === 'PermissionDeniedError' ? 'denied' : n === 'NotFoundError' || n === 'DevicesNotFoundError' || n === 'OverconstrainedError' ? 'missing' : n === 'NotReadableError' || n === 'TrackStartError' || n === 'AbortError' ? 'busy' : 'other' };
+    });
+}
+function useStream(stream, facing) {
+  G.stream = stream; G.facing = facing; video.srcObject = stream;
+  var tr = stream.getVideoTracks()[0], set = tr && tr.getSettings ? tr.getSettings() : {};
+  var front = set.facingMode ? set.facingMode === 'user' : facing === 'user';
+  G.mirror = front; video.classList.toggle('mirror', front);
+  tr.onended = function () {
+    if (G.stream !== stream) return;
+    if (G.phase === 'play') { G.endedEarly = 'Your camera stopped, so the round ended early. Your snaps are safe!'; endRound(); }
+    else camError('interrupted');
+  };
+  $('camOn').classList.add('on');
+  var p = video.play(); if (p && p.catch) p.catch(function () {});
+  if (navigator.mediaDevices.enumerateDevices) navigator.mediaDevices.enumerateDevices().then(function (d) {
+    $('switchCam').hidden = d.filter(function (x) { return x.kind === 'videoinput'; }).length < 2 || !G.stream;
+  }).catch(function () {});
+}
+$('switchCam').addEventListener('click', function () {
+  if (!G.stream) return; S.boot(); S.click();
+  var want = G.facing === 'user' ? 'environment' : 'user', old = G.stream; G.switching = true;
+  old.getTracks().forEach(function (tr) { tr.onended = null; tr.stop(); }); G.stream = null;
+  getCamera(want).then(function (s) { G.switching = false; if (G.phase === 'menu' || G.mode !== 'real') { s.getTracks().forEach(function (x) { x.stop(); }); return; } useStream(s, want); })
+    .catch(function () { getCamera(G.facing).then(function (s) { G.switching = false; useStream(s, G.facing); toast('ONLY ONE CAMERA HERE'); }).catch(function (e) { G.switching = false; camError(e.kind || 'other'); }); });
+});
+
+/* ---------- game flow ---------- */
+function openGame(mode) {
+  leaveGame(); G.mode = mode; G.phase = 'ready'; show('game');
+  $('modeBadge').textContent = mode === 'real' ? 'REAL CAMERA' : 'COSMIC SCENES'; $('modeBadge').className = 'badge' + (mode === 'real' ? ' real' : '');
+  video.hidden = mode !== 'real'; stage.hidden = mode !== 'scene'; $('sceneLabel').hidden = mode !== 'scene';
+  $('err').hidden = true; $('count').hidden = true; $('shutter').disabled = true; $('settings').hidden = false;
+  $('timeLeft').textContent = ROUND; $('snapCount').textContent = '0'; $('timeMeter').classList.remove('hurry'); setPrompt('');
+  resetStrip();
+  if (mode === 'scene') {
+    shuffleOrder(); var now = performance.now() / 1000; G.sceneIdx = 0; G.prevIdx = -1; G.swapAt = now; G.special = null; G.nextSpecial = now + 1.5;
+    $('readyTitle').textContent = 'SNAP THE UNIVERSE'; $('readyText').textContent = 'The scenes drift by every few seconds, and rare surprises (a UFO, a shooting star, the ghost cat…) can pop in. Snap whatever you love. No camera is used.';
+    $('startBtn').textContent = 'START THE RUSH';
+  } else {
+    $('readyTitle').textContent = 'YOU ARE THE STAR'; $('readyText').textContent = 'When you press start, your browser will ask to use your camera (never the microphone). Nothing is uploaded: your photos stay here unless you save or share them.';
+    $('startBtn').textContent = 'START · TURN ON MY CAMERA';
+  }
+  $('ready').hidden = false; G.raf = requestAnimationFrame(loop);
+  setTimeout(function () { $('startBtn').focus({ preventScroll: true }); }, 50);
+  window.scrollTo({ top: $('game').offsetTop - 64, behavior: reduce ? 'auto' : 'smooth' });
+}
+function begin() {
+  S.boot(); $('ready').hidden = true; $('err').hidden = true;
+  if (G.mode === 'real' && !G.stream) {
+    G.phase = 'asking'; setPrompt('ALLOW THE CAMERA TO PLAY');
+    getCamera('user').then(function (s) { if (G.mode !== 'real' || G.phase !== 'asking') { s.getTracks().forEach(function (x) { x.stop(); }); return; } useStream(s, 'user'); countdown(); })
+      .catch(function (e) { if (G.mode === 'real') camError(e.kind || 'other'); });
+    return;
+  }
+  countdown();
+}
+function countdown() {
+  G.phase = 'count'; $('settings').hidden = true; $('count').hidden = false; setPrompt('GET READY, COSMIC CUTIE!');
+  var n = PREP;
+  (function step() {
+    if (G.phase !== 'count') return;
+    if (n === 0) { $('count').hidden = true; play(); return; }
+    $('countNum').textContent = n; var c = $('count'); c.classList.remove('tick'); void c.offsetWidth; c.classList.add('tick');
+    S.tone(n === 1 ? 988 : 784, .02, .14, .08, 'square'); say(String(n)); n--; later(step, 1000);
+  })();
+}
+function play() {
+  G.phase = 'play'; G.half = false; G.hurry = false; G.promptHold = 0; G.prompt = '';
+  G.deadline = performance.now() + ROUND * 1000; $('shutter').disabled = false; $('shutter').focus({ preventScroll: true });
+  if (G.mode === 'scene') { var now = performance.now() / 1000; G.swapAt = now; }
+  S.ding(true); say('Go! Snap, snap, snap! 20 seconds.');
+  var lastShown = ROUND;
+  (function timer() {
+    if (G.phase !== 'play') return;
+    var left = Math.max(0, (G.deadline - performance.now()) / 1000), secs = Math.ceil(left);
+    if (secs !== lastShown) {
+      lastShown = secs; $('timeLeft').textContent = secs;
+      if (secs === 10 && !G.half) { G.half = true; setPrompt('HALFWAY THROUGH THE GALAXY!', 'half'); G.promptHold = performance.now() / 1000 + 1.6; say('Halfway through the galaxy! 10 seconds left.'); S.tone(1175, .02, .2, .07, 'sine'); }
+      if (secs <= 5 && secs > 0) { if (!G.hurry) { G.hurry = true; $('timeMeter').classList.add('hurry'); say('5 seconds left!'); } S.tone(1320, .01, .07, .06, 'square'); }
+    }
+    if (left <= 0) { endRound(); return; }
+    later(timer, 100);
+  })();
+}
+function endRound() {
+  if (G.phase !== 'play') return;
+  G.phase = 'over'; $('shutter').disabled = true; $('timeLeft').textContent = '0'; $('timeMeter').classList.remove('hurry');
+  setPrompt("TIME'S UP!"); stopCamera(); S.fanfare(); say("Time's up! You took " + G.shots.length + ' snaps.');
+  if (G.shots.length) {
+    if (st.data.day !== today()) { st.data.day = today(); st.data.paid = 0; }
+    G.paidNow = false; if (st.data.paid < 3) { st.data.paid++; MMPrizes.addTickets(3, 'Camera Rush'); G.paidNow = true; }
+    var best = st.data.best || (st.data.best = { real: 0, scene: 0 }); G.newBest = G.shots.length > (best[G.mode] || 0); if (G.newBest) best[G.mode] = G.shots.length;
+    st.save();
+  } else { G.paidNow = false; G.newBest = false; }
+  later(showResults, reduce ? 300 : 1300);
+}
+function leaveGame() { clearTimers(); stopCamera(); G.special = null; if (G.phase !== 'results') G.phase = 'menu'; }
+
+/* ---------- snap! ---------- */
+var cap = document.createElement('canvas'); cap.width = SC.W; cap.height = SC.H; var cctx = cap.getContext('2d');
+function snap() {
+  if (G.phase !== 'play') return;
+  var now = performance.now(); if (now - G.lastSnap < 110) return; G.lastSnap = now;
+  var label, special = null;
+  cctx.setTransform(1, 0, 0, 1, 0, 0); cctx.clearRect(0, 0, cap.width, cap.height);
+  if (G.mode === 'real') {
+    if (!G.stream || G.switching || video.readyState < 2 || !video.videoWidth) { toast('CAMERA WAKING UP…'); return; }
+    var vw = video.videoWidth, vh = video.videoHeight, sc = Math.max(cap.width / vw, cap.height / vh), dw = vw * sc, dh = vh * sc;
+    cctx.save(); if (G.mirror) { cctx.translate(cap.width, 0); cctx.scale(-1, 1); }
+    cctx.drawImage(video, (cap.width - dw) / 2, (cap.height - dh) / 2, dw, dh); cctx.restore();
+    label = 'REAL CAMERA';
+  } else {
+    var t = now / 1000, onFrame = renderScene(cctx, t);
+    label = sceneAt(G.sceneIdx).name; if (onFrame) special = onFrame.def.name;
+  }
+  var shot = { mode: G.mode, label: label, special: special, url: null, blob: null, n: G.shots.length + 1 };
+  G.shots.push(shot);
+  cap.toBlob(function (b) {
+    if (!b) { G.shots.splice(G.shots.indexOf(shot), 1); updateCount(); toast('THAT ONE SLIPPED AWAY'); return; }
+    shot.blob = b; shot.url = URL.createObjectURL(b); addThumb(shot);
+  }, 'image/jpeg', .9);
+  updateCount(); flash(); pressShutter();
+  S.noise(.06, .25, 7000, 'highpass'); S.tone(1500, .005, .05, .07, 'square');
+  toast(special ? '★ ' + special + ' CAPTURED!' : G.mode === 'real' ? 'CLICK! COSMIC MOMENT CAPTURED!' : 'SCENE CAPTURED!');
+}
+function updateCount() { $('snapCount').textContent = G.shots.length; }
+function flash() {
+  var now = performance.now();
+  if (st.data.flash === 'off' || now - G.lastFlash < 250) { var v = $('vf'); v.classList.add('edge'); setTimeout(function () { v.classList.remove('edge'); }, 90); return; }
+  G.lastFlash = now; var f = $('flash'); f.classList.remove('on'); void f.offsetWidth; f.classList.add('on');
+}
+function pressShutter() { var b = $('shutter'); b.classList.add('press'); setTimeout(function () { b.classList.remove('press'); }, 90); }
+var toastT = 0;
+function toast(msg) { var t = $('toast'); t.textContent = msg; t.classList.remove('on'); void t.offsetWidth; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(function () { t.classList.remove('on'); }, 1000); }
+function resetStrip() { $('strip').innerHTML = '<span class="empty">YOUR SNAPS LAND HERE</span>'; }
+function addThumb(shot) {
+  var strip = $('strip'), e = strip.querySelector('.empty'); if (e) e.remove();
+  var im = document.createElement('img'); im.src = shot.url; im.alt = 'Snap ' + shot.n + (shot.special ? ', with the ' + shot.special.toLowerCase() : ''); strip.appendChild(im);
+  strip.scrollLeft = strip.scrollWidth;
+}
+$('shutter').addEventListener('click', snap);
+document.addEventListener('keydown', function (e) {
+  if (e.code !== 'Space' && e.key !== ' ') return;
+  if (G.phase !== 'play') return;
+  var a = document.activeElement, tag = a && a.tagName;
+  if (a === $('shutter')) return;                          // the button's own click handles it
+  if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (a && a.isContentEditable)) return;
+  if (tag === 'BUTTON' || tag === 'A') return;             // let space press whatever the player is on
+  e.preventDefault(); snap();
+});
+
+/* ---------- results ---------- */
+function freeShots() { G.shots.forEach(function (s) { if (s.url) URL.revokeObjectURL(s.url); }); G.shots = []; G.fav = -1; }
+function showResults() {
+  G.phase = 'results'; cancelAnimationFrame(G.raf); show('results');
+  var n = G.shots.length, ok = G.shots.filter(function (s) { return s.url; });
+  G.shots = ok; n = ok.length; G.fav = n ? 0 : -1;
+  var specials = ok.filter(function (s) { return s.special; }).length;
+  $('tally').innerHTML = '<span class="chip"><b>' + n + '</b> SNAP' + (n === 1 ? '' : 'S') + '</span>' +
+    (G.mode === 'scene' && specials ? '<span class="chip">★ <b>' + specials + '</b> RARE MOMENT' + (specials === 1 ? '' : 'S') + '</span>' : '') +
+    (G.newBest ? '<span class="chip">🏆 NEW BEST</span>' : '<span class="chip">BEST <b>' + ((st.data.best || {})[G.mode] || 0) + '</b></span>') +
+    (G.paidNow ? '<span class="chip">🎟 <b>+3</b> TICKETS</span>' : '');
+  $('resNote').textContent = G.endedEarly || ''; G.endedEarly = '';
+  $('otherBtn').textContent = G.mode === 'real' ? 'TRY THE COSMIC SCENES' : 'TRY MY REAL CAMERA';
+  renderGallery();
+  $('done').textContent = '';
+  $('resTitle').focus({ preventScroll: true });
+  window.scrollTo({ top: $('results').offsetTop - 70, behavior: reduce ? 'auto' : 'smooth' });
+  S.bell();
+}
+function renderGallery() {
+  var g = $('gallery'), has = G.shots.length;
+  ['souvBtn', 'stripBtn', 'cardBtn'].forEach(function (id) { $(id).hidden = !has; });
+  if (!has) { g.innerHTML = '<div class="emptyres" style="grid-column:1/-1"><b>No snaps this time!</b>The universe was shy. Press play again and tap SNAP as fast as you can.</div>'; return; }
+  g.innerHTML = G.shots.map(function (s, i) {
+    return '<figure class="ph' + (i === G.fav ? ' fav' : '') + '" style="margin:0"><img src="' + s.url + '" alt="Snap ' + s.n + (s.special ? ' with the ' + s.special.toLowerCase() : '') + '">' +
+      '<span class="cap">#' + s.n + ' · ' + s.label + (s.special ? ' · <b>★ ' + s.special + '</b>' : '') + '</span>' +
+      '<span class="row"><button type="button" data-fav="' + i + '" aria-pressed="' + (i === G.fav) + '">' + (i === G.fav ? '★ FAVORITE' : '☆ FAVORITE') + '</button>' +
+      '<button type="button" data-save="' + i + '">⬇ SAVE</button></span></figure>';
+  }).join('');
+}
+$('gallery').addEventListener('click', function (e) {
+  var f = e.target.closest('[data-fav]'), sv = e.target.closest('[data-save]');
+  if (f) { G.fav = +f.dataset.fav; renderGallery(); S.boot(); S.click(); var nb = $('gallery').querySelector('[data-fav="' + G.fav + '"]'); if (nb) nb.focus({ preventScroll: true }); }
+  if (sv) { var s = G.shots[+sv.dataset.save]; deliver(s.blob, base(s.mode) + '-' + ('0' + s.n).slice(-2) + '.jpg', 'Snap #' + s.n); }
+});
+function base(mode) { return mode === 'real' ? 'magick-mica-real-camera-rush' : 'magick-mica-cosmic-scene-rush'; }
+$('againBtn').addEventListener('click', function () { var m = G.mode; freeShots(); openGame(m); begin(); });
+$('otherBtn').addEventListener('click', function () { var m = G.mode === 'real' ? 'scene' : 'real'; freeShots(); openGame(m); });
+$('menuBtn').addEventListener('click', function () { freeShots(); toMenu(); });
+$('exitBtn').addEventListener('click', function () { S.boot(); S.click(); freeShots(); toMenu(); });
+$('pickReal').addEventListener('click', function () { S.boot(); S.click(); freeShots(); openGame('real'); });
+$('pickScene').addEventListener('click', function () { S.boot(); S.click(); freeShots(); openGame('scene'); });
+$('startBtn').addEventListener('click', begin);
+$('retryBtn').addEventListener('click', function () { $('err').hidden = true; G.phase = 'ready'; G.raf = requestAnimationFrame(loop); begin(); });
+$('toScenes').addEventListener('click', function () { freeShots(); openGame('scene'); });
+function toMenu() { leaveGame(); G.phase = 'menu'; G.mode = null; show('menu'); startMenuArt(); }
+
+/* ---------- exports: the real composed artwork, never a screenshot of the page ---------- */
+function loadImg(url) { return new Promise(function (res, rej) { var im = new Image(); im.onload = function () { res(im); }; im.onerror = rej; im.src = url; }); }
+function rr(c, x, y, w, h, r) { c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); }
+function bulbs(c, x, y, w, h, n) { for (var i = 0; i <= n; i++) { var u = i / n; [[x + u * w, y], [x + u * w, y + h]].forEach(function (p, k) { c.fillStyle = (i + k) % 2 ? '#5ff3e8' : '#ffe38a'; c.shadowColor = c.fillStyle; c.shadowBlur = 12; c.beginPath(); c.arc(p[0], p[1], 7, 0, Math.PI * 2); c.fill(); }); } var m = Math.round(n * h / w); for (var j = 1; j < m; j++) { var v = j / m; [[x, y + v * h], [x + w, y + v * h]].forEach(function (p, k) { c.fillStyle = (j + k) % 2 ? '#ffe38a' : '#5ff3e8'; c.shadowColor = c.fillStyle; c.beginPath(); c.arc(p[0], p[1], 7, 0, Math.PI * 2); c.fill(); }); } c.shadowBlur = 0; }
+function fitText(c, text, max, font, size) { do { c.font = font.replace('#', size); size--; } while (c.measureText(text).width > max && size > 10); }
+function dateStr() { return new Date().toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' }).toUpperCase(); }
+function souvenir(shot) {
+  return loadImg(shot.url).then(function (im) {
+    var c = document.createElement('canvas'); c.width = 1080; c.height = 1350; var x = c.getContext('2d');
+    var g = x.createLinearGradient(0, 0, 0, 1350); g.addColorStop(0, '#1b1450'); g.addColorStop(1, '#3a1a5e'); x.fillStyle = g; x.fillRect(0, 0, 1080, 1350);
+    var hal = x.createRadialGradient(540, 0, 40, 540, 0, 900); hal.addColorStop(0, 'rgba(255,79,163,.35)'); hal.addColorStop(1, 'rgba(255,79,163,0)'); x.fillStyle = hal; x.fillRect(0, 0, 1080, 1350);
+    x.strokeStyle = '#ffe38a'; x.lineWidth = 5; rr(x, 30, 30, 1020, 1290, 34); x.stroke(); bulbs(x, 30, 30, 1020, 1290, 24);
+    x.textAlign = 'center'; x.fillStyle = '#5ff3e8'; x.font = '26px Silkscreen, monospace'; x.fillText('MAGICK MICA ARCADE', 540, 110);
+    var tg = x.createLinearGradient(0, 130, 0, 210); tg.addColorStop(0, '#ffffff'); tg.addColorStop(.5, '#ff9ad0'); tg.addColorStop(1, '#ff4fa3');
+    x.fillStyle = tg; fitText(x, 'COSMIC CAMERA RUSH', 900, '900 #px Orbitron, sans-serif', 74); x.shadowColor = 'rgba(255,79,163,.7)'; x.shadowBlur = 24; x.fillText('COSMIC CAMERA RUSH', 540, 200); x.shadowBlur = 0;
+    var px = 90, py = 250, pw = 900, ph = 675;
+    x.save(); x.shadowColor = 'rgba(0,0,0,.5)'; x.shadowBlur = 30; x.fillStyle = '#fff8ee'; rr(x, px - 18, py - 18, pw + 36, ph + 36, 22); x.fill(); x.restore();
+    x.save(); rr(x, px, py, pw, ph, 12); x.clip(); x.drawImage(im, px, py, pw, ph); x.restore();
+    var grd = x.createLinearGradient(px, py, px + pw, py + ph); grd.addColorStop(0, '#ff4fa3'); grd.addColorStop(1, '#5ff3e8'); x.strokeStyle = grd; x.lineWidth = 6; rr(x, px, py, pw, ph, 12); x.stroke();
+    x.fillStyle = '#fff3dc'; fitText(x, shot.label, 900, '900 #px Orbitron, sans-serif', 44); x.fillText(shot.label, 540, 1010);
+    if (shot.special) { x.fillStyle = '#ffe38a'; x.font = '28px Silkscreen, monospace'; x.fillText('★ RARE MOMENT: ' + shot.special + ' ★', 540, 1060); }
+    x.fillStyle = '#fff8ee'; x.font = 'italic 600 44px "Cormorant Garamond", Georgia, serif';
+    x.fillText(shot.mode === 'real' ? 'Starring: you.' : 'Snapped from somewhere among the stars.', 540, shot.special ? 1130 : 1100);
+    x.fillStyle = 'rgba(213,194,220,.85)'; fitText(x, 'COSMIC CIRCUS · STAR SOUVENIR · SNAP ' + shot.n + ' OF ' + G.shots.length + ' · ' + dateStr(), 900, '#px Silkscreen, monospace', 22);
+    x.fillText('COSMIC CIRCUS · STAR SOUVENIR · SNAP ' + shot.n + ' OF ' + G.shots.length + ' · ' + dateStr(), 540, 1250);
+    x.font = '20px Silkscreen, monospace'; x.fillText('MAGICKMICA.GITHUB.IO', 540, 1284);
+    return c;
+  });
+}
+function photoStrip() {
+  var shots = G.shots.slice(); if (G.fav > 0) { shots.splice(G.fav, 1); shots.unshift(G.shots[G.fav]); }
+  shots = shots.slice(0, 12);
+  var n = shots.length, cols = n <= 4 ? 1 : n <= 8 ? 2 : 3, rows = Math.ceil(n / cols), cw = 520, ch = 390, gap = 26, pad = 60, head = 190, foot = 110;
+  var W2 = pad * 2 + cols * cw + (cols - 1) * gap, H2 = head + rows * ch + (rows - 1) * gap + foot + pad;
+  return Promise.all(shots.map(function (s) { return loadImg(s.url); })).then(function (ims) {
+    var c = document.createElement('canvas'); c.width = W2; c.height = H2; var x = c.getContext('2d');
+    var g = x.createLinearGradient(0, 0, 0, H2); g.addColorStop(0, '#2a1450'); g.addColorStop(1, '#140f38'); x.fillStyle = g; x.fillRect(0, 0, W2, H2);
+    for (var hy = 0; hy < H2; hy += 46) { x.fillStyle = '#05060c'; rr(x, 14, hy + 12, 22, 26, 5); x.fill(); rr(x, W2 - 36, hy + 12, 22, 26, 5); x.fill(); }
+    x.textAlign = 'center'; x.fillStyle = '#5ff3e8'; x.font = '24px Silkscreen, monospace'; x.fillText('MAGICK MICA ARCADE', W2 / 2, 78);
+    x.fillStyle = '#ff9ad0'; fitText(x, 'COSMIC CAMERA RUSH', W2 - 160, '900 #px Orbitron, sans-serif', 60); x.fillText('COSMIC CAMERA RUSH', W2 / 2, 146);
+    ims.forEach(function (im, i) {
+      var cx = pad + (i % cols) * (cw + gap), cy = head + Math.floor(i / cols) * (ch + gap);
+      x.fillStyle = '#fff8ee'; rr(x, cx - 8, cy - 8, cw + 16, ch + 16, 10); x.fill(); x.drawImage(im, cx, cy, cw, ch);
+      if (shots[i].special) { x.fillStyle = 'rgba(4,5,9,.65)'; rr(x, cx + 10, cy + ch - 44, Math.min(cw - 20, 40 + shots[i].special.length * 15), 34, 17); x.fill(); x.fillStyle = '#ffe38a'; x.font = '18px Silkscreen, monospace'; x.textAlign = 'left'; x.fillText('★ ' + shots[i].special, cx + 24, cy + ch - 21); x.textAlign = 'center'; }
+    });
+    x.fillStyle = 'rgba(255,243,220,.85)'; fitText(x, (G.mode === 'real' ? 'REAL CAMERA RUSH' : 'COSMIC SCENE RUSH') + ' · ' + G.shots.length + ' SNAPS · ' + dateStr(), W2 - 140, '#px Silkscreen, monospace', 24);
+    x.fillText((G.mode === 'real' ? 'REAL CAMERA RUSH' : 'COSMIC SCENE RUSH') + ' · ' + G.shots.length + ' SNAPS · ' + dateStr(), W2 / 2, H2 - pad - 40);
+    x.font = '20px Silkscreen, monospace'; x.fillText('COSMIC CIRCUS · MAGICKMICA.GITHUB.IO', W2 / 2, H2 - pad - 6);
+    return c;
+  });
+}
+var fontsReady = document.fonts && document.fonts.load ? Promise.all([document.fonts.load('900 40px Orbitron'), document.fonts.load('20px Silkscreen'), document.fonts.load('italic 600 40px "Cormorant Garamond"')]).catch(function () {}) : Promise.resolve();
+function toBlob(c, type) { return new Promise(function (res) { c.toBlob(res, type || 'image/png'); }); }
+var phone = (navigator.maxTouchPoints || 0) > 0 && /iPhone|iPad|iPod|Android|Mobi/.test(navigator.userAgent || '') || (/Macintosh/.test(navigator.userAgent || '') && (navigator.maxTouchPoints || 0) > 1);
+var canShareFiles = false;
+try { canShareFiles = !!(navigator.canShare && navigator.canShare({ files: [new File([new Blob(['x'])], 'x.png', { type: 'image/png' })] })); } catch (e) {}
+var keepUrl = null, keepFile = null;
+function deliver(blob, name, what) {
+  if (!blob) { $('done').textContent = 'That one didn\'t save. Try once more?'; return; }
+  S.boot(); S.ding(true);
+  if (phone) {
+    if (keepUrl) URL.revokeObjectURL(keepUrl); keepUrl = URL.createObjectURL(blob); keepFile = new File([blob], name, { type: blob.type });
+    $('keepImg').src = keepUrl; $('keepImg').alt = what; $('keepShare').hidden = !canShareFiles; $('keep').hidden = false; $('keepClose').focus();
+    $('done').textContent = what + ' is ready. Press and hold to save it.'; return;
+  }
+  var a = document.createElement('a'), u = URL.createObjectURL(blob); a.href = u; a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(u); }, 4000);
+  $('done').textContent = 'LOOK WHAT THE UNIVERSE MADE! ' + what + ' saved as ' + name + '.';
+}
+$('keepClose').addEventListener('click', function () { $('keep').hidden = true; });
+$('keep').addEventListener('click', function (e) { if (e.target === this) this.hidden = true; });
+addEventListener('keydown', function (e) { if (e.key === 'Escape' && !$('keep').hidden) $('keep').hidden = true; });
+$('keepShare').addEventListener('click', function () { if (!keepFile) return; navigator.share({ files: [keepFile], title: 'Cosmic Camera Rush', text: 'Made at the Magick Mica Cosmic Circus ✦ https://magickmica.github.io/camera-rush.html' }).catch(function () {}); });
+$('souvBtn').addEventListener('click', function () {
+  var s = G.shots[G.fav < 0 ? 0 : G.fav]; if (!s) return;
+  fontsReady.then(function () { return souvenir(s); }).then(function (c) { return toBlob(c); }).then(function (b) { deliver(b, base(s.mode) + '.png', 'Your cosmic souvenir'); }).catch(function () { $('done').textContent = 'The souvenir printer hiccuped. Try again?'; });
+});
+$('stripBtn').addEventListener('click', function () {
+  if (!G.shots.length) return;
+  fontsReady.then(photoStrip).then(function (c) { return toBlob(c); }).then(function (b) { deliver(b, base(G.mode) + '-strip.png', 'Your photo strip'); }).catch(function () { $('done').textContent = 'The strip printer hiccuped. Try again?'; });
+});
+/* hand the favorite to the Snap-O-Matic: it stays in this browser tab only */
+$('cardBtn').addEventListener('click', function () {
+  var s = G.shots[G.fav < 0 ? 0 : G.fav]; if (!s) return;
+  var fr = new FileReader();
+  fr.onload = function () {
+    try { sessionStorage.setItem('mm_snap_handoff', JSON.stringify({ img: fr.result, from: 'camera-rush', label: s.label })); location.href = 'photo-booth.html#from-rush'; }
+    catch (e) { $('done').textContent = 'Couldn\'t carry that picture over. Save it, then use "Use my photo" in the Snap-O-Matic.'; }
+  };
+  fr.readAsDataURL(s.blob);
+});
+
+/* ---------- leaving: always switch the camera off ---------- */
+addEventListener('pagehide', function () { stopCamera(); clearTimers(); });
+document.addEventListener('visibilitychange', function () {
+  if (document.hidden && G.mode === 'real' && G.stream) {
+    if (G.phase === 'play') { G.endedEarly = 'You left the page, so the camera switched off and the round ended early.'; endRound(); }
+    else if (G.phase === 'count' || G.phase === 'ready' || G.phase === 'asking') { clearTimers(); stopCamera(); camError('interrupted'); }
+  }
+});
+
+startMenuArt();
+window.__rush = { G: G, snap: snap, openGame: openGame, begin: begin };
+})();
+</script>
+<script src="mm-nav.js?v=3" defer></script>
+<script src="mm-store.js?v=1" defer></script>
+<script src="mm-subscribe.js?v=3" defer></script>
+</body>
+</html>

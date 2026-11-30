@@ -685,21 +685,20 @@ fileEl.addEventListener('change', function () {
   if (f.size > 40 * 1024 * 1024) { upMsg.textContent = 'That picture is too big for the booth (over 40 MB). Try a smaller one?'; fileEl.value = ''; return; }
   var url = URL.createObjectURL(f), im = new Image();
   im.onerror = function () { URL.revokeObjectURL(url); upMsg.textContent = 'That picture wouldn\'t open. Try another one?'; fileEl.value = ''; };
-  im.onload = function () {
-    var big = Math.max(im.width, im.height), src = im;
-    if (big > 2000) { var k = 2000 / big, c = document.createElement('canvas'); c.width = Math.round(im.width * k); c.height = Math.round(im.height * k); c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); src = c; }
-    URL.revokeObjectURL(url);
-    state.img = src; state.zoom = 1; state.ox = state.oy = 0; document.getElementById('zoom').value = 1;
-    photoCtl.hidden = false; cardwrap.classList.add('photo'); cv.style.touchAction = 'none';
-    upTile.classList.add('on'); document.getElementById('upState').textContent = '(selected)'; pressed(picsEl, '');
-    var t = document.getElementById('upThumb').getContext('2d'), s2 = Math.max(160 / src.width, 160 / src.height);
-    t.clearRect(0, 0, 160, 160); t.drawImage(src, (160 - src.width * s2) / 2, (160 - src.height * s2) / 2, src.width * s2, src.height * s2);
-    S.boot(); S.ding(true);
-    document.getElementById('hint').textContent = 'Drag the card to line up your photo. It never leaves this device.';
-    changed();
-  };
+  im.onload = function () { URL.revokeObjectURL(url); usePhoto(im); S.boot(); S.ding(true); };
   im.src = url;
 });
+function usePhoto(im, hint) {
+  var big = Math.max(im.width, im.height), src = im;
+  if (big > 2000) { var k = 2000 / big, c = document.createElement('canvas'); c.width = Math.round(im.width * k); c.height = Math.round(im.height * k); c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); src = c; }
+  state.img = src; state.zoom = 1; state.ox = state.oy = 0; document.getElementById('zoom').value = 1;
+  photoCtl.hidden = false; cardwrap.classList.add('photo'); cv.style.touchAction = 'none';
+  upTile.classList.add('on'); document.getElementById('upState').textContent = '(selected)'; pressed(picsEl, '');
+  var t = document.getElementById('upThumb').getContext('2d'), s2 = Math.max(160 / src.width, 160 / src.height);
+  t.clearRect(0, 0, 160, 160); t.drawImage(src, (160 - src.width * s2) / 2, (160 - src.height * s2) / 2, src.width * s2, src.height * s2);
+  document.getElementById('hint').textContent = hint || 'Drag the card to line up your photo. It never leaves this device.';
+  changed();
+}
 function clearPhoto() {
   if (!state.img) return;
   state.img = null; photoCtl.hidden = true; fileEl.value = ''; cardwrap.classList.remove('photo'); cv.style.touchAction = 'pan-y';
@@ -826,6 +825,16 @@ Promise.all([fontsReady, MMNotes.load().catch(function () { return []; })]).then
     if (pick) { setLine(pick.text); changed(); }
   }
 });
+/* a picture handed over from Cosmic Camera Rush (kept in this browser tab only) */
+try {
+  var hand = JSON.parse(sessionStorage.getItem('mm_snap_handoff') || 'null');
+  sessionStorage.removeItem('mm_snap_handoff');
+  if (hand && hand.img && /^data:image\/(jpeg|png);base64,/.test(hand.img)) {
+    var him = new Image();
+    him.onload = function () { fontsReady.then(function () { usePhoto(him, 'Your Camera Rush snap is in the booth! Pick a frame and a line, then print it.'); }); };
+    him.src = hand.img;
+  }
+} catch (e) {}
 window.__booth = { state: state, draw: draw, thumbs: thumbs, setLine: setLine };
 })();
 </script>
