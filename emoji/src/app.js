@@ -187,6 +187,7 @@ function pageCombos(app, which){
 function exploreGrid(){
   const newest = "🫨 🩷 🪼 🫎 🪿 🫚";   // recent emojis most phones and computers can show
   const cards = [
+    ["#/holiday", "🎄", "Holiday", "Christmas combos, greetings and more", "🎅🎄🎁✨  ☃️❄️  🥂🎆"],
     ["#/emotions", "💭", "Emotions", "16 moods, from happy to sleepy", "😊 🥰 😂 😢 😠 😱"],
     ["#/combos", "🧩", "Combos", "ready-made emoji combinations", "😭🙏  💀💀💀  🤍☁️🌿"],
     ["#/letters", "𝒜", "Fancy Text", "your words in 20 fancy styles", "𝓜𝓪𝓰𝓲𝓬𝓴 𝕸𝖎𝖈𝖆 ⓜⓘⓒⓐ"],
@@ -227,8 +228,8 @@ function pageHome(app, q){
     if (v){
       const r = search(v);
       const lv = v.toLowerCase();
-      const sets = [...DIVIDER_SETS.map(y => ({...y, base:"dividers"})), ...EGYPT_SETS.map(y => ({...y, base:"egyptian"})), ...SUB_SETS.map(y => ({...y, base:"substack"})), ...SYMBOL_SETS.map(y => ({...y, base:"symbols"})), ...COMBO_SETS.map(y => ({...y, base:"combos"}))].filter(y => y.n.toLowerCase().includes(lv) || y.s.includes(lv));
-      if (sets.length){ const g = el("nav", "groups"); sets.forEach(y => { const a = el("a"); a.href = "#/" + y.base + "/" + y.s; a.appendChild(el("b", null, y.i)); a.appendChild(document.createTextNode(y.n + (y.base === "symbols" ? " symbols" : y.base === "combos" ? " combos" : y.base === "egyptian" ? " · Egyptian" : y.base === "dividers" ? " dividers" : " · Substack"))); g.appendChild(a); }); body.appendChild(g); }
+      const sets = [...DIVIDER_SETS.map(y => ({...y, base:"dividers"})), ...EGYPT_SETS.map(y => ({...y, base:"egyptian"})), ...SUB_SETS.map(y => ({...y, base:"substack"})), ...SYMBOL_SETS.map(y => ({...y, base:"symbols"})), ...COMBO_SETS.map(y => ({...y, base:"combos"})), ...HOLIDAY_SETS.map(y => ({...y, base:"holiday"}))].filter(y => y.n.toLowerCase().includes(lv) || y.s.includes(lv) || (y.k || "").includes(lv));
+      if (sets.length){ const g = el("nav", "groups"); sets.forEach(y => { const a = el("a"); a.href = "#/" + y.base + "/" + y.s; a.appendChild(el("b", null, y.i)); a.appendChild(document.createTextNode(y.n + (y.base === "symbols" ? " symbols" : y.base === "combos" ? " combos" : y.base === "egyptian" ? " · Egyptian" : y.base === "dividers" ? " dividers" : y.base === "holiday" ? " · Holiday" : " · Substack"))); g.appendChild(a); }); body.appendChild(g); }
       body.appendChild(sec("Results for “" + v + "”", r.length + " emoji" + (r.length === 1 ? "" : "s"), r.length ? grid(r.slice(0, 300), true) : el("p", "empty", "No emoji matches that. Try a simpler word, like “smile” or “dog”.")));
       return;
     }
@@ -400,6 +401,7 @@ function route(){
   else if (h === "substack" || h.startsWith("substack/")){ key = "substack"; pageSubstack(app, h.startsWith("substack/") ? h.slice(9) : null); }
   else if (h === "symbols" || h.startsWith("symbols/")){ key = "symbols"; pageSymbols(app, h.startsWith("symbols/") ? h.slice(8) : null); }
   else if (h === "combos" || h.startsWith("combos/")){ key = "combos"; pageCombos(app, h.startsWith("combos/") ? h.slice(7) : null); }
+  else if (h === "holiday" || h === "christmas" || h.startsWith("holiday/")){ key = "holiday"; pageHoliday(app, h.startsWith("holiday/") ? h.slice(8) : null); }
   else if (h === "new"){ key = "new"; pageNew(app); }
   else if (h === "all"){ key = "all"; pageAll(app); }
   else if (h === "favorites"){ key = "favorites"; pageFavs(app); }
