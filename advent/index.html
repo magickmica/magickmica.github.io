@@ -171,6 +171,40 @@ h1{background:linear-gradient(90deg,#3b2585,#8C54E8,#d7609f,#3fa9c4,#3b2585);bac
 @media (max-width:720px){.pbody{grid-template-columns:1fr}.pcta{min-width:0}}
 @media (prefers-reduced-motion:reduce){.btn.big{animation:none}}
 
+.keep{position:relative;display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.keep .kb{font:700 12px var(--f-chrome);min-height:32px;padding:5px 12px}
+.keep .kb[hidden]{display:none}
+body.is-app #appBtn{display:none}
+.kpop{position:absolute;left:0;top:calc(100% + 8px);z-index:25;width:330px;max-width:calc(100vw - 24px);padding:3px}
+.kpop[hidden]{display:none}
+.kpop .tb{font-size:12px}
+.kpop .tb button{border:0;width:22px;height:20px;cursor:pointer;font:700 12px var(--f-chrome);color:var(--ink)}
+.kbody{padding:10px 12px;font-family:var(--f-read);font-size:14px;background:var(--paper)}
+.kbody p{margin:6px 0}.kbody ol{margin:6px 0;padding-left:22px}.kbody li{margin:3px 0}
+.kbody .row{margin-top:8px}
+.kbody .note{font-size:12px;color:var(--quiet)}
+.kbody .keys{display:flex;align-items:center;justify-content:center;gap:8px;margin:6px 0}
+.kbody kbd{min-width:50px;padding:8px 12px;text-align:center;background:var(--pearl);font:700 18px var(--f-chrome);box-shadow:inset -1px -1px 0 var(--pearl-dk),inset 1px 1px 0 #fff,inset -2px -2px 0 var(--pearl-lo),0 3px 0 var(--uv)}
+
+.tbar{position:relative;display:flex;align-items:center;gap:6px;padding:4px;margin:-6px 0 18px}
+.startb{font:700 14px var(--f-chrome);min-height:34px;padding:4px 12px;flex-shrink:0}
+.startb[aria-expanded="true"]{box-shadow:inset 1px 1px 0 var(--pearl-dk),inset -1px -1px 0 var(--pearl-hi),inset 2px 2px 0 var(--pearl-lo)}
+.ticker{flex:1;min-width:0;height:34px;overflow:hidden;background:#120a24!important;display:flex;align-items:center}
+.tk{display:flex;white-space:nowrap;font:700 14px var(--f-chrome);letter-spacing:.08em;color:#FFD86B;text-shadow:0 0 6px rgba(255,216,107,.8);animation:scrollx 38s linear infinite}
+.tk span{padding-right:0}
+@keyframes scrollx{to{transform:translateX(-50%)}}
+.tray{display:flex;align-items:center;gap:8px;height:34px;padding:0 10px;font:700 13px var(--f-chrome);flex-shrink:0}
+.smenu{position:absolute;left:4px;bottom:calc(100% + 2px);z-index:26;display:flex;min-width:250px;padding:3px}
+.smenu[hidden]{display:none}
+.sside{writing-mode:vertical-rl;transform:rotate(180deg);background:linear-gradient(0deg,#3b2585,#8C54E8 60%,#d7609f);color:#fff;font:700 15px var(--f-chrome);padding:8px 5px;letter-spacing:.06em}
+.sside b{color:#FFD86B}
+.smenu ul{list-style:none;margin:0;padding:2px;flex:1}
+.smenu li>*{display:flex;align-items:center;gap:8px;width:100%;padding:9px 12px;border:0;background:none;text-align:left;font:14px var(--f-ui);color:var(--ink);text-decoration:none;cursor:pointer}
+.smenu li>*:hover,.smenu li>*:focus-visible{background:#3b2585;color:#fff}
+.smenu .sep{height:2px;margin:3px 4px;background:var(--pearl-lo);box-shadow:0 1px 0 #fff}
+@media (max-width:720px){.tray span{display:none}.tk{font-size:12px}}
+@media (prefers-reduced-motion:reduce){.tk{animation:none}}
+
 </style>
 <meta name="description" content="24 little doors, 24 tiny AI spells. A free advent calendar from the Magick Mica AI Academy: one AI tip a day, December 1 to 24.">
 <meta name="theme-color" content="#21143D">
@@ -181,7 +215,13 @@ h1{background:linear-gradient(90deg,#3b2585,#8C54E8,#d7609f,#3fa9c4,#3b2585);bac
 <meta property="og:url" content="https://magickmica.github.io/advent/">
 <meta property="og:image" content="https://magickmica.github.io/og-card.png">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="../apple-touch-icon.png">
+<link rel="icon" href="/advent/app/icon-192.png">
+<link rel="manifest" href="/advent/app/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/advent/app/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="AI Advent">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 </head>
 <body>
 <svg class="stars" aria-hidden="true" id="stars"></svg>
@@ -219,11 +259,34 @@ h1{background:linear-gradient(90deg,#3b2585,#8C54E8,#d7609f,#3fa9c4,#3b2585);bac
       <p class="note">A gift from the Magick Mica AI Academy: every door holds one small tip from our schools, from prompting and Claude to public domain art and tarot. Come back each day to open the next one.</p>
       <div class="bubble sunken"><b>The Moon says:</b> <span id="pixline">Loading the doors…</span></div>
       <div class="row" style="margin-top:10px"><a class="btn candy" href="https://magickmica.github.io/academy/" target="_blank" rel="noopener">🎓 Visit the AI Academy →</a></div>
+      <div class="keep" id="keep">
+        <button class="btn kb" id="appBtn" type="button" aria-expanded="false" aria-controls="appPop" hidden>📲 Get the app</button>
+        <a class="btn kb" id="calBtn" href="/advent/app/magick-ai-advent.ics">📅 Remind me daily</a>
+        <button class="btn kb" id="bmBtn" type="button" aria-expanded="false" aria-controls="bmPop">★ Bookmark</button>
+        <div class="kpop raised" id="appPop" role="region" aria-label="How to get the Magick AI Advent app" hidden></div>
+        <div class="kpop raised" id="bmPop" role="region" aria-label="How to bookmark Magick AI Advent" hidden></div>
+      </div>
     </div>
   </div>
   <div class="status"><span class="count" id="count">0 of 24 opened</span><span class="meter sunken"><i id="meter"></i></span><span id="badgetxt"></span></div>
 </section>
 
+<div class="tbar raised" role="region" aria-label="Advent taskbar">
+  <button class="btn startb" id="startBtn" type="button" aria-expanded="false" aria-controls="startMenu"><span aria-hidden="true">🌙</span> Start</button>
+  <div class="ticker sunken" aria-live="off"><div class="tk" id="tk"></div></div>
+  <div class="tray sunken"><span aria-hidden="true">🔊</span><span aria-hidden="true">❄</span><b id="clock">--:--</b></div>
+  <div class="smenu raised" id="startMenu" hidden>
+    <div class="sside" aria-hidden="true">MagickOS <b>98</b></div>
+    <ul>
+      <li><button type="button" data-act="today">🎁 Open today's door</button></li>
+      <li><a href="https://magickmica.github.io/academy/" target="_blank" rel="noopener">🎓 AI Academy</a></li>
+      <li><button type="button" data-act="bm">★ Bookmark</button></li>
+      <li><a href="/advent/app/magick-ai-advent.ics">📅 Remind me daily</a></li>
+      <li class="sep"></li>
+      <li><button type="button" data-act="oops">⚠ Do not press</button></li>
+    </ul>
+  </div>
+</div>
 <section class="win raised" aria-label="Calendar doors">
   <div class="tb"><span>❄</span><span>DECEMBER.CAL</span></div>
   <div class="cal" id="cal"></div>
@@ -341,6 +404,74 @@ S.preview=false;
  (function f(t){g.clearRect(0,0,c.width,c.height);F.forEach(p=>{p.y+=p.v;p.x+=Math.sin(t/1500+p.w)*.35;if(p.y>c.height+4){p.y=-4;p.x=Math.random()*c.width}g.globalAlpha=.55+.45*Math.sin(t/400+p.w);g.fillStyle=p.c;g.beginPath();g.arc(p.x,p.y,p.r,0,7);g.fill()});requestAnimationFrame(f)})(0)})();
 (function(){const sv=$("#stars"),w=innerWidth,h=innerHeight;let s="";for(let i=0;i<90;i++){const x=Math.random()*w,y=Math.random()*h,r=Math.random()<.2?2:1;s+=`<rect x="${x|0}" y="${y|0}" width="${r}" height="${r}" fill="${["#fff","#66E8F2","#FF9DD8","#BDA7FF"][i%4]}" opacity="${.4+Math.random()*.6}"><animate attributeName="opacity" values="1;.15;1" dur="${1.5+Math.random()*3}s" repeatCount="indefinite"/></rect>`}sv.setAttribute("viewBox",`0 0 ${w} ${h}`);sv.innerHTML=s})();
 render();
+
+
+/* taskbar: countdown ticker, clock and a tiny Start menu */
+(function(){
+ const tk=$("#tk"),clk=$("#clock");
+ const FACTS=["✦ A NEW AI SPELL EVERY MORNING","✦ 24 DOORS · 24 TINY SPELLS","✦ YOUR CURIOSITY IS THE PASSWORD","✦ MAGICKOS 98 · ACADEMY EDITION","✦ IT'S NOW SAFE TO LEARN THE FUTURE"];
+ const pad=n=>String(n).padStart(2,"0");
+ function countdown(){const d=new Date(),m=d.getMonth(),day=d.getDate();let target,label;
+  if(m===11&&day>=24||m===0)return"✦ ALL 24 DOORS ARE OPEN · MERRY EVERYTHING";
+  if(m===11){target=new Date(d.getFullYear(),11,day+1);label="DOOR "+(day+1)+" OPENS IN"}
+  else{target=new Date(d.getFullYear(),11,1);label="DOOR 1 OPENS IN"}
+  let s=Math.max(0,(target-d)/1000|0);const dd=s/86400|0;s%=86400;
+  return"✦ "+label+" "+(dd?dd+"d ":"")+pad(s/3600|0)+":"+pad(s%3600/60|0)+":"+pad(s%60)+(m===11?" · TODAY'S DOOR "+day+" IS OPEN":"");}
+ function tick(){const d=new Date();let h=d.getHours(),ap=h<12?"AM":"PM";h=h%12||12;clk.textContent=h+":"+pad(d.getMinutes())+" "+ap;
+  const t=countdown()+"   "+FACTS.join("   ")+"   ";tk.innerHTML=`<span>${t}</span><span aria-hidden="true">${t}</span>`;}
+ tick();setInterval(tick,1000);
+ const sb=$("#startBtn"),sm=$("#startMenu");
+ const close=()=>{sm.hidden=true;sb.setAttribute("aria-expanded","false")};
+ sb.addEventListener("click",e=>{e.stopPropagation();if(!sm.hidden){close();return}sm.hidden=false;sb.setAttribute("aria-expanded","true")});
+ document.addEventListener("click",close);document.addEventListener("keydown",e=>{if(e.key==="Escape")close()});
+ sm.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(!b)return;e.stopPropagation();close();const a=b.dataset.act;
+  if(a==="today"){const n=todayN();const d=n?document.querySelector('.door[data-n="'+n+'"]'):null;if(d){d.scrollIntoView({behavior:"smooth",block:"center"});setTimeout(()=>openDoor(n,d),500)}else toast(new Date().getMonth()===11?"All the doors are open! Pick any one ✦":"Door 1 opens on December 1 ✦")}
+  if(a==="bm")$("#bmBtn").click();
+  if(a==="oops"){$("#mt").textContent="SYSTEM_ALERT.EXE";$("#mbody").innerHTML='<p style="font-size:42px;margin:0;float:left;margin-right:12px">⚠</p><h2>Too much magic detected.</h2><p>MagickOS found 24 doors full of AI spells on this computer. Continuing may cause sudden curiosity.</p><div class="cta"><button class="btn candy" id="okm">OK</button><button class="btn" id="okm2">Also OK</button></div>';$("#modal").hidden=false;const go=()=>{closeM();burst($("#startBtn"),60)};$("#okm").onclick=go;$("#okm2").onclick=go;$("#okm").focus()}
+ });
+})();
+/* Get the app + Bookmark: a page can't install itself or add a bookmark, so these open the
+   real install prompt where the browser offers one, and short steps everywhere else. */
+(function(){
+ const URL0="https://magickmica.github.io/advent/";
+ const ua=navigator.userAgent||"",touches=navigator.maxTouchPoints||0;
+ const ios=/iPhone|iPad|iPod/.test(ua)||(/Macintosh/.test(ua)&&touches>1),mobile=ios||/Android|Mobi/.test(ua);
+ const isMac=/Mac/.test(navigator.platform||ua),macSafari=!ios&&/Macintosh/.test(ua)&&/Safari/.test(ua)&&!/Chrome|Chromium|Edg|Firefox/.test(ua);
+ const edge=/Edg\//.test(ua),chromeDesk=!mobile&&/Chrome|Chromium/.test(ua)&&!/OPR|Firefox/.test(ua);
+ const canSteps=ios||macSafari||/Android/.test(ua)||chromeDesk;
+ const standalone=()=>{try{return matchMedia("(display-mode: standalone)").matches||navigator.standalone===true}catch(e){return false}};
+ if(standalone())document.body.classList.add("is-app");
+ const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+ const pops=[];
+ function wire(btn,pop){const close=()=>{pop.hidden=true;btn.setAttribute("aria-expanded","false")};pops.push(close);
+  pop.addEventListener("click",e=>e.stopPropagation());document.addEventListener("click",close);
+  document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!pop.hidden){close();btn.focus()}});
+  return{close,open(){pops.forEach(c=>c());pop.hidden=false;btn.setAttribute("aria-expanded","true")}}}
+ function head(pop,t){pop.innerHTML="";const tb=el("div","tb");tb.appendChild(el("span",null,t));const x=el("button","raised","×");x.type="button";x.setAttribute("aria-label","Close");x.style.marginLeft="auto";x.onclick=()=>pops.forEach(c=>c());tb.appendChild(x);pop.appendChild(tb);const bd=el("div","kbody");pop.appendChild(bd);return bd}
+ function linkRow(bd){const row=el("div","row");
+  if(navigator.share&&mobile){const s=el("button","btn","📤 Share / save");s.type="button";s.onclick=()=>navigator.share({title:"Magick AI Advent",url:URL0}).catch(()=>{});row.appendChild(s)}
+  const c=el("button","btn","🔗 Copy link");c.type="button";c.onclick=()=>{(navigator.clipboard?navigator.clipboard.writeText(URL0):Promise.reject()).then(()=>c.textContent="✓ Link copied!",()=>c.textContent="Couldn’t copy")};row.appendChild(c);bd.appendChild(row)}
+ const bmBtn=$("#bmBtn"),bmPop=$("#bmPop"),bm=wire(bmBtn,bmPop);
+ bmBtn.addEventListener("click",e=>{e.stopPropagation();if(!bmPop.hidden){bm.close();return}
+  const bd=head(bmPop,"★ BOOKMARK.EXE");
+  if(mobile)bd.appendChild(el("p",null,ios?"Tap the Share button ⬆︎ in Safari, then “Add Bookmark”.":"Open your browser menu ⋮, then tap the ☆ star."));
+  else{const k=el("div","keys");(isMac?["⌘","D"]:["Ctrl","D"]).forEach((x,i)=>{if(i)k.appendChild(el("span",null,"+"));k.appendChild(el("kbd",null,x))});bd.appendChild(k);bd.appendChild(el("p",null,"Press these together to bookmark Magick AI Advent."))}
+  linkRow(bd);bd.appendChild(el("p","note","A new door opens every morning, December 1 to 24. ✨"));bm.open()});
+ const appBtn=$("#appBtn"),appPop=$("#appPop"),app=wire(appBtn,appPop);let deferred=null;
+ const onSite=location.protocol==="https:"||location.hostname==="localhost"||location.hostname==="127.0.0.1";
+ const show=on=>{appBtn.hidden=!on||standalone()||!onSite};
+ function steps(lines){const bd=head(appPop,"📲 GET_THE_APP.EXE");const ol=el("ol");lines.forEach(l=>ol.appendChild(el("li",null,l)));bd.appendChild(ol);
+  bd.appendChild(el("p","note",mobile?"It opens full screen with the 🌙 moon icon, right from your home screen. Free, no app store needed.":"It opens in its own window with the 🌙 moon icon. Free, no app store needed."));app.open()}
+ addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferred=e;show(true)});
+ addEventListener("appinstalled",()=>{deferred=null;show(false);app.close()});
+ if(canSteps)show(true);
+ appBtn.addEventListener("click",e=>{e.stopPropagation();if(!appPop.hidden){app.close();return}
+  if(deferred){deferred.prompt();deferred.userChoice.then(r=>{deferred=null;if(!r||r.outcome!=="accepted")show(canSteps)},()=>{deferred=null});return}
+  if(ios)steps(["Tap the Share button ⬆︎ at the bottom of Safari.","Scroll down and tap “Add to Home Screen”.","Tap “Add”. 🌙 Magick AI Advent is now on your home screen."]);
+  else if(macSafari)steps(["In the menu bar, choose File ▸ Add to Dock.","Click “Add”. 🌙 Magick AI Advent opens like an app from your Dock."]);
+  else if(chromeDesk)steps(edge?["Open the menu … at the top right.","Choose Apps ▸ “Install this site as an app”.","Click “Install”. 🌙 Magick AI Advent opens in its own window."]:["Click the install icon ⊕ at the right end of the address bar,","or open the menu ⋮ ▸ Cast, save and share ▸ “Install page as app”.","Click “Install”. 🌙 Magick AI Advent opens in its own window."]);
+  else steps(["Open your browser menu ⋮ at the top right.","Tap “Add to Home screen” or “Install app”.","Tap “Install”. 🌙 Magick AI Advent is now with your apps."])});
+})();
 </script>
 </body>
 </html>
