@@ -9,7 +9,7 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Magick Mica">
 <meta property="og:title" content="Cosmic Circus Advent · Magick Mica Arcade">
-<meta property="og:description" content="25 circus doors, one a day, December 1 to Christmas Day. Every door hides a prize you can only find here.">
+<meta property="og:description" content="25 circus doors, one a day, December 1 to Christmas Day. Every door hides a prize, and door 25 hides a brand-new surprise game.">
 <meta property="og:url" content="https://magickmica.github.io/circus-advent.html">
 <meta property="og:image" content="https://magickmica.github.io/og/circus-advent.png">
 <meta property="og:image:width" content="1200">
@@ -44,6 +44,41 @@
 .snow.b{background-size:310px 310px;opacity:.45;animation:snowb 22s linear infinite;background-position:60px 40px}
 @keyframes snow{to{background-position:30px 220px}}
 @keyframes snowb{to{background-position:20px 350px}}
+/* the snow gets heavier every day of December */
+.snow{opacity:var(--snow,.6)}
+.snow.b{opacity:calc(var(--snow,.6) * .6)}
+.snow.c,.snow.d{display:none;background-size:170px 170px;animation:snowc 9s linear infinite;background-position:90px 10px}
+.snow.d{background-size:120px 120px;animation-duration:7s;opacity:.55;background-position:30px 70px}
+@keyframes snowc{to{background-position:110px 180px}}
+body[data-snowlvl="2"] .snow.c,body[data-snowlvl="3"] .snow.c,body[data-snowlvl="3"] .snow.d{display:block}
+/* Christmas Eve: a deep night sky with a big moon; Christmas Day: everything glows gold */
+.evemoon{display:none;position:absolute;top:14px;right:22px;width:64px;height:64px;border-radius:50%;pointer-events:none;
+  background:radial-gradient(circle at 38% 35%,#fffbe8,#ffe9a8 55%,#f5c95c);box-shadow:0 0 40px 14px rgba(255,233,168,.35)}
+body.eve .window{background:radial-gradient(60% 40% at 80% 0,rgba(255,233,168,.12),transparent 70%),linear-gradient(180deg,#05071a,#0b1029 60%,#151a45)}
+body.eve .evemoon{display:block}
+body.xmas .window{background:radial-gradient(70% 50% at 50% 0,rgba(255,209,102,.32),transparent 70%),radial-gradient(60% 40% at 50% 100%,rgba(255,79,163,.2),transparent 70%),linear-gradient(180deg,#1b2554,#2f2f70 60%,#3b2a6e)}
+/* secret door 26 */
+.golden{max-width:560px;margin:18px auto 0}
+.golden[hidden]{display:none}
+.gt{position:relative;display:flex;align-items:center;gap:14px;width:100%;padding:16px 18px;border-radius:18px;cursor:pointer;text-align:left;color:#3a2600;overflow:hidden;
+  background:linear-gradient(115deg,#fff1b8,#ffd166 35%,#f5b83a 60%,#fff1b8);border:3px dashed #8a5a00;box-shadow:0 0 30px rgba(255,209,102,.55),0 6px 0 #8a5a00}
+.gt::after{content:"";position:absolute;top:0;bottom:0;width:35%;left:-50%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.75),transparent);transform:skewX(-20deg)}
+@media (prefers-reduced-motion:no-preference){.gt::after{animation:kshine 2.6s ease-in-out infinite}.gt{animation:gtpulse 2s ease-in-out infinite}}
+@keyframes gtpulse{50%{box-shadow:0 0 46px rgba(255,209,102,.85),0 6px 0 #8a5a00}}
+.gt .gte{font-size:2.6rem;line-height:1;flex:none}
+.gt .gtx{flex:1;min-width:0;font-size:.8rem;line-height:1.4}
+.gt small{display:block;font-family:Silkscreen,monospace;font-size:.6rem;letter-spacing:.18em;color:#8a3b00}
+.gt b{display:block;font-family:Orbitron,sans-serif;font-weight:900;font-size:1.15rem;color:#3a2600}
+.gt .gtg{flex:none;font-family:Silkscreen,monospace;font-size:.64rem;letter-spacing:.1em;padding:8px 11px;border-radius:999px;color:#fff;background:#8a3b00}
+.golden.got .gt{animation:none;border-style:solid}
+/* my advent wall */
+.wallrow{text-align:center;margin-top:12px}
+.keepcard{position:fixed;inset:0;z-index:10001;display:grid;place-items:center;padding:16px;background:rgba(4,5,9,.9)}
+.keepcard[hidden]{display:none}
+.keepcard .kc{max-width:440px;width:100%;text-align:center}
+.keepcard img{display:block;width:100%;max-height:66vh;object-fit:contain;border-radius:12px;box-shadow:0 18px 50px rgba(0,0,0,.6);-webkit-touch-callout:default}
+.keepcard p{margin:12px 0 2px;font-size:.84rem;color:#fff}
+.keepcard .go,.keepcard .ghost{margin-top:10px}
 
 /* string of lights across the top of the window */
 .lights{position:relative;height:30px;margin:-8px -6px 10px;display:flex;justify-content:space-between;
@@ -183,6 +218,22 @@
 .finale.on{display:block}
 .finale b{font-family:Orbitron,sans-serif;display:block;font-size:1.05rem;margin-bottom:4px;color:var(--gold)}
 
+/* the surprise behind door 25: a reason to bookmark */
+.secret{position:relative;display:flex;align-items:center;gap:14px;max-width:560px;margin:16px auto 0;padding:14px 16px;border-radius:18px;text-align:left;text-decoration:none;color:#fff;
+  background:repeating-linear-gradient(135deg,rgba(255,209,102,.13) 0 14px,rgba(255,79,163,.08) 14px 28px),linear-gradient(160deg,#2f2f70,#131c3f);
+  border:2px dashed var(--gold);box-shadow:0 0 24px rgba(255,209,102,.25)}
+.secret:hover{box-shadow:0 0 32px rgba(255,209,102,.45)}
+.secret .sq{flex:none;font-size:2.6rem;line-height:1;filter:drop-shadow(0 0 12px rgba(255,209,102,.8))}
+.secret .stx{min-width:0;font-size:.8rem;line-height:1.45;color:rgba(232,240,255,.9)}
+.secret small{display:block;font-family:Silkscreen,monospace;font-size:.6rem;letter-spacing:.18em;color:var(--pink)}
+.secret b{display:block;font-family:Orbitron,sans-serif;font-weight:900;font-size:1rem;line-height:1.25;color:var(--gold);margin:2px 0 3px}
+.secret.live{border-style:solid;border-color:var(--aqua);box-shadow:0 0 26px rgba(95,243,232,.35)}
+.secret.live small{color:var(--aqua)}
+@media (prefers-reduced-motion:no-preference){.secret .sq{animation:shake 2.8s ease-in-out infinite}}
+@keyframes shake{0%,70%,100%{transform:none}75%{transform:rotate(-12deg) scale(1.08)}80%{transform:rotate(10deg) scale(1.08)}85%{transform:rotate(-8deg)}90%{transform:rotate(5deg)}}
+.door .flag.sur{background:linear-gradient(90deg,var(--aqua),#b48cff)}
+@media (max-width:520px){.secret{gap:10px;padding:12px}.secret .sq{font-size:2.1rem}.secret b{font-size:.9rem}}
+
 /* keep it close: get the app + bookmark */
 .keep{position:relative;display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:14px 0 4px}
 .kb{position:relative;display:inline-flex;align-items:center;gap:7px;font-family:Silkscreen,monospace;font-size:.72rem;letter-spacing:.08em;
@@ -190,6 +241,7 @@
   background:linear-gradient(90deg,var(--gold),var(--pink));box-shadow:0 0 0 2px rgba(255,255,255,.55) inset,0 0 16px rgba(255,79,163,.35),0 3px 0 #8a1a55}
 .kb.alt{color:#fff;background:linear-gradient(90deg,#2f2f70,#5146a2);box-shadow:0 0 0 2px var(--aqua) inset,0 0 14px rgba(95,243,232,.3),0 3px 0 #131c3f}
 .kb[hidden]{display:none}
+a.kb{text-decoration:none}
 .kb:hover{filter:brightness(1.08)}
 .kb[aria-expanded="true"]{transform:translateY(2px)}
 .kb .st{font-size:1rem;line-height:1;color:#fff6a8;text-shadow:0 0 8px #fff6a8}
@@ -212,7 +264,7 @@
 body.is-app #appBtn{display:none}
 
 @media (prefers-reduced-motion:reduce){
-  .snow,.lights i,.door.ready .lid::after,.door.today .lid,.door.open .in .pz,.rays{animation:none}
+  .snow,.snow.c,.snow.d,.gt,.lights i,.door.ready .lid::after,.door.today .lid,.door.open .in .pz,.rays{animation:none}
   .lid{transition:none}.reveal.on .rbig{animation:none}
 }
 </style>
@@ -223,8 +275,13 @@ body.is-app #appBtn{display:none}
     <p class="eyebrow"><a href="arcade.html">← Magick Mica Arcade</a> · <a href="winter-carnival.html">Winter Carnival</a></p>
     <h1>CIRCUS ADVENT</h1>
     <p class="tag">25 little circus doors. One a day, December 1 to Christmas Day. Every door hides a prize you can only find here.</p>
+    <a class="secret" id="secret" href="#doors">
+      <span class="sq" aria-hidden="true">🎁</span>
+      <span class="stx"><small id="secretKick">TOP SECRET · DOOR 25</small><b id="secretTitle">A brand-new game is hiding behind the last door</b><span id="secretText">Nobody has played it yet. It premieres on Christmas Day, only here. Bookmark Circus Advent so you don't miss it!</span></span>
+    </a>
     <div class="keep">
       <button class="kb" id="appBtn" type="button" aria-expanded="false" aria-controls="appPop" hidden><span aria-hidden="true">📲</span>GET THE APP</button>
+      <a class="kb alt" id="calBtn" href="/circus-advent-app/circus-advent.ics"><span aria-hidden="true">📅</span>REMIND ME DAILY</a>
       <button class="kb alt" id="bmBtn" type="button" aria-expanded="false" aria-controls="bmPop"><span class="st" aria-hidden="true">★</span>BOOKMARK</button>
       <div class="kpop" id="appPop" role="region" aria-label="How to get the Circus Advent app" hidden></div>
       <div class="kpop" id="bmPop" role="region" aria-label="How to bookmark Circus Advent" hidden></div>
@@ -237,7 +294,7 @@ body.is-app #appBtn{display:none}
     <div class="scallop" aria-hidden="true"></div>
     <div class="stage">
       <div class="window">
-        <div class="snow" aria-hidden="true"></div><div class="snow b" aria-hidden="true"></div>
+        <div class="snow" aria-hidden="true"></div><div class="snow b" aria-hidden="true"></div><div class="snow c" aria-hidden="true"></div><div class="snow d" aria-hidden="true"></div><div class="evemoon" aria-hidden="true"></div>
         <div class="lights" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
         <div class="marquee"><span class="big" id="mq">Loading the doors…</span><p id="mqSub"></p></div>
         <div class="cal"><div class="doors" id="doors" role="list" aria-label="Advent calendar doors"></div></div>
@@ -257,12 +314,27 @@ body.is-app #appBtn{display:none}
 
   <div class="finale" id="finale"><b>★ You opened every door! ★</b>All 25 advent prizes are on your shelf. Merry Christmas from the Cosmic Circus. 🎪✨</div>
 
+  <div class="golden" id="golden" hidden>
+    <button class="gt" id="gtBtn" type="button"><span class="gte" aria-hidden="true">🎫</span><span class="gtx"><small id="gtKick">SECRET DOOR 26</small><b>THE GOLDEN TICKET</b><span id="gtText">You opened every single door, so one more surprise appeared just for you.</span></span><span class="gtg" id="gtGo">TEAR IT OPEN ▸</span></button>
+  </div>
+
   <section class="coll" aria-label="Advent prizes">
     <h2>✦ ADVENT PRIZES ✦</h2>
     <p class="sub">One behind every door, and you can't win them anywhere else. Missed a day? The doors you missed stay open, so you can catch up.</p>
     <div class="cgrid" id="cgrid"></div>
     <p class="count" id="ccount"></p>
+    <div class="wallrow"><button class="kb" id="wallBtn" type="button"><span aria-hidden="true">🖼️</span>SHARE MY ADVENT WALL</button></div>
   </section>
+
+  <div class="keepcard" id="wallCard" role="dialog" aria-modal="true" aria-label="My Advent Wall picture" hidden>
+    <div class="kc">
+      <img id="wallImg" alt="My Circus Advent wall">
+      <p id="wallTip"></p>
+      <button class="go" id="wallShare" type="button" hidden>📤 SHARE</button>
+      <button class="go" id="wallSave" type="button" hidden>💾 SAVE</button>
+      <button class="ghost" id="wallClose" type="button">DONE</button>
+    </div>
+  </div>
 
   <section class="shelf" aria-label="Your prize shelf">
     <h3>Your Prize Shelf</h3>
@@ -345,7 +417,7 @@ body.is-app #appBtn{display:none}
     ['hoop-shot.html', '🏀', 'Big Top Hoop Shot', 'Ba-dum-swish. Three in a row and you\u2019re on fire.'],
     ['coin-pusher.html', '🪙', 'Coin Pusher', 'Start your own fireworks. Drop star coins and tip the whole pile over.'],
     ['snowman-builder.html', '⛄', 'Snowman Builder', 'The longest night means the least sun. Perfect for a snowman that won\u2019t melt.'],
-    ['photo-booth.html', '📸', 'Photo Booth', 'Strike a pose under your disco snowflake and save a card to share.'],
+    ['cosmic-echo.html', '🎶', 'Cosmic Echo', 'Your disco snowflake needs a soundtrack. The sky plays a tune, you play it back.'],
     ['santa-vs-snowmen.html', '🎅', 'Santa vs. the Snowmen', 'Your elf is reporting for duty. Help Santa gather every gift.'],
     ['ticket-booth.html', '🎟️', 'Ticket Booth', 'All those advent tickets add up. Trade them in for a collectible, maybe even the full moon itself.'],
     ['bumper-cars.html', '🚗', 'Cosmic Bumper Cars', 'NEW TODAY! The circus\u2019s newest ride premieres on Christmas Day. Hop in and bump everybody.']
@@ -386,7 +458,7 @@ body.is-app #appBtn{display:none}
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   function sea() {
     var s = season(new Date());
-    if (st.data.y !== s.y) { st.data.y = s.y; st.data.open = []; st.save(); }
+    if (st.data.y !== s.y) { st.data.y = s.y; st.data.open = []; st.data.gold = false; st.save(); }
     return s;
   }
   function isOpen(d) { return st.data.open.indexOf(d) >= 0; }
@@ -409,8 +481,8 @@ body.is-app #appBtn{display:none}
       var d = +b.dataset.d, o = isOpen(d), ready = !o && d <= today, isToday = d === today;
       b.classList.toggle('open', o); b.classList.toggle('ready', ready); b.classList.toggle('locked', !o && !ready);
       b.classList.toggle('today', isToday && !o);
-      var f = b.querySelector('.flag');
-      if (isToday && !o) { if (!f) { f = document.createElement('span'); f.className = 'flag'; f.textContent = 'TODAY'; b.appendChild(f); } }
+      var f = b.querySelector('.flag'), fl = !o && isToday ? 'TODAY' : !o && d === LAST ? 'SURPRISE GAME' : '';
+      if (fl) { if (!f) { f = document.createElement('span'); b.appendChild(f); } f.className = 'flag' + (fl === 'TODAY' ? '' : ' sur'); f.textContent = fl; }
       else if (f) f.remove();
       b.setAttribute('aria-label', 'Door ' + d + ', ' + (o ? 'opened: ' + P[d - 1][1] : ready ? 'ready to open' : 'opens December ' + d));
     });
@@ -436,7 +508,7 @@ body.is-app #appBtn{display:none}
     var html = '';
     P.forEach(function (p, i) {
       var g = isOpen(i + 1);
-      html += '<div class="cp' + (g ? ' got' : '') + '"><span class="d">' + (i + 1) + '</span><span class="em">' + (g ? p[0] : (i === 23 ? '🌟' : i === 24 ? '🎄' : '🎁')) + '</span><span class="nm">' + (g ? esc(p[1]) : i === 24 ? 'New ride · Dec 25' : '???') + '</span>' +
+      html += '<div class="cp' + (g ? ' got' : '') + '"><span class="d">' + (i + 1) + '</span><span class="em">' + (g ? p[0] : (i === 23 ? '🌟' : i === 24 ? '🎄' : '🎁')) + '</span><span class="nm">' + (g ? esc(p[1]) : i === 24 ? 'Surprise new game!' : '???') + '</span>' +
         (g ? '<a class="cpl" href="' + K[i][0] + '">\u25b8 ' + esc(K[i][2]) + '</a>' : '') + '</div>';
     });
     $('cgrid').innerHTML = html;
@@ -444,6 +516,36 @@ body.is-app #appBtn{display:none}
     tp.classList.toggle('on', showT);
     if (showT) setPick(tp, today, 'TODAY AT THE CIRCUS \u00b7 DOOR ' + today);
     $('ccount').textContent = 'You have ' + open + ' of ' + LAST + ' advent prizes.';
+    /* the surprise card: a teaser until door 25 is open, then it points straight to the new game */
+    /* the snow gets heavier through December; Christmas Eve gets a night sky, Christmas Day glows */
+    var dd = Math.min(today, LAST);
+    document.body.style.setProperty('--snow', (.35 + dd / LAST * .6).toFixed(2));
+    document.body.dataset.snowlvl = dd >= 17 ? 3 : dd >= 9 ? 2 : 1;
+    document.body.classList.toggle('eve', today === 24);
+    document.body.classList.toggle('xmas', today >= LAST && today < 99);
+    $('calBtn').hidden = today >= LAST;
+    $('wallBtn').parentNode.hidden = open === 0;
+    /* secret door 26 appears once all 25 are open */
+    var gd = $('golden'); gd.hidden = open < LAST; gd.classList.toggle('got', !!st.data.gold);
+    $('gtKick').textContent = st.data.gold ? 'SECRET DOOR 26 · YOURS' : 'SECRET DOOR 26';
+    $('gtText').textContent = st.data.gold ? 'Admit one to every show, forever. Tap to look at it again.' : 'You opened every single door, so one more surprise appeared just for you.';
+    $('gtGo').textContent = st.data.gold ? 'LOOK ▸' : 'TEAR IT OPEN ▸';
+    var sc = $('secret'), live = isOpen(LAST);
+    sc.classList.toggle('live', live);
+    if (live) {
+      sc.href = K[LAST - 1][0];
+      $('secretKick').textContent = 'NEW · BEHIND DOOR 25';
+      $('secretTitle').textContent = 'Cosmic Bumper Cars is open!';
+      $('secretText').textContent = 'The newest ride at the circus. Tap to hop in and bump everybody.';
+      sc.querySelector('.sq').textContent = '🚗';
+    } else {
+      sc.href = '#doors';
+      var z = today >= LAST ? 0 : today === 0 ? sleeps(LAST) : LAST - today;
+      $('secretKick').textContent = today >= LAST ? 'IT\u2019S HERE · DOOR 25' : 'TOP SECRET · DOOR 25';
+      $('secretTitle').textContent = today >= LAST ? 'The surprise game is waiting behind door 25!' : 'A brand-new game is hiding behind the last door';
+      $('secretText').textContent = today >= LAST ? 'Open the big door to play it first.' :
+        'Nobody has played it yet. It premieres on Christmas Day, only here' + (z ? ' (' + z + (z === 1 ? ' sleep' : ' sleeps') + ' to go)' : '') + '. Bookmark Circus Advent so you don\u2019t miss it!';
+    }
   }
 
   function sleeps(d) {
@@ -478,7 +580,7 @@ body.is-app #appBtn{display:none}
       b.classList.remove('wiggle'); void b.offsetWidth; b.classList.add('wiggle');
       S.thud();
       var n = sleeps(d);
-      bubble('Not yet! Door ' + d + ' opens on ' + (d === 25 ? 'Christmas Day, with a brand-new ride' : 'December ' + d) + '. ' + (n === 1 ? 'Just 1 more sleep ✨' : n + ' sleeps to go ✨'));
+      bubble('Not yet! Door ' + d + ' opens on ' + (d === 25 ? 'Christmas Day, with a brand-new surprise game' : 'December ' + d) + '. ' + (n === 1 ? 'Just 1 more sleep ✨' : n + ' sleeps to go ✨'));
       return;
     }
     // open it!
@@ -511,6 +613,98 @@ body.is-app #appBtn{display:none}
     lastFocus = document.activeElement; $('rOk').focus({ preventScroll: true });
     if (fresh) { d >= 24 ? S.fanfare() : S.ding(true); setTimeout(function () { S.bell(); }, 350); confetti(d === 25 ? 320 : d === 24 ? 220 : 140); }
   }
+  /* secret door 26: the Golden Ticket */
+  var GOLD = ['🎫', 'The Golden Ticket', 'Admit one to every show at the Cosmic Circus, forever. Only for the ones who opened every single door.'];
+  function showGold(fresh) {
+    $('rKick').textContent = 'SECRET DOOR 26 · YOU FOUND IT';
+    $('rEm').textContent = GOLD[0]; $('rName').textContent = GOLD[1]; $('rFl').textContent = GOLD[2];
+    $('rChips').innerHTML = '<span class="chip">🎁 ADVENT PRIZE · <b>ON YOUR SHELF</b></span>' +
+      (fresh ? '<span class="chip">🎟 <b>+250</b> TICKETS</span><span class="chip">🎡 <b>+5</b> BONUS SPINS</span>' : '');
+    var el = $('rPick'); el.href = 'ticket-booth.html'; el.querySelector('.pe').textContent = '🎟️';
+    el.querySelector('small').textContent = 'TREAT YOURSELF'; el.querySelector('b').textContent = 'Ticket Booth';
+    el.querySelector('.pt > span').textContent = 'You have a pile of tickets now. Trade them for something shiny.'; el.querySelector('.pg').textContent = 'TRADE \u25b8';
+    $('rOk').textContent = fresh ? 'BEST. CIRCUS. EVER. ✨' : 'CLOSE';
+    var r = $('reveal'); r.classList.remove('on'); void r.offsetWidth; r.classList.add('on');
+    lastFocus = document.activeElement; $('rOk').focus({ preventScroll: true });
+    if (fresh) { S.fanfare(); setTimeout(function () { S.bell(); S.fanfare(); }, 700); confetti(420); }
+  }
+  $('gtBtn').addEventListener('click', function () {
+    S.boot();
+    if (st.data.open.length < LAST) return;
+    var fresh = !st.data.gold;
+    if (fresh) {
+      st.data.gold = true; st.save();
+      MMPrizes.add({ e: GOLD[0], n: GOLD[1], tier: 'advent' }, 'Circus Advent');
+      MMPrizes.addTickets(250, 'Circus Advent'); MMPrizes.addToken(5);
+      draw();
+    }
+    showGold(fresh);
+  });
+
+  /* My Advent Wall: a picture of every door, to save or share */
+  var wallUrl = null, wallBlob = null;
+  var phone = (navigator.maxTouchPoints || 0) > 0 && /iPhone|iPad|iPod|Android|Mobi/.test(navigator.userAgent || '') ||
+    (/Macintosh/.test(navigator.userAgent || '') && (navigator.maxTouchPoints || 0) > 1);
+  function wallPicture() {
+    var W = 1080, H = 1350, c = document.createElement('canvas'); c.width = W; c.height = H;
+    var x = c.getContext('2d'), EMO = '"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';
+    var g = x.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#131c3f'); g.addColorStop(.6, '#1b2554'); g.addColorStop(1, '#241f5c');
+    x.fillStyle = g; x.fillRect(0, 0, W, H);
+    for (var i = 0; i < 120; i++) { x.globalAlpha = .25 + Math.random() * .6; x.fillStyle = '#fff'; x.beginPath(); x.arc(Math.random() * W, Math.random() * H, 1 + Math.random() * 2.5, 0, 6.28); x.fill(); }
+    x.globalAlpha = 1;
+    for (var s = 0; s < 16; s++) { x.fillStyle = s % 2 ? '#fff4f9' : '#ff4fa3'; x.fillRect(s * W / 16, 0, W / 16 + 1, 70); }
+    x.textAlign = 'center'; x.fillStyle = '#fff'; x.shadowColor = '#ff4fa3'; x.shadowBlur = 26;
+    x.font = '900 72px Orbitron, sans-serif'; x.fillText('MY CIRCUS ADVENT', W / 2, 170); x.shadowBlur = 0;
+    var n = st.data.open.length;
+    x.font = '30px Silkscreen, monospace'; x.fillStyle = '#ffd166'; x.fillText(n + ' OF 25 DOORS OPENED' + (st.data.gold ? ' + THE GOLDEN TICKET' : ''), W / 2, 225);
+    var cell = 168, gap = 20, x0 = (W - (cell * 5 + gap * 4)) / 2, y0 = 270;
+    for (var d = 1; d <= 25; d++) {
+      var col = (d - 1) % 5, row = Math.floor((d - 1) / 5), cx = x0 + col * (cell + gap), cy = y0 + row * (cell + gap), o = isOpen(d);
+      MMC.rr(x, cx, cy, cell, cell, 22);
+      if (o) { var cg = x.createRadialGradient(cx + cell / 2, cy + cell * .35, 10, cx + cell / 2, cy + cell / 2, cell * .75); cg.addColorStop(0, 'rgba(255,209,102,.55)'); cg.addColorStop(1, '#3a0e33'); x.fillStyle = cg; }
+      else x.fillStyle = 'rgba(47,47,112,.75)';
+      x.fill(); x.lineWidth = o ? 5 : 3; x.strokeStyle = o ? '#ffd166' : 'rgba(213,194,220,.35)'; x.stroke();
+      x.textBaseline = 'middle';
+      if (o) { x.font = '92px ' + EMO; x.fillText(P[d - 1][0], cx + cell / 2, cy + cell * .46); x.font = '22px Silkscreen, monospace'; x.fillStyle = '#ffd166'; x.fillText('DEC ' + d, cx + cell / 2, cy + cell - 22); }
+      else { x.font = '900 56px Orbitron, sans-serif'; x.fillStyle = 'rgba(232,240,255,.45)'; x.fillText(d, cx + cell / 2, cy + cell / 2); }
+      x.textBaseline = 'alphabetic'; x.fillStyle = '#fff';
+    }
+    var fy = y0 + 5 * (cell + gap) + 40;
+    x.font = '34px Silkscreen, monospace'; x.fillStyle = '#fff';
+    x.fillText(st.data.gold ? '🎫 GOLDEN TICKET HOLDER 🎫' : n === 25 ? '★ EVERY DOOR OPEN ★' : 'COME OPEN A DOOR WITH ME', W / 2, fy);
+    x.font = '24px Silkscreen, monospace'; x.fillStyle = 'rgba(213,194,220,.8)'; x.fillText('MAGICKMICA.GITHUB.IO/CIRCUS-ADVENT.HTML', W / 2, H - 40);
+    return c;
+  }
+  var wallCard = $('wallCard');
+  function closeWall() { wallCard.hidden = true; }
+  $('wallClose').addEventListener('click', closeWall);
+  wallCard.addEventListener('click', function (e) { if (e.target === wallCard) closeWall(); });
+  addEventListener('keydown', function (e) { if (e.key === 'Escape' && !wallCard.hidden) closeWall(); });
+  $('wallBtn').addEventListener('click', function () {
+    S.boot(); S.clink();
+    var ready = document.fonts && document.fonts.load ? Promise.all([document.fonts.load('900 40px Orbitron'), document.fonts.load('20px Silkscreen')]).catch(function () {}) : Promise.resolve();
+    ready.then(function () {
+      wallPicture().toBlob(function (b) {
+        if (!b) return; wallBlob = b;
+        if (wallUrl) URL.revokeObjectURL(wallUrl);
+        wallUrl = URL.createObjectURL(b); $('wallImg').src = wallUrl;
+        var canShare = false;
+        try { canShare = !!(navigator.canShare && navigator.canShare({ files: [new File([b], 'my-circus-advent.png', { type: 'image/png' })] })); } catch (e) {}
+        $('wallShare').hidden = !canShare; $('wallSave').hidden = phone;
+        $('wallTip').innerHTML = phone ? 'Press and hold the picture, then tap <b style="color:#ffd166">Save to Photos</b>.' : 'Save it or share it with a friend who loves the circus.';
+        wallCard.hidden = false; $('wallClose').focus({ preventScroll: true });
+      }, 'image/png');
+    });
+  });
+  $('wallShare').addEventListener('click', function () {
+    if (!wallBlob) return;
+    navigator.share({ files: [new File([wallBlob], 'my-circus-advent.png', { type: 'image/png' })], title: 'My Circus Advent', text: 'Come open a door with me ✦ https://magickmica.github.io/circus-advent.html' }).catch(function () {});
+  });
+  $('wallSave').addEventListener('click', function () {
+    if (!wallUrl) return;
+    var a = document.createElement('a'); a.href = wallUrl; a.download = 'my-circus-advent.png'; document.body.appendChild(a); a.click(); a.remove();
+  });
+
   function hide() { $('reveal').classList.remove('on'); if (lastFocus && lastFocus.focus) lastFocus.focus({ preventScroll: true }); }
   $('rOk').addEventListener('click', hide);
   $('reveal').addEventListener('click', function (e) { if (e.target === this) hide(); });
@@ -609,7 +803,7 @@ body.is-app #appBtn{display:none}
       bmPop.appendChild(el('p', null, 'Press these together to bookmark Circus Advent.'));
     }
     linkRow(bmPop);
-    bmPop.appendChild(el('p', 'note', 'Come back every day in December: a new door opens each morning.'));
+    bmPop.appendChild(el('p', 'note', 'A new door opens every morning, and door 25 hides a brand-new surprise game on Christmas Day. 🎁'));
     bm.open();
   });
 
