@@ -50,6 +50,7 @@ PAGES = {
     'whack-an-alien':         ('Whack-an-Alien', '👽', False),
     'winter-carnival':        ('Winter Carnival', '🎪', True),
     'crystal-chaos':          ('Crystal Chaos', '💎', True),
+    'santas-chimney-dash':    ("Santa's Chimney Dash", '🎅', True),
     'sled-hill':              ('Sled Hill', '🛷', True),
     'snowman-builder':        ('Snowman Builder', '⛄', True),
     'snowball-splat':         ('Snowball Splat', '❄️', True),
