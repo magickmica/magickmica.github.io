@@ -61,7 +61,7 @@
       ['fortune-teller.html', 'Fortune Teller'],
       ['ticket-booth.html', 'Circus Ticket Booth'],
       ['my-prizes.html', 'My Prizes'],
-      ['photo-booth.html', 'Cosmic Photo Booth'],
+      ['photo-booth.html', 'Cosmic Snap-O-Matic'],
       ['duck-pond.html', 'Cosmic Duck Pond'],
       ['claw-machine.html', 'Cosmic Claw Machine'],
       ['whack-an-alien.html', 'Whack-an-Alien'],
