@@ -104,7 +104,7 @@ canvas{cursor:pointer}
     <div class="stage" id="stage">
       <div class="hud" id="hud">
         <div class="hrow">
-          <span class="chip clock" id="cClock" title="Time left">⏱ <b id="hTime">70</b><span>s</span></span>
+          <span class="chip clock" id="cClock" title="Time left">⏱ <b id="hTime">38</b><span>s</span></span>
           <span class="chip firebox" id="cFire" data-s="ok" title="Fire"><span aria-hidden="true">🔥</span><span class="meter" role="meter" aria-label="Fire" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100" id="hMeter"><i id="hFire"></i></span><span class="ftxt" id="hFireTxt">COZY</span></span>
           <span class="chip" title="Score">★ <b id="hScore">0</b></span>
           <button class="pz" id="pauseBtn" type="button" aria-label="Pause">❚❚</button>
@@ -237,9 +237,9 @@ view.onResize = layout; layout();
    burn   : seconds for a full fire to burn all the way out
    ============================================================ */
 var DIFF = {
-  easy:   { time: 85, burn: 75, escape: 150 },
-  normal: { time: 70, burn: 56, escape: 200 },
-  speedy: { time: 55, burn: 42, escape: 300 }
+  easy:   { time: 50, burn: 42, escape: 150 },
+  normal: { time: 38, burn: 32, escape: 200 },
+  speedy: { time: 28, burn: 24, escape: 300 }
 };
 var FIRE_LOW = 40, FIRE_CRIT = 18, LOG_ADD = 50, LOGS = 4, BONUS_S = 5, REACH = 42, HEARTH = 52;
 var SPEED = 205, SACK_SLOW = .92;
@@ -635,7 +635,7 @@ function tally() {
     cozy = R.lowestFire >= FIRE_LOW;
     perfect = cozy && R.done.gifts && R.left >= R.D.time * .3;
     rows.push(['Back up the chimney', R.D.escape]); extra += R.D.escape;
-    rows.push(['Time left: ' + tl + 's × 5', tl * 5]); extra += tl * 5;
+    rows.push(['Time left: ' + tl + 's × 10', tl * 10]); extra += tl * 10;
     if (cozy) { rows.push(['Cozy fire the whole time', 100]); extra += 100; }
     if (perfect) { rows.push(['Perfect delivery', 150]); extra += 150; }
   }
