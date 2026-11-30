@@ -51,6 +51,7 @@ PAGES = {
     'winter-carnival':        ('Winter Carnival', '🎪', True),
     'crystal-chaos':          ('Crystal Chaos', '💎', True),
     'holiday-prize-wheel':    ('Holiday Prize Wheel', '🎄', True),
+    'snow-globe-drop':        ('Snow Globe Drop', '🔮', True),
     'santas-chimney-dash':    ("Santa's Chimney Dash", '🎅', True),
     'sled-hill':              ('Sled Hill', '🛷', True),
     'snowman-builder':        ('Snowman Builder', '⛄', True),
