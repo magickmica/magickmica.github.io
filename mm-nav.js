@@ -188,7 +188,9 @@
 
   // "Start here" tiles at the top of the Menu drawer: [href, label, emoji, blurb].
   // These pages are left out of the folded groups below so nothing repeats.
+  // A 5th item 'wide' makes the tile span both columns.
   var FEATURED = [
+    ['https://cosmic-chocolate.vercel.app/', 'Cosmic Chocolate Lab', '\ud83c\udf6b', 'Christmas advent: build a chocolate art prompt', 'wide'],
     ['articles.html', 'Articles', '\ud83d\udcf0', 'Long reads'],
     ['notes.html', 'Notes', '\u2709\ufe0f', 'Every note'],
     ['minimags.html', 'Y3K Magazine', '\ud83d\udcd6', 'The mini mags'],
@@ -252,6 +254,7 @@
     + '.mm-feat a:hover,.mm-feat a:focus-visible{border-color:rgba(255,68,204,.6);background:rgba(255,68,204,.1)}'
     + '.mm-feat a[aria-current="page"]{border-color:#ffd166;background:rgba(255,209,102,.1)}'
     + '.mm-feat i{grid-row:span 2;font-style:normal;font-size:20px;line-height:1}'
+    + '.mm-feat a.wide{grid-column:1/-1;border-color:rgba(255,107,125,.55);background:linear-gradient(100deg,rgba(120,60,30,.35),rgba(255,107,125,.12))}'
     + '.mm-feat b{font-size:13.5px;font-weight:700;color:#fff;line-height:1.2}'
     + '.mm-feat small{font-size:11px;color:#8f88ad;line-height:1.3}'
     + '.mm-grp{border-top:1px solid rgba(184,176,212,.14)}'
@@ -426,6 +429,7 @@
         a.appendChild(ic);
         a.appendChild(el('b', null, f[1]));
         if (f[3]) a.appendChild(el('small', null, f[3]));
+        if (f[4]) a.className = f[4];
         grid.appendChild(a);
       });
       sheet.appendChild(grid);
