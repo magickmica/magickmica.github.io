@@ -1069,7 +1069,7 @@ body{overflow-x:hidden}
 
 <nav class="chn" aria-label="Chapters on this page"><ol>
 <li><a href="#tune-in" data-c="#ffce5c"><span>00</span>Tune in</a></li>
-<li><a href="#advent" data-c="#ff6b7d"><span>🎄</span>Advent</a></li>
+<li><a href="#advent-event" data-c="#ff6b7d"><span>🎄</span>Advent</a></li>
 <li><a href="#read" data-c="#ff5c8a"><span>01</span>Read</a></li>
 <li><a href="#explore" data-c="#9fe8ff"><span>02</span>Explore</a></li>
 <li><a href="#circus" data-c="#ffce5c"><span>03</span>Circus</a></li>
@@ -1082,6 +1082,76 @@ body{overflow-x:hidden}
 </ol></nav>
 
 <main>
+<style id="xev-css">
+.xev{position:relative;z-index:1;padding:clamp(32px,4vw,56px) 0 clamp(48px,6vw,80px);color:#fff;overflow:hidden;
+  background:radial-gradient(55% 60% at 10% 10%,rgba(255,60,90,.30),transparent 70%),radial-gradient(50% 55% at 95% 85%,rgba(60,210,140,.24),transparent 70%),
+  radial-gradient(40% 40% at 60% 0%,rgba(255,206,92,.18),transparent 70%),linear-gradient(180deg,#1a0620,#14051f)}
+.xev::after{content:"";position:absolute;inset:auto 0 0 0;height:10px;background:repeating-linear-gradient(-45deg,#d61f3c 0 14px,#fff 14px 20px,#1f8a4c 20px 34px,#fff 34px 40px);opacity:.9}
+.xev-in{width:min(1240px,92vw);margin:0 auto;text-align:center}
+.xev-k{display:inline-flex;gap:8px;align-items:center;margin:0 0 18px;padding:8px 14px;border-radius:999px;font:700 11px/1 "IBM Plex Mono",monospace;letter-spacing:.14em;text-transform:uppercase;
+  background:repeating-linear-gradient(-45deg,#d61f3c 0 8px,#b3122c 8px 16px);box-shadow:0 0 0 2px #fff,0 0 0 3.5px #1f8a4c}
+.xev-h{margin:0;font:900 clamp(30px,4.4vw,58px)/1.05 Orbitron,sans-serif;letter-spacing:.01em;
+  background:linear-gradient(96deg,#ffce5c,#ff6b7d 35%,#ff6fb5 55%,#c9a2ff 75%,#7ee8d0);-webkit-background-clip:text;background-clip:text;color:transparent}
+.xev-sub{margin:12px auto 0;max-width:60ch;font:400 clamp(14px,1.4vw,17px)/1.6 "IBM Plex Mono",monospace;color:rgba(255,255,255,.8)}
+.xev-live{display:inline-block;margin:14px 0 0;padding:10px 18px;border-radius:14px;font:400 12px/1.4 Silkscreen,monospace;letter-spacing:.1em;color:#ffce5c;background:rgba(0,0,0,.35);border:1px dashed rgba(255,206,92,.5)}
+.xev-doors{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(16px,2.2vw,28px);margin:clamp(28px,4vw,44px) 0 0;text-align:left}
+.xev-door{position:relative;display:flex;flex-direction:column;border-radius:26px 26px 18px 18px;overflow:hidden;text-decoration:none;color:#fff;
+  background:rgba(255,255,255,.05);border:2px solid var(--c);box-shadow:0 30px 70px -30px rgba(0,0,0,.9),0 0 50px -18px var(--c);transition:transform .25s,box-shadow .25s}
+.xev-door:hover,.xev-door:focus-visible{transform:translateY(-6px) rotate(-.4deg);box-shadow:0 40px 80px -30px rgba(0,0,0,.95),0 0 80px -12px var(--c)}
+.xev-door:focus-visible{outline:3px solid #fff;outline-offset:4px}
+.xev-door img{display:block;width:100%;height:auto;aspect-ratio:8/5;object-fit:cover;flex:none}
+.xev-num{position:absolute;top:12px;right:12px;min-width:54px;padding:8px 10px;border-radius:12px;text-align:center;font:900 22px/1 Orbitron,sans-serif;color:#120418;background:var(--c);box-shadow:0 8px 20px -6px rgba(0,0,0,.7)}
+.xev-num small{display:block;font:700 8px/1 "IBM Plex Mono",monospace;letter-spacing:.14em;margin-bottom:4px}
+.xev-body{display:flex;flex-direction:column;gap:10px;flex:1;padding:20px 22px 22px}
+.xev-body b{font:700 clamp(18px,1.7vw,22px)/1.2 Orbitron,sans-serif}
+.xev-body span{flex:1;font:400 13.5px/1.55 "IBM Plex Mono",monospace;color:rgba(255,255,255,.75)}
+.xev-go{align-self:flex-start;padding:13px 20px;border-radius:999px;font:700 12px/1 "IBM Plex Mono",monospace;letter-spacing:.12em;text-transform:uppercase;color:#120418;background:var(--c)}
+.xev-door.choc{--c:#ffb36b}.xev-door.ai{--c:#c9a2ff}.xev-door.circ{--c:#ff6fb5}
+.xev-more{display:inline-block;margin:clamp(28px,4vw,40px) 0 0;font:700 12px/1 "IBM Plex Mono",monospace;letter-spacing:.14em;text-transform:uppercase;color:#fff;text-decoration:none;padding:14px 22px;border-radius:999px;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.45)}
+.xev-more:hover{box-shadow:inset 0 0 0 1.5px #fff}
+.xev-snow{position:absolute;inset:0;pointer-events:none;background-image:radial-gradient(2px 2px at 20% 30%,#fff,transparent),radial-gradient(1.5px 1.5px at 70% 20%,#fff,transparent),radial-gradient(2px 2px at 40% 80%,#fff,transparent),radial-gradient(1.5px 1.5px at 85% 60%,#fff,transparent),radial-gradient(1px 1px at 10% 70%,#fff,transparent);background-size:300px 300px;opacity:.35;animation:xev-snow 18s linear infinite}
+@keyframes xev-snow{to{background-position:0 300px}}
+@media(max-width:900px){.xev-doors{grid-template-columns:1fr;max-width:520px;margin-left:auto;margin-right:auto}}
+@media(prefers-reduced-motion:reduce){.xev-snow{animation:none}.xev-door{transition:none}.xev-door:hover{transform:none}}
+</style>
+<!-- ============ CHRISTMAS ADVENT EVENT (Dec 2026) ============ -->
+<section class="xev" id="advent-event" data-hide-after="2027-01-07T00:00:00" aria-labelledby="xev-h">
+<div class="xev-snow" aria-hidden="true"></div>
+<div class="xev-in">
+<p class="xev-k">🎄 Special event · Christmas 2026</p>
+<h2 class="xev-h" id="xev-h">Three Advent Calendars.<br>One new door every night.</h2>
+<p class="xev-sub">Chocolate art, tiny AI spells and circus prizes. Pick a calendar and open today's door, then come back tomorrow for the next one.</p>
+<p class="xev-live" id="xev-live">Doors open every night from December 1 to Christmas</p>
+<div class="xev-doors">
+<a class="xev-door choc" href="https://cosmic-chocolate.vercel.app/" target="_blank" rel="noopener" data-max="25">
+<img src="advent-cards/cosmic-chocolate.webp" width="800" height="500" alt="">
+<span class="xev-num" aria-hidden="true"><small>DOOR</small><i>25</i></span>
+<span class="xev-body"><b>Cosmic Chocolate &amp; Candy Lab</b><span>25 nights of chocolate themes. Build an AI art prompt in the Chocolate Lab, make the picture and hang it in the museum.</span><em class="xev-go">Open today's door ↗</em></span>
+<span class="sr-only"> (opens in a new tab)</span></a>
+<a class="xev-door ai" href="advent/" data-max="24">
+<img src="advent-cards/magick-ai-advent.webp" width="800" height="500" alt="">
+<span class="xev-num" aria-hidden="true"><small>DOOR</small><i>24</i></span>
+<span class="xev-body"><b>Magick AI Advent</b><span>24 little doors, 24 tiny AI spells from the Academy. One a day, December 1 to 24.</span><em class="xev-go">Open today's door →</em></span></a>
+<a class="xev-door circ" href="circus-advent.html" data-max="24">
+<img src="advent-cards/circus-advent.webp" width="800" height="500" alt="">
+<span class="xev-num" aria-hidden="true"><small>DOOR</small><i>24</i></span>
+<span class="xev-body"><b>Cosmic Circus Advent</b><span>24 striped circus doors, each hiding a prize you can only find here, plus tickets and Prize Wheel spins.</span><em class="xev-go">Open today's door →</em></span></a>
+</div>
+<a class="xev-more" href="#tune-in">Or step into the full Magick Mica TV ↓</a>
+</div>
+</section>
+<script>(function(){var s=document.getElementById('advent-event');if(!s)return;
+var n=new Date(),y=n.getFullYear(),m=n.getMonth(),d=n.getDate();
+if(s.hasAttribute('data-hide-after')&&n>new Date(s.getAttribute('data-hide-after'))){s.hidden=true;return}
+var live=document.getElementById('xev-live');
+s.querySelectorAll('.xev-door').forEach(function(a){var mx=+a.getAttribute('data-max'),i=a.querySelector('.xev-num i'),go=a.querySelector('.xev-go');
+ if(m===11){i.textContent=Math.min(d,mx);if(d>mx)go.textContent=go.textContent.replace("today's door","the calendar")}
+ else{i.textContent=m===10?'1':'★';go.textContent=go.textContent.replace("today's door",m===10?'the calendar':'every door')}});
+if(m===11&&d<25){var left=25-d;live.textContent='Tonight: door '+d+' is open · '+left+(left===1?' sleep':' sleeps')+' until Christmas'}
+else if(m===11&&d===25){live.textContent='Merry Christmas! The final door is open'}
+else if(m===11){live.textContent='Every door is open now. Catch up on all of them'}
+else if(m===10){live.textContent='Door 1 opens December 1'}
+else{live.textContent='Every door is open now. Catch up on all of them'}})();</script>
 <!-- ============ 00 · OPENING ============ -->
 <section class="ch ch-open" id="tune-in" aria-labelledby="open-h">
 <div class="ch-in"><div class="open-grid">
