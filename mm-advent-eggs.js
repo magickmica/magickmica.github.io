@@ -54,12 +54,12 @@
   var egg = pool[Math.floor(R() * pool.length)];
 
   var CSS = ''
-    + '.mmae-egg{position:absolute;z-index:41;width:22px;height:26px;padding:0;border:0;background:none;cursor:pointer;'
-    +   'opacity:.62;transform-origin:50% 0;animation:mmae-sway 3.6s ease-in-out infinite;-webkit-tap-highlight-color:transparent;transition:opacity .2s}'
+    + '.mmae-egg{position:absolute;z-index:41;width:26px;height:31px;padding:0;border:0;background:none;cursor:pointer;'
+    +   'opacity:.9;transform-origin:50% 0;animation:mmae-sway 3.6s ease-in-out infinite;-webkit-tap-highlight-color:transparent;transition:opacity .2s}'
     + '.mmae-egg::before{content:"";position:absolute;inset:-11px}'
     + '.mmae-egg:hover,.mmae-egg:focus-visible{opacity:1;animation-duration:1.2s;outline:none}'
     + '.mmae-egg:focus-visible svg{filter:drop-shadow(0 0 6px #fff)}'
-    + '.mmae-egg svg{width:100%;height:100%;display:block;filter:drop-shadow(0 0 4px rgba(255,255,255,.55))}'
+    + '.mmae-egg svg{width:100%;height:100%;display:block;filter:drop-shadow(0 0 5px rgba(255,255,255,.8)) drop-shadow(0 0 10px rgba(255,214,120,.55))}'
     + '.mmae-egg.fallback{position:relative;display:block;margin:18px auto 14px}'
     + '@keyframes mmae-sway{0%,100%{transform:rotate(-9deg)}50%{transform:rotate(9deg)}}'
     + '.mmae-pop{position:fixed;z-index:9700;left:50%;bottom:22px;transform:translateX(-50%) translateY(12px) scale(.96);opacity:0;'
@@ -124,7 +124,13 @@
       var cs = getComputedStyle(el);
       return parseFloat(cs.borderTopWidth) > 0 || cs.backgroundImage !== 'none' || !/rgba\(0, 0, 0, 0\)|transparent/.test(cs.backgroundColor);
     });
-    return cards.length >= 3 ? cards : out;
+    var list = cards.length >= 3 ? cards : out;
+    // keep it within the first couple of scrolls, so it can actually be found
+    var near = list.filter(function (el) { return el.getBoundingClientRect().top + window.scrollY < min + window.innerHeight * 1.6; });
+    if (near.length >= 2) return near;
+    // otherwise use the few highest spots on the page
+    function top(el) { return el.getBoundingClientRect().top + window.scrollY; }
+    return list.slice().sort(function (a, b) { return top(a) - top(b); }).slice(0, 4);
   }
 
   function make() {

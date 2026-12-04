@@ -493,7 +493,7 @@ def render(theme, themes, articles, nav, store_img=""):
 <script src="mm-store.js?v=1" defer></script>
 {'<script src="mm-search.js?v=1" defer></script>' if is_home and HAS_SEARCH else ''}
 {'<script src="mm-subscribe.js?v=1" defer></script>' if is_home and HAS_SUBSCRIBE else ''}
-<script src="/mm-advent-eggs.js" defer></script>
+<script src="/mm-advent-eggs.js?v=2" defer></script>
 </body></html>"""
 
 
