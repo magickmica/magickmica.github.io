@@ -76,7 +76,7 @@ h1 .yr{display:block;font-size:.62em;margin-top:.34em;background:var(--holo);bac
 .btn.ghost{background:transparent;color:var(--cream);border:1.5px solid var(--line);box-shadow:none}
 .btn.pink{background:var(--pink);color:var(--cream);box-shadow:4px 4px 0 var(--purple)}
 .fine{font:400 12.5px/1.6 var(--f-mono);color:var(--ink-dim);margin-top:12px;text-align:left}
-#status{margin-top:16px;font:400 14px/1.6 var(--f-mono);color:var(--mint);min-height:1.6em;text-align:left}
+#status{margin-top:16px;font:400 14px/1.6 var(--f-mono);color:var(--mint);min-height:1.6em;text-align:left;white-space:pre-line}
 #status.err{color:var(--pink)}
 .meter{height:8px;border-radius:99px;background:rgba(255,255,255,.08);overflow:hidden;margin-top:8px;display:none}
 .meter i{display:block;height:100%;width:0;background:var(--holo);background-size:200% auto;animation:shimmer 3s linear infinite;transition:width .3s}
@@ -214,9 +214,12 @@ details p{margin-top:8px;color:var(--ink)}
     WORKER && { name: 'magick relay', wrap: function (u) { return WORKER.replace(/\/$/, '') + '/?url=' + encodeURIComponent(u); } },
     { name: 'direct', wrap: function (u) { return u; } },
     { name: 'allorigins', wrap: function (u) { return 'https://api.allorigins.win/raw?url=' + encodeURIComponent(u); } },
-    { name: 'codetabs', wrap: function (u) { return 'https://api.codetabs.com/v1/proxy/?quest=' + encodeURIComponent(u); } }
+    { name: 'codetabs', wrap: function (u) { return 'https://api.codetabs.com/v1/proxy/?quest=' + encodeURIComponent(u); } },
+    /* allorigins' other door: the page comes back wrapped as {contents: "..."} */
+    { name: 'allorigins-get', wrap: function (u) { return 'https://api.allorigins.win/get?url=' + encodeURIComponent(u); }, unwrap: function (j) { return JSON.parse(j.contents); } },
+    { name: 'corsproxy', wrap: function (u) { return 'https://corsproxy.io/?url=' + encodeURIComponent(u); } }
   ].filter(Boolean);
-  var relayIdx = 0;
+  var relayIdx = 0, relayFails = {}, relayNotes = {};
 
   var YEAR = (function () {
     var q = +new URLSearchParams(location.search).get('year');
@@ -240,27 +243,62 @@ details p{margin-top:8px;color:var(--ink)}
   function localDay(d) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
 
   async function tryFetch(url, relay) {
-    var ctl = new AbortController(), t = setTimeout(function () { ctl.abort(); }, 20000);
+    var ctl = new AbortController(), t = setTimeout(function () { ctl.abort(); }, 12000);
     try {
       var r = await fetch(relay.wrap(url), { signal: ctl.signal, credentials: 'omit' });
       if (r.status === 404) { var e = new Error('not found'); e.notFound = true; throw e; }
       if (!r.ok) throw new Error('HTTP ' + r.status);
-      var txt = await r.text();
-      return JSON.parse(txt);
+      var j = JSON.parse(await r.text());
+      return relay.unwrap ? relay.unwrap(j) : j;
+    } catch (e) {
+      if (e.name === 'AbortError') throw new Error('timed out');
+      if (e instanceof SyntaxError) throw new Error('not Substack data');
+      if (e instanceof TypeError) throw new Error('blocked');
+      throw e;
     } finally { clearTimeout(t); }
   }
-  /* Ask the relay that worked last; if it fails, walk the rest. A real
-     404 from Substack is an answer, not a relay problem. */
+  /* Ask the relay that worked last; if it fails, walk the rest. A relay
+     that fails 3 times in a row is skipped for the rest of the visit, so
+     one broken route doesn't slow every request. A real 404 from Substack
+     is an answer, not a relay problem. */
   async function getJSON(url) {
     var last;
-    for (var k = 0; k < RELAYS.length; k++) {
-      var i = (relayIdx + k) % RELAYS.length;
-      for (var attempt = 0; attempt < 2; attempt++) {
-        try { var j = await tryFetch(url, RELAYS[i]); relayIdx = i; return j; }
-        catch (e) { last = e; if (e.notFound) throw e; if (attempt === 0 && k === 0) await sleep(600); else break; }
+    for (var round = 0; round < 2; round++) {
+      for (var k = 0; k < RELAYS.length; k++) {
+        var i = (relayIdx + k) % RELAYS.length, R = RELAYS[i];
+        if ((relayFails[R.name] || 0) >= 3 && round === 0) continue;
+        try { var j = await tryFetch(url, R); relayIdx = i; relayFails[R.name] = 0; return j; }
+        catch (e) {
+          last = e; if (e.notFound) throw e;
+          relayFails[R.name] = (relayFails[R.name] || 0) + 1; relayNotes[R.name] = e.message;
+        }
       }
+      await sleep(1500);   /* everyone said no: breathe, then one more lap */
     }
-    throw last || new Error('no relay answered');
+    last = last || new Error('no relay answered'); last.net = true;
+    throw last;
+  }
+  function relayReport() {
+    return Object.keys(relayNotes).map(function (k) { return k + ': ' + relayNotes[k]; }).join(' · ');
+  }
+
+  /* A finished year is kept for an hour on this device, so trying again
+     (or sharing the link and reopening it) doesn't ask Substack all over. */
+  var CACHE_KEY = 'mmWrapped.v1';
+  function cacheGet(handle) {
+    try {
+      var c = JSON.parse(localStorage.getItem(CACHE_KEY) || 'null');
+      if (c && c.h === handle && c.y === YEAR && Date.now() - c.t < 36e5) return c;
+    } catch (e) {}
+    return null;
+  }
+  function cachePut(handle, profile, N, P) {
+    try {
+      var slim = N.notes.map(function (n) { return { id: n.id, date: n.date, text: String(n.text || '').slice(0, 500), likes: n.likes, restacks: n.restacks, replies: n.replies, image: n.image, url: n.url }; });
+      var keep = { id: profile.id, handle: profile.handle, name: profile.name, photo_url: profile.photo_url, followerCount: profile.followerCount,
+        primaryPublication: profile.primaryPublication, publicationUsers: (profile.publicationUsers || []).map(function (pu) { return { role: pu.role, publication: pu.publication && { subdomain: pu.publication.subdomain, name: pu.publication.name, author_id: pu.publication.author_id, primary_user_id: pu.publication.primary_user_id } }; }) };
+      localStorage.setItem(CACHE_KEY, JSON.stringify({ h: handle, y: YEAR, t: Date.now(), profile: keep, N: { notes: slim, partial: N.partial }, P: P }));
+    } catch (e) { try { localStorage.removeItem(CACHE_KEY); } catch (x) {} }
   }
 
   function cleanHandle(v) {
@@ -294,7 +332,12 @@ details p{margin-top:8px;color:var(--ink)}
       var url = 'https://substack.com/api/v1/reader/feed/profile/' + uid + '?types%5B%5D=note&limit=50';
       if (cursor != null) url += '&cursor=' + encodeURIComponent(cursor);
       var data;
-      try { data = await getJSON(url); } catch (e) { partial = true; break; }
+      try { data = await getJSON(url); }
+      catch (e) {
+        if (!notes.length && page === 1) throw e;   /* nothing at all: that's a real failure */
+        await sleep(2500);
+        try { data = await getJSON(url); } catch (e2) { partial = true; break; }
+      }
       var batch = data.items || [], oldest = null;
       if (!batch.length) break;
       for (var i = 0; i < batch.length; i++) {
@@ -604,16 +647,28 @@ details p{margin-top:8px;color:var(--ink)}
     busy = true; $('go').disabled = true; $('out').style.display = 'none'; meter(3);
     say('Finding ' + input.trim() + '…');
     try {
-      var profile = await findProfile(input);
-      var N = await readNotes(profile);
-      var P = await readPosts(profile).catch(function () { return null; });
+      var key = cleanHandle(input), cached = cacheGet(key.handle || key.sub), profile, N, P;
+      if (cached) { profile = cached.profile; N = cached.N; P = cached.P; }
+      else {
+        profile = await findProfile(input);
+        N = await readNotes(profile);
+        P = await readPosts(profile).catch(function () { return null; });
+        cachePut(String(profile.handle || '').toLowerCase(), profile, N, P);
+      }
       meter(100); say('');
       var s = crunch(profile, N, P);
       render(profile, s, N, P);
       history.replaceState(null, '', '?u=' + encodeURIComponent(profile.handle) + (YEAR !== new Date().getFullYear() ? '&year=' + YEAR : ''));
     } catch (e) {
+      if (!e.notFound && !e.net) {
+        /* not a network problem: a bug on this page. Say so plainly instead of blaming the signal. */
+        if (window.console) console.error(e);
+        say('Something on this page tripped over your data (' + (e && e.message || e) + '). Please send Magick Mica a screenshot of this message.', true);
+        return;
+      }
       say(e.notFound ? 'The Oracle couldn\'t find "' + input.trim() + '". Check the handle: it\'s the part after the @ on a Substack profile.'
-                     : 'The signal is fuzzy right now (Substack or the relay didn\'t answer). Wait a moment and try again.', true);
+                     : 'The signal is fuzzy right now: Substack didn\'t answer through any route. Wait a minute and try again.' +
+                       (relayReport() ? '\n\n(details: ' + relayReport() + ')' : ''), true);
     } finally {
       busy = false; $('go').disabled = false; setTimeout(function () { meter(null); }, 600);
     }

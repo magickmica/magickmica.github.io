@@ -25,6 +25,7 @@ function cors(origin) {
   return {
     'Access-Control-Allow-Origin': ALLOWED_ORIGINS.includes(origin) ? origin : ALLOWED_ORIGINS[0],
     'Access-Control-Allow-Methods': 'GET, OPTIONS',
+    'Access-Control-Expose-Headers': 'X-Upstream-Status',
     'Vary': 'Origin',
   };
 }
@@ -50,13 +51,20 @@ export default {
     let res = await cache.match(key);
     if (!res) {
       const up = await fetch(target.toString(), {
-        headers: { 'Accept': 'application/json', 'User-Agent': 'Mozilla/5.0 (compatible; SubstackWrapped/1.0)' },
+        /* a plain browser-like request: Substack turns away obvious bots */
+        headers: {
+          'Accept': 'application/json, text/plain, */*',
+          'Accept-Language': 'en-US,en;q=0.9',
+          'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36',
+          'Referer': 'https://substack.com/',
+        },
         redirect: 'follow',
       });
       res = new Response(up.body, {
         status: up.status,
         headers: { 'Content-Type': up.headers.get('Content-Type') || 'application/json',
-                   'Cache-Control': `public, max-age=${CACHE_SECONDS}` },
+                   'Cache-Control': `public, max-age=${CACHE_SECONDS}`,
+                   'X-Upstream-Status': String(up.status) },
       });
       if (up.ok) ctx.waitUntil(cache.put(key, res.clone()));
     }
