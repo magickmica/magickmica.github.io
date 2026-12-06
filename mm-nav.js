@@ -52,6 +52,7 @@
     ]},
     { name: 'Play', items: [
       ['arcade.html', 'The Arcade'],
+      ['time-capsule/', '2026 Time Capsule'],
       ['emoji/', 'Super Magick Emoji'],
       ['cosmic-clown-splash.html', 'Cosmic Clown Splash'],
       ['ring-toss.html', 'Saturn Ring Toss'],
@@ -62,8 +63,6 @@
       ['ticket-booth.html', 'Circus Ticket Booth'],
       ['my-prizes.html', 'My Prizes'],
       ['photo-booth.html', 'Cosmic Photo Booth'],
-      ['snap-o-matic.html', 'Cosmic Snap-O-Matic'],
-      ['camera-rush.html', 'Cosmic Camera Rush'],
       ['duck-pond.html', 'Cosmic Duck Pond'],
       ['claw-machine.html', 'Cosmic Claw Machine'],
       ['whack-an-alien.html', 'Whack-an-Alien'],
@@ -190,7 +189,6 @@
   // These pages are left out of the folded groups below so nothing repeats.
   // A 5th item 'wide' makes the tile span both columns.
   var FEATURED = [
-    ['https://cosmic-chocolate.vercel.app/', 'Cosmic Chocolate Lab', '\ud83c\udf6b', 'Christmas advent: build a chocolate art prompt', 'wide'],
     ['articles.html', 'Articles', '\ud83d\udcf0', 'Long reads'],
     ['notes.html', 'Notes', '\u2709\ufe0f', 'Every note'],
     ['minimags.html', 'Y3K Magazine', '\ud83d\udcd6', 'The mini mags'],
