@@ -41,13 +41,24 @@ FORMAT = {
 }
 EMOJI = {1: "🌌", 2: "🛸", 3: "🌱", 4: "💾", 5: "🚪", 6: "🎬", 7: "🏛️"}
 
-# Places where the poster is "titled" one thing but the exact headline is
-# another. Kept exactly as written; recorded here for Magick Mica to decide.
+# Edits Magick Mica approved on 2026-12-05. In four prompts the poster was
+# "titled" one thing but asked for a different exact headline, so image tools
+# could print both. The "titled ..." part is dropped so the exact headline is
+# the only text in the image. The canon file stays untouched; these are applied
+# after the word-for-word check, and each must match exactly once.
+APPROVED_EDITS = {
+    1: ('Create a personalized illustrated cosmic scrapbook titled "MY 2026: A YEAR IN THE UNIVERSE."',
+        'Create a personalized illustrated cosmic scrapbook.'),
+    2: ('Create a surreal, humorous illustrated poster titled "2026: WHAT A PLOT TWIST!"',
+        'Create a surreal, humorous illustrated poster.'),
+    4: ('Create a fictional Y2K computer desktop titled "MY 2026 OPERATING SYSTEM." Use my answers',
+        'Create a fictional Y2K computer desktop. Use my answers'),
+    5: ('Create a magical illustrated vision board titled "MY NEXT DIMENSION."',
+        'Create a magical illustrated vision board.'),
+}
 CONTINUITY = {
-    1: 'Titled "MY 2026: A YEAR IN THE UNIVERSE." but the exact headline is "MY 2026 TIME CAPSULE".',
-    2: 'Titled "2026: WHAT A PLOT TWIST!" but the exact headline is "WELL, THAT WAS UNEXPECTED.".',
-    4: 'Titled "MY 2026 OPERATING SYSTEM." but the exact headline is "2026 SYSTEM UPDATE COMPLETE.".',
-    5: 'Titled "MY NEXT DIMENSION." but the exact headline is "THE NEXT DIMENSION IS LOADING...".',
+    n: f'Resolved 2026-12-05: the canon line "{old}" was shortened to "{new}" so only the exact headline appears in the image.'
+    for n, (old, new) in APPROVED_EDITS.items()
 }
 
 
@@ -86,6 +97,12 @@ def parse(md):
         # word-for-word check against the canon text
         if words("\n".join(paras)) != words(ptxt):
             raise SystemExit(f"Prompt {n}: cleaned text differs from the canon file")
+        if n in APPROVED_EDITS:
+            old, new = APPROVED_EDITS[n]
+            hits = [i for i, p in enumerate(paras) if old in p]
+            if len(hits) != 1 or paras[hits[0]].count(old) != 1:
+                raise SystemExit(f"Prompt {n}: approved edit doesn't match the canon text exactly once")
+            paras[hits[0]] = paras[hits[0]].replace(old, new)
         headline = None
         for p in paras:
             m = re.match(r'Exact (?:headline|title): "(.+)"$', p)
@@ -158,7 +175,7 @@ def main():
     page = tpl.replace("/*__DATA__*/null", json.dumps(data, ensure_ascii=False).replace("</", "<\\/"))
     with open(OUT_HTML, "w", encoding="utf-8") as f:
         f.write(page)
-    print(f"time-capsule: {len(items)} prompts, {sum(len(x['fields']) for x in items)} fields, all word-for-word with the canon file")
+    print(f"time-capsule: {len(items)} prompts, {sum(len(x['fields']) for x in items)} fields, word-for-word with the canon file plus {len(APPROVED_EDITS)} approved edits")
 
 
 if __name__ == "__main__":

@@ -21,10 +21,12 @@ not from the canon file; they're set in `FORMAT` in the build script.
 ## Rebuild
     python3 time-capsule/build_time_capsule.py
 
-## Open decision
-Four prompts are "titled" one thing but ask for a different exact headline. They are kept
-exactly as written; image tools may print both. See `continuity` in library.json:
-- 01: titled "MY 2026: A YEAR IN THE UNIVERSE." / headline "MY 2026 TIME CAPSULE"
-- 02: titled "2026: WHAT A PLOT TWIST!" / headline "WELL, THAT WAS UNEXPECTED."
-- 04: titled "MY 2026 OPERATING SYSTEM." / headline "2026 SYSTEM UPDATE COMPLETE."
-- 05: titled "MY NEXT DIMENSION." / headline "THE NEXT DIMENSION IS LOADING..."
+## Approved edits
+Four prompts were "titled" one thing but asked for a different exact headline, so image tools
+could print both. On 2026-12-05 Magick Mica chose to keep only the exact headline. The canon file
+is unchanged; the build applies these edits (`APPROVED_EDITS` in the script) after the
+word-for-word check, and stops if any of them no longer matches the canon text exactly once:
+- 01: dropped `titled "MY 2026: A YEAR IN THE UNIVERSE."` (headline: "MY 2026 TIME CAPSULE")
+- 02: dropped `titled "2026: WHAT A PLOT TWIST!"` (headline: "WELL, THAT WAS UNEXPECTED.")
+- 04: dropped `titled "MY 2026 OPERATING SYSTEM."` (headline: "2026 SYSTEM UPDATE COMPLETE.")
+- 05: dropped `titled "MY NEXT DIMENSION."` (headline: "THE NEXT DIMENSION IS LOADING...")
