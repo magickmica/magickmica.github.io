@@ -53,7 +53,6 @@
     { name: 'Play', items: [
       ['arcade.html', 'The Arcade'],
       ['time-capsule/', '2026 Time Capsule'],
-      ['moon-exe/', 'MOON.EXE Lab'],
       ['emoji/', 'Super Magick Emoji'],
       ['cosmic-clown-splash.html', 'Cosmic Clown Splash'],
       ['ring-toss.html', 'Saturn Ring Toss'],
