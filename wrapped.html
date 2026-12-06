@@ -279,7 +279,7 @@ details p{margin-top:8px;color:var(--ink)}
     }
     /* a newsletter name: ask the newsletter who writes it */
     var sub = c.sub || c.handle;
-    var pubs = await getJSON('https://' + sub + '.substack.com/api/v1/archive?sort=new&limit=1').catch(function () { return null; });
+    var pubs = asList(await getJSON('https://' + sub + '.substack.com/api/v1/archive?sort=new').catch(function () { return null; }));
     var by = pubs && pubs[0] && pubs[0].publishedBylines && pubs[0].publishedBylines[0];
     if (by && by.handle) return await getJSON('https://substack.com/api/v1/user/' + encodeURIComponent(by.handle) + '/public_profile');
     var e = new Error('not found'); e.notFound = true; throw e;
@@ -320,31 +320,83 @@ details p{margin-top:8px;color:var(--ink)}
     return { notes: notes, partial: partial };
   }
 
-  async function readPosts(profile) {
-    var pub = profile.primaryPublication;
-    if (!pub || !pub.subdomain) return null;
-    var base = 'https://' + pub.subdomain + '.substack.com/api/v1/archive?sort=new&limit=50&offset=';
-    var posts = [], off = 0, start = YEAR + '-01-01', end = (YEAR + 1) + '-01-01';
-    say('Reading the ' + (pub.name || 'newsletter').trim() + ' archive…'); meter(85);
-    for (var guard = 0; guard < 20; guard++) {
-      var batch;
-      try { batch = await getJSON(base + off); } catch (e) { break; }
-      if (!Array.isArray(batch) || !batch.length) break;
-      var done = false;
+  /* Substack's post list is fussy: since 2026 it answers HTTP 400 to some
+     page sizes and to "offset=0" (GET ARTICLES! learned this the hard way).
+     So the first page never sends an offset, and several request shapes
+     are tried until one answers. PAGE = 12 is a size it accepts. */
+  var PAGE = 12;
+  var LISTS = [
+    function (o) { return '/api/v1/archive?sort=new&search=' + (o ? '&offset=' + o : '') + '&limit=' + PAGE; },
+    function (o) { return '/api/v1/archive?sort=new' + (o ? '&offset=' + o : '') + '&limit=' + PAGE; },
+    function (o) { return '/api/v1/archive?sort=new' + (o ? '&offset=' + o : ''); },
+    function (o) { return '/api/v1/posts?limit=' + PAGE + (o ? '&offset=' + o : ''); }
+  ];
+  function asList(j) { return Array.isArray(j) ? j : j && Array.isArray(j.posts) ? j.posts : null; }
+
+  /* Every newsletter this person runs: the primary one plus any other they
+     own (Magick Mica has TV and Art). Someone else's newsletter they guest
+     on doesn't count. */
+  function ownPubs(profile) {
+    var out = [], seen = {}, id = String(profile.id);
+    function add(p) { if (p && p.subdomain && !seen[p.subdomain]) { seen[p.subdomain] = 1; out.push(p); } }
+    add(profile.primaryPublication);
+    (profile.publicationUsers || []).forEach(function (pu) {
+      var p = pu && pu.publication;
+      if (p && (String(p.author_id) === id || String(p.primary_user_id) === id || pu.role === 'admin' || pu.role === 'owner')) add(p);
+    });
+    return out;
+  }
+
+  async function readPub(pub, profile) {
+    var host = 'https://' + pub.subdomain + '.substack.com';
+    var start = YEAR + '-01-01', end = (YEAR + 1) + '-01-01', id = String(profile.id);
+    var list = null, first = null;
+    for (var li = 0; li < LISTS.length && !list; li++) {
+      try { first = asList(await getJSON(host + LISTS[li](0))); if (first) list = LISTS[li]; } catch (e) {}
+    }
+    if (!list) return { failed: true, posts: [] };
+    var posts = [], seen = {}, off = 0, failed = false;
+    for (var page = 0; page < 60; page++) {
+      var batch = first;
+      if (page > 0) {
+        try { batch = asList(await getJSON(host + list(off))); } catch (e) { failed = true; break; }
+      }
+      if (!batch || !batch.length) break;
+      var fresh = 0, done = false;
       batch.forEach(function (p) {
+        if (!p || p.id == null || seen[p.id]) return;
+        seen[p.id] = 1; fresh++;
         var d = p.post_date || '';
         if (d && d < start) { done = true; return; }
         if (!d || d >= end) return;
+        var by = p.publishedBylines || [];
+        if (by.length && !by.some(function (u) { return String(u.id) === id; })) return;
         var hearts = p.reaction_count;
         if (hearts == null && p.reactions) hearts = Object.keys(p.reactions).reduce(function (s, k) { return s + (+p.reactions[k] || 0); }, 0);
         posts.push({ title: p.title || 'Untitled', date: d, hearts: hearts || 0, comments: p.comment_count || 0,
-          restacks: p.restacks || 0, cover: p.cover_image || null, url: p.canonical_url || ('https://' + pub.subdomain + '.substack.com/p/' + p.slug),
+          restacks: p.restacks || 0, cover: p.cover_image || null, url: p.canonical_url || (host + '/p/' + p.slug),
           words: p.wordcount || 0, paid: p.audience && p.audience !== 'everyone' });
       });
-      if (done || batch.length < 50) break;
-      off += 50; await sleep(PAUSE);
+      if (done || !fresh) break;   /* reached last year, or the same page came back */
+      off += batch.length;
+      say('Reading ' + (pub.name || pub.subdomain).trim() + '… ' + posts.length + ' posts');
+      await sleep(PAUSE);
     }
-    return { name: (pub.name || '').trim(), posts: posts };
+    return { failed: failed && !posts.length, posts: posts };
+  }
+
+  async function readPosts(profile) {
+    var pubs = ownPubs(profile);
+    if (!pubs.length) return null;
+    meter(85);
+    var posts = [], names = [], failed = 0;
+    for (var i = 0; i < pubs.length; i++) {
+      say('Reading the ' + (pubs[i].name || pubs[i].subdomain).trim() + ' archive…');
+      var r = await readPub(pubs[i], profile);
+      if (r.failed) failed++;
+      posts = posts.concat(r.posts); names.push((pubs[i].name || pubs[i].subdomain).trim());
+    }
+    return { name: names.join(' + '), posts: posts, failed: failed === pubs.length };
   }
 
   /* ── adding it up ── */
@@ -442,7 +494,8 @@ details p{margin-top:8px;color:var(--ink)}
         card('w6', 'var(--pink)', '<div class="tag">Notes posted in ' + YEAR + '</div><div class="big">' + fmt(s.notes) + '</div>' +
           '<div class="sub">on ' + fmt(s.activeDays) + ' different days' + (N.partial ? ' (the signal cut out early, so this may be a little low)' : '') + '</div>' +
           '<div class="trio"><div><b>' + fmt(s.likes) + '</b><span>hearts</span></div><div><b>' + fmt(s.restacks) + '</b><span>restacks</span></div><div><b>' + fmt(s.replies) + '</b><span>replies</span></div></div>') +
-        card('w6', 'var(--gold)', P ? '<div class="tag">Posts published</div><div class="big">' + fmt(s.posts) + '</div><div class="sub">' + (s.words ? fmt(s.words) + ' words in ' + esc(P.name || 'your newsletter') : 'in ' + esc(P.name || 'your newsletter')) + '</div>' +
+        card('w6', 'var(--gold)', P && P.failed ? '<div class="tag">Posts published</div><div class="big">?</div><div class="sub">Substack didn\'t hand over the post list just now. Try again in a minute.</div>'
+          : P ? '<div class="tag">Posts published</div><div class="big">' + fmt(s.posts) + '</div><div class="sub">' + (s.words ? fmt(s.words) + ' words in ' + esc(P.name || 'your newsletter') : 'in ' + esc(P.name || 'your newsletter')) + '</div>' +
           '<div class="trio"><div><b>' + fmt(s.postHearts) + '</b><span>hearts</span></div><div><b>' + fmt(s.postComments) + '</b><span>comments</span></div><div><b>' + fmt(profile.followerCount) + '</b><span>followers now</span></div></div>'
           : '<div class="tag">Followers now</div><div class="big">' + fmt(profile.followerCount) + '</div><div class="sub">no newsletter on this profile, all notes, all vibes</div>') +
         card('w8', 'var(--lav)', '<div class="tag">Your year, month by month</div><div class="bars" role="img" aria-label="Notes per month">' + bars + '</div>') +
@@ -453,7 +506,7 @@ details p{margin-top:8px;color:var(--ink)}
           '<li><span>Longest streak</span><b>' + fmt(s.streak) + ' day' + (s.streak === 1 ? '' : 's') + '</b></li>' +
           '<li><span>Biggest day</span><b>' + (s.bigDay ? niceDay(s.bigDay) + ' · ' + s.byDay[s.bigDay] : '—') + '</b></li></ul>') +
         card('w12', 'var(--orange)', '<div class="tag">Your loudest notes</div>' + notesHtml) +
-        (P ? card('w12', 'var(--yellow)', '<div class="tag">Post of the year</div>' + postHtml) : '') +
+        (P && !P.failed ? card('w12', 'var(--yellow)', '<div class="tag">Post of the year</div>' + postHtml) : '') +
         card('w12', o.c, '<div class="oracle"><img src="' + o.img + '" alt="' + esc(o.name) + '"><div><div class="tag">The Oracle reads your year</div><h3>' + esc(o.name) + '</h3>' +
           '<p>' + esc(s.notes ? o.line : 'The crystal is quiet this year.') + '</p><div class="omen">✦ ' + esc(s.oracle.omen) + '</div></div></div>') +
       '</div>' +
