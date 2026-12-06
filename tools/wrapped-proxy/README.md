@@ -10,7 +10,7 @@ Out of the box the page uses free public relays (allorigins, codetabs). They wor
 2. Go to **Workers & Pages → Create → Create Worker**. Name it something like `wrapped-relay` and press **Deploy**.
 3. Press **Edit code**, delete what's there, paste in everything from `worker.js` in this folder, and press **Deploy** again.
 4. Copy the worker's address, which looks like `https://wrapped-relay.YOURNAME.workers.dev`.
-5. In `wrapped.html`, find the line `var WORKER = '';` and put that address between the quotes.
+5. In `wrapped.html`, put that address in the `var WORKER = ''` line. (Magick Mica's is already set: `https://wrapped-relay.magickmica.workers.dev`.)
 
 That's it. The page will try your relay first and only fall back to the public ones if yours doesn't answer. Cloudflare's free plan allows 100,000 requests a day, and the relay caches each answer for 15 minutes.
 
