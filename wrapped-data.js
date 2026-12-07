@@ -16,7 +16,8 @@
      The first relay that answers is remembered for the visit. */
   var WORKER = 'https://wrapped-relay.magickmica.workers.dev';
   var RELAYS = [
-    WORKER && { name: 'magick relay', wrap: function (u) { return WORKER.replace(/\/$/, '') + '/?url=' + encodeURIComponent(u); } },
+    /* slim=1 asks the relay to send back only the fields this page uses: much less to download */
+    WORKER && { name: 'magick relay', wrap: function (u) { return WORKER.replace(/\/$/, '') + '/?url=' + encodeURIComponent(u) + (/\/reader\/feed\//.test(u) ? '&slim=1' : ''); } },
     { name: 'direct', wrap: function (u) { return u; } },
     { name: 'allorigins', wrap: function (u) { return 'https://api.allorigins.win/raw?url=' + encodeURIComponent(u); } },
     { name: 'codetabs', wrap: function (u) { return 'https://api.codetabs.com/v1/proxy/?quest=' + encodeURIComponent(u); } },
@@ -38,9 +39,21 @@
   var MAX_NOTE_PAGES = 300, PAUSE = 150;
 
 
-  var hooks = { say: function () {}, meter: function () {} };
+  var hooks = { say: function () {}, meter: function () {}, progress: function () {} };
   function say(m, e) { hooks.say(m, e); }
   function meter(p) { hooks.meter(p); }
+  /* running totals for the live loading screen */
+  var live = {};
+  function tell(patch) { for (var k in patch) live[k] = patch[k]; try { hooks.progress(live); } catch (e) {} }
+  /* Magick Mica's own relay caches and doesn't mind speed; the shared
+     public relays get a short breather between requests. */
+  function pause() { var r = RELAYS[relayIdx]; return sleep(r && r.name === 'magick relay' ? 0 : PAUSE); }
+  /* Run tasks a few at a time. */
+  async function pool(items, n, fn) {
+    var i = 0;
+    async function worker() { while (i < items.length) { var k = i++; await fn(items[k], k); } }
+    await Promise.all(Array.from({ length: Math.min(n, items.length) }, worker));
+  }
   function fmt(n) { return (n || 0).toLocaleString('en-US'); }
   function sleep(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
   function localDay(d) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
@@ -128,6 +141,23 @@
     var e = new Error('not found'); e.notFound = true; throw e;
   }
 
+  /* The notes feed is the slow part: one page at a time, each needing the
+     last one's cursor. Magick Mica's relay can follow 8 pages per trip on
+     its side; if it can't (older relay code, or a hiccup), fall back to
+     one page at a time through any route. */
+  var batchOff = false;
+  var BATCH_RELAY = WORKER && { name: 'magick relay', wrap: function (u) { return u; } };
+  async function getFeed(url, start) {
+    if (BATCH_RELAY && !batchOff) {
+      try {
+        var b = await tryFetch(WORKER.replace(/\/$/, '') + '/?url=' + encodeURIComponent(url) + '&slim=1&batch=8&until=' + start, BATCH_RELAY);
+        if (b && Array.isArray(b.items)) return b;
+      } catch (e) { if (e.notFound) throw e; }
+      batchOff = true;
+    }
+    return getJSON(url);
+  }
+
   async function readNotes(profile) {
     var uid = profile.id, handle = String(profile.handle || '').toLowerCase();
     var start = YEAR + '-01-01', end = (YEAR + 1) + '-01-01';
@@ -137,7 +167,7 @@
       var url = 'https://substack.com/api/v1/reader/feed/profile/' + uid + '?types%5B%5D=note&limit=50';
       if (cursor != null) url += '&cursor=' + encodeURIComponent(cursor);
       var data;
-      try { data = await getJSON(url); }
+      try { data = await getFeed(url, start); }
       catch (e) {
         if (!notes.length && page === 1) throw e;   /* nothing at all: that's a real failure */
         await sleep(2500);
@@ -158,13 +188,18 @@
           replies: c.children_count || 0, image: img, url: 'https://substack.com/@' + handle + '/note/c-' + c.id });
       }
       var pct = oldest ? Math.min(96, Math.max(6, (1 - (new Date(oldest) - new Date(start)) / (Math.min(Date.now(), new Date(end)) - new Date(start))) * 100)) : 6;
-      meter(pct * 0.8);
+      meter(pct);
       say('Tuning in… ' + fmt(notes.length) + ' notes from ' + YEAR + (oldest ? ' · back to ' + new Date(oldest).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : ''));
+      var likes = 0, rest = 0, months = Array(12).fill(0);
+      notes.forEach(function (n) { likes += n.likes; rest += n.restacks; months[new Date(n.date).getMonth()]++; });
+      var pick = null;
+      for (var q = notes.length - 1; q >= Math.max(0, notes.length - batch.length); q--) if (notes[q].text && notes[q].text.length > 12 && (!pick || notes[q].likes > pick.likes)) pick = notes[q];
+      tell({ notes: notes.length, likes: likes, restacks: rest, oldest: oldest, months: months, ticker: pick || live.ticker });
       cursor = data.nextCursor != null ? data.nextCursor : data.next_cursor;
       if (cursor == null || (oldest && oldest < start)) break;
-      await sleep(PAUSE);
+      await pause();
     }
-    if (page >= MAX_NOTE_PAGES) partial = true;
+    if (page >= MAX_NOTE_PAGES && cursor != null) partial = true;
     return { notes: notes, partial: partial };
   }
 
@@ -233,8 +268,8 @@
       }
       if (got === 'end') break;
       if (!got) { stalled = true; break; }
-      say('Reading ' + label + '… ' + posts.length + ' posts');
-      await sleep(PAUSE);
+      tell({ posts: postCount() + posts.length });
+      await pause();
     }
     /* Plan B, as GET ARTICLES! does: the sitemap lists every post. Read the
        ones changed this year that the list didn't give us, one by one. */
@@ -255,27 +290,29 @@
         });
       }
       try { await readMap(host + '/sitemap.xml', 0); } catch (e) {}
-      for (var k = 0; k < slugs.length && k < 400; k++) {
-        say('Reading ' + label + ' post by post… ' + (k + 1) + ' of ' + slugs.length);
-        try { add(await getJSON(host + '/api/v1/posts/' + encodeURIComponent(slugs[k]))); } catch (e) {}
-        await sleep(PAUSE);
-      }
+      /* six at a time */
+      await pool(slugs.slice(0, 400), 6, async function (slug) {
+        try { add(await getJSON(host + '/api/v1/posts/' + encodeURIComponent(slug))); } catch (e) {}
+        tell({ posts: postCount() + posts.length });
+        await pause();
+      });
     }
     return { failed: !anyList && !posts.length, posts: posts };
   }
 
+  var postsDone = 0;
+  function postCount() { return postsDone; }
+  /* every newsletter at once */
   async function readPosts(profile) {
     var pubs = ownPubs(profile);
     if (!pubs.length) return null;
-    meter(85);
-    var posts = [], names = [], failed = 0;
-    for (var i = 0; i < pubs.length; i++) {
-      say('Reading the ' + (pubs[i].name || pubs[i].subdomain).trim() + ' archive…');
-      var r = await readPub(pubs[i], profile);
-      if (r.failed) failed++;
-      posts = posts.concat(r.posts); names.push((pubs[i].name || pubs[i].subdomain).trim());
-    }
-    return { name: names.join(' + '), posts: posts, failed: failed === pubs.length };
+    postsDone = 0;
+    var results = await Promise.all(pubs.map(function (pub) {
+      return readPub(pub, profile).then(function (r) { postsDone += r.posts.length; tell({ posts: postsDone }); return r; });
+    }));
+    var posts = [], failed = 0;
+    results.forEach(function (r) { if (r.failed) failed++; posts = posts.concat(r.posts); });
+    return { name: pubs.map(function (p) { return (p.name || p.subdomain).trim(); }).join(' + '), posts: posts, failed: failed === pubs.length };
   }
 
   /* ── adding it up ── */
@@ -316,17 +353,50 @@
   }
 
   async function load(input, h) {
-    hooks = { say: h && h.say || function () {}, meter: h && h.meter || function () {} };
+    hooks = { say: h && h.say || function () {}, meter: h && h.meter || function () {}, progress: h && h.progress || function () {} };
+    live = {};
     var key = cleanHandle(input), cached = cacheGet(key.handle || key.sub), profile, N, P;
     if (cached) { profile = cached.profile; N = cached.N; P = cached.P; }
     else {
       profile = await findProfile(input);
-      N = await readNotes(profile);
-      P = await readPosts(profile).catch(function () { return null; });
+      tell({ name: profile.name || profile.handle, photo: profile.photo_url, followers: profile.followerCount });
+      /* notes and posts at the same time */
+      var both = await Promise.all([readNotes(profile), readPosts(profile).catch(function () { return null; })]);
+      N = both[0]; P = both[1];
       cachePut(String(profile.handle || '').toLowerCase(), profile, N, P);
     }
     return { profile: profile, N: N, P: P, s: crunch(profile, N, P) };
   }
 
-  window.MMWrapped = { YEAR: YEAR, MONTHS: MONTHS, DAYS: DAYS, load: load, relayReport: relayReport };
+  /* The live loading screen: running totals, the months filling in from
+     December back to January, and the loudest note just found. Styles are
+     in wrapped-readings.css (.ld-*). */
+  function loader(el) {
+    function esc(t) { return String(t == null ? '' : t).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+    var lastTick = null;
+    function show(st) {
+      if (!el) return;
+      if (!el.firstChild) el.innerHTML = '<div class="ld"><div class="ld-who"></div><div class="ld-nums">' +
+        ['notes', 'hearts', 'restacks', 'posts'].map(function (k) { return '<div><b data-k="' + k + '">0</b><span>' + k + '</span></div>'; }).join('') +
+        '</div><div class="ld-months">' + MONTHS.map(function (m) { return '<div><i></i><em>' + m.charAt(0) + '</em></div>'; }).join('') + '</div>' +
+        '<div class="ld-tick"></div></div>';
+      el.style.display = 'block';
+      if (st.name) el.querySelector('.ld-who').innerHTML = (st.photo ? '<img src="' + esc(st.photo) + '" alt="" onerror="this.remove()">' : '') + '<span>Tuning in to <b>' + esc(st.name) + '</b>…</span>';
+      var map = { notes: st.notes, hearts: st.likes, restacks: st.restacks, posts: st.posts };
+      for (var k in map) if (map[k] != null) el.querySelector('[data-k="' + k + '"]').textContent = fmt(map[k]);
+      if (st.months) {
+        var mx = Math.max.apply(null, st.months) || 1, bars = el.querySelectorAll('.ld-months i');
+        st.months.forEach(function (v, i) { bars[i].style.height = (v / mx * 100) + '%'; bars[i].parentNode.classList.toggle('on', v > 0); });
+      }
+      if (st.ticker && st.ticker !== lastTick) {
+        lastTick = st.ticker;
+        var t = String(st.ticker.text).replace(/https?:\/\/\S+/g, '').replace(/\s+/g, ' ').trim();
+        el.querySelector('.ld-tick').innerHTML = '<span class="ld-live">● just found</span> “' + esc(t.length > 110 ? t.slice(0, 108) + '…' : t) + '” <em>♥ ' + fmt(st.ticker.likes) + ' · ' +
+          new Date(st.ticker.date).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) + '</em>';
+      }
+    }
+    return { progress: show, hide: function () { if (el) { el.style.display = 'none'; el.innerHTML = ''; } } };
+  }
+
+  window.MMWrapped = { YEAR: YEAR, MONTHS: MONTHS, DAYS: DAYS, load: load, relayReport: relayReport, loader: loader };
 })();
