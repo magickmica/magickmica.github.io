@@ -7,7 +7,7 @@
  * It is locked down so it can't be used as a general proxy:
  *   - GET only
  *   - only substack.com and *.substack.com
- *   - only /api/v1/ paths
+ *   - only /api/v1/ paths and the newsletter sitemap
  *   - only answers pages on ALLOWED_ORIGINS
  * Answers are cached for 15 minutes, so a popular handle costs one
  * request to Substack, not hundreds.
@@ -42,7 +42,7 @@ export default {
     catch { return new Response('Missing ?url=', { status: 400, headers: cors(origin) }); }
     const hostOk = target.protocol === 'https:' &&
       (target.hostname === 'substack.com' || /^[a-z0-9-]+\.substack\.com$/i.test(target.hostname));
-    if (!hostOk || !target.pathname.startsWith('/api/v1/')) {
+    if (!hostOk || !(target.pathname.startsWith('/api/v1/') || /^\/sitemap[\w-]*\.xml$/.test(target.pathname))) {
       return new Response('Only Substack public API URLs', { status: 400, headers: cors(origin) });
     }
 
