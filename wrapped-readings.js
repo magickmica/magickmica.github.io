@@ -256,9 +256,9 @@
   /* ── 4 · Word Constellation ─────────────────────────── */
   function constellation(ctx) {
     /* phones get a tall sky with fewer, bigger stars */
-    var narrow = window.innerWidth < 600, a = analyse(ctx), words = a.topWords.slice(0, narrow ? 16 : 26);
+    var narrow = window.innerWidth < 600, a = analyse(ctx), words = a.topWords.slice(0, narrow ? (ctx.big ? 20 : 16) : (ctx.big ? 34 : 26));
     if (words.length < 3) return '<p class="rd-p">Not enough words in the sky yet: the constellation needs a few more notes with text.</p>';
-    var W = narrow ? 420 : 900, H = narrow ? 600 : 520, R = rng(hash(ctx.profile.handle + 'sky')), placed = [], max = words[0].n, min = words[words.length - 1].n;
+    var W = narrow ? 420 : 900, H = narrow ? (ctx.big ? 700 : 600) : (ctx.big ? 600 : 520), R = rng(hash(ctx.profile.handle + 'sky')), placed = [], max = words[0].n, min = words[words.length - 1].n;
     words.forEach(function (w, i) {
       var r = 3 + (w.n - min) / Math.max(1, max - min) * 9, fs = 13 + (w.n - min) / Math.max(1, max - min) * 15;
       var hw = w.w.length * fs * .32 + 6, hh = fs + r + 8, x, y, ok = false, tries = 0;
