@@ -190,7 +190,126 @@
     g.fillText(fmt(s.notes) + ' notes · ' + fmt(s.likes) + ' hearts · ' + fmt(s.streak) + '-day streak', W / 2, 1110);
     g.fillStyle = '#F5C044'; g.font = '400 32px "Space Mono", monospace'; g.fillText('@' + ctx.profile.handle, W / 2, 1180);
     g.fillStyle = 'rgba(255,246,251,.55)'; g.font = '400 24px "Space Mono", monospace'; g.fillText('magickmica.github.io/wrapped ✦ Magick Mica TV', W / 2, 1265);
-    cv.toBlob(function (b) { var l = document.createElement('a'); l.href = URL.createObjectURL(b); l.download = 'crystal-oracle-' + ctx.year + '-' + ctx.profile.handle + '.png'; document.body.appendChild(l); l.click(); l.remove(); }, 'image/png');
+    savePNG(cv, 'crystal-oracle-' + ctx.year + '-' + ctx.profile.handle + '.png');
+  }
+
+  /* phones get the share sheet (Save Image puts it in Photos); computers get a download */
+  function savePNG(cv, name) {
+    cv.toBlob(function (b) {
+      var file = typeof File === 'function' ? new File([b], name, { type: 'image/png' }) : null;
+      var phone = window.matchMedia && matchMedia('(pointer:coarse)').matches;
+      function download() { var l = document.createElement('a'); l.href = URL.createObjectURL(b); l.download = name; document.body.appendChild(l); l.click(); l.remove(); setTimeout(function () { URL.revokeObjectURL(l.href); }, 4000); }
+      if (phone && file && navigator.canShare && navigator.canShare({ files: [file] })) {
+        navigator.share({ files: [file] }).catch(function (e) { if (!e || e.name !== 'AbortError') download(); });
+      } else download();
+    }, 'image/png');
+  }
+  function fontsReady() { return document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve(); }
+  /* shrink a font until the text fits in maxW */
+  function fit(g, text, weight, size, family, maxW) {
+    do { g.font = weight + ' ' + size + 'px ' + family; size -= 2; } while (g.measureText(text).width > maxW && size > 12);
+  }
+  var MONO = '"Space Mono", monospace', TAG = '"Sedgwick Ave Display", cursive', BODY = '"Cormorant Garamond", Georgia, serif';
+  function holoFrame(g, W, H) {
+    var holo = g.createLinearGradient(0, 0, W, H);
+    ['#FFB3E1', '#B79CFF', '#8FE3FF', '#B6FFD8', '#FFF3A8', '#FFB3E1'].forEach(function (col, i) { holo.addColorStop(i / 5, col); });
+    g.strokeStyle = holo; g.lineWidth = 8; g.strokeRect(40, 40, W - 80, H - 80);
+  }
+
+  /* ── sky share card: the constellation, your top five words, and the sentence ── */
+  function saveSky(ctx) {
+    var words = analyse(ctx).topWords.slice(0, 24);
+    if (words.length < 3) return;
+    var W = 1080, H = 1350, cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+    var g = cv.getContext('2d');
+    var bg = g.createRadialGradient(W / 2, 480, 40, W / 2, 520, 900); bg.addColorStop(0, '#2A1450'); bg.addColorStop(.7, '#0B0417'); bg.addColorStop(1, '#07020F');
+    g.fillStyle = bg; g.fillRect(0, 0, W, H);
+    holoFrame(g, W, H);
+    g.textAlign = 'center';
+    g.fillStyle = '#F5C044'; g.font = '700 30px ' + MONO; g.fillText('✦ MY WORD CONSTELLATION ' + ctx.year + ' ✦', W / 2, 118);
+    /* the sky itself */
+    var SX = 70, SY = 150, SW = W - 140, SH = 760;
+    var L = skyLayout(ctx.profile.handle + 'sky', words, SW, SH, 1.7);
+    g.save(); g.translate(SX, SY);
+    for (var k = 0; k < 220; k++) { g.globalAlpha = L.R() * .6 + .2; g.fillStyle = '#fff'; g.beginPath(); g.arc(L.R() * SW, L.R() * SH, L.R() * 1.8 + .5, 0, 7); g.fill(); }
+    g.globalAlpha = .45; g.strokeStyle = '#B79CFF'; g.lineWidth = 2;
+    L.edges.forEach(function (e) { g.beginPath(); g.moveTo(e[0].x, e[0].y); g.lineTo(e[1].x, e[1].y); g.stroke(); });
+    L.placed.forEach(function (p) {
+      g.globalAlpha = .14; g.fillStyle = '#F5C044'; g.beginPath(); g.arc(p.x, p.y, p.r * 2.4, 0, 7); g.fill();
+      g.globalAlpha = 1; g.shadowColor = '#F5C044'; g.shadowBlur = 16; g.fillStyle = '#FFF6D8'; g.beginPath(); g.arc(p.x, p.y, p.r, 0, 7); g.fill(); g.shadowBlur = 0;
+      g.fillStyle = '#FFF6FB'; g.font = '400 ' + p.fs.toFixed(0) + 'px ' + MONO; g.fillText(p.w, p.x, p.y + p.r + p.fs * .95);
+    });
+    g.restore(); g.globalAlpha = 1;
+    /* top five */
+    g.fillStyle = '#B79CFF'; g.font = '700 24px ' + MONO; g.fillText('MY TOP WORDS', W / 2, 965);
+    var top = words.slice(0, 5), colW = (W - 160) / top.length;
+    top.forEach(function (w, i) {
+      var x = 80 + colW * i + colW / 2;
+      g.fillStyle = '#F5C044'; fit(g, w.w, '700', 34, MONO, colW - 14); g.fillText(w.w, x, 1015);
+      g.fillStyle = 'rgba(255,246,251,.7)'; g.font = '400 22px ' + MONO; g.fillText(fmt(w.n) + ' notes', x, 1050);
+    });
+    /* the sentence from the page, wrapped */
+    g.fillStyle = '#FFF6FB'; g.font = 'italic 400 38px ' + BODY;
+    var line = '', y = 1125, maxW = W - 200;
+    skySentence(words).split(' ').forEach(function (word) {
+      var t = line ? line + ' ' + word : word;
+      if (g.measureText(t).width > maxW) { g.fillText(line, W / 2, y); y += 46; line = word; } else line = t;
+    });
+    g.fillText(line, W / 2, y);
+    g.fillStyle = '#F5C044'; g.font = '400 30px ' + MONO; g.fillText('@' + ctx.profile.handle, W / 2, 1238);
+    g.fillStyle = 'rgba(255,246,251,.55)'; g.font = '400 22px ' + MONO; g.fillText('magickmica.github.io/magick-year ✦ Magick Mica TV', W / 2, 1282);
+    savePNG(cv, 'my-sky-' + ctx.year + '-' + ctx.profile.handle + '.png');
+  }
+
+  /* ── report card: the certificate as one image ── */
+  function saveAcademy(ctx, seal) {
+    var D = academyData(ctx), W = 1080, H = 1350, cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+    var g = cv.getContext('2d');
+    g.fillStyle = '#0B0417'; g.fillRect(0, 0, W, H);
+    /* paper with a purple drop shadow, like on the page */
+    var X = 60, Y = 50, PW = W - 130, PH = H - 120;
+    g.fillStyle = '#6B2FB3'; g.fillRect(X + 14, Y + 14, PW, PH);
+    var paper = g.createLinearGradient(X, Y, X + PW, Y + PH); paper.addColorStop(0, '#FFF8EC'); paper.addColorStop(1, '#F3E6FF');
+    g.fillStyle = paper; g.fillRect(X, Y, PW, PH);
+    g.strokeStyle = '#B08A3E'; g.lineWidth = 5; g.strokeRect(X + 8, Y + 8, PW - 16, PH - 16); g.strokeRect(X + 20, Y + 20, PW - 40, PH - 40);
+    g.fillStyle = '#B08A3E'; g.font = '34px ' + MONO; g.textAlign = 'center';
+    [[X + 46, Y + 66], [X + PW - 46, Y + 66], [X + 46, Y + PH - 34], [X + PW - 46, Y + PH - 34]].forEach(function (c) { g.fillText('✦', c[0], c[1]); });
+    var cx = X + PW / 2, y = Y + 70;
+    if (seal) { g.drawImage(seal, cx - 70, y, 140, 140); y += 160; } else y += 30;
+    g.fillStyle = '#6B2FB3'; g.font = '700 28px ' + MONO; g.fillText('M A G I C K   M I C A   A I   A C A D E M Y', cx, y + 20);
+    g.fillStyle = '#7A5C3A'; g.font = 'italic 400 32px ' + BODY; g.fillText('Official Report Card ✦ Class of ' + ctx.year, cx, y + 66);
+    g.fillStyle = '#2B1240'; fit(g, ctx.profile.name || ctx.profile.handle, '400', 84, TAG, PW - 120); g.fillText(ctx.profile.name || ctx.profile.handle, cx, y + 170);
+    g.font = '400 32px ' + BODY;
+    var maj = 'Major' + (D.majors.length > 1 ? 's' : '') + ': ' + D.majors.join(' & ');
+    fit(g, maj, '600', 34, BODY, PW - 120); g.fillText(maj, cx, y + 228);
+    if (D.minor) { fit(g, 'Minor: ' + D.minor, '600', 30, BODY, PW - 120); g.fillText('Minor: ' + D.minor, cx, y + 270); }
+    /* the grades */
+    var ty = y + 320, L0 = X + 70, R0 = X + PW - 70;
+    D.courses.forEach(function (c, i) {
+      var ry = ty + i * 82;
+      g.textAlign = 'left'; g.fillStyle = '#2B1240'; g.font = '400 34px ' + BODY; g.fillText(c[0], L0, ry + 36);
+      g.fillStyle = '#7A5C3A'; g.font = '400 20px ' + MONO; g.fillText(c[2], L0, ry + 64);
+      g.textAlign = 'right'; g.fillStyle = '#B8326A'; g.font = '700 40px ' + MONO; g.fillText(c[3], R0, ry + 50);
+      g.strokeStyle = '#B08A3E'; g.lineWidth = 2; g.setLineDash([3, 6]); g.beginPath(); g.moveTo(L0, ry + 80); g.lineTo(R0, ry + 80); g.stroke(); g.setLineDash([]);
+    });
+    /* footer: GPA, honors, the dean */
+    var fy = ty + D.courses.length * 82 + 80;
+    g.textAlign = 'left'; g.fillStyle = '#2B1240'; g.font = '700 44px ' + MONO; g.fillText(D.gpa.toFixed(2), L0, fy);
+    g.fillStyle = '#7A5C3A'; g.font = '400 18px ' + MONO; g.fillText('CRYSTAL GPA', L0, fy + 30);
+    g.textAlign = 'center'; g.font = 'italic 600 32px ' + BODY;
+    var hw = g.measureText(D.honors).width + 44;
+    g.strokeStyle = '#B08A3E'; g.lineWidth = 3; g.beginPath();
+    if (g.roundRect) g.roundRect(cx - hw / 2, fy - 38, hw, 54, 27); else g.rect(cx - hw / 2, fy - 38, hw, 54);
+    g.stroke(); g.fillStyle = '#B08A3E'; g.fillText(D.honors, cx, fy - 1);
+    g.textAlign = 'right'; g.fillStyle = '#6B2FB3'; g.font = '400 44px ' + TAG; g.fillText('Magick Mica', R0, fy);
+    g.strokeStyle = '#2B1240'; g.lineWidth = 2; g.beginPath(); g.moveTo(R0 - 250, fy + 10); g.lineTo(R0, fy + 10); g.stroke();
+    g.fillStyle = '#7A5C3A'; g.font = '400 18px ' + MONO; g.fillText('DEAN OF WONDER', R0, fy + 36);
+    g.textAlign = 'center'; g.fillStyle = 'rgba(255,246,251,.6)'; g.font = '400 20px ' + MONO;
+    g.fillText('@' + ctx.profile.handle + ' ✦ magickmica.github.io/magick-year', W / 2, H - 22);
+    savePNG(cv, 'report-card-' + ctx.year + '-' + ctx.profile.handle + '.png');
+  }
+  function loadImg(src) {
+    return new Promise(function (ok) { var im = new Image(); im.onload = function () { ok(im); }; im.onerror = function () { ok(null); }; im.src = src; });
   }
 
   /* ── 2 · Crystal Chaos geode ────────────────────────── */
@@ -254,31 +373,44 @@
   }
 
   /* ── 4 · Word Constellation ─────────────────────────── */
-  function constellation(ctx) {
-    /* phones get a tall sky with fewer, bigger stars */
-    var narrow = window.innerWidth < 600, a = analyse(ctx), words = a.topWords.slice(0, narrow ? (ctx.big ? 20 : 16) : (ctx.big ? 34 : 26));
-    if (words.length < 3) return '<p class="rd-p">Not enough words in the sky yet: the constellation needs a few more notes with text.</p>';
-    var W = narrow ? 420 : 900, H = narrow ? (ctx.big ? 700 : 600) : (ctx.big ? 600 : 520), R = rng(hash(ctx.profile.handle + 'sky')), placed = [], max = words[0].n, min = words[words.length - 1].n;
+  /* lays words out as stars in a W×H sky; k scales star and text size */
+  function skyLayout(seed, words, W, H, k) {
+    var R = rng(hash(seed)), placed = [], max = words[0].n, min = words[words.length - 1].n;
     words.forEach(function (w, i) {
-      var r = 3 + (w.n - min) / Math.max(1, max - min) * 9, fs = 13 + (w.n - min) / Math.max(1, max - min) * 15;
-      var hw = w.w.length * fs * .32 + 6, hh = fs + r + 8, x, y, ok = false, tries = 0;
+      var r = (3 + (w.n - min) / Math.max(1, max - min) * 9) * k, fs = (13 + (w.n - min) / Math.max(1, max - min) * 15) * k;
+      var hw = w.w.length * fs * .32 + 6 * k, hh = fs + r + 8 * k, x, y, ok = false, tries = 0;
       /* biggest words near the middle, then anywhere free; a word that can't fit is left out */
       while (!ok && tries < 400) {
         var spread = Math.min(1, .25 + tries / 120 + i / 30);
-        x = W / 2 + (R() - .5) * (W - 2 * hw - 20) * spread; y = H / 2 + (R() - .5) * (H - hh - 50) * spread;
-        ok = placed.every(function (p) { return Math.abs(p.x - x) > p.hw + hw || Math.abs(p.y - y) > (p.hh + hh) / 2 + 6; });
+        x = W / 2 + (R() - .5) * (W - 2 * hw - 20 * k) * spread; y = H / 2 + (R() - .5) * (H - hh - 50 * k) * spread;
+        ok = placed.every(function (p) { return Math.abs(p.x - x) > p.hw + hw || Math.abs(p.y - y) > (p.hh + hh) / 2 + 6 * k; });
         tries++;
       }
       if (ok) placed.push({ w: w.w, n: w.n, x: x, y: y, r: r, fs: fs, hw: hw, hh: hh });
     });
     /* join each star to its nearest earlier star: a constellation */
-    var lines = '';
+    var edges = [];
     placed.forEach(function (p, i) {
       if (!i) return;
       var best = null, bd = 1e9;
       for (var j = 0; j < i; j++) { var d = Math.hypot(placed[j].x - p.x, placed[j].y - p.y); if (d < bd) { bd = d; best = placed[j]; } }
-      if (best && bd < 260) lines += '<line x1="' + best.x.toFixed(0) + '" y1="' + best.y.toFixed(0) + '" x2="' + p.x.toFixed(0) + '" y2="' + p.y.toFixed(0) + '" style="animation-delay:' + (0.6 + i * 0.05).toFixed(2) + 's"/>';
+      if (best && bd < 260 * k) edges.push([best, p, i]);
     });
+    return { placed: placed, edges: edges, R: R };
+  }
+  function skySentence(words) {
+    return 'Your brightest star is ' + words[0].w + ', in ' + fmt(words[0].n) + ' notes, followed by ' + words[1].w + ' and ' + words[2].w + '.';
+  }
+
+  function constellation(ctx) {
+    /* phones get a tall sky with fewer, bigger stars */
+    var narrow = window.innerWidth < 600, a = analyse(ctx), words = a.topWords.slice(0, narrow ? (ctx.big ? 20 : 16) : (ctx.big ? 34 : 26));
+    if (words.length < 3) return '<p class="rd-p">Not enough words in the sky yet: the constellation needs a few more notes with text.</p>';
+    var W = narrow ? 420 : 900, H = narrow ? (ctx.big ? 700 : 600) : (ctx.big ? 600 : 520);
+    var L = skyLayout(ctx.profile.handle + 'sky', words, W, H, 1), placed = L.placed, R = L.R;
+    var lines = L.edges.map(function (e) {
+      return '<line x1="' + e[0].x.toFixed(0) + '" y1="' + e[0].y.toFixed(0) + '" x2="' + e[1].x.toFixed(0) + '" y2="' + e[1].y.toFixed(0) + '" style="animation-delay:' + (0.6 + e[2] * 0.05).toFixed(2) + 's"/>';
+    }).join('');
     var dust = '';
     for (var k = 0; k < 120; k++) dust += '<circle cx="' + (R() * W).toFixed(0) + '" cy="' + (R() * H).toFixed(0) + '" r="' + (R() * 1.2 + .3).toFixed(1) + '" opacity="' + (R() * .6 + .2).toFixed(2) + '"/>';
     var stars = placed.map(function (p, i) {
@@ -288,12 +420,13 @@
     }).join('');
     return '<div class="rd-sky"><svg viewBox="0 0 ' + W + ' ' + H + '" class="ws-svg" role="img" aria-label="Your most-used words as a constellation"><g class="ws-dust">' + dust + '</g><g class="ws-lines">' + lines + '</g>' + stars + '</svg>' +
       '<p class="rd-p">Your brightest star is <b>' + esc(words[0].w) + '</b>, in ' + fmt(words[0].n) + ' notes, followed by <b>' + esc(words[1].w) + '</b> and <b>' + esc(words[2].w) + '</b>. Bigger stars are words you came back to more often.</p>' +
-      '<a class="rd-link" href="explore/sky.html">Wander the Magick Mica sky map ↗</a></div>';
+      '<div class="rd-acts"><button class="btn" type="button" data-save="sky">Save my sky card ✦</button>' +
+      '<a class="rd-link" href="explore/sky.html">Wander the Magick Mica sky map ↗</a></div></div>';
   }
 
   /* ── 5 · Academy Report Card ────────────────────────── */
   function grade(x) { return x >= .95 ? 'A+' : x >= .85 ? 'A' : x >= .75 ? 'A−' : x >= .65 ? 'B+' : x >= .55 ? 'B' : x >= .45 ? 'B−' : x >= .35 ? 'C+' : x >= .25 ? 'C' : 'Incomplete'; }
-  function academy(ctx) {
+  function academyData(ctx) {
     var s = ctx.s, a = analyse(ctx), t = a.topics.filter(function (x) { return x.n > 0; });
     var majors = t.slice(0, 2).map(function (x) { return x.name; }), minor = t[2] ? t[2].name : null;
     if (!majors.length) majors = ['Undeclared Wonder'];
@@ -307,6 +440,11 @@
     ];
     var gpa = courses.reduce(function (acc, c) { return acc + clamp(c[1], 0, 1); }, 0) / courses.length * 4;
     var honors = gpa >= 3.6 ? 'Summa Cum Lumine' : gpa >= 3.2 ? 'Magna Cum Lumine' : gpa >= 2.6 ? 'Cum Lumine' : 'With Curiosity';
+    courses.forEach(function (c) { c[3] = grade(clamp(c[1], 0, 1)); });
+    return { majors: majors, minor: minor, courses: courses, gpa: gpa, honors: honors };
+  }
+  function academy(ctx) {
+    var D = academyData(ctx), majors = D.majors, minor = D.minor, courses = D.courses, gpa = D.gpa, honors = D.honors;
     return '<div class="rd-acad"><div class="ac-cert">' +
       '<div class="ac-corner tl">✦</div><div class="ac-corner tr">✦</div><div class="ac-corner bl">✦</div><div class="ac-corner br">✦</div>' +
       '<img class="ac-seal" src="academy/crystal-scholar.svg" alt="">' +
@@ -315,7 +453,8 @@
       '<div class="ac-major">Major' + (majors.length > 1 ? 's' : '') + ': <b>' + majors.map(esc).join(' &amp; ') + '</b>' + (minor ? '<br>Minor: <b>' + esc(minor) + '</b>' : '') + '</div>' +
       '<table class="ac-grades"><tbody>' + courses.map(function (c) { return '<tr><td>' + c[0] + '</td><td class="ac-ev">' + c[2] + '</td><td class="ac-g">' + grade(clamp(c[1], 0, 1)) + '</td></tr>'; }).join('') + '</tbody></table>' +
       '<div class="ac-foot"><div><b>' + gpa.toFixed(2) + '</b><span>Crystal GPA</span></div><div class="ac-honors">' + honors + '</div><div><b class="ac-sig">Magick Mica</b><span>Dean of Wonder</span></div></div>' +
-      '</div><a class="rd-link" href="academy/">Visit the AI Academy ↗</a></div>';
+      '</div><div class="rd-acts"><button class="btn" type="button" data-save="academy">Save my report card ✦</button>' +
+      '<a class="rd-link" href="academy/">Visit the AI Academy ↗</a></div></div>';
   }
 
   /* ── 6 · Prize Case reveal ──────────────────────────── */
@@ -424,6 +563,16 @@
       el.innerHTML = '<div class="rd-wrap rd-' + r.key + '-wrap">' + r.fn(ctx) + '</div>';
       el.querySelectorAll('img').forEach(function (im) { im.onerror = function () { im.remove(); }; });
       var b = el.querySelector('[data-save-crystal]'); if (b) b.onclick = function () { saveCrystal(ctx); };
+      el.querySelectorAll('[data-save]').forEach(function (btn) {
+        btn.onclick = function () {
+          var was = btn.textContent; btn.disabled = true; btn.textContent = 'Drawing your card…';
+          var done = function () { btn.disabled = false; btn.textContent = was; };
+          var go = btn.getAttribute('data-save') === 'sky'
+            ? fontsReady().then(function () { saveSky(ctx); })
+            : Promise.all([fontsReady(), loadImg('academy/crystal-scholar.svg')]).then(function (r) { saveAcademy(ctx, r[1]); });
+          go.then(done, done);
+        };
+      });
       return r.key;
     }
   };
