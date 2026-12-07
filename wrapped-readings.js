@@ -197,7 +197,7 @@
   function savePNG(cv, name) {
     cv.toBlob(function (b) {
       var file = typeof File === 'function' ? new File([b], name, { type: 'image/png' }) : null;
-      var phone = window.matchMedia && matchMedia('(pointer:coarse)').matches;
+      var phone = (window.matchMedia && matchMedia('(pointer:coarse)').matches) || (navigator.maxTouchPoints > 0 && /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent));
       function download() { var l = document.createElement('a'); l.href = URL.createObjectURL(b); l.download = name; document.body.appendChild(l); l.click(); l.remove(); setTimeout(function () { URL.revokeObjectURL(l.href); }, 4000); }
       if (phone && file && navigator.canShare && navigator.canShare({ files: [file] })) {
         navigator.share({ files: [file] }).catch(function (e) { if (!e || e.name !== 'AbortError') download(); });
@@ -257,7 +257,7 @@
     });
     g.fillText(line, W / 2, y);
     g.fillStyle = '#F5C044'; g.font = '400 30px ' + MONO; g.fillText('@' + ctx.profile.handle, W / 2, 1238);
-    g.fillStyle = 'rgba(255,246,251,.55)'; g.font = '400 22px ' + MONO; g.fillText('magickmica.github.io/magick-year ✦ Magick Mica TV', W / 2, 1282);
+    g.fillStyle = 'rgba(255,246,251,.55)'; g.font = '400 22px ' + MONO; g.fillText('magickmica.github.io/constellation ✦ Magick Mica TV', W / 2, 1282);
     savePNG(cv, 'my-sky-' + ctx.year + '-' + ctx.profile.handle + '.png');
   }
 
@@ -557,6 +557,7 @@
 
   window.MMReadings = {
     list: LIST.map(function (r) { return { key: r.key, icon: r.icon, name: r.name }; }),
+    topWords: function (ctx) { return analyse(ctx).topWords; },
     render: function (key, ctx, el) {
       var r = LIST.filter(function (x) { return x.key === key; })[0] || LIST[0];
       if (!ctx._crystal) ctx._crystal = rank(crystalScores(ctx.s, analyse(ctx)))[0];
@@ -570,7 +571,7 @@
           var go = btn.getAttribute('data-save') === 'sky'
             ? fontsReady().then(function () { saveSky(ctx); })
             : Promise.all([fontsReady(), loadImg('academy/crystal-scholar.svg')]).then(function (r) { saveAcademy(ctx, r[1]); });
-          go.then(done, done);
+          go.then(done, function (e) { done(); if (window.console) console.error(e); });
         };
       });
       return r.key;
