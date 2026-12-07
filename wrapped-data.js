@@ -110,12 +110,12 @@
     } catch (e) {}
     return null;
   }
-  function cachePut(handle, profile, N, P) {
+  function cachePut(handle, profile, N, P, full) {
     try {
       var slim = N.notes.map(function (n) { return { id: n.id, date: n.date, text: String(n.text || '').slice(0, 500), likes: n.likes, restacks: n.restacks, replies: n.replies, image: n.image, url: n.url }; });
       var keep = { id: profile.id, handle: profile.handle, name: profile.name, photo_url: profile.photo_url, followerCount: profile.followerCount,
         primaryPublication: profile.primaryPublication, publicationUsers: (profile.publicationUsers || []).map(function (pu) { return { role: pu.role, publication: pu.publication && { subdomain: pu.publication.subdomain, name: pu.publication.name, author_id: pu.publication.author_id, primary_user_id: pu.publication.primary_user_id } }; }) };
-      localStorage.setItem(CACHE_KEY, JSON.stringify({ h: handle, y: YEAR, t: Date.now(), profile: keep, N: { notes: slim, partial: N.partial }, P: P }));
+      localStorage.setItem(CACHE_KEY, JSON.stringify({ h: handle, y: YEAR, t: Date.now(), full: full, profile: keep, N: { notes: slim, partial: N.partial }, P: P }));
     } catch (e) { try { localStorage.removeItem(CACHE_KEY); } catch (x) {} }
   }
 
@@ -355,15 +355,17 @@
   async function load(input, h) {
     hooks = { say: h && h.say || function () {}, meter: h && h.meter || function () {}, progress: h && h.progress || function () {} };
     live = {};
+    /* notesOnly: pages that only need note text (the constellation) skip the posts, which is quicker */
+    var notesOnly = !!(h && h.notesOnly);
     var key = cleanHandle(input), cached = cacheGet(key.handle || key.sub), profile, N, P;
-    if (cached) { profile = cached.profile; N = cached.N; P = cached.P; }
+    if (cached && (cached.full !== false || notesOnly)) { profile = cached.profile; N = cached.N; P = notesOnly ? null : cached.P; }
     else {
       profile = await findProfile(input);
-      tell({ name: profile.name || profile.handle, photo: profile.photo_url, followers: profile.followerCount });
+      tell({ name: profile.name || profile.handle, photo: profile.photo_url });
       /* notes and posts at the same time */
-      var both = await Promise.all([readNotes(profile), readPosts(profile).catch(function () { return null; })]);
+      var both = await Promise.all([readNotes(profile), notesOnly ? null : readPosts(profile).catch(function () { return null; })]);
       N = both[0]; P = both[1];
-      cachePut(String(profile.handle || '').toLowerCase(), profile, N, P);
+      cachePut(String(profile.handle || '').toLowerCase(), profile, N, P, !notesOnly);
     }
     return { profile: profile, N: N, P: P, s: crunch(profile, N, P) };
   }
@@ -371,19 +373,20 @@
   /* The live loading screen: running totals, the months filling in from
      December back to January, and the loudest note just found. Styles are
      in wrapped-readings.css (.ld-*). */
-  function loader(el) {
+  function loader(el, opt) {
+    var NUMS = opt && opt.nums || ['notes', 'hearts', 'restacks', 'posts'], quiet = !!(opt && opt.quiet);
     function esc(t) { return String(t == null ? '' : t).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
     var lastTick = null;
     function show(st) {
       if (!el) return;
       if (!el.firstChild) el.innerHTML = '<div class="ld"><div class="ld-who"></div><div class="ld-nums">' +
-        ['notes', 'hearts', 'restacks', 'posts'].map(function (k) { return '<div><b data-k="' + k + '">0</b><span>' + k + '</span></div>'; }).join('') +
+        NUMS.map(function (k) { return '<div><b data-k="' + k + '">0</b><span>' + k + '</span></div>'; }).join('') +
         '</div><div class="ld-months">' + MONTHS.map(function (m) { return '<div><i></i><em>' + m.charAt(0) + '</em></div>'; }).join('') + '</div>' +
         '<div class="ld-tick"></div></div>';
       el.style.display = 'block';
       if (st.name) el.querySelector('.ld-who').innerHTML = (st.photo ? '<img src="' + esc(st.photo) + '" alt="" onerror="this.remove()">' : '') + '<span>Tuning in to <b>' + esc(st.name) + '</b>…</span>';
       var map = { notes: st.notes, hearts: st.likes, restacks: st.restacks, posts: st.posts };
-      for (var k in map) if (map[k] != null) el.querySelector('[data-k="' + k + '"]').textContent = fmt(map[k]);
+      for (var k in map) if (map[k] != null && NUMS.indexOf(k) > -1) el.querySelector('[data-k="' + k + '"]').textContent = fmt(map[k]);
       if (st.months) {
         var mx = Math.max.apply(null, st.months) || 1, bars = el.querySelectorAll('.ld-months i');
         st.months.forEach(function (v, i) { bars[i].style.height = (v / mx * 100) + '%'; bars[i].parentNode.classList.toggle('on', v > 0); });
@@ -391,7 +394,7 @@
       if (st.ticker && st.ticker !== lastTick) {
         lastTick = st.ticker;
         var t = String(st.ticker.text).replace(/https?:\/\/\S+/g, '').replace(/\s+/g, ' ').trim();
-        el.querySelector('.ld-tick').innerHTML = '<span class="ld-live">● just found</span> “' + esc(t.length > 110 ? t.slice(0, 108) + '…' : t) + '” <em>♥ ' + fmt(st.ticker.likes) + ' · ' +
+        el.querySelector('.ld-tick').innerHTML = '<span class="ld-live">● just found</span> “' + esc(t.length > 110 ? t.slice(0, 108) + '…' : t) + '” <em>' + (quiet ? '' : '♥ ' + fmt(st.ticker.likes) + ' · ') +
           new Date(st.ticker.date).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) + '</em>';
       }
     }
