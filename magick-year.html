@@ -16,7 +16,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Sedgwick+Ave+Display&family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="wrapped-readings.css?v=1">
+<link rel="stylesheet" href="wrapped-readings.css?v=2">
 <style>
 /* ==========================================================
    THE MAGICK YEARBOOK — three chapters from SUBSTACK WRAPPED
@@ -129,6 +129,7 @@ footer a{color:var(--gold)}
     <p class="fine">A handle, a profile link (substack.com/@you) or a newsletter address (you.substack.com). Only public notes, posts and follower counts are read. Busy accounts take a minute.</p>
     <div class="meter" id="meter"><i></i></div>
     <div id="status" role="status" aria-live="polite"></div>
+    <div id="live"></div>
   </form>
 </header>
 
@@ -138,7 +139,7 @@ footer a{color:var(--gold)}
   made by <a href="https://magickmica.substack.com" target="_blank" rel="noopener">Magick Mica TV</a> ✦ want all your stats and 8 readings? <a href="wrapped.html">SUBSTACK WRAPPED</a> ✦ not affiliated with Substack
 </footer>
 
-<script src="wrapped-data.js?v=1"></script>
+<script src="wrapped-data.js?v=2"></script>
 <script src="wrapped-readings.js?v=2"></script>
 <script>
 (function () {
@@ -193,7 +194,8 @@ footer a{color:var(--gold)}
     busy = true; $('go').disabled = true; $('book').style.display = 'none'; meter(3);
     say('Finding ' + input.trim() + '…');
     try {
-      var got = await W.load(input, { say: say, meter: meter });
+      var L = W.loader($('live'));
+      var got = await W.load(input, { say: say, meter: meter, progress: L.progress });
       meter(100); say('');
       render(got);
     } catch (e) {
@@ -207,6 +209,7 @@ footer a{color:var(--gold)}
                        (W.relayReport() ? '\n\n(details: ' + W.relayReport() + ')' : ''), true);
     } finally {
       busy = false; $('go').disabled = false; setTimeout(function () { meter(null); }, 600);
+      W.loader($('live')).hide();
     }
   }
   $('dial').addEventListener('submit', function (e) { e.preventDefault(); run($('handle').value); });
