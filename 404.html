@@ -4,6 +4,87 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>404 — Signal Lost | Magick Mica TV</title>
+<script>
+/* ── Signal rescue ──
+   GitHub Pages shows this page for any address it can't find, at that
+   address. People often share links that got mangled on the way, like
+   magickmica.github.io/constellation](https://magickmica.github.io/constellation?u=name)
+   from a half-converted markdown link. This works out the page they meant,
+   checks it really exists, and sends them there with the query cleaned up.
+   If nothing matches, it offers "did you mean" suggestions further down. */
+(function () {
+  var HOST = /(?:https?:\/*)?(?:www\.)?magickmica\.github\.io/ig;
+  // characters that end up stuck to links pasted inside text or markdown
+  var TRAIL = /(?:[)\]}>.,;:!*'"`\s]|%29|%5d|%7d|%3e|%22|%27|%20)+$/i;
+
+  function dec(s) { try { return decodeURIComponent(s); } catch (e) { return s; } }
+
+  // ?u=kimdoyal%29&utm_source=x  ->  ?u=kimdoyal&utm_source=x
+  function cleanQuery(search) {
+    if (!search || search.length < 2) return '';
+    var out = [];
+    search.slice(1).split('&').forEach(function (pair) {
+      if (!pair) return;
+      var i = pair.indexOf('=');
+      var k = i < 0 ? pair : pair.slice(0, i);
+      var v = i < 0 ? '' : pair.slice(i + 1);
+      k = k.replace(TRAIL, '');
+      v = dec(v.replace(/\+/g, ' ')).replace(TRAIL, '');
+      if (k) out.push(i < 0 ? k : k + '=' + encodeURIComponent(v));
+    });
+    return out.length ? '?' + out.join('&') : '';
+  }
+
+  // the address the person most likely meant, as a root path
+  function guessPath(rawPath) {
+    var p = dec(rawPath);
+    // a full site address got glued on: keep whatever follows the last copy of it
+    var m, last = -1, end = 0;
+    HOST.lastIndex = 0;
+    while ((m = HOST.exec(p))) { last = m.index; end = HOST.lastIndex; }
+    if (last > 0) p = p.slice(end);
+    // markdown / text debris: cut at the first bracket, quote or space
+    p = p.split(/[\[\](){}<>"'`\s|\\]/)[0];
+    p = p.replace(TRAIL, '').replace(/\/{2,}/g, '/');
+    if (p.charAt(0) !== '/') p = '/' + p;
+    return p;
+  }
+
+  function variants(p) {
+    var list = [p];
+    var low = p.toLowerCase();
+    if (low !== p) list.push(low);
+    list.slice().forEach(function (q) {
+      if (/\.htm$/i.test(q)) list.push(q + 'l');
+      if (q.length > 1 && /\/$/.test(q)) list.push(q.slice(0, -1));
+    });
+    return list.filter(function (q, i) { return list.indexOf(q) === i; });
+  }
+
+  var here = dec(location.pathname);
+  var guess = guessPath(location.pathname);
+  var query = cleanQuery(location.search);
+  window.mmRescue = { guess: guess, query: query, tried: [] };
+
+  if (!window.fetch || location.protocol.indexOf('http') !== 0) return;
+
+  var tries = variants(guess).filter(function (q) { return q !== here && q !== '/404.html'; });
+  window.mmRescue.tried = tries;
+  if (!tries.length) return;
+
+  document.documentElement.classList.add('mm-rescuing');
+  (function next(i) {
+    if (i >= tries.length) {
+      document.documentElement.classList.remove('mm-rescuing');
+      return;
+    }
+    fetch(tries[i], { method: 'HEAD', cache: 'no-store' }).then(function (r) {
+      if (r.ok) location.replace(tries[i] + query + location.hash);
+      else next(i + 1);
+    }, function () { next(i + 1); });
+  })(0);
+})();
+</script>
 <meta name="description" content="Signal lost. Find your way back to Magick Mica TV — broadcasts, stories, and the Mystical Spiral Store.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=VT323&family=Space+Mono:ital@0;1&display=swap" rel="stylesheet">
@@ -604,6 +685,25 @@
   font-size:12.5px;margin-top:2px}
 .ll-ext{color:rgba(255,255,255,.45);flex:none;font-size:13px}
 @media(max-width:520px){.lost-cta{padding-bottom:40px}.lost-links{max-width:100%}}
+
+/* where they tried to go, did-you-mean, popular stops */
+.lost-asked{margin:-10px auto 24px;max-width:52ch;font-size:12.5px;color:rgba(255,255,255,.5);
+  overflow-wrap:anywhere}
+.lost-asked code{font-family:inherit;color:#ff8fcf}
+.lost-retuning{display:none;margin:-8px 0 22px;font-size:12px;letter-spacing:.22em;
+  text-transform:uppercase;color:var(--cyan)}
+.mm-rescuing .lost-retuning{display:block}
+.dym{margin:34px auto 0;max-width:460px}
+.dym-title{font-size:11px;letter-spacing:.28em;text-transform:uppercase;color:var(--cyan);
+  opacity:.85;margin:0 0 12px}
+.dym .lost-links{margin-top:0}
+.dym .ll-ico{color:var(--cyan);font-size:18px}
+.dym .lost-link:first-child{border-color:rgba(0,240,255,.45);background:rgba(0,240,255,.06)}
+.stops{max-width:900px;margin:0 auto}
+@media(max-width:560px){.stops .card-grid{grid-template-columns:1fr 1fr;gap:.6rem}
+  .stops .card{padding:1rem .9rem .9rem}.stops .card-name{font-size:1.35rem}
+  .stops .card-hint{font-size:.72rem;letter-spacing:.12em;padding-bottom:.6rem}}
+.stops .lost-links{margin:0;max-width:none;grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
 </style>
 <meta property="og:image" content="https://magickmica.github.io/og-card.png">
 <meta property="og:image:width" content="1200">
@@ -658,11 +758,116 @@
       The page you wanted drifted off the dial. Everything that still exists
       lives back at the main broadcast.
     </p>
+    <p class="lost-asked" id="lost-asked" hidden>
+      Tried to tune in to <code id="lost-asked-path"></code>
+    </p>
+    <p class="lost-retuning" aria-live="polite">Re-tuning the signal…</p>
 
-    <a class="lost-btn" href="index.html">
+    <a class="lost-btn" href="/">
       Return to Magick Mica TV <span aria-hidden="true">→</span>
     </a>
 
+    <!-- filled in by the script at the bottom when a close match exists -->
+    <div class="dym" id="dym" hidden>
+      <p class="dym-title">✦ Did you mean… ✦</p>
+      <div class="lost-links dym-links" id="dym-list"></div>
+    </div>
+  </section>
+
+  <section class="stops">
+    <div class="section-label"><span>Popular stops</span></div>
+    <div class="card-grid">
+      <a class="card v-gold" href="/academy/">
+        <div class="card-icon" aria-hidden="true">🎓</div>
+        <div class="card-name">AI Academy</div>
+        <div class="card-hint">Learn AI, free</div>
+        <div class="card-link-label">Enroll →</div>
+      </a>
+      <a class="card v-pink" href="/notes.html">
+        <div class="card-icon" aria-hidden="true">✉️</div>
+        <div class="card-name">Notes</div>
+        <div class="card-hint">Every note</div>
+        <div class="card-link-label">Read →</div>
+      </a>
+      <a class="card v-purple" href="/articles.html">
+        <div class="card-icon" aria-hidden="true">📰</div>
+        <div class="card-name">Articles</div>
+        <div class="card-hint">Long reads</div>
+        <div class="card-link-label">Read →</div>
+      </a>
+      <a class="card v-cyan" href="/minimags.html">
+        <div class="card-icon" aria-hidden="true">📖</div>
+        <div class="card-name">Y3K Magazine</div>
+        <div class="card-hint">The mini mags</div>
+        <div class="card-link-label">Flip through →</div>
+      </a>
+      <a class="card v-teal" href="/explore/">
+        <div class="card-icon" aria-hidden="true">🔭</div>
+        <div class="card-name">Explore</div>
+        <div class="card-hint">Wander the notes</div>
+        <div class="card-link-label">Wander →</div>
+      </a>
+      <a class="card v-purple" href="/crystals.html">
+        <div class="card-icon" aria-hidden="true">💎</div>
+        <div class="card-name">Crystals</div>
+        <div class="card-hint">The shop</div>
+        <div class="card-link-label">Browse →</div>
+      </a>
+      <a class="card v-gold" href="/archive.html">
+        <div class="card-icon" aria-hidden="true">🗂️</div>
+        <div class="card-name">Archive</div>
+        <div class="card-hint">Everything, by date</div>
+        <div class="card-link-label">Dig in →</div>
+      </a>
+      <a class="card v-pink" href="/constellation.html">
+        <div class="card-icon" aria-hidden="true">✨</div>
+        <div class="card-name">Word Constellation</div>
+        <div class="card-hint">Your Substack year in stars</div>
+        <div class="card-link-label">Map yours →</div>
+      </a>
+    </div>
+
+    <div class="section-label"><span>Play a game</span></div>
+    <div class="card-grid">
+      <a class="card v-pink" href="/arcade.html">
+        <div class="card-icon" aria-hidden="true">🎪</div>
+        <div class="card-name">The Arcade</div>
+        <div class="card-hint">Circus games &amp; prizes</div>
+        <div class="card-link-label">Step right up →</div>
+      </a>
+      <a class="card v-purple" href="/quest.html">
+        <div class="card-icon" aria-hidden="true">🗝️</div>
+        <div class="card-name">Dream Quest</div>
+        <div class="card-hint">Wander the dream world</div>
+        <div class="card-link-label">Play →</div>
+      </a>
+      <a class="card v-cyan" href="/songmaker.html">
+        <div class="card-icon" aria-hidden="true">🎵</div>
+        <div class="card-name">Song Maker</div>
+        <div class="card-hint">Compose &amp; export MIDI</div>
+        <div class="card-link-label">Play →</div>
+      </a>
+      <a class="card v-gold" href="/daily-sigil.html">
+        <div class="card-icon" aria-hidden="true">🔮</div>
+        <div class="card-name">Daily Sigil</div>
+        <div class="card-hint">One word a day, six tries</div>
+        <div class="card-link-label">Draw one →</div>
+      </a>
+      <a class="card v-teal" href="/haunted-house.html">
+        <div class="card-icon" aria-hidden="true">🏚️</div>
+        <div class="card-name">The Hollow House</div>
+        <div class="card-hint">Find the keys, escape</div>
+        <div class="card-link-label">Enter →</div>
+      </a>
+      <a class="card v-pink" href="/moon-shot.html">
+        <div class="card-icon" aria-hidden="true">🌙</div>
+        <div class="card-name">Moon Shot</div>
+        <div class="card-hint">Flick it through the ring</div>
+        <div class="card-link-label">Play →</div>
+      </a>
+    </div>
+
+    <div class="section-label"><span>Elsewhere</span></div>
     <div class="lost-links">
       <a class="lost-link" href="https://substack.com/@magickmica" target="_blank" rel="noopener">
         <span class="ll-ico" aria-hidden="true">📡</span>
@@ -769,7 +974,113 @@
   }
 })();
 </script>
-<script src="mm-nav.js?v=3" defer></script>
+<script>
+/* ── Did you mean… ──
+   Shows what address was asked for, then compares it with the site's own
+   page lists (the cards below, sitemap_nav.json and sitemap.xml) and offers
+   the closest pages. */
+(function () {
+  var R = window.mmRescue || { guess: location.pathname, query: '' };
+  function dec(s) { try { return decodeURIComponent(s); } catch (e) { return s; } }
+
+  var asked = dec(location.pathname + location.search);
+  if (asked && asked !== '/404.html') {
+    document.getElementById('lost-asked-path').textContent =
+      asked.length > 90 ? asked.slice(0, 87) + '…' : asked;
+    document.getElementById('lost-asked').hidden = false;
+  }
+
+  function key(path) {
+    return dec(path).toLowerCase()
+      .replace(/^https?:\/\/[^\/]+/, '')
+      .replace(/[?#].*$/, '')
+      .replace(/(^|\/)index\.html?$/, '$1')
+      .replace(/\.html?$/, '')
+      .replace(/^\/+|\/+$/g, '');
+  }
+  function lev(a, b) {
+    var prev = [], cur, i, j;
+    for (j = 0; j <= b.length; j++) prev[j] = j;
+    for (i = 1; i <= a.length; i++) {
+      cur = [i];
+      for (j = 1; j <= b.length; j++)
+        cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1,
+          prev[j - 1] + (a.charAt(i - 1) === b.charAt(j - 1) ? 0 : 1));
+      prev = cur;
+    }
+    return prev[b.length];
+  }
+  function score(want, have) {
+    if (!want || !have) return 0;
+    var a = want.split('/').pop(), b = have.split('/').pop() || have;
+    var s = 1 - lev(a, b) / Math.max(a.length, b.length);
+    if (a.length >= 3 && (b.indexOf(a) >= 0 || a.indexOf(b) >= 0)) s = Math.max(s, 0.8);
+    var wa = a.split(/[-_]+/), wb = b.split(/[-_]+/), shared = 0;
+    wa.forEach(function (w) { if (w.length > 2 && wb.indexOf(w) >= 0) shared++; });
+    if (shared) s = Math.max(s, 0.55 + 0.15 * shared);
+    return s;
+  }
+  function titleFrom(k) {
+    var last = k.split('/').pop() || 'Home';
+    return last.replace(/[-_]+/g, ' ').replace(/\b\w/g, function (c) { return c.toUpperCase(); });
+  }
+
+  var want = key(R.guess);
+  if (!want || !window.fetch) return;
+
+  var pages = {};   // key -> { href, label }
+  function add(href, label) {
+    if (/^[a-z]+:/i.test(href) && href.indexOf('magickmica.github.io') < 0) return;
+    var k = key(href);
+    if (!k || pages[k] && pages[k].label) return;
+    var path = dec(href).replace(/^https?:\/\/[^\/]+/, '').replace(/^\/?/, '/');
+    pages[k] = { href: path, label: label || '' };
+  }
+
+  // the cards on this page count too, so pages missing from the sitemaps still match
+  Array.prototype.forEach.call(document.querySelectorAll('.stops a.card'), function (c) {
+    var n = c.querySelector('.card-name');
+    add(c.getAttribute('href'), n ? n.textContent : '');
+  });
+
+  Promise.all([
+    fetch('/sitemap_nav.json').then(function (r) { return r.ok ? r.json() : {}; })
+      .then(function (nav) {
+        Object.keys(nav).forEach(function (g) {
+          (nav[g] || []).forEach(function (it) { add(it[0], it[1]); });
+        });
+      }, function () {}),
+    fetch('/sitemap.xml').then(function (r) { return r.ok ? r.text() : ''; })
+      .then(function (xml) {
+        (xml.match(/<loc>[^<]+<\/loc>/g) || []).forEach(function (l) {
+          add(l.replace(/<\/?loc>/g, ''), '');
+        });
+      }, function () {})
+  ]).then(function () {
+    var ranked = Object.keys(pages).map(function (k) {
+      return { k: k, s: score(want, k) };
+    }).filter(function (x) { return x.s >= 0.5 && x.k !== want; })
+      .sort(function (a, b) { return b.s - a.s; }).slice(0, 3);
+    if (!ranked.length) return;
+
+    var list = document.getElementById('dym-list');
+    ranked.forEach(function (x) {
+      var p = pages[x.k];
+      var a = document.createElement('a');
+      a.className = 'lost-link';
+      a.href = p.href + (R.query || '');
+      a.innerHTML = '<span class="ll-ico" aria-hidden="true">✦</span>'
+        + '<span class="ll-text"><b></b><em></em></span>'
+        + '<span class="ll-ext" aria-hidden="true">→</span>';
+      a.querySelector('b').textContent = p.label || titleFrom(x.k);
+      a.querySelector('em').textContent = p.href;
+      list.appendChild(a);
+    });
+    document.getElementById('dym').hidden = false;
+  });
+})();
+</script>
+<script src="/mm-nav.js?v=3" defer></script>
 <script src="/mm-advent-eggs.js?v=2" defer></script>
 </body>
 </html>
