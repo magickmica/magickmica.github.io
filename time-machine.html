@@ -92,9 +92,24 @@ a:focus-visible, button:focus-visible, input:focus-visible { outline: 2px solid 
 .machine h1 { margin: 0; font: 900 clamp(40px, 8.4vw, 92px)/.95 var(--f-mast); letter-spacing: -.005em; text-wrap: balance; }
 .machine .lede { margin: 0; max-width: 44rem; font: italic 21px/1.45 var(--f-print); color: var(--quiet); }
 .dial { display: grid; gap: 14px; max-width: 46rem; padding: 20px 22px; border: 1px solid var(--hair); background: var(--board-2); }
-.fields { display: grid; gap: 14px; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); }
+.fields { display: grid; gap: 14px; grid-template-columns: minmax(0, 1fr); }
+.fields.md { grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); }
+fieldset.field { border: 0; margin: 0; padding: 0; }
+fieldset.field legend, .field label { padding: 0; margin-bottom: 6px; font: 13px/1.2 var(--f-sc); letter-spacing: .2em; color: var(--quiet); }
+.years { display: flex; flex-wrap: wrap; gap: 8px; }
+.years button {
+  flex: 1 1 0; min-width: 76px; min-height: 52px; cursor: pointer;
+  font: 700 24px/1 var(--f-mast); color: var(--bone); background: var(--board);
+  border: 1px solid rgba(239, 230, 214, .4); border-radius: 3px;
+}
+.years button:hover { border-color: var(--bone); }
+.years button[aria-pressed="true"] { color: var(--board); background: var(--rainbow); border-color: transparent; }
+.inbox select { flex: 1; min-width: 0; background: none; border: 0; outline: 0; color: var(--bone); font: 500 21px var(--f-read); padding: 10px 4px; color-scheme: dark; cursor: pointer; }
+.inbox select option { background: var(--board-2); color: var(--bone); }
+.inbox select option:disabled { color: #6b6257; }
+.dest { margin: 0; font: italic 20px/1.4 var(--f-print); color: var(--quiet); }
+.dest b { font: 600 22px var(--f-read); font-style: normal; color: var(--bone); }
 .field { display: grid; gap: 6px; min-width: 0; }
-.field label { font: 13px/1.2 var(--f-sc); letter-spacing: .2em; color: var(--quiet); }
 .inbox { display: flex; align-items: center; border: 1px solid rgba(239, 230, 214, .4); border-radius: 3px; background: var(--board); padding: 0 10px; min-height: 48px; }
 .inbox span { font: 600 22px var(--f-read); color: var(--quiet); }
 .inbox input { flex: 1; min-width: 0; background: none; border: 0; outline: 0; color: var(--bone); font: 500 21px var(--f-read); padding: 10px 4px; color-scheme: dark; }
@@ -181,7 +196,8 @@ a:focus-visible, button:focus-visible, input:focus-visible { outline: 2px solid 
 
 @media (max-width: 640px) {
   body { font-size: 18px; }
-  .fields { grid-template-columns: minmax(0, 1fr); }
+  .fields.md { grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); }
+  .years button { min-width: 64px; font-size: 20px; }
   .dial { padding: 16px; }
   .turn { width: 100%; }
   .turn button { flex: 1 1 auto; min-height: 44px; }
@@ -207,7 +223,7 @@ a:focus-visible, button:focus-visible, input:focus-visible { outline: 2px solid 
 
   <section class="machine">
     <h1 class="etch">Travel back to any day</h1>
-    <p class="lede">Type a Substack handle and a date. The machine winds back through their notes and opens that day like a page in a book: every note they posted, hour by hour.</p>
+    <p class="lede">Type a Substack handle, then pick a year, month and day. The machine winds back through their notes and opens that day like a page in a book: every note they posted, hour by hour.</p>
 
     <form class="dial" id="dial" autocomplete="off">
       <div class="fields">
@@ -215,11 +231,23 @@ a:focus-visible, button:focus-visible, input:focus-visible { outline: 2px solid 
           <label for="handle">WHOSE NOTES?</label>
           <div class="inbox"><span>@</span><input id="handle" type="text" placeholder="yourhandle" autocapitalize="off" spellcheck="false"></div>
         </div>
+      </div>
+      <fieldset class="field when">
+        <legend>WHICH YEAR?</legend>
+        <div class="years" id="years"></div>
+      </fieldset>
+      <div class="fields md">
         <div class="field">
-          <label for="when">WHICH DAY?</label>
-          <div class="inbox"><input id="when" type="date" min="2023-04-01"></div>
+          <label for="month">WHICH MONTH?</label>
+          <div class="inbox"><select id="month"></select></div>
+        </div>
+        <div class="field">
+          <label for="dayn">WHICH DAY?</label>
+          <div class="inbox"><select id="dayn"></select></div>
         </div>
       </div>
+      <input type="hidden" id="when">
+      <p class="dest" id="dest" aria-live="polite"></p>
       <div class="quick" aria-label="Quick dates">
         <button type="button" data-ago="y1">one year ago today</button>
         <button type="button" data-ago="m6">six months ago</button>
@@ -396,7 +424,7 @@ a:focus-visible, button:focus-visible, input:focus-visible { outline: 2px solid 
   }
 
   dayEl.addEventListener('click', function (e) {
-    var b = e.target.closest('[data-go]'); if (b) { $('when').value = b.getAttribute('data-go'); run(true); }
+    var b = e.target.closest('[data-go]'); if (b) { setWhen(b.getAttribute('data-go')); run(true); }
   });
 
   /* ---- the lever ---- */
@@ -405,7 +433,7 @@ a:focus-visible, button:focus-visible, input:focus-visible { outline: 2px solid 
     var input = $('handle').value.trim(), day = $('when').value;
     if (busy) return;
     if (!input) { say('Whose notes? Type a Substack handle first.', true); $('handle').focus(); return; }
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(day)) { say('Which day? Pick a date to travel to.', true); $('when').focus(); return; }
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(day)) { say('Which day? Pick a year, month and day to travel to.', true); return; }
     if (day > TODAY()) { say('The machine only travels backwards. Pick today or a day before it.', true); return; }
     if (day < MIN) { say('Substack Notes began in April 2023, so the machine can\'t go further back than ' + long(MIN) + '.', true); return; }
     busy = true; $('go').disabled = $('prev').disabled = $('next').disabled = true; meter(3);
@@ -430,7 +458,45 @@ a:focus-visible, button:focus-visible, input:focus-visible { outline: 2px solid 
     }
   }
 
-  $('when').max = TODAY();
+  /* ---- picking the day: big year buttons, then month and day ----
+     (a plain date box kept people in this year without them noticing) */
+  var firstYear = +MIN.slice(0, 4), selY, selM, selD;
+  function daysIn(y, m) { return new Date(y, m + 1, 0).getDate(); }
+  function drawPicker() {
+    var t = parse(TODAY()), ty = t.getFullYear(), html = '';
+    for (var y = firstYear; y <= ty; y++) html += '<button type="button" data-y="' + y + '" aria-pressed="' + (y === selY) + '">' + y + '</button>';
+    $('years').innerHTML = html;
+    var mh = '';
+    for (var m = 0; m < 12; m++) {
+      var off = (selY === ty && m > t.getMonth()) || (selY === firstYear && m < +MIN.slice(5, 7) - 1);
+      mh += '<option value="' + m + '"' + (off ? ' disabled' : '') + (m === selM ? ' selected' : '') + '>' + MONTHS[m] + '</option>';
+    }
+    $('month').innerHTML = mh;
+    var dh = '', n = daysIn(selY, selM);
+    for (var d = 1; d <= n; d++) {
+      var offd = selY === ty && selM === t.getMonth() && d > t.getDate();
+      dh += '<option value="' + d + '"' + (offd ? ' disabled' : '') + (d === selD ? ' selected' : '') + '>' + d + '</option>';
+    }
+    $('dayn').innerHTML = dh;
+    var v = iso(new Date(selY, selM, selD));
+    $('when').value = v;
+    $('dest').innerHTML = 'You&rsquo;ll travel to <b>' + parse(v).toLocaleDateString('en-US', { weekday: 'long' }) + ', ' + long(v) + '</b>, ' + ago(v) + '.';
+  }
+  /* keep the choice inside the days the machine can reach */
+  function setWhen(v) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(v)) return;
+    if (v > TODAY()) v = TODAY();
+    if (v < MIN) v = MIN;
+    var d = parse(v); selY = d.getFullYear(); selM = d.getMonth(); selD = d.getDate();
+    drawPicker();
+  }
+  function pick(y, m, d) {
+    d = Math.min(d, daysIn(y, m));
+    setWhen(iso(new Date(y, m, d)));
+  }
+  $('years').addEventListener('click', function (e) { var b = e.target.closest('[data-y]'); if (b) pick(+b.getAttribute('data-y'), selM, selD); });
+  $('month').onchange = function () { pick(selY, +this.value, selD); };
+  $('dayn').onchange = function () { pick(selY, selM, +this.value); };
   $('dial').addEventListener('submit', function (e) { e.preventDefault(); run(); });
   document.querySelectorAll('.quick button').forEach(function (b) {
     b.onclick = function () {
@@ -439,12 +505,12 @@ a:focus-visible, button:focus-visible, input:focus-visible { outline: 2px solid 
       if (k === 'm6') d.setMonth(d.getMonth() - 6);
       if (k === 'm1') d.setMonth(d.getMonth() - 1);
       if (k === 'w1') d.setDate(d.getDate() - 7);
-      $('when').value = iso(d);
+      setWhen(iso(d));
       if ($('handle').value.trim()) run(); else $('handle').focus();
     };
   });
-  $('prev').onclick = function () { if (cur) { $('when').value = shift(cur, -1); run(false); } };
-  $('next').onclick = function () { if (cur && cur < TODAY()) { $('when').value = shift(cur, 1); run(false); } };
+  $('prev').onclick = function () { if (cur) { setWhen(shift(cur, -1)); run(false); } };
+  $('next').onclick = function () { if (cur && cur < TODAY()) { setWhen(shift(cur, 1)); run(false); } };
   document.addEventListener('keydown', function (e) {
     if (!cur || (e.target.closest && e.target.closest('input,textarea'))) return;
     if (e.key === 'ArrowLeft' && !e.altKey) $('prev').click();
@@ -454,8 +520,8 @@ a:focus-visible, button:focus-visible, input:focus-visible { outline: 2px solid 
   var q = new URLSearchParams(location.search);
   if (q.get('u')) $('handle').value = q.get('u');
   var dq = q.get('d') || q.get('date');
-  if (dq && /^\d{4}-\d{2}-\d{2}$/.test(dq)) $('when').value = dq;
-  else { var y1 = new Date(); y1.setFullYear(y1.getFullYear() - 1); $('when').value = iso(y1); }
+  if (dq && /^\d{4}-\d{2}-\d{2}$/.test(dq)) setWhen(dq);
+  else { var y1 = new Date(); y1.setFullYear(y1.getFullYear() - 1); setWhen(iso(y1)); }
   if (q.get('u') && dq) run();
 })();
 </script>
