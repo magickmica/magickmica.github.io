@@ -401,5 +401,71 @@
     return { progress: show, hide: function () { if (el) { el.style.display = 'none'; el.innerHTML = ''; } } };
   }
 
-  window.MMWrapped = { YEAR: YEAR, MONTHS: MONTHS, DAYS: DAYS, load: load, relayReport: relayReport, loader: loader };
+  /* ── the Time Travel Machine (time-machine.html) ──
+     Walks one person's notes feed back from today until it passes the
+     asked-for day, and keeps what it read for the visit, so turning to
+     the next or previous day (or another date further back) carries on
+     from where the last trip stopped instead of starting over.
+     `day` is YYYY-MM-DD in the visitor's own time zone. */
+  var trip = null, MAX_TRIP_PAGES = 1500;
+  function dayBounds(day) {
+    var p = String(day).split('-').map(Number);
+    return { from: new Date(p[0], p[1] - 1, p[2]), to: new Date(p[0], p[1] - 1, p[2] + 1) };
+  }
+  async function travel(input, day, h) {
+    hooks = { say: h && h.say || function () {}, meter: h && h.meter || function () {}, progress: function () {} };
+    var key = cleanHandle(input), k = key.handle || key.sub;
+    if (!trip || (trip.key !== k && trip.handle !== k)) {
+      var profile = await findProfile(input);
+      trip = { key: k, handle: String(profile.handle || '').toLowerCase(), profile: profile, notes: [], seen: {},
+        cursor: null, oldest: null, done: false, pages: 0, started: false };
+    }
+    var T = trip, b = dayBounds(day), until = b.from.toISOString().slice(0, 10), now = Date.now();
+    var url0 = 'https://substack.com/api/v1/reader/feed/profile/' + T.profile.id + '?types%5B%5D=note&limit=50';
+    while (!T.done && (!T.started || !T.oldest || new Date(T.oldest) >= b.from)) {
+      if (T.pages >= MAX_TRIP_PAGES) { T.done = true; T.capped = true; break; }
+      var url = url0 + (T.cursor != null ? '&cursor=' + encodeURIComponent(T.cursor) : ''), data;
+      try { data = await getFeed(url, until); }
+      catch (e) {
+        if (!T.started || e.notFound) throw e;
+        await sleep(2500);
+        data = await getJSON(url);
+      }
+      T.started = true; T.pages += data.pages || 1;
+      var batch = data.items || [];
+      for (var i = 0; i < batch.length; i++) {
+        var c = batch[i].comment || batch[i];
+        if (!c || c.id == null || !c.date) continue;
+        var mine = String(c.user_id) === String(T.profile.id) || String(c.handle || '').toLowerCase() === T.handle;
+        if (!mine || T.seen[c.id]) continue;   /* restacks of other people's notes carry their own old dates: skip them */
+        if (!T.oldest || c.date < T.oldest) T.oldest = c.date;
+        T.seen[c.id] = 1;
+        var img = null, atts = c.attachments || [];
+        for (var q = 0; q < atts.length; q++) if (atts[q].type === 'image' && atts[q].imageUrl) { img = atts[q].imageUrl; break; }
+        T.notes.push({ id: c.id, date: c.date, text: c.body || '', likes: c.reaction_count || 0, restacks: c.restacks || 0,
+          replies: c.children_count || 0, image: img, url: 'https://substack.com/@' + T.handle + '/note/c-' + c.id });
+      }
+      T.cursor = data.nextCursor != null ? data.nextCursor : data.next_cursor;
+      if (T.cursor == null || !batch.length) { T.done = true; break; }
+      if (T.oldest) {
+        meter(Math.min(97, Math.max(4, (now - new Date(T.oldest)) / Math.max(1, now - b.from) * 100)));
+        say('Travelling back… passing ' + new Date(T.oldest).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' }) +
+          ' · ' + fmt(T.notes.length) + ' notes read on the way');
+      }
+      await pause();
+    }
+    var mineDates = T.notes.map(function (n) { return n.date; }).sort();
+    return {
+      profile: T.profile,
+      notes: T.notes.filter(function (n) { var d = new Date(n.date); return d >= b.from && d < b.to; })
+        .sort(function (a, c) { return a.date < c.date ? -1 : 1; }),
+      /* the nearest days with notes on either side, from what's been read so far */
+      before: (function () { for (var j = mineDates.length - 1; j >= 0; j--) if (new Date(mineDates[j]) < b.from) return mineDates[j]; return null; })(),
+      after: (function () { for (var j = 0; j < mineDates.length; j++) if (new Date(mineDates[j]) >= b.to) return mineDates[j]; return null; })(),
+      first: T.done && !T.capped ? mineDates[0] || null : null,
+      capped: !!T.capped
+    };
+  }
+
+  window.MMWrapped = { YEAR: YEAR, MONTHS: MONTHS, DAYS: DAYS, load: load, relayReport: relayReport, loader: loader, travel: travel };
 })();
