@@ -27,7 +27,7 @@ const ALLOWED_ORIGINS = [
   'http://127.0.0.1:8000',
 ];
 const CACHE_SECONDS = 900;
-const MAX_BATCH = 8;   // keeps each call well inside the free plan's limits
+const MAX_BATCH = 24;  // the Time Travel Machine asks for 24 pages a trip; still inside the free plan's 50 subrequests
 
 function cors(origin) {
   return {

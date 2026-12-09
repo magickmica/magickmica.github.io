@@ -374,7 +374,7 @@ fieldset.field legend, .field label { display: flex; align-items: center; gap: 1
     $('passing').textContent = MONTHS[d.getMonth()].slice(0, 3) + ' ' + d.getDate() + ', ' + d.getFullYear();
     $('passN').textContent = pr.notes.toLocaleString('en-US') + ' notes passed on the way to ' + long(iso(pr.target));
   }
-  function hm(dateStr) { return new Date(dateStr).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }); }
+  function hm(dateStr, n) { if (n && n.noTime) return ''; return new Date(dateStr).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }); }
   function plural(n, w) { return n + ' ' + w + (n === 1 ? '' : 's'); }
 
   /* how long ago, counted in whole years, months and days */
@@ -456,7 +456,7 @@ fieldset.field legend, .field label { display: flex; align-items: center; gap: 1
       '<span><b>' + esc(p.name || handle) + '</b>@' + esc(handle) + '</span></a>' +
       '<header class="date"><h1 class="etch">' + long(day) + '</h1><p class="dateline"><span>🗓️ ' + wd + ', the ' + ordinal(doy) + ' day of ' + d.getFullYear() + '</span>' +
       '<span>⏳ ' + ago(day) + '</span><span class="moon">' + m.svg + m.name + ', ' + m.lit + '% lit</span>' +
-      '<span>💌 ' + plural(notes.length, 'note') + '</span></p></header>';
+      '<span>💌 ' + plural(notes.length, 'note') + '</span>' + (got.archive ? '<span>📚 from the Magick Mica archive</span>' : '') + '</p></header>';
 
     if (!notes.length) {
       var msg;
@@ -482,7 +482,7 @@ fieldset.field legend, .field label { display: flex; align-items: center; gap: 1
       var glyph = !/[A-Za-z0-9]/.test(lead.text);
       h += '<section class="saying panel"><h2 class="label"><span class="tile" aria-hidden="true">💬</span>The saying for the day</h2>' +
         '<blockquote class="' + (glyph ? 'glyphs' : '') + '">' + esc(lead.text.trim()) + '</blockquote>' +
-        '<p class="attrib">Posted at ' + hm(lead.date) + ' &middot; 💗 ' + lead.likes + ' &middot; <a href="' + esc(lead.url) + '" target="_blank" rel="noopener">read it on Substack &#8599;</a></p></section>';
+        '<p class="attrib">' + (lead.noTime ? '' : 'Posted at ' + hm(lead.date) + ' &middot; ') + '💗 ' + lead.likes + ' &middot; <a href="' + esc(lead.url) + '" target="_blank" rel="noopener">read it on Substack &#8599;</a></p></section>';
     }
     h += '<div class="save-row"><button class="btn" type="button" id="save">Save this day as a card 📸</button><span class="fine">A picture of the page to post on Substack</span></div>';
 
@@ -492,7 +492,7 @@ fieldset.field legend, .field label { display: flex; align-items: center; gap: 1
         var cap = n.text.trim();
         return '<figure class="plate"><a class="frame" href="' + esc(n.url) + '" target="_blank" rel="noopener" aria-label="Plate ' + ROMAN[i] + ', open on Substack">' +
           '<img src="' + esc(n.image) + '" alt="" loading="lazy" decoding="async"></a>' +
-          '<figcaption><b>PLATE ' + ROMAN[i] + '.</b>' + (cap ? esc(cap.length > 90 ? cap.slice(0, 88).replace(/\s+\S*$/, '') + '…' : cap) : 'posted at ' + hm(n.date)) + '</figcaption></figure>';
+          '<figcaption><b>PLATE ' + ROMAN[i] + '.</b>' + (cap ? esc(cap.length > 90 ? cap.slice(0, 88).replace(/\s+\S*$/, '') + '…' : cap) : (n.noTime ? 'a picture' : 'posted at ' + hm(n.date))) + '</figcaption></figure>';
       }).join('') + '</div></section>';
     }
     var onward = '<section class="panel" style="max-width:46rem;padding:clamp(18px,2.6vw,26px)"><h2 class="label"><span class="tile" aria-hidden="true">🚀</span>Keep travelling</h2><nav class="ledger" aria-label="Keep travelling">' +
@@ -501,12 +501,12 @@ fieldset.field legend, .field label { display: flex; align-items: center; gap: 1
       '<a href="' + profileUrl + '" target="_blank" rel="noopener">@' + esc(handle) + ' on Substack<span>today&rsquo;s notes &#8599;</span></a>' +
       '<button type="button" id="again">Travel with someone else<span>new handle &rarr;</span></button></nav></section>';
 
-    right += '<section class="panel"><h2 class="label"><span class="tile" aria-hidden="true">🕰️</span>Every note, hour by hour</h2><ol class="hours">' + notes.map(function (n) {
+    right += '<section class="panel"><h2 class="label"><span class="tile" aria-hidden="true">🕰️</span>Every note, hour by hour</h2><ol class="hours">' + notes.map(function (n, idx) {
       var t = n.text.trim(), cut = t.length >= 595;
-      return '<li><time datetime="' + esc(n.date) + '">' + hm(n.date) + '</time>' +
+      return '<li><time datetime="' + esc(n.date) + '">' + (n.noTime ? '✦ ' + (idx + 1) : hm(n.date)) + '</time>' +
         (t ? '<p>' + esc(t) + (cut ? '…' : '') + '</p>' : '<p class="pic">a picture, no words</p>') +
         (n.image ? '<img class="thumb" src="' + esc(n.image) + '" alt="" loading="lazy" decoding="async">' : '') +
-        '<span class="meta"><span>💗 ' + n.likes + '</span><span>🔁 ' + n.restacks + '</span><span>💬 ' + plural(n.replies, 'reply').replace('replys', 'replies') + '</span>' +
+        '<span class="meta"><span>💗 ' + n.likes + '</span><span>🔁 ' + n.restacks + '</span>' + (n.replies == null ? '' : '<span>💬 ' + plural(n.replies, 'reply').replace('replys', 'replies') + '</span>') +
         '<a href="' + esc(n.url) + '" target="_blank" rel="noopener">' + (cut ? 'read the rest' : 'open') + ' &#8599;</a></span></li>';
     }).join('') + '</ol></section>';
 
@@ -657,6 +657,36 @@ fieldset.field legend, .field label { display: flex; align-items: center; gap: 1
     } finally { btn.disabled = false; btn.innerHTML = was; }
   }
 
+  /* ---- Magick Mica's own notes are already kept on this site (explore/notes-data.js,
+     rebuilt every day), so her trips open at once instead of reading the whole feed.
+     The archive knows the day of each note but not the hour, so those pages list
+     notes in order without times. The newest day or two still come live. ---- */
+  var ARCH = null;
+  function isMica(input) {
+    return String(input || '').toLowerCase().replace(/^.*substack\.com\/@/, '').replace(/^@/, '').replace(/[\/?#].*$/, '').trim() === 'magickmica';
+  }
+  function archive() {
+    return ARCH || (ARCH = new Promise(function (ok) {
+      if (window.MM_NOTES) return ok(window.MM_NOTES);
+      var sc = document.createElement('script'); sc.src = 'explore/notes-data.js';
+      sc.onload = function () { ok(window.MM_NOTES || null); }; sc.onerror = function () { ok(null); };
+      document.head.appendChild(sc); setTimeout(function () { ok(null); }, 20000);
+    }));
+  }
+  async function fromArchive(day) {
+    var A = await archive();
+    if (!A || !A.notes || !A.built || day >= A.built.slice(0, 10)) return null;
+    var all = A.notes.map(function (n) {
+      return { id: n[0], day: n[1], date: n[1] + 'T12:00:00', noTime: true, text: n[2] || '', likes: n[5] || 0, restacks: n[6] || 0, replies: null,
+        image: n[3] ? (/^https?:/.test(n[3]) ? n[3] : A.img + n[3]) : null, url: 'https://substack.com/@magickmica/note/c-' + n[0] };
+    }).sort(function (a, b) { return a.id - b.id; });
+    var before = null, after = null;
+    all.forEach(function (n) { if (n.day < day) before = n.date; else if (n.day > day && !after) after = n.date; });
+    return { profile: { handle: 'magickmica', name: 'Magick Mica', photo_url: 'magickmica-character-logo.png' }, archive: true,
+      notes: all.filter(function (n) { return n.day === day; }), all: all, before: before, after: after,
+      first: all.length ? all[0].date : null, reach: null, capped: false };
+  }
+
   /* ---- the lever ---- */
   var busy = false;
   async function run(scroll) {
@@ -670,7 +700,7 @@ fieldset.field legend, .field label { display: flex; align-items: center; gap: 1
     say('');
     try {
       $('passing').textContent = 'Today'; $('passN').textContent = 'winding the hands back to ' + long(day) + '…';
-      var got = await W.travel(input, day, { say: function () {}, meter: meter, progress: passing });
+      var got = (isMica(input) && await fromArchive(day)) || await W.travel(input, day, { say: function () {}, meter: meter, progress: passing });
       meter(100); say('');
       render(got, day);
       if (scroll !== false) dayEl.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });

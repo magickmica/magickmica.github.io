@@ -147,10 +147,10 @@
      one page at a time through any route. */
   var batchOff = false;
   var BATCH_RELAY = WORKER && { name: 'magick relay', wrap: function (u) { return u; } };
-  async function getFeed(url, start) {
+  async function getFeed(url, start, n) {
     if (BATCH_RELAY && !batchOff) {
       try {
-        var b = await tryFetch(WORKER.replace(/\/$/, '') + '/?url=' + encodeURIComponent(url) + '&slim=1&batch=8&until=' + start, BATCH_RELAY);
+        var b = await tryFetch(WORKER.replace(/\/$/, '') + '/?url=' + encodeURIComponent(url) + '&slim=1&batch=' + (n || 8) + '&until=' + start, BATCH_RELAY);
         if (b && Array.isArray(b.items)) return b;
       } catch (e) { if (e.notFound) throw e; }
       batchOff = true;
@@ -407,7 +407,28 @@
      the next or previous day (or another date further back) carries on
      from where the last trip stopped instead of starting over.
      `day` is YYYY-MM-DD in the visitor's own time zone. */
-  var trip = null, MAX_TRIP_PAGES = 1500;
+  var trip = null, MAX_TRIP_PAGES = 1500, TRIP_BATCH = 24, TRIP_KEY = 'mmTrip.v1', TRIP_KEEP = 6 * 36e5;
+  /* A trip is kept on this device for six hours, so coming back (or reloading)
+     carries on from where it stopped instead of reading every note again. */
+  function tripSave(T) {
+    try {
+      localStorage.setItem(TRIP_KEY, JSON.stringify({ t: T.t || Date.now(), key: T.key, handle: T.handle, cursor: T.cursor, oldest: T.oldest, done: T.done, capped: !!T.capped, pages: T.pages,
+        profile: { id: T.profile.id, handle: T.profile.handle, name: T.profile.name, photo_url: T.profile.photo_url },
+        notes: T.notes.map(function (n) { return [n.id, n.date, String(n.text || '').slice(0, 600), n.likes, n.restacks, n.replies, n.image || 0]; }) }));
+    } catch (e) { try { localStorage.removeItem(TRIP_KEY); } catch (x) {} }
+  }
+  function tripLoad(k) {
+    try {
+      var c = JSON.parse(localStorage.getItem(TRIP_KEY) || 'null');
+      if (!c || (c.key !== k && c.handle !== k) || Date.now() - c.t > TRIP_KEEP) return null;
+      var T = { t: c.t, key: c.key, handle: c.handle, profile: c.profile, cursor: c.cursor, oldest: c.oldest, done: c.done, capped: c.capped, pages: c.pages, started: true, restored: true, seen: {}, notes: [] };
+      c.notes.forEach(function (a) {
+        T.seen[a[0]] = 1;
+        T.notes.push({ id: a[0], date: a[1], text: a[2], likes: a[3], restacks: a[4], replies: a[5], image: a[6] || null, url: 'https://substack.com/@' + c.handle + '/note/c-' + a[0] });
+      });
+      return T;
+    } catch (e) { return null; }
+  }
   function dayBounds(day) {
     var p = String(day).split('-').map(Number);
     return { from: new Date(p[0], p[1] - 1, p[2]), to: new Date(p[0], p[1] - 1, p[2] + 1) };
@@ -415,23 +436,26 @@
   async function travel(input, day, h) {
     hooks = { say: h && h.say || function () {}, meter: h && h.meter || function () {}, progress: h && h.progress || function () {} };
     var key = cleanHandle(input), k = key.handle || key.sub;
-    if (!trip || (trip.key !== k && trip.handle !== k)) {
+    if (!trip || (trip.key !== k && trip.handle !== k)) trip = tripLoad(k);
+    if (!trip) {
       var profile = await findProfile(input);
       trip = { key: k, handle: String(profile.handle || '').toLowerCase(), profile: profile, notes: [], seen: {},
-        cursor: null, oldest: null, done: false, pages: 0, started: false };
+        cursor: null, oldest: null, done: false, pages: 0, started: false, t: Date.now() };
     }
     var T = trip, b = dayBounds(day), until = b.from.toISOString().slice(0, 10), now = Date.now();
     var url0 = 'https://substack.com/api/v1/reader/feed/profile/' + T.profile.id + '?types%5B%5D=note&limit=50';
     while (!T.done && (!T.started || !T.oldest || new Date(T.oldest) >= b.from)) {
       if (T.pages >= MAX_TRIP_PAGES) { T.done = true; T.capped = true; break; }
       var url = url0 + (T.cursor != null ? '&cursor=' + encodeURIComponent(T.cursor) : ''), data;
-      try { data = await getFeed(url, until); }
+      try { data = await getFeed(url, until, TRIP_BATCH); }
       catch (e) {
+        /* a remembered trip whose place in the feed has gone stale: start this person over */
+        if (T.restored && !T.fresh) { trip = null; try { localStorage.removeItem(TRIP_KEY); } catch (x) {} return travel(input, day, h); }
         if (!T.started || e.notFound) throw e;
         await sleep(2500);
         data = await getJSON(url);
       }
-      T.started = true; T.pages += data.pages || 1;
+      T.started = true; T.fresh = true; T.pages += data.pages || 1;
       var batch = data.items || [];
       for (var i = 0; i < batch.length; i++) {
         var c = batch[i].comment || batch[i];
@@ -455,6 +479,7 @@
       }
       await pause();
     }
+    if (T.fresh) { tripSave(T); T.fresh = false; T.restored = false; }
     var mineDates = T.notes.map(function (n) { return n.date; }).sort();
     return {
       profile: T.profile,
