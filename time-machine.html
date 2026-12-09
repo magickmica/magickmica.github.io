@@ -15,250 +15,250 @@
 <link rel="canonical" href="https://magickmica.github.io/time-machine.html">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700;900&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=IM+Fell+English:ital@0;1&family=IM+Fell+English+SC&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@400;600;700&family=Instrument+Serif:ital@0;1&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&display=swap">
 <style>
 /* ==========================================================
-   THE SUBSTACK TIME TRAVEL MACHINE — the Y3K Almanac's look
-   (scratch-board, etched rainbow, printed type), opened up to
-   anyone: type a handle and a date, read that whole day.
+   THE SUBSTACK TIME TRAVEL MACHINE, in the Cosmic Chocolate
+   Lab's look: pastel holo on a midnight cosmos, rounded glass
+   panels, Unbounded + Instrument Serif + DM Sans, emoji tiles,
+   pill buttons. Type a handle, pick a day, read that whole day.
    ========================================================== */
 :root {
-  --board: #0e0c0d;
-  --board-2: #171315;
-  --bone: #efe6d6;
-  --quiet: #ab9f8d;
-  --hair: rgba(239, 230, 214, .16);
-  --rainbow: linear-gradient(90deg, #ff6e9d 0%, #ff9d6e 16%, #ffd76e 32%, #6effa0 50%, #6ef7ff 66%, #b06eff 83%, #ff6ef7 100%);
-  --f-mast: "Cinzel Decorative", "IM Fell English", Georgia, serif;
-  --f-read: "Cormorant Garamond", Georgia, "Times New Roman", serif;
-  --f-print: "IM Fell English", Georgia, serif;
-  --f-sc: "IM Fell English SC", "IM Fell English", Georgia, serif;
   color-scheme: dark;
+  --void: #040509; --midnight: #131c3f; --violet: #2f2f70; --synth: #5146a2; --lav: #9667ba;
+  --mist: #d5c2dc; --aqua: #2ee6d6; --pink: #ff4fb1; --gold: #e8b84a; --pearl: #f6f1f8;
+  --ink: #eae4f2; --muted: #b9b0cc;
+  --holo: linear-gradient(115deg, #d5c2dc 0%, #9fe9f2 22%, #f7b8e4 44%, #f2dc9b 64%, #b9a7f5 84%, #d5c2dc 100%);
+  --hair: rgba(213, 194, 220, .18); --hair2: rgba(213, 194, 220, .36);
+  --f-display: "Unbounded", ui-sans-serif, system-ui, sans-serif;
+  --f-serif: "Instrument Serif", ui-serif, Georgia, serif;
+  --f-sans: "DM Sans", ui-sans-serif, system-ui, sans-serif;
+  --r: 1.5rem;
 }
 * { box-sizing: border-box; }
-html { background: var(--board); }
-body {
-  margin: 0;
-  color: var(--bone);
-  font: 19px/1.5 var(--f-read);
-  background-color: var(--board);
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1  0 0 0 0 .95  0 0 0 0 .88  0 0 0 .05 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-}
-.wrap {
-  max-width: 1040px;
-  margin: 0 auto;
-  padding-left: max(16px, env(safe-area-inset-left, 0px));
-  padding-right: max(16px, env(safe-area-inset-right, 0px));
-  padding-block: 28px 72px;
-}
+html { background: var(--void); scroll-behavior: smooth; }
+body { margin: 0; color: var(--ink); background: var(--void); font: 17px/1.6 var(--f-sans); -webkit-font-smoothing: antialiased; overflow-x: clip; }
 a { color: inherit; }
-a:focus-visible, button:focus-visible, input:focus-visible { outline: 2px solid var(--bone); outline-offset: 3px; }
-.etch {
+:focus-visible { outline: 3px solid var(--aqua); outline-offset: 2px; }
+
+/* the cosmic backdrop */
+.cosmos { position: fixed; inset: 0; z-index: -1; pointer-events: none; background:
+  radial-gradient(60rem 40rem at 85% -10%, rgba(150, 103, 186, .28), transparent 60%),
+  radial-gradient(50rem 36rem at -10% 20%, rgba(47, 47, 112, .55), transparent 60%),
+  radial-gradient(40rem 30rem at 50% 110%, rgba(46, 230, 214, .1), transparent 60%), var(--void); }
+.cosmos::before { content: ""; position: absolute; inset: 0; opacity: .55; background-size: 640px 640px; animation: twinkle 7s ease-in-out infinite alternate; background-image:
+  radial-gradient(1px 1px at 12% 18%, #fff 50%, transparent 51%), radial-gradient(1px 1px at 68% 12%, #fff 50%, transparent 51%),
+  radial-gradient(1.5px 1.5px at 82% 42%, #d5c2dc 50%, transparent 51%), radial-gradient(1px 1px at 32% 62%, #fff 50%, transparent 51%),
+  radial-gradient(1px 1px at 52% 84%, #9fe9f2 50%, transparent 51%), radial-gradient(1.5px 1.5px at 8% 88%, #fff 50%, transparent 51%),
+  radial-gradient(1px 1px at 92% 78%, #f7b8e4 50%, transparent 51%), radial-gradient(1px 1px at 44% 30%, #fff 50%, transparent 51%); }
+@keyframes twinkle { from { opacity: .35; } to { opacity: .65; } }
+@keyframes shimmer { from { background-position: 0% 50%; } to { background-position: 200% 50%; } }
+@keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+@keyframes pop { from { opacity: 0; transform: translateY(10px) scale(.98); } to { opacity: 1; transform: none; } }
+
+.wrap { max-width: 1120px; margin: 0 auto; padding: 22px max(16px, env(safe-area-inset-left, 0px)) 72px max(16px, env(safe-area-inset-right, 0px)); }
+.etch { background: var(--holo); background-size: 200% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: shimmer 12s linear infinite; }
+.rule { height: 3px; border: 0; margin: 0; border-radius: 99px; background: var(--holo); background-size: 200% 100%; animation: shimmer 12s linear infinite; opacity: .8; }
+.panel {
   background:
-    repeating-linear-gradient(118deg, transparent 0 2.2px, rgba(14, 12, 13, .78) 2.2px 3.4px),
-    var(--rainbow);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-}
-.rule {
-  height: 3px; border: 0; margin: 0;
-  background: var(--rainbow);
-  -webkit-mask: repeating-linear-gradient(90deg, #000 0 19px, transparent 19px 22px, #000 22px 31px, transparent 31px 33px, #000 33px 47px, transparent 47px 51px);
-  mask: repeating-linear-gradient(90deg, #000 0 19px, transparent 19px 22px, #000 22px 31px, transparent 31px 33px, #000 33px 47px, transparent 47px 51px);
-  opacity: .85;
+    radial-gradient(110% 90% at 100% 0%, var(--glow, rgba(150, 103, 186, .24)), transparent 62%),
+    radial-gradient(80% 70% at 0% 100%, rgba(46, 230, 214, .07), transparent 65%),
+    linear-gradient(155deg, rgba(56, 28, 82, .7) 0%, rgba(22, 28, 68, .62) 50%, rgba(12, 38, 58, .62) 100%);
+  border: 1px solid var(--hair); border-radius: var(--r);
+  -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
 }
 
 /* running head */
-.head {
-  display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between;
-  gap: 10px 20px; padding-bottom: 12px; border-bottom: 1px solid var(--hair);
-}
-.book { margin: 0; font: 15px/1.3 var(--f-sc); letter-spacing: .22em; }
-.book span { display: block; margin-top: 2px; font: italic 15px/1.3 var(--f-print); letter-spacing: 0; color: var(--quiet); }
+.head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 20px; }
+.book { margin: 0; display: flex; align-items: center; gap: 10px; font: 600 12px/1.3 var(--f-display); letter-spacing: .2em; text-transform: uppercase; color: var(--mist); }
+.book .badge { font-size: 22px; letter-spacing: 0; animation: float 5s ease-in-out infinite; }
+.book span.sub { display: block; margin-top: 2px; font: italic 16px/1.3 var(--f-serif); letter-spacing: 0; text-transform: none; color: var(--muted); }
 .turn { display: flex; flex-wrap: wrap; gap: 6px; }
 .turn[hidden] { display: none; }
-.turn button, .btn {
-  font: 15px/1 var(--f-sc); letter-spacing: .08em; color: var(--bone);
-  background: transparent; border: 1px solid var(--hair); border-radius: 3px;
-  padding: 9px 12px; min-height: 40px; cursor: pointer; text-decoration: none;
-  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+.pill, .turn button {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 40px; padding: 8px 16px; cursor: pointer;
+  font: 600 14px/1 var(--f-sans); color: var(--pearl); text-decoration: none;
+  background: rgba(150, 103, 186, .16); border: 1px solid var(--hair2); border-radius: 999px;
+  transition: transform .14s, background-color .14s, border-color .14s;
 }
-.turn button:hover, .btn:hover { border-color: rgba(239, 230, 214, .45); }
-.turn button:disabled, .btn:disabled { opacity: .45; cursor: wait; }
+.pill:hover, .turn button:hover { background: rgba(150, 103, 186, .3); border-color: var(--mist); }
+.pill:active, .turn button:active { transform: scale(.96); }
+.turn button:disabled, .pill:disabled { opacity: .45; cursor: wait; }
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: .5rem; min-height: 52px; padding: .8rem 1.6rem; cursor: pointer; border: 0; border-radius: 999px;
+  font: 700 13px/1 var(--f-display); letter-spacing: .12em; text-transform: uppercase; color: #120a1f; text-decoration: none;
+  background: var(--holo); background-size: 200% 100%;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, .4) inset, 0 8px 30px -10px rgba(150, 103, 186, .8);
+  transition: transform .16s, box-shadow .16s, background-position .4s;
+}
+.btn:hover:not(:disabled) { transform: translateY(-1px); background-position: 100% 50%; box-shadow: 0 0 0 1px rgba(255, 255, 255, .6) inset, 0 12px 36px -10px rgba(46, 230, 214, .7); }
+.btn:disabled { opacity: .55; cursor: wait; }
 
 /* the machine */
-.machine { display: grid; gap: 18px; padding-top: 34px; }
-.machine h1 { margin: 0; font: 900 clamp(40px, 8.4vw, 92px)/.95 var(--f-mast); letter-spacing: -.005em; text-wrap: balance; }
-.machine .lede { margin: 0; max-width: 44rem; font: italic 21px/1.45 var(--f-print); color: var(--quiet); }
-.dial { display: grid; gap: 14px; max-width: 46rem; padding: 20px 22px; border: 1px solid var(--hair); background: var(--board-2); }
-.fields { display: grid; gap: 14px; grid-template-columns: minmax(0, 1fr); }
+.machine { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; padding-top: 40px; }
+.machine h1 { margin: 0; font: 700 clamp(34px, 6.4vw, 64px)/1.05 var(--f-display); letter-spacing: -.01em; text-wrap: balance; }
+.machine .lede { margin: 0; max-width: 42rem; font: 18px/1.55 var(--f-sans); color: var(--muted); }
+.machine .lede em { font: italic 21px var(--f-serif); color: var(--mist); }
+.dial { display: grid; gap: 20px; max-width: 52rem; padding: clamp(18px, 3vw, 30px); margin-top: 8px; }
+.fields { display: grid; gap: 16px; grid-template-columns: minmax(0, 1fr); }
 .fields.md { grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); }
+.field { display: grid; gap: 8px; min-width: 0; }
 fieldset.field { border: 0; margin: 0; padding: 0; }
-fieldset.field legend, .field label { padding: 0; margin-bottom: 6px; font: 13px/1.2 var(--f-sc); letter-spacing: .2em; color: var(--quiet); }
-.years { display: flex; flex-wrap: wrap; gap: 8px; }
+fieldset.field legend, .field label { display: flex; align-items: center; gap: 10px; padding: 0; margin-bottom: 8px; font: 600 12px/1.2 var(--f-display); letter-spacing: .14em; text-transform: uppercase; color: var(--mist); }
+.tile { display: grid; place-items: center; flex: none; width: 34px; height: 34px; border-radius: 11px; font-size: 18px; letter-spacing: 0; background: rgba(4, 5, 9, .45); border: 1px solid var(--hair); }
+.inbox { display: flex; align-items: center; min-height: 52px; padding: 0 14px; border-radius: 1rem; background: rgba(4, 5, 9, .6); border: 1px solid var(--hair2); transition: border-color .14s; }
+.inbox:hover, .inbox:focus-within { border-color: var(--mist); }
+.inbox span { font: 700 20px var(--f-display); color: var(--mist); }
+.inbox input, .inbox select { flex: 1; min-width: 0; background: none; border: 0; outline: 0; color: var(--pearl); font: 500 18px var(--f-sans); padding: 12px 6px; color-scheme: dark; }
+.inbox input::placeholder { color: #8d84a3; }
+.inbox select { cursor: pointer; }
+.inbox select option { background: var(--midnight); color: var(--pearl); }
+.inbox select option:disabled { color: #6f6886; }
+.years { display: flex; flex-wrap: wrap; gap: 10px; }
 .years button {
-  flex: 1 1 0; min-width: 76px; min-height: 52px; cursor: pointer;
-  font: 700 24px/1 var(--f-mast); color: var(--bone); background: var(--board);
-  border: 1px solid rgba(239, 230, 214, .4); border-radius: 3px;
+  flex: 1 1 0; min-width: 80px; min-height: 58px; cursor: pointer; border-radius: 1.1rem;
+  font: 700 20px/1 var(--f-display); color: var(--ink); background: rgba(4, 5, 9, .38); border: 1.5px solid var(--hair);
+  transition: transform .14s, border-color .14s, box-shadow .14s;
 }
-.years button:hover { border-color: var(--bone); }
-.years button[aria-pressed="true"] { color: var(--board); background: var(--rainbow); border-color: transparent; }
-.inbox select { flex: 1; min-width: 0; background: none; border: 0; outline: 0; color: var(--bone); font: 500 21px var(--f-read); padding: 10px 4px; color-scheme: dark; cursor: pointer; }
-.inbox select option { background: var(--board-2); color: var(--bone); }
-.inbox select option:disabled { color: #6b6257; }
-.dest { margin: 0; font: italic 20px/1.4 var(--f-print); color: var(--quiet); }
-.dest b { font: 600 22px var(--f-read); font-style: normal; color: var(--bone); }
-.field { display: grid; gap: 6px; min-width: 0; }
-.inbox { display: flex; align-items: center; border: 1px solid rgba(239, 230, 214, .4); border-radius: 3px; background: var(--board); padding: 0 10px; min-height: 48px; }
-.inbox span { font: 600 22px var(--f-read); color: var(--quiet); }
-.inbox input { flex: 1; min-width: 0; background: none; border: 0; outline: 0; color: var(--bone); font: 500 21px var(--f-read); padding: 10px 4px; color-scheme: dark; }
-.go-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-.btn.lever { font-size: 16px; padding: 12px 18px; border-color: transparent; color: var(--board); background: var(--rainbow); font-weight: 400; }
-.btn.lever:hover { filter: brightness(1.08); }
-.quick { display: flex; flex-wrap: wrap; gap: 6px; }
-.quick button { font: italic 15px var(--f-print); color: var(--quiet); background: none; border: 0; border-bottom: 1px dotted var(--quiet); padding: 2px 0; margin-right: 10px; cursor: pointer; }
-.quick button:hover { color: var(--bone); }
-.fine { margin: 0; font: italic 15px/1.45 var(--f-print); color: var(--quiet); }
-#status { margin: 0; min-height: 1.5em; font: italic 17px/1.5 var(--f-print); color: var(--bone); white-space: pre-line; }
-#status.err { color: #ff9d9d; }
+.years button:hover { border-color: var(--hair2); transform: translateY(-2px); }
+.years button[aria-pressed="true"] { color: #120b1c; border-color: transparent; background: var(--holo); box-shadow: 0 0 0 3px rgba(46, 230, 214, .25), 0 0 22px rgba(255, 79, 177, .35); transform: scale(1.04); }
+.dest { margin: 0; padding: 12px 16px; border-radius: 1.1rem; border: 1px solid rgba(46, 230, 214, .35); background: linear-gradient(110deg, rgba(46, 230, 214, .1), rgba(150, 103, 186, .14)); font: 16px/1.5 var(--f-sans); color: var(--ink); }
+.dest b { font: italic 400 22px/1.3 var(--f-serif); color: var(--pearl); }
+.quick { display: flex; flex-wrap: wrap; gap: 8px; }
+.quick button { min-height: 38px; padding: 7px 14px; font-size: 13.5px; }
+.go-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.fine { margin: 0; font: 13.5px/1.55 var(--f-sans); color: var(--muted); }
+.preview-note { display: inline-flex; gap: 8px; align-items: center; width: fit-content; padding: 6px 14px; border-radius: 999px; border: 1px solid rgba(232, 184, 74, .5); background: rgba(0, 0, 0, .35); font: 13px var(--f-sans); color: var(--ink); }
+#status { margin: 0; min-height: 1.5em; font: 15px/1.5 var(--f-sans); color: var(--pearl); white-space: pre-line; }
+#status:empty { display: none; }
+#status.err { color: #ffb3d9; }
 .meter { display: none; }
 
-/* the travelling dial: hands sweep backwards, the ring fills as the days go by */
-.travel { display: flex; align-items: center; gap: 22px; flex-wrap: wrap; padding: 18px 0 4px; }
+/* the travelling dial */
+.travel { display: flex; align-items: center; gap: 22px; flex-wrap: wrap; padding: 18px; border-radius: 1.2rem; background: rgba(4, 5, 9, .4); border: 1px solid var(--hair); animation: pop .3s ease; }
 .travel[hidden] { display: none; }
-.dial-svg { width: 168px; height: 168px; flex: none; overflow: visible; }
+.dial-svg { width: 164px; height: 164px; flex: none; overflow: visible; filter: drop-shadow(0 0 22px rgba(255, 79, 177, .28)); }
 .dial-svg .hand { transform-origin: 100px 100px; }
 .dial-svg .hm { animation: back 1.1s linear infinite; }
 .dial-svg .hh { animation: back 13s linear infinite; }
 .dial-svg #arc { transition: stroke-dashoffset .5s ease-out; }
 @keyframes back { to { transform: rotate(-360deg); } }
-.readout { display: grid; gap: 4px; min-width: 0; }
-.readout small { font: 13px/1.2 var(--f-sc); letter-spacing: .24em; color: var(--quiet); }
-.readout b { font: 900 clamp(28px, 5vw, 44px)/1.05 var(--f-mast); }
-.readout span { font: italic 17px/1.4 var(--f-print); color: var(--quiet); }
-
-/* the month around the day */
-.month { display: grid; gap: 10px; }
-.month-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
-.month-head h2 { margin: 0; }
-.month-head button { font: 15px/1 var(--f-sc); color: var(--bone); background: none; border: 1px solid var(--hair); border-radius: 3px; min-width: 40px; min-height: 36px; cursor: pointer; }
-.month-head button:disabled { opacity: .3; cursor: default; }
-.mgrid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 5px; }
-.mgrid .wd { font: 12px/1 var(--f-sc); letter-spacing: .12em; color: var(--quiet); text-align: center; padding-bottom: 4px; }
-.cday {
-  position: relative; aspect-ratio: 1; min-width: 0; padding: 0; cursor: pointer; border: 0; border-radius: 3px;
-  font: 600 17px/1 var(--f-read); color: var(--bone); background: transparent;
-  display: grid; place-items: center;
-}
-.cday::before { content: ""; position: absolute; inset: 0; border-radius: inherit; background: var(--hue); opacity: var(--a); }
-.cday span { position: relative; }
-.cday.hot span { color: var(--board); }
-.cday.none { box-shadow: inset 0 0 0 1px rgba(239, 230, 214, .14); }
-.cday.none::before { display: none; }
-.cday.unknown { color: var(--quiet); outline: 1px dashed rgba(239, 230, 214, .35); outline-offset: -1px; }
-.cday.unknown::before { display: none; }
-.cday.future { cursor: default; color: rgba(239, 230, 214, .22); }
-.cday.future::before { display: none; }
-.cday.on { outline: 2px solid var(--bone); outline-offset: 2px; }
-.cday:not(.future):hover { outline: 1px solid rgba(239, 230, 214, .6); outline-offset: 2px; }
-.cal-key { display: flex; flex-wrap: wrap; gap: 4px 16px; font: italic 14px var(--f-print); color: var(--quiet); }
-.cal-key i { display: inline-block; width: 11px; height: 11px; border-radius: 2px; vertical-align: -1px; margin-right: 5px; }
-
-.save-row { margin-top: 16px; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
-.save-row .fine { font-size: 14px; }
+.readout { display: grid; gap: 6px; min-width: 0; }
+.readout small { font: 600 11px/1.2 var(--f-display); letter-spacing: .22em; text-transform: uppercase; color: var(--mist); }
+.readout b { font: 700 clamp(26px, 4.6vw, 40px)/1.05 var(--f-display); }
+.readout span { font: italic 18px/1.4 var(--f-serif); color: var(--muted); }
 
 /* the day */
-.day { display: grid; gap: 28px; padding-top: 40px; scroll-margin-top: 80px; }
+.day { display: grid; grid-template-columns: minmax(0, 1fr); gap: 26px; padding-top: 44px; scroll-margin-top: 80px; }
 .day:empty { display: none; }
-.who { display: flex; align-items: center; gap: 12px; font: italic 17px/1.3 var(--f-print); color: var(--quiet); }
-.who img { width: 44px; height: 44px; border-radius: 50%; object-fit: cover; border: 1px solid var(--hair); }
-.who b { display: block; font: 600 21px/1.2 var(--f-read); color: var(--bone); font-style: normal; }
-.who a { text-decoration: none; }
-.date { display: grid; gap: 8px; }
-.date h1 { margin: 0; font: 900 clamp(42px, 9vw, 98px)/.95 var(--f-mast); letter-spacing: -.005em; text-wrap: balance; }
-.dateline { margin: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; font: italic 18px/1.4 var(--f-print); color: var(--quiet); }
-.dateline svg { width: 22px; height: 22px; flex: none; }
-.moon { display: inline-flex; align-items: center; gap: 8px; }
-.label { margin: 0 0 12px; font: 14px/1.3 var(--f-sc); letter-spacing: .24em; color: var(--quiet); }
+.who { display: inline-flex; align-items: center; gap: 12px; width: fit-content; padding: 6px 16px 6px 6px; border-radius: 999px; background: rgba(4, 5, 9, .45); border: 1px solid var(--hair); text-decoration: none; font: 14px/1.25 var(--f-sans); color: var(--muted); }
+.who img { width: 44px; height: 44px; border-radius: 50%; object-fit: cover; border: 2px solid transparent; background: var(--holo) border-box; }
+.who b { display: block; font: 600 16px/1.2 var(--f-sans); color: var(--pearl); }
+.date { display: grid; gap: 14px; }
+.date h1 { margin: 0; font: 700 clamp(38px, 7.6vw, 80px)/1 var(--f-display); letter-spacing: -.015em; text-wrap: balance; }
+.dateline { margin: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.dateline > span { display: inline-flex; align-items: center; gap: 7px; padding: 6px 13px; border-radius: 999px; background: rgba(4, 5, 9, .42); border: 1px solid var(--hair); font: 500 14px/1.2 var(--f-sans); color: var(--ink); }
+.dateline svg { width: 18px; height: 18px; flex: none; }
+.label { margin: 0 0 14px; display: flex; align-items: center; gap: 10px; font: 600 12px/1.2 var(--f-display); letter-spacing: .14em; text-transform: uppercase; color: var(--mist); }
 
-.saying { max-width: 46rem; }
-.saying blockquote { margin: 0; font: 500 clamp(28px, 4.4vw, 44px)/1.16 var(--f-read); text-wrap: pretty; overflow-wrap: anywhere; white-space: pre-line; }
-.saying blockquote::first-letter {
-  float: left; font: 900 3.05em/.78 var(--f-mast); margin: .04em .1em 0 0;
-  background: repeating-linear-gradient(118deg, transparent 0 2.2px, rgba(14, 12, 13, .78) 2.2px 3.4px), var(--rainbow);
-  -webkit-background-clip: text; background-clip: text; color: transparent;
-}
-.saying .glyphs { font-size: clamp(40px, 7vw, 64px); letter-spacing: .12em; }
-.saying .glyphs::first-letter { float: none; font: inherit; margin: 0; background: none; color: inherit; -webkit-background-clip: border-box; background-clip: border-box; }
-.attrib { margin: 14px 0 0; font: italic 17px/1.5 var(--f-print); color: var(--quiet); }
-.attrib a { color: var(--bone); }
+.saying { --glow: rgba(255, 79, 177, .26); padding: clamp(20px, 3.4vw, 36px); animation: pop .4s ease both; }
+.saying blockquote { margin: 0; font: italic 400 clamp(30px, 4.8vw, 52px)/1.12 var(--f-serif); color: var(--pearl); text-wrap: pretty; overflow-wrap: anywhere; white-space: pre-line; }
+.saying blockquote::before { content: "\201C"; display: block; height: .5em; font: 700 1.6em/1 var(--f-display); background: var(--holo); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.saying .glyphs { font-style: normal; font-size: clamp(40px, 7vw, 64px); letter-spacing: .12em; }
+.attrib { margin: 16px 0 0; font: 14px/1.5 var(--f-sans); color: var(--muted); }
+.attrib a { color: var(--aqua); font-weight: 600; }
+.save-row { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
 
-.leaves { display: grid; gap: 34px; }
-@media (min-width: 880px) { .leaves { grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 48px; } }
-.col { display: grid; gap: 34px; min-width: 0; align-content: start; }
+.leaves { display: grid; gap: 26px; }
+@media (min-width: 880px) { .leaves { grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); } }
+.col { display: grid; gap: 26px; min-width: 0; align-content: start; }
+.col > section { padding: clamp(18px, 2.6vw, 26px); }
 
-.plates { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(140px, 100%), 1fr)); gap: 16px; }
+.plates { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(130px, 100%), 1fr)); gap: 14px; }
 .plate { margin: 0; display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: 8px; min-width: 0; }
-.plate .frame { display: block; position: relative; aspect-ratio: 1; border: 1px solid var(--hair); padding: 6px; background: #050405; }
+.plate .frame { display: block; aspect-ratio: 1; border-radius: 1.1rem; overflow: hidden; border: 1.5px solid var(--hair); background: rgba(4, 5, 9, .5); transition: transform .16s, border-color .16s, box-shadow .16s; }
+.plate .frame:hover { transform: translateY(-3px) rotate(-1deg); border-color: var(--aqua); box-shadow: 0 10px 30px -12px rgba(46, 230, 214, .6); }
 .plate img { width: 100%; height: 100%; object-fit: cover; display: block; }
-.plate .etched {
-  width: 100%; height: 100%; display: grid; place-items: center; opacity: .5;
-  background: repeating-linear-gradient(118deg, transparent 0 3px, #050405 3px 5px), repeating-linear-gradient(28deg, transparent 0 6px, #050405 6px 7px), var(--rainbow);
-}
-.plate figcaption { font: italic 15px/1.35 var(--f-print); color: var(--quiet); overflow-wrap: anywhere; }
-.plate figcaption b { font: 13px/1 var(--f-sc); letter-spacing: .16em; color: var(--bone); font-weight: 400; display: block; margin-bottom: 4px; }
+.plate .etched { width: 100%; height: 100%; background: var(--holo); opacity: .35; }
+.plate figcaption { font: 13px/1.4 var(--f-sans); color: var(--muted); overflow-wrap: anywhere; }
+.plate figcaption b { display: block; margin-bottom: 2px; font: 600 10.5px/1 var(--f-display); letter-spacing: .14em; color: var(--mist); }
 
-.hours { list-style: none; margin: 0; padding: 0; display: grid; gap: 16px; }
-.hours li { display: grid; grid-template-columns: 76px minmax(0, 1fr); gap: 4px 14px; padding-bottom: 16px; border-bottom: 1px solid var(--hair); }
-.hours time { font: 14px/1.6 var(--f-sc); letter-spacing: .1em; color: var(--quiet); }
-.hours p { margin: 0; font: 500 19px/1.4 var(--f-read); overflow-wrap: anywhere; white-space: pre-line; }
-.hours p.pic { font: italic 17px var(--f-print); color: var(--quiet); }
-.hours .meta { grid-column: 2; font: italic 14px var(--f-print); color: var(--quiet); }
-.hours .meta a { color: var(--quiet); }
-.hours .thumb { grid-column: 2; width: 120px; aspect-ratio: 1; object-fit: cover; border: 1px solid var(--hair); padding: 4px; background: #050405; }
+.hours { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+.hours li { display: grid; grid-template-columns: 82px minmax(0, 1fr); gap: 6px 14px; padding: 14px; border-radius: 1.1rem; background: rgba(4, 5, 9, .38); border: 1px solid var(--hair); animation: pop .35s ease both; }
+.hours time { align-self: start; justify-self: start; padding: 5px 10px; border-radius: 999px; background: rgba(150, 103, 186, .22); font: 600 12px/1.2 var(--f-sans); color: var(--pearl); white-space: nowrap; }
+.hours p { margin: 0; font: 16.5px/1.5 var(--f-sans); color: var(--ink); overflow-wrap: anywhere; white-space: pre-line; }
+.hours p.pic { font: italic 18px var(--f-serif); color: var(--muted); }
+.hours .meta { grid-column: 2; display: flex; flex-wrap: wrap; gap: 4px 12px; font: 13px var(--f-sans); color: var(--muted); }
+.hours .meta a { color: var(--aqua); font-weight: 600; }
+.hours .thumb { grid-column: 2; width: 140px; aspect-ratio: 1; object-fit: cover; border-radius: .9rem; border: 1px solid var(--hair); }
 
 .ledger { display: grid; gap: 8px; }
 .ledger a, .ledger button {
-  display: flex; justify-content: space-between; gap: 12px; padding: 12px 0; width: 100%;
-  border: 0; border-bottom: 1px solid var(--hair); background: none; color: var(--bone); cursor: pointer;
-  text-decoration: none; text-align: left; font: 18px/1.3 var(--f-read);
+  display: flex; justify-content: space-between; align-items: center; gap: 12px; width: 100%; padding: 13px 16px; cursor: pointer;
+  border-radius: 1rem; border: 1px solid var(--hair); background: rgba(4, 5, 9, .38); color: var(--pearl);
+  text-decoration: none; text-align: left; font: 600 15px/1.3 var(--f-sans); transition: transform .14s, border-color .14s, background-color .14s;
 }
-.ledger span { font: italic 15px var(--f-print); color: var(--quiet); white-space: nowrap; }
-.ledger a:hover, .ledger button:hover { color: #fff; }
-.blank { padding: 28px; border: 1px dashed var(--hair); font: italic 22px/1.4 var(--f-print); }
+.ledger a:hover, .ledger button:hover { border-color: var(--hair2); background: rgba(150, 103, 186, .16); transform: translateY(-1px); }
+.ledger span { font: italic 400 16px var(--f-serif); color: var(--muted); text-align: right; }
+.blank { --glow: rgba(46, 230, 214, .22); padding: clamp(20px, 3vw, 32px); font: italic 26px/1.35 var(--f-serif); color: var(--pearl); }
+.blank .emoji { display: block; font-size: 44px; font-style: normal; margin-bottom: 8px; animation: float 5s ease-in-out infinite; }
 
-.foot {
-  margin-top: 56px; padding-top: 16px; border-top: 1px solid var(--hair);
-  display: flex; flex-wrap: wrap; gap: 8px 22px; justify-content: space-between;
-  font: italic 15px/1.5 var(--f-print); color: var(--quiet);
+/* the month around the day */
+.month { display: grid; gap: 12px; }
+.month-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.month-head .label { margin: 0; }
+.month-head button { min-width: 40px; min-height: 40px; padding: 0; border-radius: 50%; }
+.month-head button:disabled { opacity: .3; cursor: default; }
+.mgrid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
+.mgrid .wd { font: 600 10.5px/1 var(--f-display); letter-spacing: .1em; color: var(--muted); text-align: center; padding-bottom: 4px; }
+.cday {
+  position: relative; aspect-ratio: 1; min-width: 0; padding: 0; cursor: pointer; border: 0; border-radius: 12px; overflow: hidden;
+  font: 600 14px/1 var(--f-sans); color: var(--pearl); background: rgba(4, 5, 9, .4); display: grid; place-items: center; transition: transform .14s;
 }
-.foot nav { display: flex; flex-wrap: wrap; gap: 6px 18px; font-style: normal; font-family: var(--f-sc); letter-spacing: .1em; }
-.foot a { color: var(--bone); text-decoration: none; }
-.foot a:hover { text-decoration: underline; }
+.cday::before { content: ""; position: absolute; inset: 0; background: var(--holo); background-size: 300% 300%; background-position: var(--pos, 0% 50%); opacity: var(--a); }
+.cday span { position: relative; }
+.cday.hot span { color: #120b1c; }
+.cday.none { box-shadow: inset 0 0 0 1px var(--hair); }
+.cday.none::before, .cday.unknown::before, .cday.future::before { display: none; }
+.cday.unknown { color: var(--muted); outline: 1.5px dashed rgba(213, 194, 220, .32); outline-offset: -2px; background: transparent; }
+.cday.future { cursor: default; color: rgba(213, 194, 220, .25); background: transparent; }
+.cday.on { box-shadow: 0 0 0 2px var(--aqua), 0 0 18px rgba(46, 230, 214, .5); transform: scale(1.06); z-index: 1; }
+.cday:not(.future):hover { transform: scale(1.08); z-index: 1; }
+.cal-key { display: flex; flex-wrap: wrap; gap: 4px 14px; font: 12.5px var(--f-sans); color: var(--muted); }
+.cal-key i { display: inline-block; width: 12px; height: 12px; border-radius: 4px; vertical-align: -1px; margin-right: 6px; }
+
+.foot { margin-top: 56px; padding: 18px 22px; display: flex; flex-wrap: wrap; gap: 10px 22px; justify-content: space-between; align-items: center; font: 14px/1.5 var(--f-sans); color: var(--muted); }
+.foot nav { display: flex; flex-wrap: wrap; gap: 6px; }
+.foot nav a { min-height: 34px; padding: 6px 12px; font-size: 13px; }
+.foot > span a { color: var(--pearl); font-weight: 600; }
 
 @media (max-width: 640px) {
-  body { font-size: 18px; }
+  .machine { padding-top: 26px; }
   .fields.md { grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); }
-  .years button { min-width: 64px; font-size: 20px; }
-  .dial { padding: 16px; }
+  .years { gap: 8px; }
+  .years button { min-width: 64px; font-size: 17px; }
   .turn { width: 100%; }
   .turn button { flex: 1 1 auto; min-height: 44px; }
-  .btn.lever { width: 100%; }
+  .btn { width: 100%; }
   .hours li { grid-template-columns: minmax(0, 1fr); }
   .hours .meta, .hours .thumb { grid-column: 1; }
+  .hours .thumb { width: 100%; max-width: 280px; }
+  .dial-svg { width: 132px; height: 132px; }
+  .date h1 { font-size: clamp(30px, 9vw, 40px); }
 }
-@media (prefers-reduced-motion: reduce) { .dial-svg .hand { animation: none; } }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before { animation: none !important; transition: none !important; }
+}
 @media (prefers-reduced-motion: no-preference) {
-  .day.turning { animation: fold .32s ease-out; }
-  @keyframes fold { from { opacity: .25; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+  .day.turning { animation: pop .34s ease-out; }
 }
 </style>
 </head>
 <body>
+<div class="cosmos" aria-hidden="true"></div>
 <main class="wrap">
   <header class="head">
-    <p class="book">THE SUBSTACK TIME TRAVEL MACHINE<span>a Book of Days for anyone, kept by Magick Mica TV</span></p>
+    <p class="book"><span class="badge" aria-hidden="true">⏳</span><span>The Substack Time Travel Machine<span class="sub">a book of days for anyone, by Magick Mica TV</span></span></p>
     <nav class="turn" id="turn" aria-label="Turn the page" hidden>
       <button type="button" id="prev">&#9666; <span id="prevL">Prev day</span></button>
       <button type="button" id="next"><span id="nextL">Next day</span> &#9656;</button>
@@ -266,51 +266,52 @@ fieldset.field legend, .field label { padding: 0; margin-bottom: 6px; font: 13px
   </header>
 
   <section class="machine">
-    <h1 class="etch">Travel back to any day</h1>
-    <p class="lede">Type a Substack handle, then pick a year, month and day. The machine winds back through their notes and opens that day like a page in a book: every note they posted, hour by hour.</p>
+    <h1>Travel back to <span class="etch">any day</span> ✨</h1>
+    <p class="lede">Type a Substack handle, then pick a year, month and day. The machine winds back through their notes and opens that day like a page in a book: <em>every note they posted, hour by hour.</em></p>
 
-    <form class="dial" id="dial" autocomplete="off">
+    <form class="dial panel" id="dial" autocomplete="off">
       <div class="fields">
         <div class="field">
-          <label for="handle">WHOSE NOTES?</label>
+          <label for="handle"><span class="tile" aria-hidden="true">🧚</span>Whose notes?</label>
           <div class="inbox"><span>@</span><input id="handle" type="text" placeholder="yourhandle" autocapitalize="off" spellcheck="false"></div>
         </div>
       </div>
       <fieldset class="field when">
-        <legend>WHICH YEAR?</legend>
+        <legend><span class="tile" aria-hidden="true">🔮</span>Which year?</legend>
         <div class="years" id="years"></div>
       </fieldset>
       <div class="fields md">
         <div class="field">
-          <label for="month">WHICH MONTH?</label>
+          <label for="month"><span class="tile" aria-hidden="true">🌙</span>Month</label>
           <div class="inbox"><select id="month"></select></div>
         </div>
         <div class="field">
-          <label for="dayn">WHICH DAY?</label>
+          <label for="dayn"><span class="tile" aria-hidden="true">⭐</span>Day</label>
           <div class="inbox"><select id="dayn"></select></div>
         </div>
       </div>
       <input type="hidden" id="when">
       <p class="dest" id="dest" aria-live="polite"></p>
       <div class="quick" aria-label="Quick dates">
-        <button type="button" data-ago="y1">one year ago today</button>
-        <button type="button" data-ago="m6">six months ago</button>
-        <button type="button" data-ago="m1">a month ago</button>
-        <button type="button" data-ago="w1">a week ago</button>
+        <button type="button" class="pill" data-ago="y1">🎂 One year ago today</button>
+        <button type="button" class="pill" data-ago="m6">🌗 Six months ago</button>
+        <button type="button" class="pill" data-ago="m1">🌙 A month ago</button>
+        <button type="button" class="pill" data-ago="w1">✨ A week ago</button>
+        <button type="button" class="pill" data-ago="rand">🎲 Surprise me</button>
       </div>
-      <div class="go-row"><button class="btn lever" id="go" type="submit">Pull the lever &#10230;</button></div>
+      <div class="go-row"><button class="btn" id="go" type="submit">Pull the lever 🚀</button></div>
       <p class="fine">Any handle, or a profile link like substack.com/@you. Only public notes are read, right here in your browser, and nothing is saved. Days far back take a minute or two, because the machine has to pass every note on the way.</p>
       <div class="meter" id="meter"><i></i></div>
       <div class="travel" id="travel" hidden aria-hidden="true">
         <svg class="dial-svg" viewBox="0 0 200 200">
-          <defs><linearGradient id="rb" x1="0" x2="1" y1="0" y2="1"><stop offset="0" stop-color="#ff6e9d"/><stop offset=".25" stop-color="#ffd76e"/><stop offset=".5" stop-color="#6effa0"/><stop offset=".75" stop-color="#6ef7ff"/><stop offset="1" stop-color="#b06eff"/></linearGradient></defs>
-          <circle cx="100" cy="100" r="92" fill="#050405" stroke="rgba(239,230,214,.16)" stroke-width="1"/>
-          <circle cx="100" cy="100" r="84" fill="none" stroke="rgba(239,230,214,.08)" stroke-width="8"/>
-          <circle id="arc" cx="100" cy="100" r="84" fill="none" stroke="url(#rb)" stroke-width="8" stroke-linecap="round" stroke-dasharray="527.8" stroke-dashoffset="527.8" transform="matrix(-1 0 0 1 200 0) rotate(-90 100 100)"/>
+          <defs><linearGradient id="rb" x1="0" x2="1" y1="0" y2="1"><stop offset="0" stop-color="#f7b8e4"/><stop offset=".3" stop-color="#9fe9f2"/><stop offset=".55" stop-color="#f2dc9b"/><stop offset=".8" stop-color="#b9a7f5"/><stop offset="1" stop-color="#ff4fb1"/></linearGradient></defs>
+          <circle cx="100" cy="100" r="92" fill="#131c3f" stroke="rgba(213,194,220,.36)" stroke-width="1.5"/>
+          <circle cx="100" cy="100" r="84" fill="none" stroke="rgba(4,5,9,.55)" stroke-width="9"/>
+          <circle id="arc" cx="100" cy="100" r="84" fill="none" stroke="url(#rb)" stroke-width="9" stroke-linecap="round" stroke-dasharray="527.8" stroke-dashoffset="527.8" transform="matrix(-1 0 0 1 200 0) rotate(-90 100 100)"/>
           <g id="ticks"></g>
-          <line class="hand hh" x1="100" y1="100" x2="100" y2="56" stroke="#efe6d6" stroke-width="5" stroke-linecap="round"/>
-          <line class="hand hm" x1="100" y1="100" x2="100" y2="34" stroke="#efe6d6" stroke-width="3" stroke-linecap="round"/>
-          <circle cx="100" cy="100" r="6" fill="#efe6d6"/><circle cx="100" cy="100" r="2.5" fill="#050405"/>
+          <line class="hand hh" x1="100" y1="100" x2="100" y2="56" stroke="#f6f1f8" stroke-width="5" stroke-linecap="round"/>
+          <line class="hand hm" x1="100" y1="100" x2="100" y2="34" stroke="#f6f1f8" stroke-width="3" stroke-linecap="round"/>
+          <circle cx="100" cy="100" r="7" fill="#ff4fb1"/><circle cx="100" cy="100" r="2.5" fill="#f6f1f8"/>
         </svg>
         <div class="readout"><small>NOW PASSING</small><b class="etch" id="passing">Today</b><span id="passN">winding the hands back…</span></div>
       </div>
@@ -320,14 +321,13 @@ fieldset.field legend, .field label { padding: 0; margin-bottom: 6px; font: 13px
 
   <article class="day" id="day" aria-live="polite"></article>
 
-  <div data-mm-subscribe="banner" data-theme="sky" data-art="&#9203;" data-eyebrow="&#10023; TIME TRAVEL MACHINE" data-title="Get Magick Mica TV in your inbox"><a href="https://magickmica.substack.com/subscribe">Subscribe to Magick Mica TV on Substack</a></div>
-  <footer class="foot">
+  <footer class="foot panel">
     <span>Made by <a href="https://magickmica.substack.com" target="_blank" rel="noopener">Magick Mica TV</a> &middot; not affiliated with Substack</span>
     <nav aria-label="Magick Mica">
-      <a href="index.html">Home</a>
-      <a href="almanac/">The Y3K Almanac</a>
-      <a href="constellation.html">My Word Constellation</a>
-      <a href="notes.html">All Notes</a>
+      <a class="pill" href="index.html">Home</a>
+      <a class="pill" href="almanac/">The Y3K Almanac</a>
+      <a class="pill" href="constellation.html">My Word Constellation</a>
+      <a class="pill" href="notes.html">All Notes</a>
     </nav>
   </footer>
 </main>
@@ -358,8 +358,8 @@ fieldset.field legend, .field label { padding: 0; margin-bottom: 6px; font: 13px
     var t = '', R = ['XII','I','II','III','IV','V','VI','VII','VIII','IX','X','XI'];
     for (var i = 0; i < 60; i++) {
       var a = i * 6 * Math.PI / 180, big = i % 5 === 0, r1 = big ? 70 : 74;
-      t += '<line x1="' + (100 + Math.sin(a) * r1).toFixed(1) + '" y1="' + (100 - Math.cos(a) * r1).toFixed(1) + '" x2="' + (100 + Math.sin(a) * 78).toFixed(1) + '" y2="' + (100 - Math.cos(a) * 78).toFixed(1) + '" stroke="rgba(239,230,214,' + (big ? .7 : .25) + ')" stroke-width="' + (big ? 2 : 1) + '"/>';
-      if (big) t += '<text x="' + (100 + Math.sin(a) * 58).toFixed(1) + '" y="' + (100 - Math.cos(a) * 58 + 4).toFixed(1) + '" text-anchor="middle" font-family="IM Fell English SC, Georgia, serif" font-size="11" fill="rgba(239,230,214,.6)">' + R[i / 5] + '</text>';
+      t += '<line x1="' + (100 + Math.sin(a) * r1).toFixed(1) + '" y1="' + (100 - Math.cos(a) * r1).toFixed(1) + '" x2="' + (100 + Math.sin(a) * 78).toFixed(1) + '" y2="' + (100 - Math.cos(a) * 78).toFixed(1) + '" stroke="rgba(213,194,220,' + (big ? .8 : .3) + ')" stroke-width="' + (big ? 2 : 1) + '"/>';
+      if (big) t += '<text x="' + (100 + Math.sin(a) * 58).toFixed(1) + '" y="' + (100 - Math.cos(a) * 58 + 4).toFixed(1) + '" text-anchor="middle" font-family="Unbounded, sans-serif" font-size="9" font-weight="600" fill="rgba(246,241,248,.7)">' + R[i / 5] + '</text>';
     }
     $('ticks').innerHTML = t;
   })();
@@ -408,7 +408,6 @@ fieldset.field legend, .field label { padding: 0; margin-bottom: 6px; font: 13px
 
   /* ---- one day, set like a page from the almanac ---- */
   var dayEl = $('day'), cur = null, who = null, last = null, calY, calM;
-  var HUES = ['#ff6e9d','#ff8a7a','#ff9d6e','#ffbf6e','#ffd76e','#c6f27a','#6effa0','#6ef7d4','#6ef7ff','#8fb6ff','#b06eff','#ff6ef7'];
 
   /* ---- the month around the day: brighter squares, more notes ---- */
   function calendar() {
@@ -418,10 +417,10 @@ fieldset.field legend, .field label { padding: 0; margin-bottom: 6px; font: 13px
     for (var k in counts) if (counts[k] > mx) mx = counts[k];
     var reach = last.reach ? iso(new Date(last.reach)) : null;   /* days after this are fully read */
     var first = new Date(calY, calM, 1), lead = (first.getDay() + 6) % 7, n = new Date(calY, calM + 1, 0).getDate();
-    var h = '<section class="month" id="calbox"><div class="month-head">' +
-      '<button type="button" data-cal="-1" aria-label="Previous month"' + (iso(first) <= MIN ? ' disabled' : '') + '>&#9666;</button>' +
-      '<h2 class="label">' + MONTHS[calM].toUpperCase() + ' ' + calY + '</h2>' +
-      '<button type="button" data-cal="1" aria-label="Next month"' + (iso(new Date(calY, calM + 1, 1)) > today ? ' disabled' : '') + '>&#9656;</button></div>' +
+    var h = '<section class="month panel" id="calbox"><div class="month-head">' +
+      '<button type="button" class="pill" data-cal="-1" aria-label="Previous month"' + (iso(first) <= MIN ? ' disabled' : '') + '>&#9666;</button>' +
+      '<h2 class="label"><span class="tile" aria-hidden="true">🗓️</span>' + MONTHS[calM] + ' ' + calY + '</h2>' +
+      '<button type="button" class="pill" data-cal="1" aria-label="Next month"' + (iso(new Date(calY, calM + 1, 1)) > today ? ' disabled' : '') + '>&#9656;</button></div>' +
       '<div class="mgrid">' + ['MO','TU','WE','TH','FR','SA','SU'].map(function (w) { return '<span class="wd">' + w + '</span>'; }).join('');
     for (var i = 0; i < lead; i++) h += '<span></span>';
     for (var d = 1; d <= n; d++) {
@@ -432,11 +431,11 @@ fieldset.field legend, .field label { padding: 0; margin-bottom: 6px; font: 13px
       else { a = 0.25 + 0.75 * Math.sqrt(c / mx); if (a > .6) cls += ' hot'; tip = plural(c, 'note'); }
       if (key === cur) cls += ' on';
       h += '<button type="button" class="' + cls + '"' + (cls.indexOf('future') < 0 ? ' data-go="' + key + '"' : ' disabled') +
-        ' style="--hue:' + HUES[calM] + ';--a:' + a.toFixed(2) + '" aria-label="' + long(key) + ', ' + tip + '" title="' + tip + '"><span>' + d + '</span></button>';
+        ' style="--pos:' + (calM * 9) + '% ' + (d * 3) + '%;--a:' + a.toFixed(2) + '" aria-label="' + long(key) + ', ' + tip + '" title="' + tip + '"><span>' + d + '</span></button>';
     }
-    h += '</div><p class="cal-key"><span><i style="background:' + HUES[calM] + ';opacity:.3"></i>a few notes</span><span><i style="background:' + HUES[calM] + '"></i>many</span>' +
-      '<span><i style="box-shadow:inset 0 0 0 1px rgba(239,230,214,.3)"></i>none</span>' +
-      (reach ? '<span><i style="outline:1px dashed rgba(239,230,214,.45);outline-offset:-1px"></i>not read yet, choose one to travel there</span>' : '') + '</p></section>';
+    h += '</div><p class="cal-key"><span><i style="background:var(--holo);opacity:.35"></i>a few notes</span><span><i style="background:var(--holo)"></i>lots</span>' +
+      '<span><i style="box-shadow:inset 0 0 0 1px rgba(213,194,220,.35)"></i>none</span>' +
+      (reach ? '<span><i style="outline:1.5px dashed rgba(213,194,220,.45);outline-offset:-2px"></i>not read yet, tap one to travel there</span>' : '') + '</p></section>';
     return h;
   }
   dayEl.addEventListener('click', function (e) {
@@ -455,20 +454,20 @@ fieldset.field legend, .field label { padding: 0; margin-bottom: 6px; font: 13px
 
     var h = '<a class="who" href="' + profileUrl + '" target="_blank" rel="noopener">' + (p.photo_url ? '<img src="' + esc(p.photo_url) + '" alt="">' : '') +
       '<span><b>' + esc(p.name || handle) + '</b>@' + esc(handle) + '</span></a>' +
-      '<header class="date"><h1>' + long(day) + '</h1><p class="dateline"><span>' + wd + ', the ' + ordinal(doy) + ' day of ' + d.getFullYear() + '</span>' +
-      '<span>' + ago(day) + '</span><span class="moon">' + m.svg + 'Moon: ' + m.name + ', ' + m.lit + '% lit</span>' +
-      '<span>' + plural(notes.length, 'note') + '</span></p></header><hr class="rule">';
+      '<header class="date"><h1 class="etch">' + long(day) + '</h1><p class="dateline"><span>🗓️ ' + wd + ', the ' + ordinal(doy) + ' day of ' + d.getFullYear() + '</span>' +
+      '<span>⏳ ' + ago(day) + '</span><span class="moon">' + m.svg + m.name + ', ' + m.lit + '% lit</span>' +
+      '<span>💌 ' + plural(notes.length, 'note') + '</span></p></header>';
 
     if (!notes.length) {
       var msg;
       if (got.first && new Date(got.first) > parse(day)) msg = 'This is before ' + esc(p.name || '@' + handle) + '&rsquo;s first public note. The machine found the earliest one on ' + long(iso(new Date(got.first))) + '.';
       else if (got.capped) msg = 'The machine ran out of road before reaching this day. Try a date a little closer to now.';
       else msg = 'No notes went out from @' + esc(handle) + ' on ' + long(day) + '. The page is kept blank.';
-      h += '<div class="blank">' + msg + '<div class="ledger" style="margin-top:18px">' +
+      h += '<div class="blank panel"><span class="emoji" aria-hidden="true">🌌</span>' + msg + '<div class="ledger" style="margin-top:18px">' +
         (got.before ? '<button type="button" data-go="' + iso(new Date(got.before)) + '">&#9666; ' + long(iso(new Date(got.before))) + '<span>the nearest earlier day with notes</span></button>' : '') +
         (got.after ? '<button type="button" data-go="' + iso(new Date(got.after)) + '">' + long(iso(new Date(got.after))) + ' &#9656;<span>the nearest later day with notes</span></button>' : '') +
         (got.first && new Date(got.first) > parse(day) ? '<button type="button" data-go="' + iso(new Date(got.first)) + '">' + long(iso(new Date(got.first))) + ' &#9656;<span>their very first note</span></button>' : '') +
-        '</div></div>' + '<div style="max-width:30rem">' + calendar() + '</div>';
+        '</div></div>' + '<div style="max-width:32rem">' + calendar() + '</div>';
       return paint(h);
     }
 
@@ -481,34 +480,34 @@ fieldset.field legend, .field label { padding: 0; margin-bottom: 6px; font: 13px
 
     if (lead) {
       var glyph = !/[A-Za-z0-9]/.test(lead.text);
-      h += '<section class="saying"><h2 class="label">THE SAYING FOR THE DAY</h2>' +
+      h += '<section class="saying panel"><h2 class="label"><span class="tile" aria-hidden="true">💬</span>The saying for the day</h2>' +
         '<blockquote class="' + (glyph ? 'glyphs' : '') + '">' + esc(lead.text.trim()) + '</blockquote>' +
-        '<p class="attrib">Posted at ' + hm(lead.date) + ' &middot; &hearts; ' + lead.likes + ' &middot; <a href="' + esc(lead.url) + '" target="_blank" rel="noopener">read it on Substack &#8599;</a></p></section>';
+        '<p class="attrib">Posted at ' + hm(lead.date) + ' &middot; 💗 ' + lead.likes + ' &middot; <a href="' + esc(lead.url) + '" target="_blank" rel="noopener">read it on Substack &#8599;</a></p></section>';
     }
-    h += '<div class="save-row"><button class="btn lever" type="button" id="save">Save this day as a card &#10022;</button><span class="fine">A picture of the page to post on Substack</span></div>';
+    h += '<div class="save-row"><button class="btn" type="button" id="save">Save this day as a card 📸</button><span class="fine">A picture of the page to post on Substack</span></div>';
 
     var left = calendar(), right = '';
     if (plates.length) {
-      left += '<section><h2 class="label">PLATES</h2><div class="plates">' + plates.map(function (n, i) {
+      left += '<section class="panel"><h2 class="label"><span class="tile" aria-hidden="true">🖼️</span>Plates</h2><div class="plates">' + plates.map(function (n, i) {
         var cap = n.text.trim();
         return '<figure class="plate"><a class="frame" href="' + esc(n.url) + '" target="_blank" rel="noopener" aria-label="Plate ' + ROMAN[i] + ', open on Substack">' +
           '<img src="' + esc(n.image) + '" alt="" loading="lazy" decoding="async"></a>' +
           '<figcaption><b>PLATE ' + ROMAN[i] + '.</b>' + (cap ? esc(cap.length > 90 ? cap.slice(0, 88).replace(/\s+\S*$/, '') + '…' : cap) : 'posted at ' + hm(n.date)) + '</figcaption></figure>';
       }).join('') + '</div></section>';
     }
-    var onward = '<section style="max-width:46rem"><h2 class="label">KEEP TRAVELLING</h2><nav class="ledger" aria-label="Keep travelling">' +
+    var onward = '<section class="panel" style="max-width:46rem;padding:clamp(18px,2.6vw,26px)"><h2 class="label"><span class="tile" aria-hidden="true">🚀</span>Keep travelling</h2><nav class="ledger" aria-label="Keep travelling">' +
       (yearBack(day) >= MIN ? '<button type="button" data-go="' + yearBack(day) + '">The same day, a year earlier<span>' + long(yearBack(day)) + ' &rarr;</span></button>' : '') +
       '<button type="button" id="cp">Copy a link to this page<span>share the day &rarr;</span></button>' +
       '<a href="' + profileUrl + '" target="_blank" rel="noopener">@' + esc(handle) + ' on Substack<span>today&rsquo;s notes &#8599;</span></a>' +
       '<button type="button" id="again">Travel with someone else<span>new handle &rarr;</span></button></nav></section>';
 
-    right += '<section><h2 class="label">EVERY NOTE, HOUR BY HOUR</h2><ol class="hours">' + notes.map(function (n) {
+    right += '<section class="panel"><h2 class="label"><span class="tile" aria-hidden="true">🕰️</span>Every note, hour by hour</h2><ol class="hours">' + notes.map(function (n) {
       var t = n.text.trim(), cut = t.length >= 595;
       return '<li><time datetime="' + esc(n.date) + '">' + hm(n.date) + '</time>' +
         (t ? '<p>' + esc(t) + (cut ? '…' : '') + '</p>' : '<p class="pic">a picture, no words</p>') +
         (n.image ? '<img class="thumb" src="' + esc(n.image) + '" alt="" loading="lazy" decoding="async">' : '') +
-        '<span class="meta">&hearts; ' + n.likes + ' &middot; &#8635; ' + n.restacks + ' &middot; ' + plural(n.replies, 'reply').replace('replys', 'replies') +
-        ' &middot; <a href="' + esc(n.url) + '" target="_blank" rel="noopener">' + (cut ? 'read the rest' : 'open') + ' &#8599;</a></span></li>';
+        '<span class="meta"><span>💗 ' + n.likes + '</span><span>🔁 ' + n.restacks + '</span><span>💬 ' + plural(n.replies, 'reply').replace('replys', 'replies') + '</span>' +
+        '<a href="' + esc(n.url) + '" target="_blank" rel="noopener">' + (cut ? 'read the rest' : 'open') + ' &#8599;</a></span></li>';
     }).join('') + '</ol></section>';
 
     h += '<div class="leaves">' + (left ? '<div class="col">' + left + '</div>' : '') + '<div class="col">' + right + '</div></div>' + onward;
@@ -565,68 +564,75 @@ fieldset.field legend, .field label { padding: 0; margin-bottom: 6px; font: 13px
     else if (lines.length === maxLines) { var l = lines[maxLines - 1]; while (g.measureText(l + '…').width > maxW && l.indexOf(' ') > 0) l = l.replace(/\s+\S*$/, ''); lines[maxLines - 1] = l + '…'; }
     return lines;
   }
+  function rr(g, x, y, w, h, r) { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); }
   function drawCard(g, W, H, got, day, pics) {
     var notes = got.notes, p = got.profile, handle = String(p.handle || ''), d = parse(day), m = moon(day);
-    var rb = g.createLinearGradient(80, 0, W - 80, 0);
-    ['#ff6e9d','#ff9d6e','#ffd76e','#6effa0','#6ef7ff','#b06eff','#ff6ef7'].forEach(function (c, i, a) { rb.addColorStop(i / (a.length - 1), c); });
-    g.fillStyle = '#0e0c0d'; g.fillRect(0, 0, W, H);
-    for (var k = 0; k < 2600; k++) { g.fillStyle = 'rgba(255,242,224,' + (Math.random() * .05).toFixed(3) + ')'; g.fillRect(Math.random() * W, Math.random() * H, 2, 2); }
-    g.strokeStyle = 'rgba(239,230,214,.22)'; g.lineWidth = 2; g.strokeRect(36, 36, W - 72, H - 72);
+    var DISPLAY = '"Unbounded", system-ui, sans-serif', SERIF = '"Instrument Serif", Georgia, serif', SANS = '"DM Sans", system-ui, sans-serif';
+    function holo(x0, x1) { var gr = g.createLinearGradient(x0, 0, x1, 0); ['#d5c2dc','#9fe9f2','#f7b8e4','#f2dc9b','#b9a7f5','#d5c2dc'].forEach(function (c, i) { gr.addColorStop(i / 5, c); }); return gr; }
+    function glow(x, y, r, c) { var gr = g.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, c); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.fillRect(0, 0, W, H); }
+    function spaced(text, x, y, sp) { if ('letterSpacing' in g) { g.letterSpacing = sp + 'px'; g.fillText(text, x, y); g.letterSpacing = '0px'; } else g.fillText(text, x, y); }
+    /* the cosmos */
+    g.fillStyle = '#040509'; g.fillRect(0, 0, W, H);
+    glow(W * .9, -60, 900, 'rgba(150,103,186,.42)'); glow(-80, H * .3, 800, 'rgba(47,47,112,.7)'); glow(W / 2, H + 80, 700, 'rgba(46,230,214,.16)');
+    for (var k = 0; k < 160; k++) { g.fillStyle = ['#fff','#d5c2dc','#9fe9f2','#f7b8e4'][k % 4]; g.globalAlpha = Math.random() * .6 + .2; g.beginPath(); g.arc(Math.random() * W, Math.random() * H, Math.random() * 1.6 + .4, 0, 7); g.fill(); }
+    g.globalAlpha = 1;
+    /* a glass panel with a holo edge */
+    rr(g, 44, 44, W - 88, H - 88, 48);
+    var pg = g.createLinearGradient(0, 0, W, H); pg.addColorStop(0, 'rgba(56,28,82,.62)'); pg.addColorStop(.5, 'rgba(22,28,68,.55)'); pg.addColorStop(1, 'rgba(12,38,58,.55)');
+    g.fillStyle = pg; g.fill(); g.lineWidth = 3; g.strokeStyle = holo(44, W - 44); g.stroke();
     g.textAlign = 'left'; g.textBaseline = 'alphabetic';
-    g.fillStyle = '#efe6d6'; g.font = '30px "IM Fell English SC", Georgia, serif';
-    if ('letterSpacing' in g) g.letterSpacing = '6px';
-    g.fillText('THE SUBSTACK TIME TRAVEL MACHINE', 80, 118);
-    if ('letterSpacing' in g) g.letterSpacing = '0px';
-    /* the date, etched in rainbow */
-    var title = long(day), size = 112;
-    do { g.font = '900 ' + size + 'px "Cinzel Decorative", Georgia, serif'; size -= 4; } while (g.measureText(title).width > W - 160 && size > 40);
-    g.fillStyle = rb; g.fillText(title, 80, 250);
-    g.save(); g.globalCompositeOperation = 'source-atop'; g.strokeStyle = 'rgba(14,12,13,.7)'; g.lineWidth = 1.4;
-    for (var x = -300; x < W; x += 3.6) { g.beginPath(); g.moveTo(x, 260); g.lineTo(x + 160, 130); g.stroke(); }
-    g.restore();
-    g.fillStyle = '#ab9f8d'; g.font = 'italic 32px "IM Fell English", Georgia, serif';
-    g.fillText(d.toLocaleDateString('en-US', { weekday: 'long' }) + ' · ' + ago(day) + ' · ' + m.name, 80, 306);
-    /* the dashed rainbow rule */
-    g.fillStyle = rb; var pat = [19, 3, 9, 2, 14, 4], px = 80, pi = 0;
-    while (px < W - 80) { var w = Math.min(pat[pi % 6], W - 80 - px); if (pi % 2 === 0) g.fillRect(px, 338, w, 4); px += w; pi++; }
-    /* the saying */
+    g.fillStyle = '#d5c2dc'; g.font = '600 22px ' + DISPLAY; spaced('⏳  THE SUBSTACK TIME TRAVEL MACHINE', 96, 128, 4);
+    /* the date in holo */
+    var title = long(day), size = 96;
+    do { g.font = '700 ' + size + 'px ' + DISPLAY; size -= 4; } while (g.measureText(title).width > W - 192 && size > 36);
+    g.fillStyle = holo(96, 96 + g.measureText(title).width); g.fillText(title, 96, 250);
+    /* little chips */
+    var chips = ['🗓️ ' + d.toLocaleDateString('en-US', { weekday: 'long' }), '⏳ ' + ago(day), '🌙 ' + m.name], cx = 96;
+    g.font = '500 24px ' + SANS;
+    chips.forEach(function (c) {
+      var w = g.measureText(c).width + 36;
+      if (cx + w > W - 96) return;
+      rr(g, cx, 284, w, 46, 23); g.fillStyle = 'rgba(4,5,9,.5)'; g.fill(); g.lineWidth = 1.5; g.strokeStyle = 'rgba(213,194,220,.3)'; g.stroke();
+      g.fillStyle = '#eae4f2'; g.fillText(c, cx + 18, 316); cx += w + 12;
+    });
+    /* measure first, so the saying and plates sit in the middle */
     var loved = notes.slice().sort(function (a, b) { return (b.likes - a.likes) || (b.restacks - a.restacks); });
     var lead = null;
     loved.forEach(function (n) { if (!lead && n.text.trim().length >= 12 && /[A-Za-z]/.test(n.text)) lead = n; });
     if (!lead) loved.forEach(function (n) { if (!lead && n.text.trim()) lead = n; });
-    /* measure first, so the saying and plates sit in the middle of the card */
-    var qs = pics.length ? 54 : 66, lines = [];
-    if (lead) { g.font = '500 ' + qs + 'px "Cormorant Garamond", Georgia, serif'; lines = wrap(g, '“' + lead.text.trim() + '”', W - 160, pics.length ? 4 : 8); }
-    var n = pics.length, gap = 24, size2 = n ? Math.min(n === 1 ? 440 : n === 2 ? 380 : 296, (W - 160 - gap * (n - 1)) / n) : 0;
-    var block = (lead ? 40 + lines.length * qs * 1.12 : 0) + (n ? (lead ? 50 : 0) + size2 : 0);
-    var y = 390 + Math.max(0, (1150 - 390 - block) / 2);
+    var qs = pics.length ? 58 : 72, lines = [];
+    if (lead) { g.font = 'italic 400 ' + qs + 'px ' + SERIF; lines = wrap(g, '“' + lead.text.trim() + '”', W - 192, pics.length ? 4 : 8); }
+    var n = pics.length, gap = 24, size2 = n ? Math.min(n === 1 ? 430 : n === 2 ? 380 : 282, (W - 192 - gap * (n - 1)) / n) : 0;
+    var block = (lead ? 44 + lines.length * qs * 1.1 : 0) + (n ? (lead ? 46 : 0) + size2 : 0);
+    var y = 372 + Math.max(0, (1150 - 372 - block) / 2);
     if (lead) {
-      g.fillStyle = '#ab9f8d'; g.font = '24px "IM Fell English SC", Georgia, serif';
-      if ('letterSpacing' in g) g.letterSpacing = '5px';
-      g.fillText('THE SAYING FOR THE DAY', 80, y);
-      if ('letterSpacing' in g) g.letterSpacing = '0px';
-      g.fillStyle = '#efe6d6'; g.font = '500 ' + qs + 'px "Cormorant Garamond", Georgia, serif';
-      y += qs + 14;
-      lines.forEach(function (l) { g.fillText(l, 80, y); y += qs * 1.12; });
-      y += 50 - qs;
+      g.fillStyle = '#d5c2dc'; g.font = '600 20px ' + DISPLAY; spaced('💬  THE SAYING FOR THE DAY', 96, y, 3);
+      g.fillStyle = '#f6f1f8'; g.font = 'italic 400 ' + qs + 'px ' + SERIF;
+      y += qs + 16;
+      lines.forEach(function (l) { g.fillText(l, 96, y); y += qs * 1.1; });
+      y += 46 - qs * 0.6;
     }
-    /* plates */
-    if (pics.length) {
-      var top = y;
+    if (n) {
       var x0 = (W - (size2 * n + gap * (n - 1))) / 2;
       pics.forEach(function (im, i) {
-        var x = x0 + i * (size2 + gap);
-        g.fillStyle = '#050405'; g.fillRect(x, top, size2, size2);
-        g.strokeStyle = 'rgba(239,230,214,.25)'; g.lineWidth = 2; g.strokeRect(x, top, size2, size2);
-        var s = Math.min(im.naturalWidth, im.naturalHeight), sx = (im.naturalWidth - s) / 2, sy = (im.naturalHeight - s) / 2;
-        g.drawImage(im, sx, sy, s, s, x + 8, top + 8, size2 - 16, size2 - 16);
+        var x = x0 + i * (size2 + gap), tilt = (i - (n - 1) / 2) * 0.03;
+        g.save(); g.translate(x + size2 / 2, y + size2 / 2); g.rotate(tilt); g.translate(-size2 / 2, -size2 / 2);
+        g.shadowColor = 'rgba(255,79,177,.35)'; g.shadowBlur = 36;
+        rr(g, 0, 0, size2, size2, 30); g.fillStyle = '#131c3f'; g.fill(); g.shadowBlur = 0;
+        g.save(); rr(g, 8, 8, size2 - 16, size2 - 16, 24); g.clip();
+        var sq = Math.min(im.naturalWidth, im.naturalHeight);
+        g.drawImage(im, (im.naturalWidth - sq) / 2, (im.naturalHeight - sq) / 2, sq, sq, 8, 8, size2 - 16, size2 - 16);
+        g.restore();
+        rr(g, 0, 0, size2, size2, 30); g.lineWidth = 3; g.strokeStyle = holo(0, size2); g.stroke();
+        g.restore();
       });
     }
     /* the foot */
-    g.fillStyle = '#efe6d6'; g.font = '600 38px "Cormorant Garamond", Georgia, serif';
-    g.fillText((p.name || handle) + '  ·  @' + handle, 80, 1222);
-    g.fillStyle = '#ab9f8d'; g.font = 'italic 28px "IM Fell English", Georgia, serif';
-    g.fillText(plural(notes.length, 'note') + ' that day  ·  magickmica.github.io/time-machine', 80, 1268);
+    g.fillStyle = '#f6f1f8'; g.font = '700 32px ' + DISPLAY; fitText(p.name || handle, 96, 1186, W - 192);
+    g.fillStyle = '#b9b0cc'; g.font = '500 25px ' + SANS;
+    g.fillText('@' + handle + '  ·  💌 ' + plural(notes.length, 'note') + ' that day', 96, 1228);
+    g.fillStyle = '#9fe9f2'; g.font = '600 20px ' + DISPLAY; spaced('MAGICKMICA.GITHUB.IO/TIME-MACHINE', 96, 1266, 2);
+    function fitText(t, x, yy, maxW) { var sz = 34; while (g.measureText(t).width > maxW && sz > 18) { sz -= 2; g.font = '700 ' + sz + 'px ' + DISPLAY; } g.fillText(t, x, yy); }
   }
   async function saveCard(btn) {
     if (!last || !last.notes.length) return;
@@ -730,6 +736,7 @@ fieldset.field legend, .field label { padding: 0; margin-bottom: 6px; font: 13px
       if (k === 'm6') d.setMonth(d.getMonth() - 6);
       if (k === 'm1') d.setMonth(d.getMonth() - 1);
       if (k === 'w1') d.setDate(d.getDate() - 7);
+      if (k === 'rand') { var lo = parse(MIN).getTime(); d = new Date(lo + Math.random() * (Date.now() - lo)); }
       setWhen(iso(d));
       if ($('handle').value.trim()) run(); else $('handle').focus();
     };
@@ -751,7 +758,6 @@ fieldset.field legend, .field label { padding: 0; margin-bottom: 6px; font: 13px
 })();
 </script>
 <script src="mm-nav.js?v=3" defer></script>
-<script src="mm-subscribe.js?v=3" defer></script>
 <script src="/mm-advent-eggs.js?v=2" defer></script>
 </body>
 </html>
