@@ -92,9 +92,24 @@ a:focus-visible, button:focus-visible, input:focus-visible { outline: 2px solid 
 .machine h1 { margin: 0; font: 900 clamp(40px, 8.4vw, 92px)/.95 var(--f-mast); letter-spacing: -.005em; text-wrap: balance; }
 .machine .lede { margin: 0; max-width: 44rem; font: italic 21px/1.45 var(--f-print); color: var(--quiet); }
 .dial { display: grid; gap: 14px; max-width: 46rem; padding: 20px 22px; border: 1px solid var(--hair); background: var(--board-2); }
-.fields { display: grid; gap: 14px; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); }
+.fields { display: grid; gap: 14px; grid-template-columns: minmax(0, 1fr); }
+.fields.md { grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); }
+fieldset.field { border: 0; margin: 0; padding: 0; }
+fieldset.field legend, .field label { padding: 0; margin-bottom: 6px; font: 13px/1.2 var(--f-sc); letter-spacing: .2em; color: var(--quiet); }
+.years { display: flex; flex-wrap: wrap; gap: 8px; }
+.years button {
+  flex: 1 1 0; min-width: 76px; min-height: 52px; cursor: pointer;
+  font: 700 24px/1 var(--f-mast); color: var(--bone); background: var(--board);
+  border: 1px solid rgba(239, 230, 214, .4); border-radius: 3px;
+}
+.years button:hover { border-color: var(--bone); }
+.years button[aria-pressed="true"] { color: var(--board); background: var(--rainbow); border-color: transparent; }
+.inbox select { flex: 1; min-width: 0; background: none; border: 0; outline: 0; color: var(--bone); font: 500 21px var(--f-read); padding: 10px 4px; color-scheme: dark; cursor: pointer; }
+.inbox select option { background: var(--board-2); color: var(--bone); }
+.inbox select option:disabled { color: #6b6257; }
+.dest { margin: 0; font: italic 20px/1.4 var(--f-print); color: var(--quiet); }
+.dest b { font: 600 22px var(--f-read); font-style: normal; color: var(--bone); }
 .field { display: grid; gap: 6px; min-width: 0; }
-.field label { font: 13px/1.2 var(--f-sc); letter-spacing: .2em; color: var(--quiet); }
 .inbox { display: flex; align-items: center; border: 1px solid rgba(239, 230, 214, .4); border-radius: 3px; background: var(--board); padding: 0 10px; min-height: 48px; }
 .inbox span { font: 600 22px var(--f-read); color: var(--quiet); }
 .inbox input { flex: 1; min-width: 0; background: none; border: 0; outline: 0; color: var(--bone); font: 500 21px var(--f-read); padding: 10px 4px; color-scheme: dark; }
@@ -107,8 +122,51 @@ a:focus-visible, button:focus-visible, input:focus-visible { outline: 2px solid 
 .fine { margin: 0; font: italic 15px/1.45 var(--f-print); color: var(--quiet); }
 #status { margin: 0; min-height: 1.5em; font: italic 17px/1.5 var(--f-print); color: var(--bone); white-space: pre-line; }
 #status.err { color: #ff9d9d; }
-.meter { height: 4px; background: rgba(239, 230, 214, .08); overflow: hidden; display: none; }
-.meter i { display: block; height: 100%; width: 0; background: var(--rainbow); transition: width .3s; }
+.meter { display: none; }
+
+/* the travelling dial: hands sweep backwards, the ring fills as the days go by */
+.travel { display: flex; align-items: center; gap: 22px; flex-wrap: wrap; padding: 18px 0 4px; }
+.travel[hidden] { display: none; }
+.dial-svg { width: 168px; height: 168px; flex: none; overflow: visible; }
+.dial-svg .hand { transform-origin: 100px 100px; }
+.dial-svg .hm { animation: back 1.1s linear infinite; }
+.dial-svg .hh { animation: back 13s linear infinite; }
+.dial-svg #arc { transition: stroke-dashoffset .5s ease-out; }
+@keyframes back { to { transform: rotate(-360deg); } }
+.readout { display: grid; gap: 4px; min-width: 0; }
+.readout small { font: 13px/1.2 var(--f-sc); letter-spacing: .24em; color: var(--quiet); }
+.readout b { font: 900 clamp(28px, 5vw, 44px)/1.05 var(--f-mast); }
+.readout span { font: italic 17px/1.4 var(--f-print); color: var(--quiet); }
+
+/* the month around the day */
+.month { display: grid; gap: 10px; }
+.month-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.month-head h2 { margin: 0; }
+.month-head button { font: 15px/1 var(--f-sc); color: var(--bone); background: none; border: 1px solid var(--hair); border-radius: 3px; min-width: 40px; min-height: 36px; cursor: pointer; }
+.month-head button:disabled { opacity: .3; cursor: default; }
+.mgrid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 5px; }
+.mgrid .wd { font: 12px/1 var(--f-sc); letter-spacing: .12em; color: var(--quiet); text-align: center; padding-bottom: 4px; }
+.cday {
+  position: relative; aspect-ratio: 1; min-width: 0; padding: 0; cursor: pointer; border: 0; border-radius: 3px;
+  font: 600 17px/1 var(--f-read); color: var(--bone); background: transparent;
+  display: grid; place-items: center;
+}
+.cday::before { content: ""; position: absolute; inset: 0; border-radius: inherit; background: var(--hue); opacity: var(--a); }
+.cday span { position: relative; }
+.cday.hot span { color: var(--board); }
+.cday.none { box-shadow: inset 0 0 0 1px rgba(239, 230, 214, .14); }
+.cday.none::before { display: none; }
+.cday.unknown { color: var(--quiet); outline: 1px dashed rgba(239, 230, 214, .35); outline-offset: -1px; }
+.cday.unknown::before { display: none; }
+.cday.future { cursor: default; color: rgba(239, 230, 214, .22); }
+.cday.future::before { display: none; }
+.cday.on { outline: 2px solid var(--bone); outline-offset: 2px; }
+.cday:not(.future):hover { outline: 1px solid rgba(239, 230, 214, .6); outline-offset: 2px; }
+.cal-key { display: flex; flex-wrap: wrap; gap: 4px 16px; font: italic 14px var(--f-print); color: var(--quiet); }
+.cal-key i { display: inline-block; width: 11px; height: 11px; border-radius: 2px; vertical-align: -1px; margin-right: 5px; }
+
+.save-row { margin-top: 16px; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.save-row .fine { font-size: 14px; }
 
 /* the day */
 .day { display: grid; gap: 28px; padding-top: 40px; scroll-margin-top: 80px; }
@@ -181,7 +239,8 @@ a:focus-visible, button:focus-visible, input:focus-visible { outline: 2px solid 
 
 @media (max-width: 640px) {
   body { font-size: 18px; }
-  .fields { grid-template-columns: minmax(0, 1fr); }
+  .fields.md { grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); }
+  .years button { min-width: 64px; font-size: 20px; }
   .dial { padding: 16px; }
   .turn { width: 100%; }
   .turn button { flex: 1 1 auto; min-height: 44px; }
@@ -189,6 +248,7 @@ a:focus-visible, button:focus-visible, input:focus-visible { outline: 2px solid 
   .hours li { grid-template-columns: minmax(0, 1fr); }
   .hours .meta, .hours .thumb { grid-column: 1; }
 }
+@media (prefers-reduced-motion: reduce) { .dial-svg .hand { animation: none; } }
 @media (prefers-reduced-motion: no-preference) {
   .day.turning { animation: fold .32s ease-out; }
   @keyframes fold { from { opacity: .25; transform: translateY(6px); } to { opacity: 1; transform: none; } }
@@ -207,7 +267,7 @@ a:focus-visible, button:focus-visible, input:focus-visible { outline: 2px solid 
 
   <section class="machine">
     <h1 class="etch">Travel back to any day</h1>
-    <p class="lede">Type a Substack handle and a date. The machine winds back through their notes and opens that day like a page in a book: every note they posted, hour by hour.</p>
+    <p class="lede">Type a Substack handle, then pick a year, month and day. The machine winds back through their notes and opens that day like a page in a book: every note they posted, hour by hour.</p>
 
     <form class="dial" id="dial" autocomplete="off">
       <div class="fields">
@@ -215,11 +275,23 @@ a:focus-visible, button:focus-visible, input:focus-visible { outline: 2px solid 
           <label for="handle">WHOSE NOTES?</label>
           <div class="inbox"><span>@</span><input id="handle" type="text" placeholder="yourhandle" autocapitalize="off" spellcheck="false"></div>
         </div>
+      </div>
+      <fieldset class="field when">
+        <legend>WHICH YEAR?</legend>
+        <div class="years" id="years"></div>
+      </fieldset>
+      <div class="fields md">
         <div class="field">
-          <label for="when">WHICH DAY?</label>
-          <div class="inbox"><input id="when" type="date" min="2023-04-01"></div>
+          <label for="month">WHICH MONTH?</label>
+          <div class="inbox"><select id="month"></select></div>
+        </div>
+        <div class="field">
+          <label for="dayn">WHICH DAY?</label>
+          <div class="inbox"><select id="dayn"></select></div>
         </div>
       </div>
+      <input type="hidden" id="when">
+      <p class="dest" id="dest" aria-live="polite"></p>
       <div class="quick" aria-label="Quick dates">
         <button type="button" data-ago="y1">one year ago today</button>
         <button type="button" data-ago="m6">six months ago</button>
@@ -229,6 +301,19 @@ a:focus-visible, button:focus-visible, input:focus-visible { outline: 2px solid 
       <div class="go-row"><button class="btn lever" id="go" type="submit">Pull the lever &#10230;</button></div>
       <p class="fine">Any handle, or a profile link like substack.com/@you. Only public notes are read, right here in your browser, and nothing is saved. Days far back take a minute or two, because the machine has to pass every note on the way.</p>
       <div class="meter" id="meter"><i></i></div>
+      <div class="travel" id="travel" hidden aria-hidden="true">
+        <svg class="dial-svg" viewBox="0 0 200 200">
+          <defs><linearGradient id="rb" x1="0" x2="1" y1="0" y2="1"><stop offset="0" stop-color="#ff6e9d"/><stop offset=".25" stop-color="#ffd76e"/><stop offset=".5" stop-color="#6effa0"/><stop offset=".75" stop-color="#6ef7ff"/><stop offset="1" stop-color="#b06eff"/></linearGradient></defs>
+          <circle cx="100" cy="100" r="92" fill="#050405" stroke="rgba(239,230,214,.16)" stroke-width="1"/>
+          <circle cx="100" cy="100" r="84" fill="none" stroke="rgba(239,230,214,.08)" stroke-width="8"/>
+          <circle id="arc" cx="100" cy="100" r="84" fill="none" stroke="url(#rb)" stroke-width="8" stroke-linecap="round" stroke-dasharray="527.8" stroke-dashoffset="527.8" transform="matrix(-1 0 0 1 200 0) rotate(-90 100 100)"/>
+          <g id="ticks"></g>
+          <line class="hand hh" x1="100" y1="100" x2="100" y2="56" stroke="#efe6d6" stroke-width="5" stroke-linecap="round"/>
+          <line class="hand hm" x1="100" y1="100" x2="100" y2="34" stroke="#efe6d6" stroke-width="3" stroke-linecap="round"/>
+          <circle cx="100" cy="100" r="6" fill="#efe6d6"/><circle cx="100" cy="100" r="2.5" fill="#050405"/>
+        </svg>
+        <div class="readout"><small>NOW PASSING</small><b class="etch" id="passing">Today</b><span id="passN">winding the hands back…</span></div>
+      </div>
       <p id="status" role="status" aria-live="polite"></p>
     </form>
   </section>
@@ -268,7 +353,27 @@ a:focus-visible, button:focus-visible, input:focus-visible { outline: 2px solid 
   function ordinal(n) { var s = ['th','st','nd','rd'], v = n % 100; return n + (s[(v - 20) % 10] || s[v] || s[0]); }
   function TODAY() { return iso(new Date()); }
   function say(msg, err) { var s = $('status'); s.textContent = msg || ''; s.className = err ? 'err' : ''; }
-  function meter(p) { var m = $('meter'); m.style.display = p == null ? 'none' : 'block'; m.firstChild.style.width = Math.max(3, Math.min(100, p || 0)) + '%'; }
+  /* the dial: ring fills (anticlockwise, it's going back in time) as the trip goes on */
+  (function () {
+    var t = '', R = ['XII','I','II','III','IV','V','VI','VII','VIII','IX','X','XI'];
+    for (var i = 0; i < 60; i++) {
+      var a = i * 6 * Math.PI / 180, big = i % 5 === 0, r1 = big ? 70 : 74;
+      t += '<line x1="' + (100 + Math.sin(a) * r1).toFixed(1) + '" y1="' + (100 - Math.cos(a) * r1).toFixed(1) + '" x2="' + (100 + Math.sin(a) * 78).toFixed(1) + '" y2="' + (100 - Math.cos(a) * 78).toFixed(1) + '" stroke="rgba(239,230,214,' + (big ? .7 : .25) + ')" stroke-width="' + (big ? 2 : 1) + '"/>';
+      if (big) t += '<text x="' + (100 + Math.sin(a) * 58).toFixed(1) + '" y="' + (100 - Math.cos(a) * 58 + 4).toFixed(1) + '" text-anchor="middle" font-family="IM Fell English SC, Georgia, serif" font-size="11" fill="rgba(239,230,214,.6)">' + R[i / 5] + '</text>';
+    }
+    $('ticks').innerHTML = t;
+  })();
+  function meter(p) {
+    var tr = $('travel');
+    if (p == null) { tr.hidden = true; return; }
+    tr.hidden = false;
+    $('arc').setAttribute('stroke-dashoffset', (527.8 * (1 - Math.max(2, Math.min(100, p)) / 100)).toFixed(1));
+  }
+  function passing(pr) {
+    var d = new Date(pr.oldest);
+    $('passing').textContent = MONTHS[d.getMonth()].slice(0, 3) + ' ' + d.getDate() + ', ' + d.getFullYear();
+    $('passN').textContent = pr.notes.toLocaleString('en-US') + ' notes passed on the way to ' + long(iso(pr.target));
+  }
   function hm(dateStr) { return new Date(dateStr).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }); }
   function plural(n, w) { return n + ' ' + w + (n === 1 ? '' : 's'); }
 
@@ -302,11 +407,48 @@ a:focus-visible, button:focus-visible, input:focus-visible { outline: 2px solid 
   function link(handle, day) { return location.origin + location.pathname + '?u=' + encodeURIComponent(handle) + '&d=' + day; }
 
   /* ---- one day, set like a page from the almanac ---- */
-  var dayEl = $('day'), cur = null, who = null;
+  var dayEl = $('day'), cur = null, who = null, last = null, calY, calM;
+  var HUES = ['#ff6e9d','#ff8a7a','#ff9d6e','#ffbf6e','#ffd76e','#c6f27a','#6effa0','#6ef7d4','#6ef7ff','#8fb6ff','#b06eff','#ff6ef7'];
+
+  /* ---- the month around the day: brighter squares, more notes ---- */
+  function calendar() {
+    if (!last) return '';
+    var counts = {}, mx = 1, today = TODAY();
+    last.all.forEach(function (n) { var k = iso(new Date(n.date)); counts[k] = (counts[k] || 0) + 1; });
+    for (var k in counts) if (counts[k] > mx) mx = counts[k];
+    var reach = last.reach ? iso(new Date(last.reach)) : null;   /* days after this are fully read */
+    var first = new Date(calY, calM, 1), lead = (first.getDay() + 6) % 7, n = new Date(calY, calM + 1, 0).getDate();
+    var h = '<section class="month" id="calbox"><div class="month-head">' +
+      '<button type="button" data-cal="-1" aria-label="Previous month"' + (iso(first) <= MIN ? ' disabled' : '') + '>&#9666;</button>' +
+      '<h2 class="label">' + MONTHS[calM].toUpperCase() + ' ' + calY + '</h2>' +
+      '<button type="button" data-cal="1" aria-label="Next month"' + (iso(new Date(calY, calM + 1, 1)) > today ? ' disabled' : '') + '>&#9656;</button></div>' +
+      '<div class="mgrid">' + ['MO','TU','WE','TH','FR','SA','SU'].map(function (w) { return '<span class="wd">' + w + '</span>'; }).join('');
+    for (var i = 0; i < lead; i++) h += '<span></span>';
+    for (var d = 1; d <= n; d++) {
+      var key = iso(new Date(calY, calM, d)), c = counts[key] || 0, cls = 'cday', a = 1, tip;
+      if (key > today || key < MIN) { cls += ' future'; tip = 'out of reach'; }
+      else if (reach && key <= reach && !c) { cls += ' unknown'; tip = 'not read yet, choose it to travel there'; }
+      else if (!c) { cls += ' none'; tip = 'no notes'; }
+      else { a = 0.25 + 0.75 * Math.sqrt(c / mx); if (a > .6) cls += ' hot'; tip = plural(c, 'note'); }
+      if (key === cur) cls += ' on';
+      h += '<button type="button" class="' + cls + '"' + (cls.indexOf('future') < 0 ? ' data-go="' + key + '"' : ' disabled') +
+        ' style="--hue:' + HUES[calM] + ';--a:' + a.toFixed(2) + '" aria-label="' + long(key) + ', ' + tip + '" title="' + tip + '"><span>' + d + '</span></button>';
+    }
+    h += '</div><p class="cal-key"><span><i style="background:' + HUES[calM] + ';opacity:.3"></i>a few notes</span><span><i style="background:' + HUES[calM] + '"></i>many</span>' +
+      '<span><i style="box-shadow:inset 0 0 0 1px rgba(239,230,214,.3)"></i>none</span>' +
+      (reach ? '<span><i style="outline:1px dashed rgba(239,230,214,.45);outline-offset:-1px"></i>not read yet, choose one to travel there</span>' : '') + '</p></section>';
+    return h;
+  }
+  dayEl.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-cal]'); if (!b) return;
+    calM += +b.getAttribute('data-cal');
+    if (calM < 0) { calM = 11; calY--; } if (calM > 11) { calM = 0; calY++; }
+    var box = $('calbox'); if (box) box.outerHTML = calendar();
+  });
 
   function render(got, day) {
     var p = got.profile, handle = String(p.handle || ''), notes = got.notes;
-    cur = day; who = handle;
+    cur = day; who = handle; last = got; calY = parse(day).getFullYear(); calM = parse(day).getMonth();
     var d = parse(day), doy = Math.round((Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) - Date.UTC(d.getFullYear(), 0, 1)) / 864e5) + 1;
     var m = moon(day), wd = d.toLocaleDateString('en-US', { weekday: 'long' });
     var profileUrl = 'https://substack.com/@' + encodeURIComponent(handle);
@@ -326,7 +468,7 @@ a:focus-visible, button:focus-visible, input:focus-visible { outline: 2px solid 
         (got.before ? '<button type="button" data-go="' + iso(new Date(got.before)) + '">&#9666; ' + long(iso(new Date(got.before))) + '<span>the nearest earlier day with notes</span></button>' : '') +
         (got.after ? '<button type="button" data-go="' + iso(new Date(got.after)) + '">' + long(iso(new Date(got.after))) + ' &#9656;<span>the nearest later day with notes</span></button>' : '') +
         (got.first && new Date(got.first) > parse(day) ? '<button type="button" data-go="' + iso(new Date(got.first)) + '">' + long(iso(new Date(got.first))) + ' &#9656;<span>their very first note</span></button>' : '') +
-        '</div></div>';
+        '</div></div>' + '<div style="max-width:30rem">' + calendar() + '</div>';
       return paint(h);
     }
 
@@ -343,8 +485,9 @@ a:focus-visible, button:focus-visible, input:focus-visible { outline: 2px solid 
         '<blockquote class="' + (glyph ? 'glyphs' : '') + '">' + esc(lead.text.trim()) + '</blockquote>' +
         '<p class="attrib">Posted at ' + hm(lead.date) + ' &middot; &hearts; ' + lead.likes + ' &middot; <a href="' + esc(lead.url) + '" target="_blank" rel="noopener">read it on Substack &#8599;</a></p></section>';
     }
+    h += '<div class="save-row"><button class="btn lever" type="button" id="save">Save this day as a card &#10022;</button><span class="fine">A picture of the page to post on Substack</span></div>';
 
-    var left = '', right = '';
+    var left = calendar(), right = '';
     if (plates.length) {
       left += '<section><h2 class="label">PLATES</h2><div class="plates">' + plates.map(function (n, i) {
         var cap = n.text.trim();
@@ -386,6 +529,8 @@ a:focus-visible, button:focus-visible, input:focus-visible { outline: 2px solid 
     $('next').disabled = cur >= TODAY();
     document.title = long(cur) + ' · @' + who + ' · The Substack Time Travel Machine';
     history.replaceState(null, '', '?u=' + encodeURIComponent(who) + '&d=' + cur);
+    var sv = $('save');
+    if (sv) sv.onclick = function () { saveCard(sv); };
     var cp = $('cp');
     if (cp) cp.onclick = function () {
       var l = link(who, cur);
@@ -396,8 +541,115 @@ a:focus-visible, button:focus-visible, input:focus-visible { outline: 2px solid 
   }
 
   dayEl.addEventListener('click', function (e) {
-    var b = e.target.closest('[data-go]'); if (b) { $('when').value = b.getAttribute('data-go'); run(true); }
+    var b = e.target.closest('[data-go]'); if (b) { setWhen(b.getAttribute('data-go')); run(true); }
   });
+
+  /* ---- Save as a card: the day as one 1080×1350 picture ---- */
+  function loadImg(src) {
+    return new Promise(function (ok) {
+      var im = new Image(), done = false;
+      im.crossOrigin = 'anonymous';
+      im.onload = function () { if (!done) { done = true; ok(im); } };
+      im.onerror = function () { if (!done) { done = true; ok(null); } };
+      setTimeout(function () { if (!done) { done = true; ok(null); } }, 5000);
+      im.src = src;
+    });
+  }
+  function wrap(g, text, maxW, maxLines) {
+    var words = text.replace(/\s+/g, ' ').trim().split(' '), lines = [], line = '';
+    for (var i = 0; i < words.length; i++) {
+      var t = line ? line + ' ' + words[i] : words[i];
+      if (g.measureText(t).width > maxW && line) { lines.push(line); line = words[i]; if (lines.length === maxLines) break; } else line = t;
+    }
+    if (lines.length < maxLines && line) lines.push(line);
+    else if (lines.length === maxLines) { var l = lines[maxLines - 1]; while (g.measureText(l + '…').width > maxW && l.indexOf(' ') > 0) l = l.replace(/\s+\S*$/, ''); lines[maxLines - 1] = l + '…'; }
+    return lines;
+  }
+  function drawCard(g, W, H, got, day, pics) {
+    var notes = got.notes, p = got.profile, handle = String(p.handle || ''), d = parse(day), m = moon(day);
+    var rb = g.createLinearGradient(80, 0, W - 80, 0);
+    ['#ff6e9d','#ff9d6e','#ffd76e','#6effa0','#6ef7ff','#b06eff','#ff6ef7'].forEach(function (c, i, a) { rb.addColorStop(i / (a.length - 1), c); });
+    g.fillStyle = '#0e0c0d'; g.fillRect(0, 0, W, H);
+    for (var k = 0; k < 2600; k++) { g.fillStyle = 'rgba(255,242,224,' + (Math.random() * .05).toFixed(3) + ')'; g.fillRect(Math.random() * W, Math.random() * H, 2, 2); }
+    g.strokeStyle = 'rgba(239,230,214,.22)'; g.lineWidth = 2; g.strokeRect(36, 36, W - 72, H - 72);
+    g.textAlign = 'left'; g.textBaseline = 'alphabetic';
+    g.fillStyle = '#efe6d6'; g.font = '30px "IM Fell English SC", Georgia, serif';
+    if ('letterSpacing' in g) g.letterSpacing = '6px';
+    g.fillText('THE SUBSTACK TIME TRAVEL MACHINE', 80, 118);
+    if ('letterSpacing' in g) g.letterSpacing = '0px';
+    /* the date, etched in rainbow */
+    var title = long(day), size = 112;
+    do { g.font = '900 ' + size + 'px "Cinzel Decorative", Georgia, serif'; size -= 4; } while (g.measureText(title).width > W - 160 && size > 40);
+    g.fillStyle = rb; g.fillText(title, 80, 250);
+    g.save(); g.globalCompositeOperation = 'source-atop'; g.strokeStyle = 'rgba(14,12,13,.7)'; g.lineWidth = 1.4;
+    for (var x = -300; x < W; x += 3.6) { g.beginPath(); g.moveTo(x, 260); g.lineTo(x + 160, 130); g.stroke(); }
+    g.restore();
+    g.fillStyle = '#ab9f8d'; g.font = 'italic 32px "IM Fell English", Georgia, serif';
+    g.fillText(d.toLocaleDateString('en-US', { weekday: 'long' }) + ' · ' + ago(day) + ' · ' + m.name, 80, 306);
+    /* the dashed rainbow rule */
+    g.fillStyle = rb; var pat = [19, 3, 9, 2, 14, 4], px = 80, pi = 0;
+    while (px < W - 80) { var w = Math.min(pat[pi % 6], W - 80 - px); if (pi % 2 === 0) g.fillRect(px, 338, w, 4); px += w; pi++; }
+    /* the saying */
+    var loved = notes.slice().sort(function (a, b) { return (b.likes - a.likes) || (b.restacks - a.restacks); });
+    var lead = null;
+    loved.forEach(function (n) { if (!lead && n.text.trim().length >= 12 && /[A-Za-z]/.test(n.text)) lead = n; });
+    if (!lead) loved.forEach(function (n) { if (!lead && n.text.trim()) lead = n; });
+    /* measure first, so the saying and plates sit in the middle of the card */
+    var qs = pics.length ? 54 : 66, lines = [];
+    if (lead) { g.font = '500 ' + qs + 'px "Cormorant Garamond", Georgia, serif'; lines = wrap(g, '“' + lead.text.trim() + '”', W - 160, pics.length ? 4 : 8); }
+    var n = pics.length, gap = 24, size2 = n ? Math.min(n === 1 ? 440 : n === 2 ? 380 : 296, (W - 160 - gap * (n - 1)) / n) : 0;
+    var block = (lead ? 40 + lines.length * qs * 1.12 : 0) + (n ? (lead ? 50 : 0) + size2 : 0);
+    var y = 390 + Math.max(0, (1150 - 390 - block) / 2);
+    if (lead) {
+      g.fillStyle = '#ab9f8d'; g.font = '24px "IM Fell English SC", Georgia, serif';
+      if ('letterSpacing' in g) g.letterSpacing = '5px';
+      g.fillText('THE SAYING FOR THE DAY', 80, y);
+      if ('letterSpacing' in g) g.letterSpacing = '0px';
+      g.fillStyle = '#efe6d6'; g.font = '500 ' + qs + 'px "Cormorant Garamond", Georgia, serif';
+      y += qs + 14;
+      lines.forEach(function (l) { g.fillText(l, 80, y); y += qs * 1.12; });
+      y += 50 - qs;
+    }
+    /* plates */
+    if (pics.length) {
+      var top = y;
+      var x0 = (W - (size2 * n + gap * (n - 1))) / 2;
+      pics.forEach(function (im, i) {
+        var x = x0 + i * (size2 + gap);
+        g.fillStyle = '#050405'; g.fillRect(x, top, size2, size2);
+        g.strokeStyle = 'rgba(239,230,214,.25)'; g.lineWidth = 2; g.strokeRect(x, top, size2, size2);
+        var s = Math.min(im.naturalWidth, im.naturalHeight), sx = (im.naturalWidth - s) / 2, sy = (im.naturalHeight - s) / 2;
+        g.drawImage(im, sx, sy, s, s, x + 8, top + 8, size2 - 16, size2 - 16);
+      });
+    }
+    /* the foot */
+    g.fillStyle = '#efe6d6'; g.font = '600 38px "Cormorant Garamond", Georgia, serif';
+    g.fillText((p.name || handle) + '  ·  @' + handle, 80, 1222);
+    g.fillStyle = '#ab9f8d'; g.font = 'italic 28px "IM Fell English", Georgia, serif';
+    g.fillText(plural(notes.length, 'note') + ' that day  ·  magickmica.github.io/time-machine', 80, 1268);
+  }
+  async function saveCard(btn) {
+    if (!last || !last.notes.length) return;
+    var was = btn.innerHTML; btn.disabled = true; btn.textContent = 'Drawing your card…';
+    try {
+      if (document.fonts && document.fonts.ready) await document.fonts.ready;
+      var loved = last.notes.filter(function (n) { return n.image; }).sort(function (a, b) { return b.likes - a.likes; }).slice(0, 3);
+      var pics = (await Promise.all(loved.map(function (n) { return loadImg(n.image); }))).filter(Boolean);
+      var W = 1080, H = 1350, cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+      drawCard(cv.getContext('2d'), W, H, last, cur, pics);
+      var blob = await new Promise(function (ok) { try { cv.toBlob(ok, 'image/png'); } catch (e) { ok(null); } });
+      if (!blob) {   /* a picture that wouldn't share itself: draw the card without the plates */
+        drawCard(cv.getContext('2d'), W, H, last, cur, []);
+        blob = await new Promise(function (ok) { cv.toBlob(ok, 'image/png'); });
+      }
+      var name = 'time-travel-' + who + '-' + cur + '.png';
+      var file = typeof File === 'function' ? new File([blob], name, { type: 'image/png' }) : null;
+      var phone = (window.matchMedia && matchMedia('(pointer:coarse)').matches) || (navigator.maxTouchPoints > 0 && /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent));
+      var download = function () { var l = document.createElement('a'); l.href = URL.createObjectURL(blob); l.download = name; document.body.appendChild(l); l.click(); l.remove(); setTimeout(function () { URL.revokeObjectURL(l.href); }, 4000); };
+      if (phone && file && navigator.canShare && navigator.canShare({ files: [file] })) navigator.share({ files: [file] }).catch(function (e) { if (!e || e.name !== 'AbortError') download(); });
+      else download();
+    } finally { btn.disabled = false; btn.innerHTML = was; }
+  }
 
   /* ---- the lever ---- */
   var busy = false;
@@ -405,13 +657,14 @@ a:focus-visible, button:focus-visible, input:focus-visible { outline: 2px solid 
     var input = $('handle').value.trim(), day = $('when').value;
     if (busy) return;
     if (!input) { say('Whose notes? Type a Substack handle first.', true); $('handle').focus(); return; }
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(day)) { say('Which day? Pick a date to travel to.', true); $('when').focus(); return; }
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(day)) { say('Which day? Pick a year, month and day to travel to.', true); return; }
     if (day > TODAY()) { say('The machine only travels backwards. Pick today or a day before it.', true); return; }
     if (day < MIN) { say('Substack Notes began in April 2023, so the machine can\'t go further back than ' + long(MIN) + '.', true); return; }
     busy = true; $('go').disabled = $('prev').disabled = $('next').disabled = true; meter(3);
-    say('Warming up the machine for ' + input + '…');
+    say('');
     try {
-      var got = await W.travel(input, day, { say: say, meter: meter });
+      $('passing').textContent = 'Today'; $('passN').textContent = 'winding the hands back to ' + long(day) + '…';
+      var got = await W.travel(input, day, { say: function () {}, meter: meter, progress: passing });
       meter(100); say('');
       render(got, day);
       if (scroll !== false) dayEl.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
@@ -430,7 +683,45 @@ a:focus-visible, button:focus-visible, input:focus-visible { outline: 2px solid 
     }
   }
 
-  $('when').max = TODAY();
+  /* ---- picking the day: big year buttons, then month and day ----
+     (a plain date box kept people in this year without them noticing) */
+  var firstYear = +MIN.slice(0, 4), selY, selM, selD;
+  function daysIn(y, m) { return new Date(y, m + 1, 0).getDate(); }
+  function drawPicker() {
+    var t = parse(TODAY()), ty = t.getFullYear(), html = '';
+    for (var y = firstYear; y <= ty; y++) html += '<button type="button" data-y="' + y + '" aria-pressed="' + (y === selY) + '">' + y + '</button>';
+    $('years').innerHTML = html;
+    var mh = '';
+    for (var m = 0; m < 12; m++) {
+      var off = (selY === ty && m > t.getMonth()) || (selY === firstYear && m < +MIN.slice(5, 7) - 1);
+      mh += '<option value="' + m + '"' + (off ? ' disabled' : '') + (m === selM ? ' selected' : '') + '>' + MONTHS[m] + '</option>';
+    }
+    $('month').innerHTML = mh;
+    var dh = '', n = daysIn(selY, selM);
+    for (var d = 1; d <= n; d++) {
+      var offd = selY === ty && selM === t.getMonth() && d > t.getDate();
+      dh += '<option value="' + d + '"' + (offd ? ' disabled' : '') + (d === selD ? ' selected' : '') + '>' + d + '</option>';
+    }
+    $('dayn').innerHTML = dh;
+    var v = iso(new Date(selY, selM, selD));
+    $('when').value = v;
+    $('dest').innerHTML = 'You&rsquo;ll travel to <b>' + parse(v).toLocaleDateString('en-US', { weekday: 'long' }) + ', ' + long(v) + '</b>, ' + ago(v) + '.';
+  }
+  /* keep the choice inside the days the machine can reach */
+  function setWhen(v) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(v)) return;
+    if (v > TODAY()) v = TODAY();
+    if (v < MIN) v = MIN;
+    var d = parse(v); selY = d.getFullYear(); selM = d.getMonth(); selD = d.getDate();
+    drawPicker();
+  }
+  function pick(y, m, d) {
+    d = Math.min(d, daysIn(y, m));
+    setWhen(iso(new Date(y, m, d)));
+  }
+  $('years').addEventListener('click', function (e) { var b = e.target.closest('[data-y]'); if (b) pick(+b.getAttribute('data-y'), selM, selD); });
+  $('month').onchange = function () { pick(selY, +this.value, selD); };
+  $('dayn').onchange = function () { pick(selY, selM, +this.value); };
   $('dial').addEventListener('submit', function (e) { e.preventDefault(); run(); });
   document.querySelectorAll('.quick button').forEach(function (b) {
     b.onclick = function () {
@@ -439,12 +730,12 @@ a:focus-visible, button:focus-visible, input:focus-visible { outline: 2px solid 
       if (k === 'm6') d.setMonth(d.getMonth() - 6);
       if (k === 'm1') d.setMonth(d.getMonth() - 1);
       if (k === 'w1') d.setDate(d.getDate() - 7);
-      $('when').value = iso(d);
+      setWhen(iso(d));
       if ($('handle').value.trim()) run(); else $('handle').focus();
     };
   });
-  $('prev').onclick = function () { if (cur) { $('when').value = shift(cur, -1); run(false); } };
-  $('next').onclick = function () { if (cur && cur < TODAY()) { $('when').value = shift(cur, 1); run(false); } };
+  $('prev').onclick = function () { if (cur) { setWhen(shift(cur, -1)); run(false); } };
+  $('next').onclick = function () { if (cur && cur < TODAY()) { setWhen(shift(cur, 1)); run(false); } };
   document.addEventListener('keydown', function (e) {
     if (!cur || (e.target.closest && e.target.closest('input,textarea'))) return;
     if (e.key === 'ArrowLeft' && !e.altKey) $('prev').click();
@@ -454,8 +745,8 @@ a:focus-visible, button:focus-visible, input:focus-visible { outline: 2px solid 
   var q = new URLSearchParams(location.search);
   if (q.get('u')) $('handle').value = q.get('u');
   var dq = q.get('d') || q.get('date');
-  if (dq && /^\d{4}-\d{2}-\d{2}$/.test(dq)) $('when').value = dq;
-  else { var y1 = new Date(); y1.setFullYear(y1.getFullYear() - 1); $('when').value = iso(y1); }
+  if (dq && /^\d{4}-\d{2}-\d{2}$/.test(dq)) setWhen(dq);
+  else { var y1 = new Date(); y1.setFullYear(y1.getFullYear() - 1); setWhen(iso(y1)); }
   if (q.get('u') && dq) run();
 })();
 </script>
