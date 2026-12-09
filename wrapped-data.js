@@ -413,7 +413,7 @@
     return { from: new Date(p[0], p[1] - 1, p[2]), to: new Date(p[0], p[1] - 1, p[2] + 1) };
   }
   async function travel(input, day, h) {
-    hooks = { say: h && h.say || function () {}, meter: h && h.meter || function () {}, progress: function () {} };
+    hooks = { say: h && h.say || function () {}, meter: h && h.meter || function () {}, progress: h && h.progress || function () {} };
     var key = cleanHandle(input), k = key.handle || key.sub;
     if (!trip || (trip.key !== k && trip.handle !== k)) {
       var profile = await findProfile(input);
@@ -451,6 +451,7 @@
         meter(Math.min(97, Math.max(4, (now - new Date(T.oldest)) / Math.max(1, now - b.from) * 100)));
         say('Travelling back… passing ' + new Date(T.oldest).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' }) +
           ' · ' + fmt(T.notes.length) + ' notes read on the way');
+        try { hooks.progress({ oldest: T.oldest, notes: T.notes.length, target: b.from }); } catch (e) {}
       }
       await pause();
     }
@@ -463,6 +464,8 @@
       before: (function () { for (var j = mineDates.length - 1; j >= 0; j--) if (new Date(mineDates[j]) < b.from) return mineDates[j]; return null; })(),
       after: (function () { for (var j = 0; j < mineDates.length; j++) if (new Date(mineDates[j]) >= b.to) return mineDates[j]; return null; })(),
       first: T.done && !T.capped ? mineDates[0] || null : null,
+      /* everything read so far, and how far back it reaches: days after `reach` are complete */
+      all: T.notes, reach: T.done && !T.capped ? null : T.oldest,
       capped: !!T.capped
     };
   }
