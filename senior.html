@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MY SENIOR PAGE — your Substack year, yearbook style</title>
+<meta name="description" content="Every yearbook has a senior page. Type your Substack handle: your most-loved short note becomes your senior quote, and your year's photos fill the pages. Free, by Magick Mica.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Magick Mica">
+<meta property="og:title" content="MY SENIOR PAGE — your Substack year, yearbook style">
+<meta property="og:description" content="Your senior quote and photo pages, made from your Substack notes.">
+<meta property="og:url" content="https://magickmica.github.io/senior.html">
+<meta property="og:image" content="https://magickmica.github.io/og-card.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://magickmica.github.io/senior.html">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sedgwick+Ave+Display&family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400;1,600&family=Space+Mono:wght@400;700&family=Caveat:wght@600&family=Reenie+Beanie&display=swap" rel="stylesheet">
+<!-- read-only: the shared loading-screen styles (.ld-*) -->
+<link rel="stylesheet" href="wrapped-readings.css?v=4">
+<style>
+/* ==========================================================
+   MY SENIOR PAGE — a separate page. It USES the shared notes
+   engine (wrapped-data.js, wrapped-readings.js) exactly as the
+   Constellation does, and changes nothing in them.
+   ========================================================== */
+:root{
+  --void:#0B0417; --deep:#160A2B; --plum:#2B1240;
+  --gold:#F5C044; --cream:#FFF6FB; --mint:#5FE8D0; --lav:#B79CFF;
+  --ink:rgba(255,246,251,.88); --ink-dim:rgba(255,246,251,.56);
+  --line:rgba(245,192,68,.24);
+  --orange:#F0572A; --teal:#1FA59A; --yellow:#F7B928; --purple:#7B4BA0; --pink:#E9557F;
+  --holo:linear-gradient(90deg,var(--orange),var(--yellow),var(--teal),var(--lav),var(--pink),var(--orange));
+  --f-tag:"Sedgwick Ave Display",cursive;
+  --f-body:"Cormorant Garamond",Georgia,serif;
+  --f-mono:"Space Mono",ui-monospace,monospace;
+  --f-hand:"Caveat",cursive;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--void);color:var(--ink);font-family:var(--f-body);font-size:18px;line-height:1.55;overflow-x:hidden;-webkit-font-smoothing:antialiased}
+body::before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;background:
+  radial-gradient(60% 45% at 50% -5%,rgba(183,156,255,.30),transparent 65%),
+  radial-gradient(40% 30% at 0% 40%,rgba(233,85,127,.14),transparent 70%),
+  radial-gradient(40% 30% at 100% 70%,rgba(95,232,208,.12),transparent 70%)}
+#stars{position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.8;background-image:
+  radial-gradient(1.4px 1.4px at 12% 18%,#fff,transparent),radial-gradient(1.2px 1.2px at 74% 8%,var(--lav),transparent),
+  radial-gradient(1.6px 1.6px at 38% 62%,#fff,transparent),radial-gradient(1.3px 1.3px at 22% 84%,var(--pink),transparent),
+  radial-gradient(1.5px 1.5px at 92% 72%,#fff,transparent),radial-gradient(1.2px 1.2px at 6% 52%,var(--gold),transparent);
+  background-size:520px 520px,700px 700px,460px 460px,560px 560px,740px 740px,600px 600px;animation:twinkle 6s ease-in-out infinite alternate}
+@keyframes twinkle{to{opacity:.45}}
+.holo-bar{position:relative;z-index:2;height:3px;background:var(--holo);background-size:200% auto;animation:shimmer 9s linear infinite}
+@keyframes shimmer{to{background-position:200% center}}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}}
+@keyframes drop{from{opacity:0;transform:translateY(-18px) rotate(0deg)}}
+main,header,footer{position:relative;z-index:2}
+a{color:inherit}
+.wrap{max-width:1060px;margin:0 auto;padding:0 20px}
+.kicker{font:700 12px/1 var(--f-mono);letter-spacing:.28em;text-transform:uppercase;color:var(--gold)}
+.btn{font:700 15px/1 var(--f-mono);letter-spacing:.08em;text-transform:uppercase;border:0;border-radius:999px;padding:15px 24px;cursor:pointer;color:var(--void);background:var(--gold);box-shadow:4px 4px 0 var(--pink);transition:transform .12s;text-decoration:none;display:inline-block}
+.btn:hover{transform:translate(-1px,-1px)}
+.btn:disabled{opacity:.5;cursor:wait}
+.btn.ghost{background:transparent;color:var(--cream);border:1.5px solid var(--line);box-shadow:none}
+.btn.small{font-size:12px;padding:10px 16px}
+
+/* ── cover ── */
+.cover{text-align:center;padding-top:58px;padding-bottom:10px}
+.cover h1{font:400 clamp(50px,10vw,112px)/.9 var(--f-tag);color:var(--cream);margin:16px 0 8px;text-shadow:4px 4px 0 var(--purple),8px 8px 0 rgba(233,85,127,.5)}
+.cover h1 em{display:block;font-style:normal;font-size:.5em;margin-top:.4em;background:var(--holo);background-size:200% auto;-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none;animation:shimmer 7s linear infinite}
+.trio{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin:18px 0 4px}
+.trio span{font:700 12px var(--f-mono);letter-spacing:.12em;text-transform:uppercase;padding:8px 14px;border-radius:999px;border:1.5px solid var(--line);background:rgba(22,10,43,.7)}
+.lede{font-size:clamp(19px,2.4vw,23px);font-style:italic;max-width:640px;margin:14px auto 0}
+.dial{max-width:640px;margin:28px auto 0;padding:22px;border:1px solid var(--line);border-radius:18px;background:rgba(22,10,43,.85);box-shadow:6px 6px 0 var(--purple),0 18px 50px rgba(0,0,0,.45);text-align:left}
+.dial label{display:block;font:700 11px/1 var(--f-mono);letter-spacing:.2em;text-transform:uppercase;color:var(--ink-dim);margin-bottom:10px}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+.at{flex:1 1 240px;display:flex;align-items:center;border:2px solid var(--gold);border-radius:999px;background:var(--void);padding:0 6px 0 18px}
+.at span{font:700 20px var(--f-mono);color:var(--gold)}
+#handle{flex:1;min-width:0;background:none;border:0;outline:0;color:var(--cream);font:400 19px var(--f-mono);padding:13px 6px}
+.fine{font:400 12.5px/1.6 var(--f-mono);color:var(--ink-dim);margin-top:12px}
+#status{margin-top:14px;font:400 14px/1.6 var(--f-mono);color:var(--mint);min-height:1.6em;white-space:pre-line}
+#status.err{color:var(--pink)}
+.meter{height:8px;border-radius:99px;background:rgba(255,255,255,.08);overflow:hidden;margin-top:8px;display:none}
+.meter i{display:block;height:100%;width:0;background:var(--holo);background-size:200% auto;animation:shimmer 3s linear infinite;transition:width .3s}
+#live{margin-top:14px;display:none}
+
+/* ── the senior page ── */
+#book{display:none;padding-top:34px;scroll-margin-top:20px;animation:rise .6s both}
+.sp-paper{position:relative;margin:0 auto;border-radius:6px 18px 18px 6px;color:#2B1240;
+  background:
+    linear-gradient(90deg,transparent 54px,rgba(233,85,127,.45) 54px 56px,transparent 56px),
+    repeating-linear-gradient(180deg,transparent 0 35px,rgba(123,75,160,.11) 35px 36px),
+    radial-gradient(120% 80% at 50% 0%,#FFFDF5,#FFF3E6);
+  box-shadow:8px 8px 0 var(--purple),0 24px 60px rgba(0,0,0,.5);padding:34px 30px 40px 78px;overflow:hidden}
+.sp-paper::before{content:"";position:absolute;left:0;top:0;bottom:0;width:22px;background:repeating-linear-gradient(180deg,transparent 0 26px,rgba(43,18,64,.18) 26px 40px)}
+.sp-kick{text-align:center;font:700 11px/1 var(--f-mono);letter-spacing:.3em;text-transform:uppercase;color:var(--purple)}
+.sp-top{display:grid;grid-template-columns:300px 1fr;gap:40px;align-items:start;margin-top:24px}
+.portrait{background:#fff;padding:14px 14px 18px;box-shadow:4px 6px 0 rgba(43,18,64,.25),0 10px 30px rgba(43,18,64,.18);transform:rotate(-2.5deg);text-align:center;animation:drop .7s both}
+.portrait .ph{width:100%;aspect-ratio:1;object-fit:cover;display:block;background:linear-gradient(135deg,#E7DAF5,#FFD6E8)}
+.portrait .ph.ini{display:flex;align-items:center;justify-content:center;font:700 64px var(--f-mono);color:#7B4BA0}
+.portrait .nm{font:400 clamp(28px,3.4vw,38px)/1 var(--f-tag);color:#2B1240;margin-top:14px;overflow-wrap:anywhere}
+.portrait .h{font:400 13px var(--f-mono);color:#7B4BA0;margin-top:6px}
+.portrait .cls{font:600 24px/1 var(--f-hand);color:var(--pink);margin-top:8px}
+.facts{list-style:none;margin-top:34px;display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px 24px;padding-top:22px;border-top:2px dashed rgba(123,75,160,.25)}
+.facts li{font:400 14px/1.5 var(--f-mono);color:#5a3d6e}
+.facts b{display:block;font:700 10.5px/1.2 var(--f-mono);letter-spacing:.2em;text-transform:uppercase;color:var(--purple);margin-bottom:3px}
+.facts span{font:600 26px/1.1 var(--f-hand);color:#2B1240}
+
+.quote-lab{font:700 11px/1 var(--f-mono);letter-spacing:.3em;text-transform:uppercase;color:var(--pink)}
+.quote{position:relative;margin-top:18px;padding:10px 0 0 6px}
+.quote::before{content:"“";position:absolute;left:-34px;top:-34px;font:600 150px/1 var(--f-body);color:rgba(233,85,127,.28)}
+.quote p{font:italic 600 clamp(26px,3.6vw,44px)/1.22 var(--f-body);color:#2B1240;overflow-wrap:anywhere;animation:rise .5s both}
+.quote .by{margin-top:16px;font:400 14px/1.5 var(--f-mono);color:#6b5080}
+.quote .by a{color:#7B4BA0}
+.qtools{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:18px}
+.qtools .btn.ghost{color:#2B1240;border-color:rgba(123,75,160,.35)}
+.qtools span{font:400 12px var(--f-mono);color:#6b5080}
+
+/* polaroids */
+.sp-sec{margin-top:44px}
+.sp-sec h3{font:400 clamp(30px,5vw,48px)/1 var(--f-tag);color:#2B1240;text-align:center;text-shadow:3px 3px 0 rgba(245,192,68,.7)}
+.sp-sec .sub{text-align:center;font:italic 400 18px/1.4 var(--f-body);color:#5a3d6e;margin-top:6px}
+.pols{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:26px 20px;margin-top:22px}
+.pols.best{grid-template-columns:repeat(auto-fill,minmax(210px,1fr))}
+.pol{display:block;background:#fff;padding:10px 10px 12px;text-decoration:none;color:#2B1240;box-shadow:3px 5px 0 rgba(43,18,64,.2),0 8px 22px rgba(43,18,64,.14);transform:rotate(var(--r,0deg));transition:transform .2s;animation:drop .6s both}
+.pol:hover{transform:rotate(0deg) scale(1.04);z-index:2;position:relative}
+.pol img{width:100%;aspect-ratio:1;object-fit:cover;display:block;background:#EFE6F7}
+.pol .cap{font:600 19px/1.15 var(--f-hand);margin-top:8px;min-height:2.3em;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.pol .meta{font:400 11px var(--f-mono);color:#6b5080;margin-top:4px}
+.tape{position:relative}
+.tape::after{content:"";position:absolute;top:-10px;left:50%;width:70px;height:20px;margin-left:-35px;background:rgba(245,192,68,.55);transform:rotate(-3deg)}
+.month{margin-top:34px}
+.month h4{display:flex;align-items:baseline;gap:12px;font:400 32px/1 var(--f-tag);color:#2B1240;border-bottom:2px dashed rgba(123,75,160,.3);padding-bottom:8px}
+.month h4 small{font:400 12px var(--f-mono);color:#6b5080;letter-spacing:.08em}
+.month .more{margin-top:16px;text-align:center}
+.month .more .btn{color:#2B1240;border-color:rgba(123,75,160,.35)}
+.nophotos{text-align:center;font:italic 400 22px/1.5 var(--f-body);color:#5a3d6e;padding:20px}
+.months-nav{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:16px}
+.months-nav a{font:700 11px/1 var(--f-mono);letter-spacing:.08em;text-transform:uppercase;padding:7px 10px;border-radius:99px;border:1px solid rgba(123,75,160,.35);color:#7B4BA0;text-decoration:none}
+.months-nav a:hover{background:rgba(245,192,68,.3)}
+.hagy{text-align:right;margin-top:30px;font:400 34px/1 "Reenie Beanie",cursive;color:var(--pink);transform:rotate(-3deg)}
+
+.share{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin:32px 0 6px}
+.note-small{font:400 12px/1.6 var(--f-mono);color:var(--ink-dim);text-align:center;margin:12px auto 0;max-width:720px}
+footer{text-align:center;padding:40px 20px 60px;font:400 13px/1.8 var(--f-mono);color:var(--ink-dim)}
+footer a{color:var(--gold)}
+@media (max-width:760px){
+  .sp-top{grid-template-columns:1fr;gap:28px}
+  .portrait{max-width:300px;margin:0 auto}
+  .quote::before{left:-14px;top:-28px;font-size:110px}
+}
+@media (max-width:600px){
+  .cover{padding-top:36px}
+  .dial{padding:16px}
+  .btn{width:100%;text-align:center}
+  .qtools .btn{width:auto}
+  .sp-paper{padding:24px 16px 30px 40px;background:
+    linear-gradient(90deg,transparent 28px,rgba(233,85,127,.45) 28px 30px,transparent 30px),
+    repeating-linear-gradient(180deg,transparent 0 35px,rgba(123,75,160,.11) 35px 36px),
+    radial-gradient(120% 80% at 50% 0%,#FFFDF5,#FFF3E6)}
+  .sp-paper::before{width:14px}
+  .pols,.pols.best{grid-template-columns:repeat(2,1fr);gap:18px 12px}
+  .pol .cap{font-size:17px}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head>
+<body>
+<div id="stars"></div>
+<div class="holo-bar"></div>
+
+<header class="wrap cover">
+  <div class="kicker">✦ Magick Mica TV presents ✦</div>
+  <h1>My Senior Page<em id="yr">Class of 2026</em></h1>
+  <div class="trio"><span>📸 portrait</span><span>❝ senior quote</span><span>🖼 photo pages</span></div>
+  <p class="lede">Every yearbook has a senior page. Type a handle: your most-loved short note becomes your senior quote, and your year's photos fill the pages.</p>
+
+  <form class="dial" id="dial" autocomplete="off">
+    <label for="handle">Whose senior page?</label>
+    <div class="row">
+      <div class="at"><span>@</span><input id="handle" type="text" placeholder="yourhandle" autocapitalize="off" spellcheck="false" aria-label="Substack handle"></div>
+      <button class="btn" id="go" type="submit">Turn the page ✦</button>
+    </div>
+    <p class="fine">Your handle, or a profile link like substack.com/@you. Only public notes are read, right here in your browser. Busy accounts take a minute.</p>
+    <div class="meter" id="meter"><i></i></div>
+    <div id="status" role="status" aria-live="polite"></div>
+    <div id="live"></div>
+  </form>
+</header>
+
+<main class="wrap" id="book" aria-live="polite"></main>
+
+<footer>
+  made by <a href="https://magickmica.substack.com" target="_blank" rel="noopener">Magick Mica TV</a> ✦ <a href="signatures.html">sign my yearbook</a> ✦ <a href="magick-year.html">the Magick Yearbook</a> ✦ not affiliated with Substack
+</footer>
+
+<script src="wrapped-data.js?v=4"></script>
+<script src="wrapped-readings.js?v=4"></script>
+<script>
+(function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  var W = window.MMWrapped, R = window.MMReadings, YEAR = W.YEAR;
+  $('yr').textContent = 'Class of ' + YEAR;
+  document.title = 'MY SENIOR PAGE ' + YEAR + ' — your Substack year, yearbook style';
+  var MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function fmt(n) { return (n || 0).toLocaleString('en-US'); }
+  function plural(n, w) { return fmt(n) + ' ' + w + (n === 1 ? '' : 's'); }
+  function seeded(str) { var h = 1779033703 ^ str.length; for (var i = 0; i < str.length; i++) { h = Math.imul(h ^ str.charCodeAt(i), 3432918353); h = h << 13 | h >>> 19; } return function () { h = Math.imul(h ^ h >>> 16, 2246822507); h = Math.imul(h ^ h >>> 13, 3266489909); return ((h ^= h >>> 16) >>> 0) / 4294967296; }; }
+  function clean(t) { return String(t || '').replace(/https?:\/\/\S+/g, '').replace(/\s+/g, ' ').trim(); }
+  function snip(t, n) { t = clean(t); return t.length > n ? t.slice(0, n - 1).replace(/\s+\S*$/, '') + '…' : t; }
+  function day(d, o) { return new Date(d).toLocaleDateString('en-US', o || { month: 'short', day: 'numeric' }); }
+  /* Substack's own image service: smaller, faster copies of note photos */
+  function cdn(src, spec) { return src ? 'https://substackcdn.com/image/fetch/' + spec + '/' + encodeURIComponent(src) : ''; }
+  function initials(n) { var w = String(n || '?').replace(/[^\p{L}\p{N}\s]/gu, '').trim().split(/\s+/); return ((w[0] || '?')[0] + (w.length > 1 ? w[w.length - 1][0] : '')).toUpperCase(); }
+
+  /* ── the senior quote: short, loved, and actually words ── */
+  function quoteCandidates(notes) {
+    return notes.map(function (n) { return { n: n, t: clean(n.text) }; })
+      .filter(function (c) { var w = c.t.split(' ').length; return c.t.length >= 18 && c.t.length <= 170 && w >= 4 && !/^@/.test(c.t); })
+      .sort(function (a, b) { return (b.n.likes + b.n.restacks * 2) - (a.n.likes + a.n.restacks * 2) || (a.t.length - b.t.length); })
+      .slice(0, 10);
+  }
+  function mostLikely(s, photos) {
+    var n = Math.max(1, s.notes);
+    if (s.night / n >= 0.35) return 'post after midnight 🌙';
+    if (s.streak >= 60) return 'never miss a day';
+    if (photos / n >= 0.3) return 'turn every moment into a picture';
+    if (s.avg >= 15) return 'go viral';
+    if (s.replies / n >= 1) return 'start the conversation';
+    if (s.notes >= 1000) return 'fill the whole yearbook';
+    return 'surprise everyone in ' + (YEAR + 1);
+  }
+
+  var current = null;
+  function polHTML(n, k, big) {
+    var r = seeded(String(n.id))() * 8 - 4, cap = snip(n.text, 70) || 'a picture';
+    return '<a class="pol' + (k % 3 === 0 ? ' tape' : '') + '" href="' + esc(n.url) + '" target="_blank" rel="noopener" style="--r:' + r.toFixed(1) + 'deg;animation-delay:' + (Math.min(k, 24) * 0.04).toFixed(2) + 's">' +
+      '<img src="' + esc(cdn(n.image, big ? 'w_460,h_460,c_fill,f_auto,q_auto:good' : 'w_360,h_360,c_fill,f_auto,q_auto:good')) + '" data-raw="' + esc(n.image) + '" alt="" loading="lazy">' +
+      '<div class="cap">' + esc(cap) + '</div><div class="meta">' + day(n.date) + ' · ♥ ' + fmt(n.likes) + '</div></a>';
+  }
+
+  function render(got) {
+    var profile = got.profile, notes = got.N.notes, s = got.s, handle = String(profile.handle || ''), out = $('book');
+    var photos = notes.filter(function (n) { return n.image; });
+    var cands = quoteCandidates(notes);
+    var want = new URLSearchParams(location.search).get('q'), qi = 0;
+    if (want) { var at = cands.findIndex(function (c) { return String(c.n.id) === want; }); if (at > -1) qi = at; else { var hit = notes.filter(function (n) { return String(n.id) === want && clean(n.text); })[0]; if (hit) { cands.unshift({ n: hit, t: clean(hit.text) }); qi = 0; } } }
+    var words = [];
+    try { words = R.topWords({ profile: profile, s: s, notes: notes, posts: [], year: YEAR, big: true }).slice(0, 3).map(function (x) { return x.w; }); } catch (e) {}
+    current = { profile: profile, s: s, notes: notes, photos: photos, cands: cands, qi: qi, words: words };
+
+    var best = photos.slice().sort(function (a, b) { return (b.likes + b.restacks * 2) - (a.likes + a.restacks * 2); }).slice(0, 8);
+    var byMonth = MONTHS.map(function () { return []; });
+    photos.forEach(function (n) { byMonth[new Date(n.date).getMonth()].push(n); });
+
+    var portrait = '<div class="portrait">' + (profile.photo_url ? '<img class="ph" src="' + esc(cdn(profile.photo_url, 'w_560,h_560,c_fill,f_auto,q_auto:good')) + '" data-raw="' + esc(profile.photo_url) + '" alt="">' : '<div class="ph ini">' + esc(initials(profile.name || handle)) + '</div>') +
+      '<div class="nm">' + esc(profile.name || handle) + '</div><div class="h">@' + esc(handle) + '</div><div class="cls">Class of ' + YEAR + ' ✦</div></div>';
+    var facts = '<ul class="facts">' +
+      (words.length ? '<li><b>Known for</b><span>' + esc(words.join(' · ')) + '</span></li>' : '') +
+      '<li><b>Most likely to</b><span>' + esc(mostLikely(s, photos.length)) + '</span></li>' +
+      (s.notes ? '<li><b>Best month</b><span>' + MONTHS[s.topMonth] + '</span></li>' : '') +
+      '<li><b>The year in numbers</b>' + plural(s.notes, 'note') + ' · ' + plural(photos.length, 'photo') + ' · ' + plural(s.likes, 'heart') + '</li></ul>';
+
+    out.innerHTML =
+      '<section class="sp-paper">' +
+        '<div class="sp-kick">✦ Senior page · Class of ' + YEAR + ' ✦</div>' +
+        '<div class="sp-top"><div>' + portrait + '</div>' +
+          '<div><div class="quote-lab">❝ Senior quote</div><div class="quote" id="quote"></div>' +
+          (cands.length > 1 ? '<div class="qtools"><button class="btn ghost small" id="nextq" type="button">✦ Pick a different quote</button><span id="qcount"></span></div>' : '') +
+          facts + '</div></div>' +
+        '<div class="sp-sec" id="photos"><h3>Photo Pages</h3>' +
+          (photos.length
+            ? '<p class="sub">' + plural(photos.length, 'photo') + ' from your notes in ' + YEAR + '. These are the most loved.</p><div class="pols best">' + best.map(function (n, k) { return polHTML(n, k, true); }).join('') + '</div>' +
+              '<div class="months-nav">' + byMonth.map(function (m, i) { return m.length ? '<a href="#m' + i + '">' + MONTHS[i].slice(0, 3) + ' · ' + m.length + '</a>' : ''; }).join('') + '</div>' +
+              byMonth.map(function (m, i) {
+                if (!m.length) return '';
+                m.sort(function (a, b) { return a.date < b.date ? -1 : 1; });
+                var top = m.length > 8 ? m.slice().sort(function (a, b) { return b.likes - a.likes; }).slice(0, 8).sort(function (a, b) { return a.date < b.date ? -1 : 1; }) : m;
+                return '<div class="month" id="m' + i + '"><h4>' + MONTHS[i] + ' <small>' + plural(m.length, 'photo') + '</small></h4><div class="pols" data-m="' + i + '">' + top.map(function (n, k) { return polHTML(n, k); }).join('') + '</div>' +
+                  (m.length > 8 ? '<div class="more"><button class="btn ghost small" type="button" data-more="' + i + '">Show all ' + m.length + ' ✦</button></div>' : '') + '</div>';
+              }).join('')
+            : '<div class="nophotos">No photos in your notes this year. Your words did all the talking ✦</div>') +
+        '</div>' +
+        '<div class="hagy">H.A.G.Y.! ' + (YEAR + 1) + ' here we come ✦</div>' +
+      '</section>' +
+      '<div class="share"><button class="btn" id="save" type="button">Save my senior page card ✦</button>' +
+        '<button class="btn ghost" id="cp" type="button">Copy my senior page link</button>' +
+        '<a class="btn ghost" href="signatures.html?u=' + encodeURIComponent(handle) + (YEAR !== new Date().getFullYear() ? '&year=' + YEAR : '') + '">Who signed my yearbook? →</a>' +
+        '<button class="btn ghost" id="again" type="button">Open another</button></div>' +
+      '<p class="note-small">Made from your public notes in ' + YEAR + '. Your senior quote is your most-loved short note (pick a different one if you like), and the photos are the pictures you posted in notes.' +
+        (got.N.partial ? ' This is a very busy year, so the page shows the newest part of it.' : '') + '</p>';
+
+    showQuote();
+    out.querySelectorAll('img[data-raw]').forEach(function (im) { im.onerror = function () { if (!im.dataset.tried) { im.dataset.tried = 1; im.src = im.dataset.raw; } }; });
+    if ($('nextq')) $('nextq').onclick = function () { current.qi = (current.qi + 1) % current.cands.length; showQuote(); syncURL(); };
+    out.addEventListener('click', function (e) {
+      var b = e.target.closest && e.target.closest('[data-more]'); if (!b) return;
+      var i = +b.dataset.more, m = byMonth[i];
+      out.querySelector('.pols[data-m="' + i + '"]').innerHTML = m.map(function (n, k) { return polHTML(n, k); }).join('');
+      out.querySelectorAll('.pols[data-m="' + i + '"] img[data-raw]').forEach(function (im) { im.onerror = function () { if (!im.dataset.tried) { im.dataset.tried = 1; im.src = im.dataset.raw; } }; });
+      b.parentNode.remove();
+    });
+    $('save').onclick = saveCard;
+    $('cp').onclick = function () {
+      var link = location.origin + location.pathname + linkQuery();
+      (navigator.clipboard ? navigator.clipboard.writeText(link) : Promise.reject()).then(function () { $('cp').textContent = 'Copied ✓'; }, function () { prompt('Copy this link', link); });
+    };
+    $('again').onclick = function () { $('handle').value = ''; $('handle').focus(); window.scrollTo({ top: 0, behavior: 'smooth' }); };
+    out.style.display = 'block';
+    syncURL();
+    out.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+  function showQuote() {
+    var c = current.cands[current.qi], box = $('quote');
+    if (!c) { box.innerHTML = '<p>My senior quote is still being written.</p><div class="by">— ' + esc(current.profile.name || current.profile.handle) + '</div>'; return; }
+    box.innerHTML = '<p>' + esc(c.t) + '</p><div class="by">— ' + esc(current.profile.name || current.profile.handle) + ', ' + day(c.n.date, { month: 'long', day: 'numeric' }) + ' · ♥ ' + fmt(c.n.likes) + ' · <a href="' + esc(c.n.url) + '" target="_blank" rel="noopener">see the note</a></div>';
+    if ($('qcount')) $('qcount').textContent = (current.qi + 1) + ' of ' + current.cands.length;
+  }
+  function linkQuery() {
+    var c = current.cands[current.qi];
+    return '?u=' + encodeURIComponent(current.profile.handle) + (YEAR !== new Date().getFullYear() ? '&year=' + YEAR : '') + (c && current.qi > 0 ? '&q=' + c.n.id : '');
+  }
+  function syncURL() { history.replaceState(null, '', linkQuery()); }
+
+  /* ── the 1080×1350 save card ── */
+  function loadImg(src) {
+    return new Promise(function (res) {
+      if (!src) return res(null);
+      var im = new Image(); im.crossOrigin = 'anonymous';
+      var t = setTimeout(function () { res(null); }, 7000);
+      im.onload = function () { clearTimeout(t); res(im); }; im.onerror = function () { clearTimeout(t); res(null); };
+      im.src = src;
+    });
+  }
+  function roundRect(g, x, y, w, h, r) { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); }
+  function fit(g, txt, font, size, maxW, min) { var s = size; do { g.font = font.replace('#', s); if (g.measureText(txt).width <= maxW) break; s -= 2; } while (s > (min || 14)); return s; }
+  function wrapLines(g, txt, maxW) {
+    var words = txt.split(' '), lines = [], line = '';
+    words.forEach(function (w) { var t = line ? line + ' ' + w : w; if (g.measureText(t).width > maxW && line) { lines.push(line); line = w; } else line = t; });
+    if (line) lines.push(line); return lines;
+  }
+  function cover(g, img, x, y, w, h) {
+    var s = Math.max(w / img.width, h / img.height), sw = w / s, sh = h / s;
+    g.drawImage(img, (img.width - sw) / 2, (img.height - sh) / 2, sw, sh, x, y, w, h);
+  }
+  async function drawCard(withPhotos) {
+    var c = current, profile = c.profile, handle = String(profile.handle || '');
+    var W2 = 1080, H = 1350, cv = document.createElement('canvas'); cv.width = W2; cv.height = H;
+    var g = cv.getContext('2d');
+    try { await Promise.all(['48px "Sedgwick Ave Display"', '700 20px "Space Mono"', 'italic 600 40px "Cormorant Garamond"', '600 30px "Caveat"', '40px "Reenie Beanie"'].map(function (f) { return document.fonts.load(f); })); } catch (e) {}
+    var best = c.photos.slice().sort(function (a, b) { return (b.likes + b.restacks * 2) - (a.likes + a.restacks * 2); }).slice(0, 5);
+    var imgs = withPhotos ? await Promise.all([loadImg(cdn(profile.photo_url, 'w_400,h_400,c_fill,f_jpg'))].concat(best.map(function (n) { return loadImg(cdn(n.image, 'w_320,h_320,c_fill,f_jpg')); }))) : [];
+
+    /* frame + paper */
+    var fr = g.createLinearGradient(0, 0, W2, H);
+    ['#FFB3E1', '#B79CFF', '#8FE3FF', '#B6FFD8', '#FFF3A8'].forEach(function (col, i) { fr.addColorStop(i / 4, col); });
+    g.fillStyle = '#0B0417'; g.fillRect(0, 0, W2, H);
+    g.fillStyle = fr; roundRect(g, 26, 26, W2 - 52, H - 52, 34); g.fill();
+    var pg = g.createRadialGradient(W2 / 2, 0, 50, W2 / 2, 200, H); pg.addColorStop(0, '#FFFDF5'); pg.addColorStop(1, '#FFF1E2');
+    g.fillStyle = pg; roundRect(g, 44, 44, W2 - 88, H - 88, 24); g.fill();
+    g.save(); roundRect(g, 44, 44, W2 - 88, H - 88, 24); g.clip();
+    g.strokeStyle = 'rgba(123,75,160,.11)'; g.lineWidth = 2;
+    for (var y = 120; y < H - 50; y += 44) { g.beginPath(); g.moveTo(44, y); g.lineTo(W2 - 44, y); g.stroke(); }
+    g.strokeStyle = 'rgba(233,85,127,.45)'; g.beginPath(); g.moveTo(100, 44); g.lineTo(100, H - 44); g.stroke();
+    g.restore();
+    g.textAlign = 'center'; g.fillStyle = '#7B4BA0'; g.font = '700 22px "Space Mono"';
+    g.fillText('✦  SENIOR PAGE · CLASS OF ' + YEAR + '  ✦', W2 / 2 + 20, 108);
+
+    function polaroid(img, x, y, size, rot, caption, ini) {
+      g.save(); g.translate(x + size / 2, y + size / 2); g.rotate(rot * Math.PI / 180);
+      var pad = size * .06, bottom = size * .2, w = size + pad * 2, h = size + pad + bottom;
+      g.shadowColor = 'rgba(43,18,64,.28)'; g.shadowOffsetX = 4; g.shadowOffsetY = 6; g.shadowBlur = 10;
+      g.fillStyle = '#fff'; g.fillRect(-w / 2, -h / 2, w, h); g.shadowColor = 'transparent';
+      var ix = -size / 2, iy = -h / 2 + pad;
+      if (img) cover(g, img, ix, iy, size, size);
+      else {
+        var gr = g.createLinearGradient(ix, iy, ix + size, iy + size); gr.addColorStop(0, '#E7DAF5'); gr.addColorStop(1, '#FFD6E8');
+        g.fillStyle = gr; g.fillRect(ix, iy, size, size);
+        g.fillStyle = '#7B4BA0'; g.textAlign = 'center'; g.textBaseline = 'middle';
+        g.font = (ini ? '700 ' + Math.round(size * .3) + 'px "Space Mono"' : Math.round(size * .25) + 'px "Space Mono"'); g.fillText(ini || '✦', 0, iy + size / 2);
+      }
+      if (caption) { g.fillStyle = '#2B1240'; g.textAlign = 'center'; g.textBaseline = 'middle'; fit(g, caption, '600 #px "Caveat"', Math.round(bottom * .55), w - 16, 14); g.fillText(caption, 0, h / 2 - bottom / 2); }
+      g.restore();
+    }
+
+    /* portrait + name */
+    polaroid(imgs[0], 130, 160, 300, -3, 'Class of ' + YEAR + ' ✦', imgs[0] ? null : initials(profile.name || handle));
+    g.textAlign = 'left'; g.textBaseline = 'alphabetic';
+    var name = profile.name || handle, nx = 520, nw = W2 - nx - 80;
+    var ns = fit(g, name, '#px "Sedgwick Ave Display"', 72, nw, 30);
+    g.fillStyle = 'rgba(245,192,68,.75)'; g.fillText(name, nx + 3, 250 + 3); g.fillStyle = '#2B1240'; g.fillText(name, nx, 250);
+    g.fillStyle = '#7B4BA0'; g.font = '400 22px "Space Mono"'; g.fillText('@' + handle, nx, 292);
+    var fy = 352;
+    function fact(label, val) {
+      g.fillStyle = '#7B4BA0'; g.font = '700 14px "Space Mono"'; g.fillText(label.toUpperCase(), nx, fy);
+      g.fillStyle = '#2B1240'; fit(g, val, '600 #px "Caveat"', 36, nw, 18); g.fillText(val, nx, fy + 38); fy += 84;
+    }
+    if (c.words.length) fact('Known for', c.words.join(' · '));
+    fact('Most likely to', mostLikely(c.s, c.photos.length));
+    if (c.s.notes) fact('Best month', MONTHS[c.s.topMonth]);
+
+    /* quote: as big as fits, centred in its band */
+    var q = c.cands[c.qi], qt = q ? q.t : 'My senior quote is still being written.';
+    var qx = 150, qw = W2 - qx - 110, top0 = 610, bandH = best.length ? 330 : 560, size = 66, lines;
+    do { g.font = 'italic 600 ' + size + 'px "Cormorant Garamond"'; lines = wrapLines(g, qt, qw); size -= 2; } while ((lines.length * size * 1.22 + 90) > bandH && size > 24);
+    size += 2;
+    var blockH = 40 + lines.length * size * 1.22 + 46, qy = top0 + Math.max(0, (bandH - blockH) / 2);
+    g.fillStyle = '#E9557F'; g.font = '700 16px "Space Mono"'; g.fillText('❝ SENIOR QUOTE', qx, qy);
+    g.fillStyle = 'rgba(233,85,127,.22)'; g.font = '600 220px "Cormorant Garamond"'; g.fillText('“', qx - 92, qy + 30 + size * 1.5);
+    g.fillStyle = '#2B1240'; g.font = 'italic 600 ' + size + 'px "Cormorant Garamond"';
+    var ly = qy + 30 + size;
+    lines.forEach(function (l) { g.fillText(l, qx, ly); ly += size * 1.22; });
+    g.fillStyle = '#6b5080'; g.font = '400 19px "Space Mono"';
+    g.fillText('— ' + name + (q ? ', ' + day(q.n.date, { month: 'long', day: 'numeric' }) + ' · ♥ ' + fmt(q.n.likes) : ''), qx, ly + 10, qw);
+
+    /* photo strip, centred between the margin line and the right edge */
+    if (best.length) {
+      var n = best.length, sz = 150, step = sz * 1.12 + 22, span = (n - 1) * step + sz * 1.12, left = 100 + (W2 - 44 - 100 - span) / 2, rnd = seeded(handle + 'pols');
+      best.forEach(function (b, i) { polaroid(imgs[i + 1] || null, left + i * step + sz * .06, 975 + rnd() * 16, sz, rnd() * 10 - 5, day(b.date)); });
+    }
+
+    g.textAlign = 'center';
+    g.fillStyle = '#2B1240'; g.font = '700 26px "Space Mono"'; g.fillText('@' + handle, W2 / 2 + 20, H - 100);
+    g.fillStyle = '#7B4BA0'; g.font = '400 17px "Space Mono"'; g.fillText('magickmica.github.io/senior ✦ Magick Mica TV', W2 / 2 + 20, H - 68);
+    return cv;
+  }
+  function toBlob(cv) { return new Promise(function (res, rej) { try { cv.toBlob(function (b) { b ? res(b) : rej(new Error('no image')); }, 'image/png'); } catch (e) { rej(e); } }); }
+  async function saveCard() {
+    var btn = $('save'); btn.disabled = true; var old = btn.textContent; btn.textContent = 'Printing your page…';
+    try {
+      var blob;
+      try { blob = await toBlob(await drawCard(true)); }
+      catch (e) { blob = await toBlob(await drawCard(false)); }   /* a photo blocked the save: frames without pictures */
+      var name = 'my-senior-page-' + YEAR + '-' + String(current.profile.handle || 'me') + '.png';
+      var file = new File([blob], name, { type: 'image/png' });
+      if (/Android|iPhone|iPad|iPod/i.test(navigator.userAgent) && navigator.canShare && navigator.canShare({ files: [file] })) {
+        try { await navigator.share({ files: [file], title: 'My ' + YEAR + ' senior page' }); return; } catch (e) { if (e.name === 'AbortError') return; }
+      }
+      var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click();
+      setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 2000);
+    } catch (e) { alert('The card didn\'t save (' + (e.message || e) + '). A screenshot works too ✦'); }
+    finally { btn.disabled = false; btn.textContent = old; }
+  }
+
+  /* ── the form ── */
+  function say(msg, err) { var s = $('status'); s.textContent = msg; s.className = err ? 'err' : ''; }
+  function meter(p) { var m = $('meter'); m.style.display = p == null ? 'none' : 'block'; m.firstChild.style.width = Math.max(4, Math.min(100, p || 0)) + '%'; }
+  var busy = false;
+  async function run(input) {
+    if (busy || !String(input || '').trim()) return;
+    busy = true; $('go').disabled = true; $('book').style.display = 'none'; meter(3);
+    say('Looking up ' + input.trim() + '…');
+    var L = W.loader($('live'), { nums: ['notes', 'hearts'] });
+    try {
+      var got = await W.load(input, { say: say, meter: meter, progress: L.progress, notesOnly: true });
+      meter(100); say('');
+      render(got);
+    } catch (e) {
+      if (!e.notFound && !e.net) {
+        if (window.console) console.error(e);
+        say('Something on this page tripped over your notes (' + (e && e.message || e) + '). Please send Magick Mica a screenshot of this message.', true);
+        return;
+      }
+      say(e.notFound ? 'Couldn\'t find "' + input.trim() + '". Check the handle: it\'s the part after the @ on a Substack profile.'
+                     : 'The signal is fuzzy right now: Substack didn\'t answer. Wait a minute and try again.' + (W.relayReport() ? '\n\n(details: ' + W.relayReport() + ')' : ''), true);
+    } finally {
+      busy = false; $('go').disabled = false; setTimeout(function () { meter(null); }, 600);
+      L.hide();
+    }
+  }
+  $('dial').addEventListener('submit', function (e) { e.preventDefault(); run($('handle').value); });
+  var pre = new URLSearchParams(location.search).get('u');
+  if (pre) { $('handle').value = pre; run(pre); }
+})();
+</script>
+<script src="mm-nav.js?v=3" defer></script>
+</body>
+</html>
