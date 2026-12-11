@@ -200,7 +200,7 @@ footer a{color:var(--gold)}
 <main class="wrap" id="book" aria-live="polite"></main>
 
 <footer>
-  made by <a href="https://magickmica.substack.com" target="_blank" rel="noopener">Magick Mica TV</a> ✦ <a href="senior.html">my senior page</a> ✦ not affiliated with Substack
+  made by <a href="https://magickmica.substack.com" target="_blank" rel="noopener">Magick Mica TV</a> ✦ <a href="senior.html" id="foot-senior">my senior page</a> ✦ not affiliated with Substack
 </footer>
 
 <script>
@@ -522,9 +522,11 @@ footer a{color:var(--gold)}
         '<section class="page" id="pagebox"></section>' +
         '<div class="tally" id="tallybox"></div><div id="supbox"></div>' +
         '<div class="share"><button class="btn" id="save" type="button">Save my signatures card ✦</button><button class="btn ghost" id="savewhole" type="button">Save my whole page ✦</button>' +
+          '<a class="btn ghost" href="senior.html' + query(handle) + '">My senior page →</a>' +
           '<button class="btn ghost" id="cp" type="button">Copy my yearbook link</button><button class="btn ghost" id="again" type="button">Sign another yearbook</button></div>' +
         '<p class="note-small" id="notebox"></p>';
       out.querySelectorAll('.owner img').forEach(function (im) { im.onerror = function () { im.remove(); }; });
+      if ($('foot-senior')) $('foot-senior').href = 'senior.html' + query(handle);
       $('save').onclick = function () { if (current.got.list.length) saveImage($('save'), drawCard, 'my-signatures-', 'Inking the card…'); };
       $('savewhole').onclick = function () { if (current.got.list.length) saveImage($('savewhole'), drawWhole, 'my-signatures-page-', 'Copying every signature…'); };
       $('cp').onclick = function () {

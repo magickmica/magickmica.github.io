@@ -189,7 +189,7 @@ footer a{color:var(--gold)}
 <main class="wrap" id="book" aria-live="polite"></main>
 
 <footer>
-  made by <a href="https://magickmica.substack.com" target="_blank" rel="noopener">Magick Mica TV</a> ✦ <a href="signatures.html">sign my yearbook</a> ✦ not affiliated with Substack
+  made by <a href="https://magickmica.substack.com" target="_blank" rel="noopener">Magick Mica TV</a> ✦ <a href="signatures.html" id="foot-sign">sign my yearbook</a> ✦ not affiliated with Substack
 </footer>
 
 <script src="wrapped-data.js?v=4"></script>
@@ -302,6 +302,7 @@ footer a{color:var(--gold)}
       b.parentNode.remove();
     });
     $('save').onclick = saveCard;
+    if ($('foot-sign')) $('foot-sign').href = 'signatures.html?u=' + encodeURIComponent(handle) + (YEAR !== new Date().getFullYear() ? '&year=' + YEAR : '');
     $('cp').onclick = function () {
       var link = location.origin + location.pathname + linkQuery();
       (navigator.clipboard ? navigator.clipboard.writeText(link) : Promise.reject()).then(function () { $('cp').textContent = 'Copied ✓'; }, function () { prompt('Copy this link', link); });
