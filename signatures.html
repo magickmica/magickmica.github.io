@@ -883,14 +883,86 @@ footer .tools{font:700 13px/1.8 var(--f-mono);letter-spacing:.04em;color:var(--c
   function meter(p) { var m = $('meter'); m.style.display = p == null ? 'none' : 'block'; m.firstChild.style.width = Math.max(4, Math.min(100, p || 0)) + '%'; }
   function query(h) { return '?u=' + encodeURIComponent(h) + (YEAR !== new Date().getFullYear() ? '&year=' + YEAR : ''); }
 
+  /* ── yearbook memory: a finished year is saved on Cloudflare for a day, so anyone
+     who opens the same handle gets it instantly. If the memory is missing, slow or
+     not set up, the page simply reads Substack as usual. ?fresh=1 skips it. ── */
+  var MEM = 'https://yearbook-memory.magickmica.workers.dev/m';
+  var FRESH = new URLSearchParams(location.search).get('fresh') === '1';
+  function memKey(kind, h) { h = String(h || '').toLowerCase(); return /^[a-z0-9_.-]{1,64}$/.test(h) ? kind + ':' + YEAR + ':' + h : null; }
+  async function memGet(kind, h) {
+    var k = memKey(kind, h); if (!k || FRESH || !window.DecompressionStream) return null;
+    try {
+      var r = await Promise.race([fetch(MEM + '?k=' + encodeURIComponent(k), { credentials: 'omit' }),
+        new Promise(function (_, rej) { setTimeout(function () { rej(new Error('slow')); }, 6000); })]);
+      if (!r.ok) return null;
+      var rec = JSON.parse(await new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).text());
+      if (!rec || rec.v !== 1 || rec.year !== YEAR || String(rec.handle || '').toLowerCase() !== String(h).toLowerCase() || !rec.profile) return null;
+      rec.savedAt = +r.headers.get('X-Saved-At') || null;
+      return rec;
+    } catch (e) { return null; }
+  }
+  async function memPut(kind, h, rec) {
+    var k = memKey(kind, h); if (!k || !window.CompressionStream) return;
+    try {
+      rec.v = 1; rec.year = YEAR; rec.handle = String(h).toLowerCase();
+      var gz = await new Response(new Blob([JSON.stringify(rec)]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer();
+      fetch(MEM + '?k=' + encodeURIComponent(k), { method: 'POST', body: gz, headers: { 'Content-Type': 'text/plain' }, credentials: 'omit' }).catch(function () {});
+    } catch (e) {}
+  }
+  /* anything read back from the memory is cleaned before use */
+  var SAFE_IMG = /^https:\/\/([\w-]+\.)*(substack\.com|substackcdn\.com|s3\.amazonaws\.com)\//;
+  function safeImg(u) { return typeof u === 'string' && SAFE_IMG.test(u) ? u : null; }
+  function cleanProfile(p) { p = p || {}; return { id: p.id, handle: String(p.handle || '').slice(0, 64), name: String(p.name || '').slice(0, 120), photo_url: safeImg(p.photo_url) }; }
+  function cleanNotes(list, h) {
+    return (Array.isArray(list) ? list : []).filter(function (n) { return n && /^\d+$/.test(String(n.id)) && typeof n.date === 'string'; }).map(function (n) {
+      return { id: n.id, date: n.date, text: String(n.text || '').slice(0, 500), likes: +n.likes || 0, restacks: +n.restacks || 0, replies: +n.replies || 0,
+        image: safeImg(n.image), url: 'https://substack.com/@' + h + '/note/c-' + n.id };
+    });
+  }
+  function notesRecord(profile, notes, partial) {
+    return { profile: cleanProfile(profile), partial: !!partial, notes: notes.map(function (n) {
+      return { id: n.id, date: n.date, text: String(n.text || '').slice(0, 500), likes: n.likes || 0, restacks: n.restacks || 0, replies: n.replies || 0, image: n.image || null };
+    }) };
+  }
+  function savedLine(at, h, page) {
+    if (!at) return '';
+    var hrs = Math.max(0, Math.round((Date.now() - at) / 36e5));
+    return ' Opened instantly from the yearbook memory (read ' + (hrs < 1 ? 'less than an hour' : hrs + ' hour' + (hrs === 1 ? '' : 's')) + ' ago). ' +
+      '<a href="' + page + '?u=' + encodeURIComponent(h) + (YEAR !== new Date().getFullYear() ? '&year=' + YEAR : '') + '&fresh=1">Read it fresh →</a>';
+  }
+  function cleanSign(g) {
+    var people = {};
+    (g.list || []).forEach(function (p) {
+      if (!p || !/^\d+$/.test(String(p.id))) return;
+      var sm = p.sample && typeof p.sample.text === 'string' ? { text: p.sample.text.slice(0, 140), likes: +p.sample.likes || 0, url: /^https:\/\/([\w-]+\.)*substack\.com\//.test(p.sample.url || '') ? p.sample.url : null } : null;
+      people[p.id] = { id: String(p.id), name: String(p.name || '').slice(0, 120), handle: /^[\w.-]{1,64}$/.test(p.handle || '') ? p.handle : '', photo: safeImg(p.photo) || '',
+        restacks: +p.restacks || 0, quotes: +p.quotes || 0, mentions: +p.mentions || 0, recent: +p.recent || 0, first: String(p.first || ''), last: String(p.last || ''), sample: sm };
+    });
+    var T = g.T || {};
+    return { list: rank(people), T: { restacks: +T.restacks || 0, quotes: +T.quotes || 0, mentions: +T.mentions || 0 }, notes: +g.notes || 0, partial: false, reach: typeof g.reach === 'string' ? g.reach : null };
+  }
+
   var busy = false;
   async function run(input) {
     if (busy || !String(input || '').trim()) return;
     busy = true; stopRequested = false; S = null; $('go').disabled = true; $('book').style.display = 'none'; meter(3);
     say('Looking up ' + input.trim() + '…');
     try {
+      /* this device, then the shared yearbook memory, before asking Substack anything */
+      var guess = cleanHandle(input).handle;
+      if (guess && !FRESH) {
+        var c0 = cacheGet(guess);
+        if (c0) { meter(100); say(''); render(c0.profile, c0.got, false); return; }
+        var rec = await memGet('sign', guess);
+        if (rec && rec.got && Array.isArray(rec.got.list)) {
+          var mp = cleanProfile(rec.profile), mg = cleanSign(rec.got);
+          cachePut(guess, mp, mg); meter(100); say(''); render(mp, mg, false);
+          $('notebox').insertAdjacentHTML('beforeend', savedLine(rec.savedAt, guess, 'signatures.html'));
+          return;
+        }
+      }
       var profile = await findProfile(input), h = String(profile.handle || '').toLowerCase();
-      var cached = cacheGet(h);
+      var cached = FRESH ? null : cacheGet(h);
       if (cached) { meter(100); say(''); render(cached.profile, cached.got, false); return; }
       say('Opening ' + (profile.name || h) + '\'s yearbook…');
       var t0 = null, lastDraw = 0, eta = null;
@@ -910,6 +982,10 @@ footer .tools{font:700 13px/1.8 var(--f-mono);letter-spacing:.04em;color:var(--c
         }
       });
       shareNotes(profile, got);
+      if (got.complete) {
+        memPut('notes', h, notesRecord(profile, got.mine, false));
+        memPut('sign', h, { profile: cleanProfile(profile), got: { list: got.list, T: got.T, notes: got.notes, partial: false, reach: got.reach } });
+      }
       delete got.mine;
       cachePut(h, profile, got);
       meter(null); say('');
