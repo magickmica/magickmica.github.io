@@ -159,6 +159,7 @@ a{color:inherit}
 .empty{text-align:center;padding:30px 10px;font:italic 400 22px/1.5 var(--f-body);color:#5a3d6e}
 footer{text-align:center;padding:40px 20px 60px;font:400 13px/1.8 var(--f-mono);color:var(--ink-dim)}
 footer a{color:var(--gold)}
+footer .tools{font:700 13px/1.8 var(--f-mono);letter-spacing:.04em;color:var(--cream);margin-bottom:6px}
 @media (max-width:600px){
   .cover{padding-top:36px}
   .dial{padding:16px}
@@ -200,7 +201,8 @@ footer a{color:var(--gold)}
 <main class="wrap" id="book" aria-live="polite"></main>
 
 <footer>
-  made by <a href="https://magickmica.substack.com" target="_blank" rel="noopener">Magick Mica TV</a> ✦ <a href="senior.html" id="foot-senior">my senior page</a> ✦ not affiliated with Substack
+  <div class="tools">More free tools: <a href="senior.html" id="foot-senior">Senior Page</a> · <a href="constellation.html" id="foot-con">Word Constellation</a></div>
+  <div>made by <a href="https://magickmica.substack.com" target="_blank" rel="noopener">Magick Mica TV</a> ✦ not affiliated with Substack</div>
 </footer>
 
 <script>
@@ -522,11 +524,12 @@ footer a{color:var(--gold)}
         '<section class="page" id="pagebox"></section>' +
         '<div class="tally" id="tallybox"></div><div id="supbox"></div>' +
         '<div class="share"><button class="btn" id="save" type="button">Save my signatures card ✦</button><button class="btn ghost" id="savewhole" type="button">Save my whole page ✦</button>' +
-          '<a class="btn ghost" href="senior.html' + query(handle) + '">My senior page →</a>' +
+          '<a class="btn ghost" href="senior.html' + query(handle) + '">Senior Page →</a>' +
           '<button class="btn ghost" id="cp" type="button">Copy my yearbook link</button><button class="btn ghost" id="again" type="button">Sign another yearbook</button></div>' +
         '<p class="note-small" id="notebox"></p>';
       out.querySelectorAll('.owner img').forEach(function (im) { im.onerror = function () { im.remove(); }; });
       if ($('foot-senior')) $('foot-senior').href = 'senior.html' + query(handle);
+      if ($('foot-con')) $('foot-con').href = 'constellation.html' + query(handle);
       $('save').onclick = function () { if (current.got.list.length) saveImage($('save'), drawCard, 'my-signatures-', 'Inking the card…'); };
       $('savewhole').onclick = function () { if (current.got.list.length) saveImage($('savewhole'), drawWhole, 'my-signatures-page-', 'Copying every signature…'); };
       $('cp').onclick = function () {
