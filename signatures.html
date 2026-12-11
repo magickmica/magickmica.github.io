@@ -441,7 +441,7 @@ footer a{color:var(--gold)}
     var handle = String(profile.handle || ''), list = got.list, out = $('book');
     current = { profile: profile, got: got };
     var rnd = seeded(handle + 'ink');
-    var bff = list[0], rest = list.slice(1, 40);
+    var bff = list[0], rest = list.slice(1, 80);
     var maxS = Math.max.apply(null, rest.map(function (p) { return p.score; }).concat([1]));
     var minS = Math.min.apply(null, rest.map(function (p) { return p.score; }).concat([maxS]));
 
@@ -531,45 +531,86 @@ footer a{color:var(--gold)}
     g.fillStyle = 'rgba(245,192,68,.8)'; g.font = '86px "Sedgwick Ave Display"'; g.fillText('Signatures', W / 2 + 4, 202);
     g.fillStyle = '#2B1240'; g.fillText('Signatures', W / 2, 198);
 
-    var top = list.slice(0, 13), rnd = seeded(handle + 'card');
-    var photos = withPhotos ? await Promise.all(top.map(function (p) { return loadImg(avatarURL(p.photo, 160)); })) : top.map(function () { return null; });
+    /* a full, scribbled yearbook page: best friend in the middle, the next
+       friends with photos, everyone else signing in the gaps at their own
+       size and angle. Biggest first; each tries random spots until it fits. */
+    var rnd = seeded(handle + 'card'), MAXN = 90;
+    var AX0 = 122, AX1 = W - 62, AY0 = 232, AY1 = H - 196, boxes = [];
+    var PH = Math.min(9, list.length);   /* best friend + 8 with photos */
+    var photos = withPhotos ? await Promise.all(list.slice(0, PH).map(function (p) { return loadImg(avatarURL(p.photo, 160)); })) : [];
     function face(img, p, x, y, r) {
-      g.save(); g.beginPath(); g.arc(x, y, r + 5, 0, 7); g.fillStyle = '#fff'; g.shadowColor = 'rgba(43,18,64,.35)'; g.shadowOffsetX = 3; g.shadowOffsetY = 3; g.fill(); g.restore();
+      g.save(); g.beginPath(); g.arc(x, y, r + 4, 0, 7); g.fillStyle = '#fff'; g.shadowColor = 'rgba(43,18,64,.35)'; g.shadowOffsetX = 3; g.shadowOffsetY = 3; g.fill(); g.restore();
       g.save(); g.beginPath(); g.arc(x, y, r, 0, 7); g.clip();
       if (img) g.drawImage(img, x - r, y - r, r * 2, r * 2);
-      else { g.fillStyle = '#E7DAF5'; g.fillRect(x - r, y - r, r * 2, r * 2); g.fillStyle = '#7B4BA0'; g.font = '700 ' + Math.round(r * .7) + 'px "Space Mono"'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(initials(p.name), x, y + 1); g.textBaseline = 'alphabetic'; }
+      else { g.fillStyle = '#E7DAF5'; g.fillRect(x - r, y - r, r * 2, r * 2); g.fillStyle = '#7B4BA0'; g.font = '700 ' + Math.round(r * .7) + 'px "Space Mono"'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(initials(p.name), x, y + 1); }
       g.restore();
     }
     function fitText(txt, font, size, maxW) { var s = size; do { g.font = s + 'px ' + font; if (g.measureText(txt).width <= maxW) break; s -= 2; } while (s > 14); return s; }
+    function free(b) { for (var i = 0; i < boxes.length; i++) { var o = boxes[i]; if (b.x0 < o.x1 && b.x1 > o.x0 && b.y0 < o.y1 && b.y1 > o.y0) return false; } return true; }
+    /* find a spot for a w×h thing turned by rot; returns its centre */
+    function spot(w, h, rot, pad) {
+      var c = Math.abs(Math.cos(rot)), s = Math.abs(Math.sin(rot)), bw = w * c + h * s + pad * 2, bh = w * s + h * c + pad * 2;
+      if (bw > AX1 - AX0 || bh > AY1 - AY0) return null;
+      for (var t = 0; t < 700; t++) {
+        var x = AX0 + bw / 2 + rnd() * (AX1 - AX0 - bw), y = AY0 + bh / 2 + rnd() * (AY1 - AY0 - bh);
+        var b = { x0: x - bw / 2, x1: x + bw / 2, y0: y - bh / 2, y1: y + bh / 2 };
+        if (free(b)) { boxes.push(b); return { x: x, y: y }; }
+      }
+      return null;
+    }
 
-    /* best friend, big */
-    if (top[0]) {
-      var b = top[0];
-      g.save(); g.translate(W / 2, 330); g.rotate(-0.025);
-      g.strokeStyle = 'rgba(233,85,127,.6)'; g.setLineDash([12, 9]); g.lineWidth = 4; roundRect(g, -400, -95, 800, 190, 28); g.stroke(); g.setLineDash([]);
-      face(photos[0], b, -300, 0, 62);
-      g.textAlign = 'left'; g.fillStyle = '#E9557F'; g.font = '700 18px "Space Mono"'; g.fillText('★ BEST FRIEND FOREVER ★', -205, -42);
-      var nm = shortName(b.name), sz = fitText(nm, '"Homemade Apple"', 48, 560);
-      g.font = sz + 'px "Homemade Apple"'; g.fillText(nm, -205, 22);
-      g.fillStyle = '#6b5080'; g.font = '400 18px "Space Mono"'; g.fillText(cap(b), -205, 66);
+    /* best friend, big, in the middle */
+    var b0 = list[0];
+    if (b0) {
+      var bx = W / 2 + 30, by = (AY0 + AY1) / 2 - 20, bw0 = 660, bh0 = 170;
+      boxes.push({ x0: bx - bw0 / 2 - 14, x1: bx + bw0 / 2 + 14, y0: by - bh0 / 2 - 14, y1: by + bh0 / 2 + 14 });
+      g.save(); g.translate(bx, by); g.rotate(-0.03);
+      g.fillStyle = 'rgba(255,253,245,.9)'; roundRect(g, -bw0 / 2, -bh0 / 2, bw0, bh0, 26); g.fill();
+      g.strokeStyle = 'rgba(233,85,127,.65)'; g.setLineDash([12, 9]); g.lineWidth = 4; g.stroke(); g.setLineDash([]);
+      face(photos[0], b0, -bw0 / 2 + 82, 0, 56);
+      g.textAlign = 'left'; g.textBaseline = 'alphabetic'; g.fillStyle = '#E9557F'; g.font = '700 17px "Space Mono"'; g.fillText('★ BEST FRIEND FOREVER ★', -bw0 / 2 + 160, -36);
+      var nm0 = shortName(b0.name), sz0 = fitText(nm0, '"Homemade Apple"', 44, bw0 - 190);
+      g.font = sz0 + 'px "Homemade Apple"'; g.fillText(nm0, -bw0 / 2 + 160, 22);
+      g.fillStyle = '#6b5080'; g.font = '400 17px "Space Mono"'; g.fillText(cap(b0), -bw0 / 2 + 160, 60);
       g.restore();
     }
-    /* the rest, 3 columns × 4 rows */
-    var cols = 3, cw = (W - 160) / cols, y0 = 545, rh = 168;
-    top.slice(1).forEach(function (p, i) {
-      var cx = 80 + cw * (i % cols) + cw / 2, cy = y0 + rh * Math.floor(i / cols) + (rnd() * 20 - 10);
+
+    var drawn = b0 ? 1 : 0, rest = list.slice(1, MAXN), n = rest.length;
+    rest.forEach(function (p, i) {
       var h = HANDS[Math.floor(rnd() * HANDS.length)], ink = INKS[Math.floor(rnd() * INKS.length)];
-      g.save(); g.translate(cx, cy); g.rotate((rnd() * 10 - 5) * Math.PI / 180);
-      face(photos[i + 1], p, 0, -34, 36);
-      g.textAlign = 'center'; g.fillStyle = ink;
-      var nm = shortName(p.name), sz = fitText(nm, h.f, Math.round(46 * h.k), cw - 30);
-      g.font = sz + 'px ' + h.f; g.fillText(nm, 0, 42);
-      g.fillStyle = '#6b5080'; g.font = '400 15px "Space Mono"'; g.fillText(cap(p), 0, 70);
-      g.restore();
+      var rot = (rnd() * 16 - 8) * Math.PI / 180, nm = shortName(p.name), withFace = i < PH - 1;
+      var t = n > 1 ? 1 - i / (n - 1) : 1, size = (withFace ? 40 : 22 + t * 22) * h.k;
+      var doodle = rnd() < .45 ? ' ' + DOODLES[Math.floor(rnd() * DOODLES.length)] : '';
+      for (var tries = 0; tries < 5; tries++, size *= .86) {
+        var fs = Math.max(15, Math.round(size));
+        g.font = fs + 'px ' + h.f;
+        var tw = Math.min(g.measureText(nm + doodle).width, AX1 - AX0 - 40), th = fs * 1.15;
+        var r = withFace ? 30 : 0, w = withFace ? r * 2 + 12 + tw : tw, hh = withFace ? Math.max(r * 2, th + 22) : th;
+        var at = spot(w, hh, rot, withFace ? 10 : 5);
+        if (!at) { if (fs <= 15) break; continue; }
+        g.save(); g.translate(at.x, at.y); g.rotate(rot); g.textBaseline = 'middle';
+        if (withFace) {
+          face(photos[i + 1], p, -w / 2 + r, 0, r);
+          g.textAlign = 'left'; g.fillStyle = ink; g.font = fs + 'px ' + h.f; g.fillText(nm + doodle, -w / 2 + r * 2 + 12, -9, tw);
+          g.fillStyle = '#6b5080'; g.font = '400 13px "Space Mono"'; g.fillText(cap(p), -w / 2 + r * 2 + 14, th / 2 + 4);
+        } else {
+          g.textAlign = 'center'; g.fillStyle = ink; g.font = fs + 'px ' + h.f; g.fillText(nm + doodle, 0, 0, tw);
+        }
+        g.restore(); drawn++; break;
+      }
     });
+    /* stars and hearts in whatever space is left */
+    for (var d = 0; d < 26; d++) {
+      var at2 = spot(26, 26, 0, 6); if (!at2) break;
+      g.save(); g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = ['rgba(233,85,127,.55)', 'rgba(123,75,160,.5)', 'rgba(31,165,154,.55)', 'rgba(245,192,68,.85)'][d % 4];
+      g.font = '24px "Space Mono"'; g.fillText(DOODLES[Math.floor(rnd() * DOODLES.length)], at2.x, at2.y); g.restore();
+    }
+    g.textBaseline = 'alphabetic';
+    var more = list.length - drawn;
     /* footer */
     g.textAlign = 'center';
-    g.fillStyle = '#E9557F'; g.font = '40px "Reenie Beanie"'; g.fillText('H.A.G.Y.! ' + plural(list.length, 'person') + ' signed my ' + YEAR + ' ✦', W / 2, H - 150);
+    var hagy = 'H.A.G.Y.! ' + plural(list.length, 'person') + ' signed my ' + YEAR + (more > 0 ? ' (' + fmt(more) + ' more in the book)' : '') + ' ✦';
+    g.fillStyle = '#E9557F'; g.font = fitText(hagy, '"Reenie Beanie"', 40, W - 200) + 'px "Reenie Beanie"'; g.fillText(hagy, W / 2, H - 150);
     g.fillStyle = '#2B1240'; g.font = '700 26px "Space Mono"'; g.fillText('@' + handle, W / 2, H - 100);
     g.fillStyle = '#7B4BA0'; g.font = '400 17px "Space Mono"'; g.fillText('magickmica.github.io/signatures ✦ Magick Mica TV', W / 2, H - 68);
     return cv;
