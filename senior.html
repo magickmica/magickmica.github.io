@@ -446,6 +446,21 @@ footer a{color:var(--gold)}
   /* ── the form ── */
   function say(msg, err) { var s = $('status'); s.textContent = msg; s.className = err ? 'err' : ''; }
   function meter(p) { var m = $('meter'); m.style.display = p == null ? 'none' : 'block'; m.firstChild.style.width = Math.max(4, Math.min(100, p || 0)) + '%'; }
+  /* the senior page keeps its own finished copy for a day, so coming back is instant */
+  var SKEY = 'mmSenior.v1';
+  function normHandle(v) {
+    v = String(v || '').trim(); var m = v.match(/substack\.com\/@([\w.-]+)/i);
+    return (m ? m[1] : v.replace(/^@/, '').replace(/[\/?#].*$/, '')).toLowerCase();
+  }
+  function ownGet(h) { try { var c = JSON.parse(localStorage.getItem(SKEY) || 'null'); if (c && c.h === h && c.y === YEAR && Date.now() - c.t < 864e5) return c.got; } catch (e) {} return null; }
+  function ownPut(got) {
+    try {
+      var notes = got.N.notes.map(function (n) { return { id: n.id, date: n.date, text: String(n.text || '').slice(0, 400), likes: n.likes, restacks: n.restacks, replies: n.replies, image: n.image, url: n.url }; });
+      localStorage.setItem(SKEY, JSON.stringify({ h: String(got.profile.handle || '').toLowerCase(), y: YEAR, t: Date.now(),
+        got: { profile: { id: got.profile.id, handle: got.profile.handle, name: got.profile.name, photo_url: got.profile.photo_url }, N: { notes: notes, partial: got.N.partial }, s: got.s } }));
+    } catch (e) { try { localStorage.removeItem(SKEY); } catch (x) {} }
+  }
+
   var busy = false;
   async function run(input) {
     if (busy || !String(input || '').trim()) return;
@@ -453,7 +468,8 @@ footer a{color:var(--gold)}
     say('Looking up ' + input.trim() + '…');
     var L = W.loader($('live'), { nums: ['notes', 'hearts'] });
     try {
-      var got = await W.load(input, { say: say, meter: meter, progress: L.progress, notesOnly: true });
+      var got = ownGet(normHandle(input));
+      if (!got) { got = await W.load(input, { say: say, meter: meter, progress: L.progress, notesOnly: true }); ownPut(got); }
       meter(100); say('');
       render(got);
     } catch (e) {
