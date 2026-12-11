@@ -474,7 +474,7 @@ footer a{color:var(--gold)}
         return '<li style="animation-delay:' + (0.2 + i * 0.08).toFixed(2) + 's"><div class="t">' + esc(s.t) + '</div><a href="' + esc(profileURL(s.p)) + '" target="_blank" rel="noopener"><div class="w">' + esc(shortName(s.p.name)) + '</div></a><div class="why">' + esc(s.why) + '</div>' +
           (s.p.sample && s.p.sample.text ? '<div class="q">' + (s.p.sample.url ? '<a href="' + esc(s.p.sample.url) + '" target="_blank" rel="noopener">“' + esc(s.p.sample.text) + '”</a>' : '“' + esc(s.p.sample.text) + '”') + '</div>' : '') + '</li>';
       }).join('') + '</ul></div>' : '') +
-      '<div class="share">' + (list.length ? '<button class="btn" id="save" type="button">Save my signatures card ✦</button>' : '') +
+      '<div class="share">' + (list.length ? '<button class="btn" id="save" type="button">Save my signatures card ✦</button><button class="btn ghost" id="savewhole" type="button">Save my whole page ✦</button>' : '') +
         '<button class="btn ghost" id="cp" type="button">Copy my yearbook link</button><button class="btn ghost" id="again" type="button">Sign another yearbook</button></div>' +
       '<p class="note-small">Built from your public notes in ' + YEAR + ': people whose notes or posts you restacked, notes you quoted, and people you @tagged. Replies aren\'t in Substack\'s public feed, so they don\'t count here.' +
         (got.partial && got.reach ? ' This book was signed early: it reaches back to ' + new Date(got.reach).toLocaleDateString('en-US', { month: 'long', day: 'numeric' }) + '.' : '') + '</p>';
@@ -488,7 +488,8 @@ footer a{color:var(--gold)}
     });
     out.querySelectorAll('.owner img').forEach(function (im) { im.onerror = function () { im.remove(); }; });
     out.style.display = 'block';
-    if ($('save')) $('save').onclick = saveCard;
+    if ($('save')) $('save').onclick = function () { saveImage($('save'), drawCard, 'my-signatures-', 'Inking the card…'); };
+    if ($('savewhole')) $('savewhole').onclick = function () { saveImage($('savewhole'), drawWhole, 'my-signatures-page-', 'Copying every signature…'); };
     $('cp').onclick = function () {
       var link = location.origin + location.pathname + query(handle);
       (navigator.clipboard ? navigator.clipboard.writeText(link) : Promise.reject()).then(function () { $('cp').textContent = 'Copied ✓'; }, function () { prompt('Copy this link', link); });
@@ -617,21 +618,139 @@ footer a{color:var(--gold)}
   }
   function roundRect(g, x, y, w, h, r) { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); }
   function toBlob(cv) { return new Promise(function (res, rej) { try { cv.toBlob(function (b) { b ? res(b) : rej(new Error('no image')); }, 'image/png'); } catch (e) { rej(e); } }); }
-  async function saveCard() {
-    var btn = $('save'); btn.disabled = true; var old = btn.textContent; btn.textContent = 'Inking the card…';
+  async function saveImage(btn, draw, prefix, busyText) {
+    btn.disabled = true; var old = btn.textContent; btn.textContent = busyText;
     try {
       var blob;
-      try { blob = await toBlob(await drawCard(true)); }
-      catch (e) { blob = await toBlob(await drawCard(false)); }   /* a photo blocked the save: draw initials instead */
-      var name = 'my-signatures-' + YEAR + '-' + String(current.profile.handle || 'me') + '.png';
+      try { blob = await toBlob(await draw(true)); }
+      catch (e) { blob = await toBlob(await draw(false)); }   /* a photo blocked the save: draw initials instead */
+      var name = prefix + YEAR + '-' + String(current.profile.handle || 'me') + '.png';
       var file = new File([blob], name, { type: 'image/png' });
       if (/Android|iPhone|iPad|iPod/i.test(navigator.userAgent) && navigator.canShare && navigator.canShare({ files: [file] })) {
         try { await navigator.share({ files: [file], title: 'My ' + YEAR + ' yearbook signatures' }); return; } catch (e) { if (e.name === 'AbortError') return; }
       }
       var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click();
       setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 2000);
-    } catch (e) { alert('The card didn\'t save (' + (e.message || e) + '). A screenshot works too ✦'); }
+    } catch (e) { alert('The picture didn\'t save (' + (e.message || e) + '). A screenshot works too ✦'); }
     finally { btn.disabled = false; btn.textContent = old; }
+  }
+
+  /* ── "save my whole page": the notebook page as one tall picture, with
+     EVERY signer, in the same handwriting and inks as on screen ── */
+  async function loadAll(srcs, n) {
+    var out = new Array(srcs.length), i = 0;
+    async function worker() { while (i < srcs.length) { var k = i++; out[k] = await loadImg(srcs[k]); } }
+    await Promise.all(Array.from({ length: n }, worker));
+    return out;
+  }
+  async function drawWhole(withPhotos) {
+    var profile = current.profile, list = current.got.list, handle = String(profile.handle || '');
+    var W = 1080, MAXH = 14800;   /* phones refuse canvases much past ~16 million pixels */
+    var cv = document.createElement('canvas'), g = cv.getContext('2d');
+    try { await Promise.all(HANDS.map(function (h) { return document.fonts.load('48px ' + h.f); }).concat([document.fonts.load('700 20px "Space Mono"'), document.fonts.load('40px "Reenie Beanie"')])); } catch (e) {}
+
+    /* same random sequence as the page, so fonts, inks and angles match what you saw */
+    var rnd = seeded(handle + 'ink'), bff = list[0], rest = list.slice(1);
+    var first = rest.slice(0, 79);
+    var maxS = Math.max.apply(null, first.map(function (p) { return p.score; }).concat([1]));
+    var minS = Math.min.apply(null, first.map(function (p) { return p.score; }).concat([maxS]));
+    var X0 = 132, X1 = W - 70, CW = X1 - X0, GAP = 14, TOP = 520;
+    function fitFont(txt, font, size, maxW) { var s = size; do { g.font = s + 'px ' + font; if (g.measureText(txt).width <= maxW) break; s -= 1; } while (s > 14); return s; }
+    var items = rest.map(function (p) {
+      var h = HANDS[Math.floor(rnd() * HANDS.length)], ink = INKS[Math.floor(rnd() * INKS.length)];
+      var t = maxS > minS ? Math.max(0, (p.score - minS) / (maxS - minS)) : 0.5;
+      var size = Math.round((26 + t * 20) * h.k * 1.12), rot = (rnd() * 10 - 5) * Math.PI / 180, dy = Math.round(rnd() * 14 - 7);
+      var doodle = DOODLES[Math.floor(rnd() * DOODLES.length)], nm = shortName(p.name);
+      var fs = fitFont(nm, h.f, size, 380), nw = g.measureText(nm).width;
+      g.font = Math.round(fs * .6) + 'px ' + h.f; var dw = g.measureText(' ' + doodle).width;
+      g.font = '400 13px "Space Mono"'; var cw = g.measureText(cap(p)).width;
+      var w = 20 + 52 + 12 + Math.max(nw + dw, cw), hh = Math.max(62, fs * 1.1 + 30);
+      return { p: p, h: h, ink: ink, fs: fs, nm: nm, nw: nw, doodle: doodle, rot: rot, dy: dy, w: Math.min(w, CW), hh: hh };
+    });
+    /* rows, centred like the page */
+    var rows = [], row = null, y = TOP;
+    items.forEach(function (it) {
+      if (!row || row.w + GAP + it.w > CW) { if (row) y += row.h + 12; row = { items: [], w: -GAP, h: 0, y: y }; rows.push(row); }
+      row.items.push(it); row.w += GAP + it.w; row.h = Math.max(row.h, it.hh);
+    });
+    var bottom = row ? row.y + row.h : TOP, cut = 0;
+    while (rows.length && bottom + 300 > MAXH) { var dropped = rows.pop(); cut += dropped.items.length; bottom = rows.length ? rows[rows.length - 1].y + rows[rows.length - 1].h : TOP; }
+    var H = Math.round(bottom + 290);
+    cv.width = W; cv.height = H;
+
+    var shown = [bff].concat(rows.reduce(function (a, r) { return a.concat(r.items.map(function (it) { return it.p; })); }, []));
+    var imgs = withPhotos ? await loadAll(shown.map(function (p) { return avatarURL(p.photo, 104); }), 8) : [];
+    var imgOf = {}; shown.forEach(function (p, i) { imgOf[p.id] = imgs[i] || null; });
+
+    /* frame and paper */
+    var fr = g.createLinearGradient(0, 0, W, H);
+    ['#FFB3E1', '#B79CFF', '#8FE3FF', '#B6FFD8', '#FFF3A8'].forEach(function (c, i) { fr.addColorStop(i / 4, c); });
+    g.fillStyle = '#0B0417'; g.fillRect(0, 0, W, H);
+    g.fillStyle = fr; roundRect(g, 26, 26, W - 52, H - 52, 34); g.fill();
+    var pg = g.createLinearGradient(0, 0, 0, H); pg.addColorStop(0, '#FFFDF5'); pg.addColorStop(1, '#FFF1E2');
+    g.fillStyle = pg; roundRect(g, 44, 44, W - 88, H - 88, 24); g.fill();
+    g.save(); roundRect(g, 44, 44, W - 88, H - 88, 24); g.clip();
+    g.strokeStyle = 'rgba(123,75,160,.13)'; g.lineWidth = 2;
+    for (var ly = 130; ly < H - 50; ly += 40) { g.beginPath(); g.moveTo(44, ly); g.lineTo(W - 44, ly); g.stroke(); }
+    g.strokeStyle = 'rgba(233,85,127,.45)'; g.beginPath(); g.moveTo(108, 44); g.lineTo(108, H - 44); g.stroke();
+    g.fillStyle = 'rgba(43,18,64,.16)'; for (var hy = 70; hy < H - 60; hy += 44) g.fillRect(52, hy, 30, 14);
+    g.restore();
+
+    function face(img, p, x, y, r) {
+      g.save(); g.beginPath(); g.arc(x, y, r + 4, 0, 7); g.fillStyle = '#fff'; g.shadowColor = 'rgba(43,18,64,.35)'; g.shadowOffsetX = 2; g.shadowOffsetY = 2; g.fill(); g.restore();
+      g.save(); g.beginPath(); g.arc(x, y, r, 0, 7); g.clip();
+      if (img) g.drawImage(img, x - r, y - r, r * 2, r * 2);
+      else { g.fillStyle = '#E7DAF5'; g.fillRect(x - r, y - r, r * 2, r * 2); g.fillStyle = '#7B4BA0'; g.font = '700 ' + Math.round(r * .7) + 'px "Space Mono"'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(initials(p.name), x, y + 1); }
+      g.restore();
+    }
+
+    /* header */
+    var CX = (X0 + X1) / 2;
+    g.textAlign = 'center'; g.textBaseline = 'alphabetic';
+    g.fillStyle = '#7B4BA0'; g.font = '700 20px "Space Mono"';
+    g.fillText('✦  THE ' + YEAR + ' YEARBOOK OF ' + String(profile.name || handle).toUpperCase().slice(0, 34) + '  ✦', CX, 112);
+    g.font = '84px "Sedgwick Ave Display"'; g.fillStyle = 'rgba(245,192,68,.75)'; g.fillText('Signatures', CX + 4, 202); g.fillStyle = '#2B1240'; g.fillText('Signatures', CX, 198);
+    g.fillStyle = '#5a3d6e'; g.font = 'italic 26px "Cormorant Garamond"'; g.fillText(plural(list.length, 'person') + ' signed my book this year.', CX, 246);
+
+    /* best friend */
+    if (bff) {
+      g.save(); g.translate(CX, 375); g.rotate(-0.026);
+      var bw = 680, bh = 170;
+      g.strokeStyle = 'rgba(233,85,127,.6)'; g.setLineDash([12, 9]); g.lineWidth = 4; roundRect(g, -bw / 2, -bh / 2, bw, bh, 26); g.stroke(); g.setLineDash([]);
+      face(imgOf[bff.id], bff, -bw / 2 + 90, 0, 56);
+      g.textAlign = 'left'; g.fillStyle = '#E9557F'; g.font = '700 16px "Space Mono"'; g.fillText('★ BEST FRIEND FOREVER ★', -bw / 2 + 170, -36);
+      var bn = shortName(bff.name), bs = fitFont(bn, '"Homemade Apple"', 44, bw - 200);
+      g.font = bs + 'px "Homemade Apple"'; g.fillText(bn, -bw / 2 + 170, 20);
+      g.fillStyle = '#6b5080'; g.font = '400 16px "Space Mono"'; g.fillText(cap(bff) + (bff.handle ? ' · @' + bff.handle : ''), -bw / 2 + 170, 58, bw - 200);
+      g.restore();
+    }
+
+    /* every signature */
+    rows.forEach(function (r) {
+      var x = X0 + (CW - r.w) / 2;
+      r.items.forEach(function (it) {
+        var cx = x + it.w / 2, cy = r.y + r.h / 2 + it.dy, L = -it.w / 2 + 10;
+        g.save(); g.translate(cx, cy); g.rotate(it.rot); g.textBaseline = 'middle';
+        face(imgOf[it.p.id], it.p, L + 26, 0, 23);
+        var tx = L + 52 + 12;
+        g.textAlign = 'left'; g.fillStyle = it.ink; g.font = it.fs + 'px ' + it.h.f; g.fillText(it.nm, tx, -9, it.w - 84);
+        g.font = Math.round(it.fs * .6) + 'px ' + it.h.f; g.fillText(' ' + it.doodle, tx + Math.min(it.nw, it.w - 84), -9);
+        g.fillStyle = '#6b5080'; g.font = '400 13px "Space Mono"'; g.fillText(cap(it.p), tx + 1, it.fs * .5 + 8);
+        g.restore();
+        x += it.w + GAP;
+      });
+    });
+
+    /* sign-off */
+    g.textAlign = 'right'; g.textBaseline = 'alphabetic';
+    g.save(); g.translate(X1, bottom + 80); g.rotate(-0.04);
+    g.fillStyle = '#E9557F'; g.font = '44px "Reenie Beanie"';
+    g.fillText('H.A.G.Y.! have a great year ✦ ' + (YEAR + 1) + ' here we come' + (cut ? '  (+' + fmt(cut) + ' more)' : ''), 0, 0, CW);
+    g.restore();
+    g.textAlign = 'center';
+    g.fillStyle = '#2B1240'; g.font = '700 26px "Space Mono"'; g.fillText('@' + handle, CX, H - 116);
+    g.fillStyle = '#7B4BA0'; g.font = '400 17px "Space Mono"'; g.fillText('magickmica.github.io/signatures ✦ Magick Mica TV', CX, H - 82);
+    return cv;
   }
 
   /* ── the form ── */
