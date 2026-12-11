@@ -303,7 +303,7 @@ footer a{color:var(--gold)}
   var stopRequested = false;
   async function readSigners(profile, onPage) {
     var uid = String(profile.id), start = YEAR + '-01-01', end = (YEAR + 1) + '-01-01';
-    var people = {}, found = [], seen = {}, cursor = null, page = 0, partial = false, oldestSeen = null, notes = 0;
+    var people = {}, found = [], mine = [], mineSeen = {}, seen = {}, cursor = null, page = 0, partial = false, oldestSeen = null, notes = 0;
     var T = { restacks: 0, quotes: 0, mentions: 0 };
     var recentCut = new Date(Math.min(Date.now(), new Date(end)) - 90 * 864e5).toISOString();
     function person(id, info) {
@@ -356,6 +356,12 @@ footer a{color:var(--gold)}
         } else if (c && String(c.user_id) === uid && !/restack/.test(ctype)) {
           /* one of your own notes: who did you quote and tag? */
           notes++;
+          if (!mineSeen[c.id] && c.date >= start && c.date < end) {   /* kept so the other tools can reuse it */
+            mineSeen[c.id] = 1;
+            var pic = (c.attachments || []).filter(function (a) { return a && a.type === 'image' && a.imageUrl; })[0];
+            mine.push({ id: c.id, date: c.date, text: c.body || '', likes: c.reaction_count || 0, restacks: c.restacks || 0, replies: c.children_count || 0,
+              image: pic ? pic.imageUrl : null, url: 'https://substack.com/@' + String(profile.handle || '').toLowerCase() + '/note/c-' + c.id });
+          }
           var counted = {};
           (c.attachments || []).forEach(function (a) {
             var q = a && a.type === 'comment' && a.comment, u = q && (q.user || { id: q.user_id, name: q.name, handle: q.handle, photo_url: q.photo_url });
@@ -378,7 +384,7 @@ footer a{color:var(--gold)}
       if (!RELAYS[relayIdx].fast) await sleep(150);
     }
     if (page >= MAX_PAGES || stopRequested) partial = true;
-    return { list: rank(people), T: T, notes: notes, partial: partial, reach: oldestSeen };
+    return { list: rank(people), T: T, notes: notes, partial: partial, reach: oldestSeen, mine: mine, complete: !partial && !stopRequested };
   }
   function rank(people) {
     return Object.keys(people).map(function (k) {
@@ -388,6 +394,24 @@ footer a{color:var(--gold)}
       p.score = p.restacks * 1 + p.quotes * 1.5 + p.mentions * 1;
       return p;
     }).sort(function (a, b) { return (b.score - a.score) || (b.total - a.total) || (a.last < b.last ? 1 : -1); });
+  }
+
+  /* ── share with the other tools: the notes read here are saved in the shared
+     engine's own format (mmWrapped.v2, notes only), so the Senior Page and the
+     Constellation open instantly afterwards. Only a fully read year is shared,
+     and a fresh copy the engine already saved for this handle is never replaced.
+     The Yearbook and Wrapped also need posts, so they still read on their own. ── */
+  function shareNotes(profile, got) {
+    try {
+      if (!got.complete || !got.mine) return;
+      var KEY = 'mmWrapped.v2', h = String(profile.handle || '').toLowerCase();
+      var old = JSON.parse(localStorage.getItem(KEY) || 'null');
+      if (old && old.h === h && old.y === YEAR && Date.now() - old.t < 36e5) return;
+      var slim = got.mine.map(function (n) { return { id: n.id, date: n.date, text: String(n.text || '').slice(0, 500), likes: n.likes, restacks: n.restacks, replies: n.replies, image: n.image, url: n.url }; });
+      var keep = { id: profile.id, handle: profile.handle, name: profile.name, photo_url: profile.photo_url, followerCount: profile.followerCount,
+        primaryPublication: profile.primaryPublication, publicationUsers: (profile.publicationUsers || []).map(function (pu) { return { role: pu.role, publication: pu.publication && { subdomain: pu.publication.subdomain, name: pu.publication.name, author_id: pu.publication.author_id, primary_user_id: pu.publication.primary_user_id } }; }) };
+      localStorage.setItem(KEY, JSON.stringify({ h: h, y: YEAR, t: Date.now(), full: false, profile: keep, N: { notes: slim, partial: false }, P: null }));
+    } catch (e) {}
   }
 
   /* ── cache: one handle, one day, its own key (never touches mmWrapped.v2) ── */
@@ -880,6 +904,8 @@ footer a{color:var(--gold)}
             prog: { oldest: st.oldest, page: st.page, eta: eta } }, true);
         }
       });
+      shareNotes(profile, got);
+      delete got.mine;
       cachePut(h, profile, got);
       meter(null); say('');
       render(profile, got, false);
