@@ -78,14 +78,6 @@ a{color:inherit}
 #status.err{color:var(--pink)}
 .meter{height:8px;border-radius:99px;background:rgba(255,255,255,.08);overflow:hidden;margin-top:8px;display:none}
 .meter i{display:block;height:100%;width:0;background:var(--holo);background-size:200% auto;animation:shimmer 3s linear infinite;transition:width .3s}
-#livebox{display:none;margin-top:14px;padding:14px;border-radius:14px;border:1px dashed var(--line)}
-.livenums{display:flex;gap:18px;flex-wrap:wrap}
-.livenums div{display:flex;flex-direction:column}
-.livenums b{font:700 22px var(--f-mono);color:var(--gold)}
-.livenums span{font:400 11px var(--f-mono);letter-spacing:.14em;text-transform:uppercase;color:var(--ink-dim)}
-.ticker{font:italic 400 17px/1.4 var(--f-body);color:var(--cream);margin-top:10px;min-height:1.4em}
-.ticker b{font:700 11px var(--f-mono);letter-spacing:.14em;color:var(--pink);font-style:normal;text-transform:uppercase;margin-right:6px}
-#stopnow{margin-top:12px;display:none}
 
 /* ── result ── */
 #book{display:none;padding-top:34px;padding-bottom:10px;scroll-margin-top:20px;animation:rise .6s both}
@@ -119,6 +111,21 @@ a{color:inherit}
 .sig .cap{font:400 11px/1.3 var(--f-mono);color:#6b5080;margin-top:3px;white-space:nowrap}
 .ava{flex:0 0 auto;width:46px;height:46px;border-radius:50%;object-fit:cover;border:3px solid #fff;box-shadow:2px 2px 0 rgba(43,18,64,.35);background:#E7DAF5;display:flex;align-items:center;justify-content:center;font:700 16px var(--f-mono);color:#7B4BA0}
 .bff .ava{width:84px;height:84px;font-size:26px;border-width:4px}
+.strip{max-width:760px;margin:0 auto 22px;padding:16px 18px;border-radius:18px;border:1.5px dashed var(--line);background:rgba(22,10,43,.85);text-align:center}
+.strip:empty{display:none}
+.months{display:flex;gap:5px;justify-content:center;flex-wrap:wrap}
+.months span{font:700 11px/1 var(--f-mono);letter-spacing:.06em;text-transform:uppercase;padding:7px 8px;border-radius:99px;border:1px solid rgba(255,246,251,.16);color:var(--ink-dim);min-width:44px}
+.months .done{background:var(--gold);color:var(--void);border-color:var(--gold)}
+.months .now{border-color:var(--pink);color:var(--cream);animation:pulse 1s ease-in-out infinite alternate}
+.months .future{opacity:.3}
+@keyframes pulse{to{background:rgba(233,85,127,.35)}}
+.strip .where{font:400 14px/1.5 var(--f-mono);color:var(--mint);margin-top:12px}
+.strip .lead{font:italic 400 19px/1.4 var(--f-body);color:var(--cream);margin-top:6px;animation:rise .4s both}
+.strip .btn{margin-top:12px}
+.sig.old{animation:none}
+.bff.flash{animation:inkin .8s both}
+.page.bound{animation:bind .7s ease-out}
+@keyframes bind{from{opacity:.35;transform:scale(.985)}}
 .findme{max-width:640px;margin:0 auto 24px;padding:16px 18px;border:1px solid var(--line);border-radius:18px;background:rgba(22,10,43,.85);box-shadow:5px 5px 0 var(--purple)}
 .findme label{display:block;font:700 11px/1 var(--f-mono);letter-spacing:.2em;text-transform:uppercase;color:var(--gold);margin-bottom:10px}
 .findme .at{border-width:1.5px}
@@ -184,20 +191,10 @@ footer a{color:var(--gold)}
       <div class="at"><span>@</span><input id="handle" type="text" placeholder="yourhandle" autocapitalize="off" spellcheck="false" aria-label="Substack handle"></div>
       <button class="btn" id="go" type="submit">Pass it around ✦</button>
     </div>
-    <p class="fine">Your handle, or a profile link like substack.com/@you. Only public notes are read, right here in your browser, and nothing is saved. Busy accounts take a few minutes: you can stop early and sign with what's been found.</p>
+    <p class="fine">Your handle, or a profile link like substack.com/@you. Only public notes are read, right here in your browser, and nothing is saved. Busy accounts take a few minutes: watch the signatures arrive, or bind the book early.</p>
     <div class="meter" id="meter"><i></i></div>
     <div id="status" role="status" aria-live="polite"></div>
-    <div id="livebox">
-      <div class="livenums">
-        <div><b id="lv-people">0</b><span>signers</span></div>
-        <div><b id="lv-rs">0</b><span>restacks</span></div>
-        <div><b id="lv-q">0</b><span>quotes</span></div>
-        <div><b id="lv-m">0</b><span>tags</span></div>
-      </div>
-      <div class="ticker" id="ticker"></div>
-      <button class="btn ghost small" id="stopnow" type="button">Sign it now with what's found ✦</button>
-    </div>
-  </form>
+</form>
 </header>
 
 <main class="wrap" id="book" aria-live="polite"></main>
@@ -306,11 +303,12 @@ footer a{color:var(--gold)}
   var stopRequested = false;
   async function readSigners(profile, onPage) {
     var uid = String(profile.id), start = YEAR + '-01-01', end = (YEAR + 1) + '-01-01';
-    var people = {}, seen = {}, cursor = null, page = 0, partial = false, oldestSeen = null, notes = 0;
+    var people = {}, found = [], seen = {}, cursor = null, page = 0, partial = false, oldestSeen = null, notes = 0;
     var T = { restacks: 0, quotes: 0, mentions: 0 };
     var recentCut = new Date(Math.min(Date.now(), new Date(end)) - 90 * 864e5).toISOString();
     function person(id, info) {
       id = String(id);
+      if (!people[id]) found.push(id);
       var p = people[id] || (people[id] = { id: id, name: '', handle: '', photo: '', restacks: 0, quotes: 0, mentions: 0, recent: 0, first: null, last: null, sample: null });
       if (info) {
         if (info.name && (!p.name || p.name.length < 2)) p.name = info.name;
@@ -374,25 +372,27 @@ footer a{color:var(--gold)}
         }
       }
       if (oldest && (!oldestSeen || oldest < oldestSeen)) oldestSeen = oldest;
-      onPage({ page: page, oldest: oldestSeen, people: people, T: T, start: start, end: end });
+      onPage({ page: page, oldest: oldestSeen, people: people, found: found, T: T, start: start, end: end });
       cursor = data.nextCursor != null ? data.nextCursor : data.next_cursor;
       if (cursor == null || (oldest && oldest < start)) break;
       if (!RELAYS[relayIdx].fast) await sleep(150);
     }
     if (page >= MAX_PAGES || stopRequested) partial = true;
-    var list = Object.keys(people).map(function (k) {
+    return { list: rank(people), T: T, notes: notes, partial: partial, reach: oldestSeen };
+  }
+  function rank(people) {
+    return Object.keys(people).map(function (k) {
       var p = people[k];
       p.name = p.name || p.handle || 'a friend';
       p.total = p.restacks + p.quotes + p.mentions;
       p.score = p.restacks * 1 + p.quotes * 1.5 + p.mentions * 1;
       return p;
     }).sort(function (a, b) { return (b.score - a.score) || (b.total - a.total) || (a.last < b.last ? 1 : -1); });
-    return { list: list, T: T, notes: notes, partial: partial, reach: oldestSeen };
   }
 
-  /* ── cache: one handle, one hour, its own key (never touches mmWrapped.v2) ── */
+  /* ── cache: one handle, one day, its own key (never touches mmWrapped.v2) ── */
   var CACHE_KEY = 'mmSign.v1';
-  function cacheGet(h) { try { var c = JSON.parse(localStorage.getItem(CACHE_KEY) || 'null'); if (c && c.h === h && c.y === YEAR && Date.now() - c.t < 36e5) return c; } catch (e) {} return null; }
+  function cacheGet(h) { try { var c = JSON.parse(localStorage.getItem(CACHE_KEY) || 'null'); if (c && c.h === h && c.y === YEAR && Date.now() - c.t < 864e5) return c; } catch (e) {} return null; }
   function cachePut(h, profile, got) {
     try { localStorage.setItem(CACHE_KEY, JSON.stringify({ h: h, y: YEAR, t: Date.now(), profile: { id: profile.id, handle: profile.handle, name: profile.name, photo_url: profile.photo_url }, got: got })); }
     catch (e) { try { localStorage.removeItem(CACHE_KEY); } catch (x) {} }
@@ -447,103 +447,157 @@ footer a{color:var(--gold)}
     return cards;
   }
 
-  var current = null;
-  function render(profile, got) {
+  var current = null, S = null;
+  /* each person keeps the same handwriting, ink and tilt from the first
+     moment they sign, while the book is still loading and after */
+  function styleFor(handle, p) {
+    var r = seeded(handle + 'ink' + p.id);
+    return { h: HANDS[Math.floor(r() * HANDS.length)], ink: INKS[Math.floor(r() * INKS.length)], rot: r() * 10 - 5, dy: Math.round(r() * 14 - 7), doodle: DOODLES[Math.floor(r() * DOODLES.length)] };
+  }
+  function scaleOf(rest) {
+    var sc = rest.map(function (p) { return p.score; });
+    var mx = Math.max.apply(null, sc.concat([1])), mn = Math.min.apply(null, sc.concat([mx]));
+    return function (p) { return mx > mn ? Math.max(0, Math.min(1, (p.score - mn) / (mx - mn))) : 0.5; };
+  }
+  function sigHTML(p, handle, scale, fresh, k) {
+    var st = styleFor(handle, p), size = Math.round((26 + scale(p) * 20) * st.h.k);
+    return '<a class="sig' + (fresh ? '' : ' old') + '" data-id="' + esc(p.id) + '" href="' + esc(profileURL(p)) + '" target="_blank" rel="noopener" title="' + esc(p.name + (p.handle ? ' · @' + p.handle : '')) + '" style="transform:rotate(' + st.rot.toFixed(1) + 'deg) translateY(' + st.dy + 'px)' + (fresh ? ';animation-delay:' + (0.1 + Math.min(k, 40) * 0.05).toFixed(2) + 's' : '') + '">' +
+      ava(p, 46) + '<div><div class="nm" style="font-family:' + st.h.f.replace(/"/g, '&quot;') + ';--fs:' + size + 'px;color:' + st.ink + '">' + esc(shortName(p.name)) + ' <small style="font-size:.6em">' + st.doodle + '</small></div>' +
+      '<div class="cap">' + esc(cap(p)) + '</div></div></a>';
+  }
+  var MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  function stripHTML(pr) {
+    var now = new Date(), oldest = pr.oldest ? new Date(pr.oldest) : null;
+    var months = MON.map(function (m, i) {
+      var a = new Date(YEAR, i, 1), b = new Date(YEAR, i + 1, 1), cls;
+      if (a > now) cls = 'future';
+      else if (oldest && oldest < a) cls = 'done';
+      else if (!oldest ? i === Math.min(11, now.getFullYear() === YEAR ? now.getMonth() : 11) : (oldest >= a && oldest < b)) cls = 'now';
+      else cls = '';
+      return '<span class="' + cls + '">' + (cls === 'done' ? '✓ ' : '') + m + '</span>';
+    }).join('');
+    var eta = '';
+    if (pr.eta != null) eta = pr.eta < 20 ? ' · almost done' : pr.eta < 60 ? ' · under a minute left' : ' · about ' + Math.round(pr.eta / 60) + ' minute' + (Math.round(pr.eta / 60) === 1 ? '' : 's') + ' left';
+    var lead = S && S.lead && Date.now() - S.lead.t < 7000 ? '<div class="lead">★ ' + esc(S.lead.name) + ' just took the lead for best friend!</div>' : '';
+    return '<div class="months">' + months + '</div>' +
+      '<div class="where">Passing the book around… ' + (oldest ? 'back to ' + oldest.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) : 'starting with your newest notes') + eta + '</div>' + lead +
+      (pr.page >= 3 ? '<button class="btn ghost small" id="stopnow" type="button">' + (stopRequested ? 'Binding…' : 'Bind it now with what\'s found ✦') + '</button>' : '');
+  }
+
+  function render(profile, got, live) {
     var handle = String(profile.handle || ''), list = got.list, out = $('book');
     current = { profile: profile, got: got };
-    var rnd = seeded(handle + 'ink');
-    var bff = list[0], rest = list.slice(1, 80);
-    var maxS = Math.max.apply(null, rest.map(function (p) { return p.score; }).concat([1]));
-    var minS = Math.min.apply(null, rest.map(function (p) { return p.score; }).concat([maxS]));
-
-    function sigHTML(p, i) {
-      var h = HANDS[Math.floor(rnd() * HANDS.length)], ink = INKS[Math.floor(rnd() * INKS.length)];
-      var t = maxS > minS ? (p.score - minS) / (maxS - minS) : 0.5;
-      var size = Math.round((26 + t * 20) * h.k), rot = (rnd() * 10 - 5).toFixed(1), dy = Math.round(rnd() * 14 - 7);
-      var doodle = DOODLES[Math.floor(rnd() * DOODLES.length)];
-      return '<a class="sig" data-id="' + esc(p.id) + '" href="' + esc(profileURL(p)) + '" target="_blank" rel="noopener" title="' + esc(p.name + (p.handle ? ' · @' + p.handle : '')) + '" style="transform:rotate(' + rot + 'deg) translateY(' + dy + 'px);animation-delay:' + (0.15 + i * 0.05).toFixed(2) + 's">' +
-        ava(p, 46) + '<div><div class="nm" style="font-family:' + h.f.replace(/"/g, '&quot;') + ';--fs:' + size + 'px;color:' + ink + '">' + esc(shortName(p.name)) + ' <small style="font-size:.6em">' + doodle + '</small></div>' +
-        '<div class="cap">' + esc(cap(p)) + '</div></div></a>';
+    if (!S || S.h !== handle) {
+      /* the page skeleton is built once, so the find box and buttons keep working while signatures pour in */
+      S = { h: handle, inked: {}, bffId: null, lead: null, want: null, foundId: null };
+      out.innerHTML =
+        '<div class="owner">' + (profile.photo_url ? '<img src="' + esc(profile.photo_url) + '" alt="">' : '') +
+          '<div><div class="kicker">the ' + YEAR + ' yearbook of</div><h2>' + esc(profile.name || handle) + '</h2><div class="h">@' + esc(handle) + '</div></div></div>' +
+        '<form class="findme" id="findme" autocomplete="off"><label for="mehandle">✦ Are you in this book? Find yourself</label><div class="row"><div class="at"><span>@</span><input id="mehandle" type="text" placeholder="yourhandle" autocapitalize="off" spellcheck="false" aria-label="Your Substack handle or name"></div><button class="btn small" type="submit">Find me ✦</button></div><div id="found" role="status" aria-live="polite"></div></form>' +
+        '<div class="strip" id="strip" aria-live="polite"></div>' +
+        '<section class="page" id="pagebox"></section>' +
+        '<div class="tally" id="tallybox"></div><div id="supbox"></div>' +
+        '<div class="share"><button class="btn" id="save" type="button">Save my signatures card ✦</button><button class="btn ghost" id="savewhole" type="button">Save my whole page ✦</button>' +
+          '<button class="btn ghost" id="cp" type="button">Copy my yearbook link</button><button class="btn ghost" id="again" type="button">Sign another yearbook</button></div>' +
+        '<p class="note-small" id="notebox"></p>';
+      out.querySelectorAll('.owner img').forEach(function (im) { im.onerror = function () { im.remove(); }; });
+      $('save').onclick = function () { if (current.got.list.length) saveImage($('save'), drawCard, 'my-signatures-', 'Inking the card…'); };
+      $('savewhole').onclick = function () { if (current.got.list.length) saveImage($('savewhole'), drawWhole, 'my-signatures-page-', 'Copying every signature…'); };
+      $('cp').onclick = function () {
+        var link = location.origin + location.pathname + query(handle);
+        (navigator.clipboard ? navigator.clipboard.writeText(link) : Promise.reject()).then(function () { $('cp').textContent = 'Copied ✓'; }, function () { prompt('Copy this link', link); });
+      };
+      $('again').onclick = function () { $('handle').value = ''; $('handle').focus(); window.scrollTo({ top: 0, behavior: 'smooth' }); };
+      $('findme').addEventListener('submit', function (e) { e.preventDefault(); findMe($('mehandle').value, true); });
+      out.addEventListener('click', function (e) { if (e.target && e.target.id === 'stopnow') { stopRequested = true; e.target.textContent = 'Binding…'; } });
+      var meParam = new URLSearchParams(location.search).get('me');
+      if (meParam) { $('mehandle').value = meParam; S.want = meParam; }
+      out.style.display = 'block';
+      out.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
+    S.live = !!live;
 
-    var page = !list.length
-      ? '<div class="empty">No signatures yet in ' + YEAR + '.<br>Restack, quote or @tag someone this year and they\'ll sign the next one ✦</div>'
-      : '<div class="bff" data-id="' + esc(bff.id) + '"><div style="text-align:center">' + ava(bff, 84) + '</div><div><div class="lab">★ Best friend forever ★</div>' +
+    /* who goes on the page: while loading, the top 79 in the order they turned up (so nothing jumps);
+       once bound, best friends first */
+    var bff = list[0], rest = list.slice(1, 80);
+    if (live && got.order) { var pos = {}; got.order.forEach(function (id, i) { pos[id] = i; }); rest.sort(function (a, b) { return pos[a.id] - pos[b.id]; }); }
+    var scale = scaleOf(rest), k = 0;
+    if (bff && S.bffId && S.bffId !== bff.id && live) S.lead = { name: shortName(bff.name), t: Date.now() };
+    var bffNew = bff && S.bffId !== bff.id;
+    if (bff) S.bffId = bff.id;
+
+    var html = !list.length
+      ? '<div class="empty">' + (live ? 'Opening the book… the first signatures are on their way ✦' : 'No signatures yet in ' + YEAR + '.<br>Restack, quote or @tag someone this year and they\'ll sign the next one ✦') + '</div>'
+      : '<div class="bff' + (bffNew ? ' flash' : '') + '" data-id="' + esc(bff.id) + '"><div style="text-align:center">' + ava(bff, 84) + '</div><div><div class="lab">★ Best friend forever ★</div>' +
           '<a href="' + esc(profileURL(bff)) + '" target="_blank" rel="noopener" style="text-decoration:none"><div class="nm" style="font-family:\'Homemade Apple\',cursive;color:#E9557F;font-size:clamp(30px,5.5vw,50px)">' + esc(shortName(bff.name)) + '</div></a>' +
           '<div class="cap">' + esc(cap(bff)) + (bff.handle ? ' · @' + esc(bff.handle) : '') + '</div></div></div>' +
-        '<div class="sigs">' + rest.map(sigHTML).join('') + '</div>' +
-        '<div class="hagy">H.A.G.Y.! have a great year ✦ ' + (YEAR + 1) + ' here we come</div>';
-
-    var sups = superlatives(list);
-    out.innerHTML =
-      '<div class="owner">' + (profile.photo_url ? '<img src="' + esc(profile.photo_url) + '" alt="">' : '') +
-        '<div><div class="kicker">the ' + YEAR + ' yearbook of</div><h2>' + esc(profile.name || handle) + '</h2><div class="h">@' + esc(handle) + '</div></div></div>' +
-      (list.length ? '<form class="findme" id="findme" autocomplete="off"><label for="mehandle">✦ Are you in this book? Find yourself</label><div class="row"><div class="at"><span>@</span><input id="mehandle" type="text" placeholder="yourhandle" autocapitalize="off" spellcheck="false" aria-label="Your Substack handle or name"></div><button class="btn small" type="submit">Find me ✦</button></div><div id="found" role="status" aria-live="polite"></div></form>' : '') +
-      '<section class="page"><div class="page-head"><div class="k">✦ Class of ' + YEAR + ' ✦</div><h3>Signatures</h3>' +
-        '<p>' + (list.length ? plural(list.length, 'person') + ' signed your book this year.' : 'The page is still blank.') + '</p></div>' + page + '</section>' +
-      '<div class="tally"><div><b>' + fmt(list.length) + '</b><span>signers</span></div><div><b>' + fmt(got.T.restacks) + '</b><span>restacks</span></div><div><b>' + fmt(got.T.quotes) + '</b><span>quotes</span></div><div><b>' + fmt(got.T.mentions) + '</b><span>@tags</span></div></div>' +
-      (sups.length ? '<div class="sup"><h4>Yearbook superlatives</h4><ul>' + sups.map(function (s, i) {
-        return '<li style="animation-delay:' + (0.2 + i * 0.08).toFixed(2) + 's"><div class="t">' + esc(s.t) + '</div><a href="' + esc(profileURL(s.p)) + '" target="_blank" rel="noopener"><div class="w">' + esc(shortName(s.p.name)) + '</div></a><div class="why">' + esc(s.why) + '</div>' +
-          (s.p.sample && s.p.sample.text ? '<div class="q">' + (s.p.sample.url ? '<a href="' + esc(s.p.sample.url) + '" target="_blank" rel="noopener">“' + esc(s.p.sample.text) + '”</a>' : '“' + esc(s.p.sample.text) + '”') + '</div>' : '') + '</li>';
-      }).join('') + '</ul></div>' : '') +
-      '<div class="share">' + (list.length ? '<button class="btn" id="save" type="button">Save my signatures card ✦</button><button class="btn ghost" id="savewhole" type="button">Save my whole page ✦</button>' : '') +
-        '<button class="btn ghost" id="cp" type="button">Copy my yearbook link</button><button class="btn ghost" id="again" type="button">Sign another yearbook</button></div>' +
-      '<p class="note-small">Built from your public notes in ' + YEAR + ': people whose notes or posts you restacked, notes you quoted, and people you @tagged. Replies aren\'t in Substack\'s public feed, so they don\'t count here.' +
-        (got.partial && got.reach ? ' This book was signed early: it reaches back to ' + new Date(got.reach).toLocaleDateString('en-US', { month: 'long', day: 'numeric' }) + '.' : '') + '</p>';
-
-    out.querySelectorAll('img.ava').forEach(function (im) {
+        '<div class="sigs">' + rest.map(function (p) { var fresh = !S.inked[p.id]; S.inked[p.id] = 1; return sigHTML(p, handle, scale, fresh, fresh ? k++ : 0); }).join('') + '</div>' +
+        (live ? '' : '<div class="hagy">H.A.G.Y.! have a great year ✦ ' + (YEAR + 1) + ' here we come</div>');
+    if (bff) S.inked[bff.id] = 1;
+    var page = $('pagebox');
+    page.innerHTML = '<div class="page-head"><div class="k">✦ Class of ' + YEAR + ' ✦</div><h3>Signatures</h3>' +
+      '<p>' + (list.length ? plural(list.length, 'person') + (live ? ' signed so far…' : ' signed your book this year.') : live ? 'Passing it around…' : 'The page is still blank.') + '</p></div>' + html;
+    if (!live && S.wasLive) { page.classList.remove('bound'); void page.offsetWidth; page.classList.add('bound'); }
+    S.wasLive = S.wasLive || !!live;
+    page.querySelectorAll('img.ava').forEach(function (im) {
       im.onerror = function () {
-        /* the small CDN copy failed: try the original once, then fall back to initials */
         if (im.dataset.raw && !im.dataset.tried) { im.dataset.tried = 1; im.src = im.dataset.raw; return; }
         var sp = document.createElement('span'); sp.className = 'ava'; sp.textContent = im.dataset.ini || '?'; im.replaceWith(sp);
       };
     });
-    out.querySelectorAll('.owner img').forEach(function (im) { im.onerror = function () { im.remove(); }; });
-    out.style.display = 'block';
-    if ($('save')) $('save').onclick = function () { saveImage($('save'), drawCard, 'my-signatures-', 'Inking the card…'); };
-    if ($('savewhole')) $('savewhole').onclick = function () { saveImage($('savewhole'), drawWhole, 'my-signatures-page-', 'Copying every signature…'); };
-    $('cp').onclick = function () {
-      var link = location.origin + location.pathname + query(handle);
-      (navigator.clipboard ? navigator.clipboard.writeText(link) : Promise.reject()).then(function () { $('cp').textContent = 'Copied ✓'; }, function () { prompt('Copy this link', link); });
-    };
-    $('again').onclick = function () { $('handle').value = ''; $('handle').focus(); window.scrollTo({ top: 0, behavior: 'smooth' }); };
-    /* ── find me in this book ── */
-    function findMe(raw) {
-      var c = cleanHandle(raw), q = String(c.handle || c.sub || '').toLowerCase(), box = $('found');
-      var words = String(raw || '').trim().replace(/^@/, '').toLowerCase();
-      out.querySelectorAll('.glow').forEach(function (e) { e.classList.remove('glow'); });
-      if (!q) { box.innerHTML = ''; return; }
-      var me = list.filter(function (p) { return p.handle && p.handle.toLowerCase() === q; })[0];
-      if (!me && words.length >= 3) me = list.filter(function (p) { return String(p.name).toLowerCase().indexOf(words) !== -1; })[0];
-      var own = '?u=' + encodeURIComponent(me && me.handle || q) + (YEAR !== new Date().getFullYear() ? '&year=' + YEAR : '');
-      var ownLink = '<a href="' + esc(own) + '">Open your own yearbook →</a>';
-      if (q === handle.toLowerCase()) { box.innerHTML = 'That\'s whose book this is! Every name on this page signed it ✦<br>'; return; }
-      if (!me) {
-        box.innerHTML = 'No @' + esc(q) + ' on this page yet. Get restacked, quoted or tagged by @' + esc(handle) + ' and you\'ll sign next year\'s book ✦<br>' + ownLink;
-        return;
-      }
-      var el = out.querySelector('[data-id="' + me.id + '"]');
-      if (!el) {   /* past the first 80 on the page: write them in at the end */
-        var wrap = document.createElement('div'); wrap.innerHTML = sigHTML(me, 0);
-        el = wrap.firstChild; out.querySelector('.sigs').appendChild(el);
-      }
-      el.classList.add('glow');
-      el.scrollIntoView({ behavior: 'smooth', block: 'center' });
-      var rank = list.indexOf(me) + 1, mine = location.origin + location.pathname + query(handle) + '&me=' + encodeURIComponent(me.handle || q);
-      box.innerHTML = 'There you are, ' + esc(shortName(me.name)) + '! ' + (rank === 1 ? 'You\'re the best friend forever ★' : 'Signer #' + fmt(rank) + ' of ' + fmt(list.length) + '.') +
-        ' <span class="c">' + esc(cap(me)) + '</span><br>' +
-        '<a href="#" id="copyme">Copy a link that finds me</a>' + ((me.handle || q) !== handle ? ownLink : '');
-      $('copyme').onclick = function (e) {
-        e.preventDefault();
-        (navigator.clipboard ? navigator.clipboard.writeText(mine) : Promise.reject()).then(function () { $('copyme').textContent = 'Copied ✓'; }, function () { prompt('Copy this link', mine); });
-      };
-    }
-    if ($('findme')) $('findme').addEventListener('submit', function (e) { e.preventDefault(); findMe($('mehandle').value); });
 
-    var meParam = new URLSearchParams(location.search).get('me');
-    history.replaceState(null, '', query(handle) + (meParam ? '&me=' + encodeURIComponent(meParam) : ''));
-    if (meParam && $('findme')) { $('mehandle').value = meParam; setTimeout(function () { findMe(meParam); }, 900); }
-    else out.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    $('tallybox').innerHTML = '<div><b>' + fmt(list.length) + '</b><span>signers</span></div><div><b>' + fmt(got.T.restacks) + '</b><span>restacks</span></div><div><b>' + fmt(got.T.quotes) + '</b><span>quotes</span></div><div><b>' + fmt(got.T.mentions) + '</b><span>@tags</span></div>';
+    $('strip').innerHTML = live && got.prog ? stripHTML(got.prog) : '';
+    var sups = live ? [] : superlatives(list);
+    $('supbox').innerHTML = sups.length ? '<div class="sup"><h4>Yearbook superlatives</h4><ul>' + sups.map(function (s, i) {
+        return '<li style="animation-delay:' + (0.2 + i * 0.08).toFixed(2) + 's"><div class="t">' + esc(s.t) + '</div><a href="' + esc(profileURL(s.p)) + '" target="_blank" rel="noopener"><div class="w">' + esc(shortName(s.p.name)) + '</div></a><div class="why">' + esc(s.why) + '</div>' +
+          (s.p.sample && s.p.sample.text ? '<div class="q">' + (s.p.sample.url ? '<a href="' + esc(s.p.sample.url) + '" target="_blank" rel="noopener">“' + esc(s.p.sample.text) + '”</a>' : '“' + esc(s.p.sample.text) + '”') + '</div>' : '') + '</li>';
+      }).join('') + '</ul></div>' : '';
+    $('notebox').textContent = live
+      ? 'The book is still being passed around. You can find yourself or save it now, or wait for everyone to sign. Superlatives are awarded when the book is bound.'
+      : 'Built from your public notes in ' + YEAR + ': people whose notes or posts you restacked, notes you quoted, and people you @tagged. Replies aren\'t in Substack\'s public feed, so they don\'t count here.' +
+        (got.partial && got.reach ? ' This book was bound early: it reaches back to ' + new Date(got.reach).toLocaleDateString('en-US', { month: 'long', day: 'numeric' }) + '.' : '');
+
+    /* keep someone glowing across updates, and keep watching for someone not found yet */
+    if (S.foundId) findMe(S.foundQ, false);   /* re-glow and refresh their rank; no re-scroll */
+    if (S.want) findMe(S.want, false);
+    if (!live) history.replaceState(null, '', query(handle) + (new URLSearchParams(location.search).get('me') ? '&me=' + encodeURIComponent(new URLSearchParams(location.search).get('me')) : ''));
+  }
+
+  /* ── find me in this book ── */
+  function findMe(raw, asked) {
+    var out = $('book'), list = current.got.list, handle = S.h, box = $('found');
+    var c = cleanHandle(raw), q = String(c.handle || c.sub || '').toLowerCase();
+    var words = String(raw || '').trim().replace(/^@/, '').toLowerCase();
+    if (asked) { out.querySelectorAll('.glow').forEach(function (e) { e.classList.remove('glow'); }); S.foundId = null; S.want = null; }
+    if (!q) { box.innerHTML = ''; return; }
+    var me = list.filter(function (p) { return p.handle && p.handle.toLowerCase() === q; })[0];
+    if (!me && words.length >= 3) me = list.filter(function (p) { return String(p.name).toLowerCase().indexOf(words) !== -1; })[0];
+    var own = '?u=' + encodeURIComponent(me && me.handle || q) + (YEAR !== new Date().getFullYear() ? '&year=' + YEAR : '');
+    var ownLink = '<a href="' + esc(own) + '">Open your own yearbook →</a>';
+    if (q === handle.toLowerCase()) { box.innerHTML = 'That\'s whose book this is! Every name on this page signed it ✦'; S.want = null; return; }
+    if (!me) {
+      if (S.live) { S.want = raw; box.innerHTML = 'Not on the pages found so far. The book is still going around: you\'ll glow the moment you sign ✦<br>' + ownLink; }
+      else { S.want = null; box.innerHTML = 'No @' + esc(q) + ' on this page yet. Get restacked, quoted or tagged by @' + esc(handle) + ' and you\'ll sign next year\'s book ✦<br>' + ownLink; }
+      return;
+    }
+    var el = out.querySelector('[data-id="' + me.id + '"]');
+    if (!el) {   /* past the first 80 on the page: write them in at the end */
+      var wrap = document.createElement('div'); wrap.innerHTML = sigHTML(me, handle, scaleOf(list.slice(1, 80)), true, 0);
+      el = wrap.firstChild; out.querySelector('.sigs').appendChild(el);
+    }
+    el.classList.add('glow');
+    var already = S.foundId === me.id;
+    S.foundId = me.id; S.foundQ = raw; S.want = null;
+    if (!already) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    var rank = list.indexOf(me) + 1, mine = location.origin + location.pathname + query(handle) + '&me=' + encodeURIComponent(me.handle || q);
+    box.innerHTML = 'There you are, ' + esc(shortName(me.name)) + '! ' + (rank === 1 ? 'You\'re the best friend forever ★' : 'Signer #' + fmt(rank) + ' of ' + fmt(list.length) + (S.live ? ' so far.' : '.')) +
+      ' <span class="c">' + esc(cap(me)) + '</span><br>' +
+      '<a href="#" id="copyme">Copy a link that finds me</a>' + ((me.handle || q) !== handle ? ownLink : '');
+    $('copyme').onclick = function (e) {
+      e.preventDefault();
+      (navigator.clipboard ? navigator.clipboard.writeText(mine) : Promise.reject()).then(function () { $('copyme').textContent = 'Copied ✓'; }, function () { prompt('Copy this link', mine); });
+    };
   }
 
   /* ── the 1080×1350 save card ── */
@@ -697,17 +751,12 @@ footer a{color:var(--gold)}
     try { await Promise.all(HANDS.map(function (h) { return document.fonts.load('48px ' + h.f); }).concat([document.fonts.load('700 20px "Space Mono"'), document.fonts.load('40px "Reenie Beanie"')])); } catch (e) {}
 
     /* same random sequence as the page, so fonts, inks and angles match what you saw */
-    var rnd = seeded(handle + 'ink'), bff = list[0], rest = list.slice(1);
-    var first = rest.slice(0, 79);
-    var maxS = Math.max.apply(null, first.map(function (p) { return p.score; }).concat([1]));
-    var minS = Math.min.apply(null, first.map(function (p) { return p.score; }).concat([maxS]));
+    var bff = list[0], rest = list.slice(1), scale = scaleOf(rest.slice(0, 79));
     var X0 = 132, X1 = W - 70, CW = X1 - X0, GAP = 14, TOP = 520;
     function fitFont(txt, font, size, maxW) { var s = size; do { g.font = s + 'px ' + font; if (g.measureText(txt).width <= maxW) break; s -= 1; } while (s > 14); return s; }
     var items = rest.map(function (p) {
-      var h = HANDS[Math.floor(rnd() * HANDS.length)], ink = INKS[Math.floor(rnd() * INKS.length)];
-      var t = maxS > minS ? Math.max(0, (p.score - minS) / (maxS - minS)) : 0.5;
-      var size = Math.round((26 + t * 20) * h.k * 1.12), rot = (rnd() * 10 - 5) * Math.PI / 180, dy = Math.round(rnd() * 14 - 7);
-      var doodle = DOODLES[Math.floor(rnd() * DOODLES.length)], nm = shortName(p.name);
+      var st = styleFor(handle, p), h = st.h, ink = st.ink, doodle = st.doodle, nm = shortName(p.name);
+      var size = Math.round((26 + scale(p) * 20) * h.k * 1.12), rot = st.rot * Math.PI / 180, dy = st.dy;
       var fs = fitFont(nm, h.f, size, 380), nw = g.measureText(nm).width;
       g.font = Math.round(fs * .6) + 'px ' + h.f; var dw = g.measureText(' ' + doodle).width;
       g.font = '400 13px "Space Mono"'; var cw = g.measureText(cap(p)).width;
@@ -808,29 +857,34 @@ footer a{color:var(--gold)}
   var busy = false;
   async function run(input) {
     if (busy || !String(input || '').trim()) return;
-    busy = true; stopRequested = false; $('stopnow').textContent = 'Sign it now with what\'s found ✦'; $('go').disabled = true; $('book').style.display = 'none'; meter(3);
+    busy = true; stopRequested = false; S = null; $('go').disabled = true; $('book').style.display = 'none'; meter(3);
     say('Looking up ' + input.trim() + '…');
     try {
       var profile = await findProfile(input), h = String(profile.handle || '').toLowerCase();
       var cached = cacheGet(h);
-      if (cached) { meter(100); say(''); render(cached.profile, cached.got); return; }
-      $('livebox').style.display = 'block'; $('ticker').innerHTML = '';
-      var shown = {};
+      if (cached) { meter(100); say(''); render(cached.profile, cached.got, false); return; }
+      say('Opening ' + (profile.name || h) + '\'s yearbook…');
+      var t0 = null, lastDraw = 0, eta = null;
       var got = await readSigners(profile, function (st) {
-        var span = Math.min(Date.now(), new Date(st.end)) - new Date(st.start);
-        var pct = st.oldest ? (1 - (new Date(st.oldest) - new Date(st.start)) / span) * 100 : 5;
-        meter(Math.max(5, Math.min(97, pct)));
-        say('Passing the yearbook around… back to ' + (st.oldest ? new Date(st.oldest).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : '…'));
-        $('lv-people').textContent = fmt(Object.keys(st.people).length);
-        $('lv-rs').textContent = fmt(st.T.restacks); $('lv-q').textContent = fmt(st.T.quotes); $('lv-m').textContent = fmt(st.T.mentions);
-        var fresh = Object.keys(st.people).map(function (k) { return st.people[k]; }).filter(function (p) { return !shown[p.id] && p.name; })[0];
-        if (fresh) { shown[fresh.id] = 1; $('ticker').innerHTML = '<b>✍ just signed</b>' + esc(shortName(fresh.name)); }
-        if (st.page >= 3) $('stopnow').style.display = 'inline-block';
+        var end = Math.min(Date.now(), new Date(st.end)), span = end - new Date(st.start);
+        var frac = st.oldest ? Math.max(0, Math.min(1, (end - new Date(st.oldest)) / span)) : 0;
+        if (t0 == null) t0 = Date.now();
+        if (st.page >= 3 && frac > 0.02) {
+          var secs = (Date.now() - t0) / 1000 * (1 - frac) / frac;
+          eta = eta == null ? secs : eta * 0.6 + secs * 0.4;   /* smoothed, so it doesn't jump around */
+        }
+        if (st.page === 1 || Date.now() - lastDraw > 1100) {
+          lastDraw = Date.now();
+          if (st.page === 1) { meter(null); say(''); }
+          render(profile, { list: rank(st.people), order: st.found.slice(), T: { restacks: st.T.restacks, quotes: st.T.quotes, mentions: st.T.mentions }, partial: true, reach: st.oldest,
+            prog: { oldest: st.oldest, page: st.page, eta: eta } }, true);
+        }
       });
       cachePut(h, profile, got);
-      meter(100); say('');
-      render(profile, got);
+      meter(null); say('');
+      render(profile, got, false);
     } catch (e) {
+      if (S) { $('book').style.display = 'none'; S = null; }
       if (!e.notFound && !e.net) {
         if (window.console) console.error(e);
         say('Something on this page tripped over the notes (' + (e && e.message || e) + '). Please send Magick Mica a screenshot of this message.', true);
@@ -839,11 +893,10 @@ footer a{color:var(--gold)}
       say(e.notFound ? 'Couldn\'t find "' + input.trim() + '". Check the handle: it\'s the part after the @ on a Substack profile.'
                      : 'The signal is fuzzy right now: Substack didn\'t answer. Wait a minute and try again.' + (relayReport() ? '\n\n(details: ' + relayReport() + ')' : ''), true);
     } finally {
-      busy = false; $('go').disabled = false; $('livebox').style.display = 'none'; $('stopnow').style.display = 'none';
-      setTimeout(function () { meter(null); }, 600);
+      busy = false; $('go').disabled = false;
+      setTimeout(function () { if (!busy) meter(null); }, 600);
     }
   }
-  $('stopnow').onclick = function () { stopRequested = true; $('stopnow').textContent = 'Signing…'; };
   $('dial').addEventListener('submit', function (e) { e.preventDefault(); run($('handle').value); });
   var u = new URLSearchParams(location.search).get('u');
   if (u) { $('handle').value = u; run(u); }
