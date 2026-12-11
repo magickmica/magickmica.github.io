@@ -119,6 +119,17 @@ a{color:inherit}
 .sig .cap{font:400 11px/1.3 var(--f-mono);color:#6b5080;margin-top:3px;white-space:nowrap}
 .ava{flex:0 0 auto;width:46px;height:46px;border-radius:50%;object-fit:cover;border:3px solid #fff;box-shadow:2px 2px 0 rgba(43,18,64,.35);background:#E7DAF5;display:flex;align-items:center;justify-content:center;font:700 16px var(--f-mono);color:#7B4BA0}
 .bff .ava{width:84px;height:84px;font-size:26px;border-width:4px}
+.findme{max-width:640px;margin:0 auto 24px;padding:16px 18px;border:1px solid var(--line);border-radius:18px;background:rgba(22,10,43,.85);box-shadow:5px 5px 0 var(--purple)}
+.findme label{display:block;font:700 11px/1 var(--f-mono);letter-spacing:.2em;text-transform:uppercase;color:var(--gold);margin-bottom:10px}
+.findme .at{border-width:1.5px}
+.findme input{flex:1;min-width:0;background:none;border:0;outline:0;color:var(--cream);font:400 16px var(--f-mono);padding:10px 6px}
+#found{font:italic 400 18px/1.45 var(--f-body);color:var(--cream);margin-top:10px}
+#found:empty{display:none}
+#found a{color:var(--gold);font:700 12px var(--f-mono);letter-spacing:.08em;text-transform:uppercase;font-style:normal;text-decoration:none;margin-right:14px;white-space:nowrap;display:inline-block;margin-top:6px}
+#found .c{font:400 13px var(--f-mono);font-style:normal;color:var(--mint)}
+@keyframes glow{from{box-shadow:0 0 0 3px #F5C044,0 0 16px 4px rgba(245,192,68,.55)}to{box-shadow:0 0 0 3px #E9557F,0 0 34px 12px rgba(245,192,68,.85)}}
+.sig.glow,.bff.glow{background:rgba(245,192,68,.28);animation:glow 1.2s ease-in-out infinite alternate;position:relative;z-index:2}
+.sig.glow::after{content:"you ✦";position:absolute;top:-12px;right:-6px;font:700 11px var(--f-mono);letter-spacing:.1em;color:#fff;background:var(--pink);padding:3px 8px;border-radius:99px;transform:rotate(6deg)}
 .hagy{text-align:right;margin-top:26px;font:400 34px/1 "Reenie Beanie",cursive;color:var(--pink);transform:rotate(-3deg)}
 
 .tally{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin:26px 0 0}
@@ -450,14 +461,14 @@ footer a{color:var(--gold)}
       var t = maxS > minS ? (p.score - minS) / (maxS - minS) : 0.5;
       var size = Math.round((26 + t * 20) * h.k), rot = (rnd() * 10 - 5).toFixed(1), dy = Math.round(rnd() * 14 - 7);
       var doodle = DOODLES[Math.floor(rnd() * DOODLES.length)];
-      return '<a class="sig" href="' + esc(profileURL(p)) + '" target="_blank" rel="noopener" title="' + esc(p.name + (p.handle ? ' · @' + p.handle : '')) + '" style="transform:rotate(' + rot + 'deg) translateY(' + dy + 'px);animation-delay:' + (0.15 + i * 0.05).toFixed(2) + 's">' +
+      return '<a class="sig" data-id="' + esc(p.id) + '" href="' + esc(profileURL(p)) + '" target="_blank" rel="noopener" title="' + esc(p.name + (p.handle ? ' · @' + p.handle : '')) + '" style="transform:rotate(' + rot + 'deg) translateY(' + dy + 'px);animation-delay:' + (0.15 + i * 0.05).toFixed(2) + 's">' +
         ava(p, 46) + '<div><div class="nm" style="font-family:' + h.f.replace(/"/g, '&quot;') + ';--fs:' + size + 'px;color:' + ink + '">' + esc(shortName(p.name)) + ' <small style="font-size:.6em">' + doodle + '</small></div>' +
         '<div class="cap">' + esc(cap(p)) + '</div></div></a>';
     }
 
     var page = !list.length
       ? '<div class="empty">No signatures yet in ' + YEAR + '.<br>Restack, quote or @tag someone this year and they\'ll sign the next one ✦</div>'
-      : '<div class="bff"><div style="text-align:center">' + ava(bff, 84) + '</div><div><div class="lab">★ Best friend forever ★</div>' +
+      : '<div class="bff" data-id="' + esc(bff.id) + '"><div style="text-align:center">' + ava(bff, 84) + '</div><div><div class="lab">★ Best friend forever ★</div>' +
           '<a href="' + esc(profileURL(bff)) + '" target="_blank" rel="noopener" style="text-decoration:none"><div class="nm" style="font-family:\'Homemade Apple\',cursive;color:#E9557F;font-size:clamp(30px,5.5vw,50px)">' + esc(shortName(bff.name)) + '</div></a>' +
           '<div class="cap">' + esc(cap(bff)) + (bff.handle ? ' · @' + esc(bff.handle) : '') + '</div></div></div>' +
         '<div class="sigs">' + rest.map(sigHTML).join('') + '</div>' +
@@ -467,6 +478,7 @@ footer a{color:var(--gold)}
     out.innerHTML =
       '<div class="owner">' + (profile.photo_url ? '<img src="' + esc(profile.photo_url) + '" alt="">' : '') +
         '<div><div class="kicker">the ' + YEAR + ' yearbook of</div><h2>' + esc(profile.name || handle) + '</h2><div class="h">@' + esc(handle) + '</div></div></div>' +
+      (list.length ? '<form class="findme" id="findme" autocomplete="off"><label for="mehandle">✦ Are you in this book? Find yourself</label><div class="row"><div class="at"><span>@</span><input id="mehandle" type="text" placeholder="yourhandle" autocapitalize="off" spellcheck="false" aria-label="Your Substack handle or name"></div><button class="btn small" type="submit">Find me ✦</button></div><div id="found" role="status" aria-live="polite"></div></form>' : '') +
       '<section class="page"><div class="page-head"><div class="k">✦ Class of ' + YEAR + ' ✦</div><h3>Signatures</h3>' +
         '<p>' + (list.length ? plural(list.length, 'person') + ' signed your book this year.' : 'The page is still blank.') + '</p></div>' + page + '</section>' +
       '<div class="tally"><div><b>' + fmt(list.length) + '</b><span>signers</span></div><div><b>' + fmt(got.T.restacks) + '</b><span>restacks</span></div><div><b>' + fmt(got.T.quotes) + '</b><span>quotes</span></div><div><b>' + fmt(got.T.mentions) + '</b><span>@tags</span></div></div>' +
@@ -495,8 +507,43 @@ footer a{color:var(--gold)}
       (navigator.clipboard ? navigator.clipboard.writeText(link) : Promise.reject()).then(function () { $('cp').textContent = 'Copied ✓'; }, function () { prompt('Copy this link', link); });
     };
     $('again').onclick = function () { $('handle').value = ''; $('handle').focus(); window.scrollTo({ top: 0, behavior: 'smooth' }); };
-    history.replaceState(null, '', query(handle));
-    out.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    /* ── find me in this book ── */
+    function findMe(raw) {
+      var c = cleanHandle(raw), q = String(c.handle || c.sub || '').toLowerCase(), box = $('found');
+      var words = String(raw || '').trim().replace(/^@/, '').toLowerCase();
+      out.querySelectorAll('.glow').forEach(function (e) { e.classList.remove('glow'); });
+      if (!q) { box.innerHTML = ''; return; }
+      var me = list.filter(function (p) { return p.handle && p.handle.toLowerCase() === q; })[0];
+      if (!me && words.length >= 3) me = list.filter(function (p) { return String(p.name).toLowerCase().indexOf(words) !== -1; })[0];
+      var own = '?u=' + encodeURIComponent(me && me.handle || q) + (YEAR !== new Date().getFullYear() ? '&year=' + YEAR : '');
+      var ownLink = '<a href="' + esc(own) + '">Open your own yearbook →</a>';
+      if (q === handle.toLowerCase()) { box.innerHTML = 'That\'s whose book this is! Every name on this page signed it ✦<br>'; return; }
+      if (!me) {
+        box.innerHTML = 'No @' + esc(q) + ' on this page yet. Get restacked, quoted or tagged by @' + esc(handle) + ' and you\'ll sign next year\'s book ✦<br>' + ownLink;
+        return;
+      }
+      var el = out.querySelector('[data-id="' + me.id + '"]');
+      if (!el) {   /* past the first 80 on the page: write them in at the end */
+        var wrap = document.createElement('div'); wrap.innerHTML = sigHTML(me, 0);
+        el = wrap.firstChild; out.querySelector('.sigs').appendChild(el);
+      }
+      el.classList.add('glow');
+      el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      var rank = list.indexOf(me) + 1, mine = location.origin + location.pathname + query(handle) + '&me=' + encodeURIComponent(me.handle || q);
+      box.innerHTML = 'There you are, ' + esc(shortName(me.name)) + '! ' + (rank === 1 ? 'You\'re the best friend forever ★' : 'Signer #' + fmt(rank) + ' of ' + fmt(list.length) + '.') +
+        ' <span class="c">' + esc(cap(me)) + '</span><br>' +
+        '<a href="#" id="copyme">Copy a link that finds me</a>' + ((me.handle || q) !== handle ? ownLink : '');
+      $('copyme').onclick = function (e) {
+        e.preventDefault();
+        (navigator.clipboard ? navigator.clipboard.writeText(mine) : Promise.reject()).then(function () { $('copyme').textContent = 'Copied ✓'; }, function () { prompt('Copy this link', mine); });
+      };
+    }
+    if ($('findme')) $('findme').addEventListener('submit', function (e) { e.preventDefault(); findMe($('mehandle').value); });
+
+    var meParam = new URLSearchParams(location.search).get('me');
+    history.replaceState(null, '', query(handle) + (meParam ? '&me=' + encodeURIComponent(meParam) : ''));
+    if (meParam && $('findme')) { $('mehandle').value = meParam; setTimeout(function () { findMe(meParam); }, 900); }
+    else out.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
 
   /* ── the 1080×1350 save card ── */
