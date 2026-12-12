@@ -194,6 +194,23 @@ footer .tools{font:700 13px/1.8 var(--f-mono);letter-spacing:.04em;color:var(--c
   <div>made by <a href="https://magickmica.substack.com" target="_blank" rel="noopener">Magick Mica TV</a> ✦ not affiliated with Substack</div>
 </footer>
 
+<script>
+/* Senior Page only: read the notes feed in bigger steps (24 pages per trip to the
+   relay instead of 8) and through the relay's shared page memory, the same one the
+   Time Travel Machine fills, so a year someone already travelled through comes back
+   at once. This only rewrites this page's own requests; wrapped-data.js, and every
+   other page that uses it (the Constellation included), are unchanged.
+   ?fresh=1 skips it. */
+(function () {
+  if (new URLSearchParams(location.search).get('fresh') === '1' || !window.fetch) return;
+  var RELAY = 'https://wrapped-relay.magickmica.workers.dev/?url=', f = window.fetch;
+  window.fetch = function (u, o) {
+    if (typeof u === 'string' && u.indexOf(RELAY) === 0 && u.indexOf('%2Freader%2Ffeed%2Fprofile%2F') > 0 && /&batch=8(&|$)/.test(u) && u.indexOf('&keep=1') < 0)
+      u = u.replace(/&batch=8(&|$)/, '&batch=24$1') + '&keep=1';
+    return f.call(this, u, o);
+  };
+})();
+</script>
 <script src="wrapped-data.js?v=4"></script>
 <script src="wrapped-readings.js?v=4"></script>
 <script>
