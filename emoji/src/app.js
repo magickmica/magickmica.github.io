@@ -63,30 +63,125 @@ function sec(title, sub, child, moreHref, moreText){
   s.appendChild(h); if (child) s.appendChild(child); return s;
 }
 
-/* ---- search ---- */
+
+/* ---- search ----
+   Whole-word matching (so "yes" doesn't find "eyes"), everyday words and slang,
+   plurals and -ing/-ed endings, typo tolerance, and a best-matches fallback
+   when not every word fits one emoji. */
+const SYN = {
+  bday:"birthday", birthday:"birthday cake", xmas:"christmas", lol:"laugh joy tears", lmao:"laugh joy", rofl:"rolling laugh",
+  haha:"laugh joy", omg:"scream shocked astonished", wtf:"exploding shocked", bff:"friends hug", bestie:"friends hug", besties:"friends hug",
+  kitty:"cat", kitten:"cat", puppy:"dog puppy", pup:"dog", doggo:"dog", bunny:"rabbit", birdie:"bird",
+  ty:"thank", thx:"thank", thanks:"thank", thankyou:"thank", pray:"folded pray", prayer:"folded pray", praying:"folded pray",
+  blessed:"folded halo angel sparkles", grateful:"folded heart", read:"book", reading:"book books", reader:"book", journal:"notebook diary pen",
+  diary:"notebook", notes:"notebook memo", mom:"mother family", mum:"mother family", mama:"mother", dad:"father family",
+  papa:"father", grandma:"grandma", grandpa:"grandpa", hi:"wave hello", hello:"wave", hey:"wave", bye:"wave", goodbye:"wave",
+  yay:"party celebrate tada", congrats:"party celebrate clap", congratulations:"party celebrate clap", gg:"trophy",
+  lit:"fire", sparkly:"sparkles", shiny:"sparkles", cute:"pleading smiling heart", aww:"pleading", ugh:"weary", yum:"yum savoring", yummy:"yum savoring",
+  hungry:"food yum", drunk:"woozy", sick:"sick ill", ill:"sick", sleep:"sleeping zzz", sleepy:"sleepy zzz", nap:"sleeping zzz",
+  okay:"ok", yes:"check thumbs ok", yeah:"check thumbs", no:"cross prohibited", nope:"cross prohibited", sorry:"pleading folded",
+  makeup:"lipstick nail", nails:"nail polish", glam:"lipstick sparkles crown", pride:"rainbow", gay:"rainbow", trans:"transgender",
+  candycane:"candy lollipop", cane:"candy", gingerbread:"cookie", cocoa:"hot chocolate", cozy:"blanket candle", hygge:"candle",
+  podcast:"microphone studio", podcasting:"microphone studio", writer:"writing pen", writing:"writing pen", author:"writing book",
+  money:"money dollar", rich:"money dollar gem", cash:"money dollar", broke:"empty money", work:"briefcase office", job:"briefcase office",
+  study:"book school", school:"school book", exam:"school pencil", gamer:"video game controller", gaming:"video game controller",
+  workout:"muscle weight", gym:"weight muscle", run:"running", hike:"hiking mountain", bike:"bicycle", car:"automobile car",
+  witchy:"witch crystal moon", spooky:"ghost skull", magic:"magic wand crystal", zodiac:"zodiac", horoscope:"zodiac crystal",
+  flirt:"wink kiss", flirty:"wink kiss smirk", crush:"heart eyes smitten", kisses:"kiss", hugs:"hug", love:"heart love", heart:"heart love",
+  angry:"angry pouting rage", mad:"angry rage", cry:"cry tears", crying:"cry tears", sad:"sad cry", happy:"happy smile grin",
+  scared:"fear scream", nervous:"anxious sweat grimace", bored:"neutral yawning", tired:"tired weary yawning", proud:"proud smile",
+  rainbowheart:"heart", dead:"skull dead", weird:"zany", crazy:"zany", silly:"zany tongue", shy:"blush", blush:"blush flushed"
+};
+const tokCache = new Map();
+const split = s => s.toLowerCase().split(/[^\p{L}\p{N}:()]+/u).filter(Boolean);
+function tokens(x){   // words from the emoji's own name first, then its keywords and group
+  let t = tokCache.get(x);
+  if (!t){ const n = split(x.name); t = n.concat(split(x.kw + " " + x.gn)); t.nameLen = n.length; tokCache.set(x, t); }
+  return t;
+}
+/* the forms of a word to look for: itself, its stem, and its everyday meanings */
+function variants(w){
+  const v = new Set([w]);
+  const add = s => { if (s && s.length > 1) v.add(s); };
+  if (w.length > 3 && w.endsWith("s")) add(w.slice(0, -1));
+  if (w.length > 4 && w.endsWith("es")) add(w.slice(0, -2));
+  if (w.length > 4 && w.endsWith("ies")) add(w.slice(0, -3) + "y");
+  if (w.length > 5 && w.endsWith("ing")){ add(w.slice(0, -3)); add(w.slice(0, -3) + "e"); if (w[w.length - 4] === w[w.length - 5]) add(w.slice(0, -4)); }
+  if (w.length > 4 && w.endsWith("ed")){ add(w.slice(0, -2)); add(w.slice(0, -1)); }
+  if (w.length > 4 && w.endsWith("er")) add(w.slice(0, -2));
+  [...v].forEach(f => { if (SYN[f]) SYN[f].split(" ").forEach(add); });
+  return [...v];
+}
+/* one typo allowed (two for long words): a missing, extra, wrong or swapped letter */
+function near(a, b){
+  if (Math.abs(a.length - b.length) > 2 || a[0] !== b[0]) return false;
+  const max = a.length >= 7 ? 2 : 1;
+  const d = []; for (let i = 0; i <= a.length; i++){ d.push([i]); }
+  for (let j = 1; j <= b.length; j++) d[0][j] = j;
+  for (let i = 1; i <= a.length; i++){ let best = 99;
+    for (let j = 1; j <= b.length; j++){
+      const c = a[i - 1] === b[j - 1] ? 0 : 1;
+      d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + c);
+      if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) d[i][j] = Math.min(d[i][j], d[i - 2][j - 2] + 1);
+      best = Math.min(best, d[i][j]); }
+    if (best > max) return false; }
+  return d[a.length][b.length] <= max;
+}
+/* how well one query word fits an emoji: 3 exact word, 2 start of a word, 1 everyday meaning or typo, 0 not at all */
+function wordScore(w, vs, toks, fuzzy){
+  let s = 0;
+  toks.forEach((t, i) => {
+    const inName = i < toks.nameLen ? 0.8 : 0;   // a match in the emoji's own name counts more
+    let v = 0;
+    if (t === w) v = 3;
+    else if (w.length >= 4 && t.startsWith(w)) v = 2;
+    else if (w.length === 3 && t.startsWith(w)) v = 1.2 - inName;   // "mic" → microphone, but below exact words
+    else if (vs.some(f => f !== w && (t === f || (f.length >= 4 && t.startsWith(f))))) v = 1.5;
+    else if (fuzzy && w.length >= 4 && near(w, t)) v = 1;
+    if (v) s = Math.max(s, v + inName);
+  });
+  return s;
+}
+/* everyday phrases with a hand-picked answer, shown first */
+const PHRASES = {
+  "happy birthday":"🎂 🥳 🎉 🎈 🎁 🎊 🕯️ 🧁", "birthday":"🎂 🥳 🎉 🎈 🎁 🎊 🧁", "good morning":"☀️ 🌅 ☕ 🌞 🌤️ 🥐 😊", "good night":"🌙 😴 💤 🌃 ✨ 🛌 🌛",
+  "thank you":"🙏 🫶 💖 🥹 😊 💐", "i love you":"❤️ 🥰 😘 💕 🫶 💖 💌", "love you":"❤️ 🥰 😘 💕 🫶 💖", "miss you":"🥺 💔 🫂 💭 😢 💌",
+  "rainbow heart":"🩷 ❤️ 🧡 💛 💚 🩵 💙 💜 🤎 🖤 🩶 🤍", "candy cane":"🍬 🍭 🎄 ❤️ 🤍", "merry christmas":"🎄 🎅 🎁 ✨ 🔔 ❄️ 🤶 🦌",
+  "happy new year":"🥂 🎆 🎉 🍾 ✨ 🎊 🕛", "congratulations":"🎉 🥳 👏 🎊 🏆 💐 🍾", "get well":"🤒 💐 🫶 🍵 🩹 💛", "good luck":"🍀 🤞 ✨ 🌠 💫 🙌",
+  "hot chocolate":"☕ 🍫 🤎 ❄️ 🧸", "best friends":"👯‍♀️ 🫂 💕 👭 👬 🤞"
+};
+let lastFix = null;   // the spelling the typo pass matched, for "Showing results for…"
 function search(q){
-  q = q.trim().toLowerCase(); if (!q) return [];
-  const direct = BYCHAR[bare(q)];
+  q = q.trim().toLowerCase(); lastFix = null; if (!q) return [];
+  const direct = [...q].length <= 12 ? BYCHAR[bare(q)] : null;
   const mood = MOODS.find(m => m.s === q || m.n.toLowerCase() === q);
-  const words = q.split(/\s+/);
-  const scored = [];
-  for (const x of ALL){
-    const n = x.name.toLowerCase(), hay = n + " " + x.kw + " " + x.gn.toLowerCase();
-    if (!words.every(w => hay.includes(w) || (w.length > 3 && w.endsWith("s") && hay.includes(w.slice(0, -1))))) continue;
-    let s = 0;
-    if (n === q) s += 100;
-    if (n.startsWith(q)) s += 40;
-    if (new RegExp("\\b" + q.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).test(n)) s += 25;
-    if (n.includes(q)) s += 15;
-    if ((" " + x.kw + " ").includes(" " + q + " ")) s += 12;
-    if (POPULAR.includes(x)) s += 6;
-    s -= n.length / 50;
-    scored.push([s, x]);
-  }
+  const phrase = PHRASES[q.replace(/[!.?]+$/, "")];
+  const words = q.replace(/['’]/g, "").split(/[\s,]+/).filter(Boolean);
+  const vs = words.map(variants);
+  const run = fuzzy => {
+    const all = [], some = [];
+    for (const x of ALL){
+      const toks = tokens(x), n = x.name.toLowerCase();
+      const per = words.map((w, i) => wordScore(w, vs[i], toks, fuzzy));
+      const hit = per.filter(v => v > 0).length; if (!hit) continue;
+      let s = per.reduce((a, b) => a + b, 0) * 10;
+      if (n === q) s += 100;
+      else if (n.startsWith(q + " ") || n.endsWith(" " + q)) s += 30;
+      else if ((" " + n + " ").includes(" " + q + " ")) s += 20;
+      if (POPULAR.includes(x)) s += 6;
+      if (x.name.includes(":")) s -= 4;   // skin-tone and other variants after the main emoji
+      s -= n.length / 40;
+      (hit === words.length ? all : some).push([s - (hit === words.length ? 0 : 1000), x]);
+    }
+    return all.length >= 12 || !words[1] ? all : all.concat(some);
+  };
+  let scored = run(false);
+  if (!scored.length){ scored = run(true); if (scored.length) lastFix = true; }
   scored.sort((a, b) => b[0] - a[0]);
   const out = scored.map(p => p[1]);
   if (mood){ const rest = out.filter(x => !mood.list.includes(x)); out.length = 0; out.push(...mood.list, ...rest); }
-  if (direct && !out.includes(direct)) out.unshift(direct);
+  if (phrase){ const pick = phrase.split(" ").map(c => BYCHAR[bare(c)]).filter(Boolean); const rest = out.filter(x => !pick.includes(x)); out.length = 0; out.push(...pick, ...rest); }
+  if (direct){ const i = out.indexOf(direct); if (i > -1) out.splice(i, 1); out.unshift(direct); }
   return out;
 }
 
@@ -205,6 +300,38 @@ function exploreGrid(){
   return g;
 }
 
+/* ---- search extras ---- */
+/* ready-made combos that use the top results, or whose words match the search */
+function combosFor(q, r){
+  const sets = [...COMBO_SETS, ...HOLIDAY_SETS, ...SUB_SETS];
+  const pool = [...new Set(sets.flatMap(y => (Array.isArray(y.t) ? y.t : []).filter(t => typeof t === "string")))];
+  const want = r.slice(0, 3).map(x => bare(x.e));
+  const lq = q.toLowerCase();
+  const byWord = pool.filter(t => /\p{L}{3}/u.test(t) && t.toLowerCase().includes(lq));
+  const byEmoji = want.length ? pool.filter(t => want.some(w => bare(t).includes(w))) : [];
+  return [...new Set([...byWord, ...byEmoji])];
+}
+/* one tap copies every emoji in the results (in your skin tone), in the order shown */
+function copyAllBtn(list){
+  const b = el("button", "copyall", "📋 Copy all " + list.length);
+  b.type = "button"; b.setAttribute("aria-label", "Copy all " + list.length + " emojis");
+  b.addEventListener("click", async () => {
+    const text = list.map(x => withTone(x)).join("");
+    if (typeof boxCatch === "function" && boxCatch(text, b)) return;   // Emoji Box open: add them all to the box
+    const ok = await copyText(text);
+    toast(ok ? "Copied all " + list.length + " emojis 📋" : "Couldn't copy: try a smaller search");
+  });
+  return b;
+}
+function noResults(){
+  const box = el("div", "empty");
+  box.appendChild(el("p", null, "No emoji matches that yet. Try one of these:"));
+  const tl = el("div", "tryline");
+  ["happy", "love", "cat", "party", "christmas", "coffee", "sparkles", "crying"].forEach(w => { const a = el("a", null, w); a.href = "#/search/" + w; tl.appendChild(a); });
+  box.appendChild(tl);
+  return box;
+}
+
 /* ---- pages ---- */
 function pageHome(app, q){
   const hero = el("div", "hero");
@@ -217,20 +344,26 @@ function pageHome(app, q){
   ["love", "laugh", "cat", "birthday", "fire", "moon", "flag"].forEach(w => { const b = el("button", null, w); b.addEventListener("click", () => { inp.value = w; draw(); inp.focus(); }); tl.appendChild(b); });
   hero.appendChild(tl);
   app.appendChild(hero);
-  app.appendChild(playgroundTeaser());
-  app.appendChild(fancyTeaser());
+  /* while searching, the results come straight after the search box: the banners step aside */
+  const extras = [playgroundTeaser(), fancyTeaser()]; extras.forEach(x => app.appendChild(x));
   const tb = el("div"); app.appendChild(tb);
-  app.appendChild(groupBar());
+  const gb = groupBar(); app.appendChild(gb);
   const body = el("div"); app.appendChild(body);
   function draw(){
     tb.innerHTML = ""; tb.appendChild(toneBar(draw));
     body.innerHTML = ""; const v = inp.value.trim();
+    [...extras, gb].forEach(x => x.hidden = !!v);
     if (v){
       const r = search(v);
       const lv = v.toLowerCase();
       const sets = [...DIVIDER_SETS.map(y => ({...y, base:"dividers"})), ...EGYPT_SETS.map(y => ({...y, base:"egyptian"})), ...SUB_SETS.map(y => ({...y, base:"substack"})), ...SYMBOL_SETS.map(y => ({...y, base:"symbols"})), ...COMBO_SETS.map(y => ({...y, base:"combos"})), ...HOLIDAY_SETS.map(y => ({...y, base:"holiday"}))].filter(y => y.n.toLowerCase().includes(lv) || y.s.includes(lv) || (y.k || "").includes(lv));
       if (sets.length){ const g = el("nav", "groups"); sets.forEach(y => { const a = el("a"); a.href = "#/" + y.base + "/" + y.s; a.appendChild(el("b", null, y.i)); a.appendChild(document.createTextNode(y.n + (y.base === "symbols" ? " symbols" : y.base === "combos" ? " combos" : y.base === "egyptian" ? " · Egyptian" : y.base === "dividers" ? " dividers" : y.base === "holiday" ? " · Holiday" : " · Substack"))); g.appendChild(a); }); body.appendChild(g); }
-      body.appendChild(sec("Results for “" + v + "”", r.length + " emoji" + (r.length === 1 ? "" : "s"), r.length ? grid(r.slice(0, 300), true) : el("p", "empty", "No emoji matches that. Try a simpler word, like “smile” or “dog”.")));
+      if (lastFix && r.length) body.appendChild(el("p", "pagesub", "No exact match for “" + v + "”, so here are the closest spellings."));
+      const rs = sec("Results for “" + v + "”", r.length + " emoji" + (r.length === 1 ? "" : "s"), r.length ? grid(r.slice(0, 300), true) : noResults());
+      if (r.length > 1) rs.querySelector(".sh").appendChild(copyAllBtn(r.slice(0, 300)));
+      body.appendChild(rs);
+      const combos = combosFor(v, r);
+      if (combos.length) body.appendChild(sec("🧩 Combos with " + r.slice(0, 3).map(x => x.e).join(" ") , combos.length + " ready-made combos · tap to copy", savableGrid(combos.slice(0, 24), "combo hiero holi")));
       return;
     }
     if (favs.length) body.appendChild(sec("⭐ Your favorites", null, grid(favs.map(s => BYSLUG[s]).filter(Boolean).slice(0, 40)), "#/favorites"));
