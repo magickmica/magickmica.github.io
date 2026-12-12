@@ -18,6 +18,11 @@
  *   batch=N    follow the feed's "next page" N times right here, close to
  *              Substack, and send them all in one answer (until=YYYY-MM-DD
  *              stops early once the year is covered)
+ *   keep=1     (Time Travel Machine) also keep the batch for a week in
+ *              the TRIPS storage, so anyone travelling to the same handle
+ *              and day later gets it instantly. Only days at least 3 days
+ *              old are kept, so a day still being written isn't frozen.
+ *              Without a TRIPS storage bound, keep=1 is simply ignored.
  *
  * Setup: see README.md in this folder.
  */
@@ -27,6 +32,8 @@ const ALLOWED_ORIGINS = [
   'http://127.0.0.1:8000',
 ];
 const CACHE_SECONDS = 900;
+const KEEP_SECONDS = 7 * 24 * 3600;  // shared trip memory: one week
+const KEEP_AFTER_DAYS = 3;           // only remember days that are settled
 const MAX_BATCH = 24;  // the Time Travel Machine asks for 24 pages a trip; still inside the free plan's 50 subrequests
 
 function cors(origin) {
@@ -63,6 +70,11 @@ function slimFeed(j) {
         attachments: img ? [{ type: 'image', imageUrl: img.imageUrl }] : [] } };
     }).filter(Boolean),
   };
+}
+
+async function keepKey(s) {
+  const d = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s));
+  return 'trip:' + [...new Uint8Array(d)].map((b) => b.toString(16).padStart(2, '0')).join('');
 }
 
 async function batchFeed(target, n, until) {
@@ -109,9 +121,17 @@ export default {
     let res = await cache.match(key);
     if (!res) {
       let status, body, type = 'application/json';
-      if (batch) {
+      /* shared week-long memory for Time Travel Machine trips (needs a KV namespace bound as TRIPS) */
+      const keep = batch && until && params.get('keep') === '1' && env && env.TRIPS &&
+        Date.parse(until) <= Date.now() - KEEP_AFTER_DAYS * 864e5;
+      const kk = keep ? await keepKey(key.url) : null;
+      const kept = kk ? await env.TRIPS.get(kk).catch(() => null) : null;
+      if (kept) {
+        status = 200; body = kept;
+      } else if (batch) {
         const b = await batchFeed(target, batch, until);
         status = b.status; body = b.body || 'Substack said ' + b.status;
+        if (kk && status === 200) ctx.waitUntil(env.TRIPS.put(kk, body, { expirationTtl: KEEP_SECONDS }).catch(() => {}));
       } else {
         const up = await upstream(target.toString());
         status = up.status; type = up.headers.get('Content-Type') || type;
