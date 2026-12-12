@@ -14,6 +14,7 @@ Runs, in order:
                          blog.html, random-note.html, six-in-one.html, index*.html, pools.js
      update_home.py      the homepage's big tile: newest article cover + note count
      build_whatsnew.py   the homepage's NEW THIS WEEK section (home-preview.html until it goes live)
+     update_products.py  GET PRODUCTS file -> products.js (crystals.html + the vaults)
   5. signal/build_signal.py, almanac/build_almanac.py, reader/build_reader.py,
      explore/build_explore.py (the Explore pages' shared notes-data.js)
   6. build_search.py     search-index.json + the search box on index.html
@@ -60,6 +61,8 @@ def kind_of(path):
             return "notes"
         if "ARTICLES" in app or "posts" in raw:
             return "articles"
+        if isinstance(raw.get("items"), list) and raw.get("collected"):
+            return "products"      # GET PRODUCTS (tools/collect_products.js)
     if isinstance(raw, list):
         return "notes"
     return None
@@ -89,11 +92,18 @@ def main(argv):
         files = sorted(glob.glob(os.path.join(REPO, "incoming", "*.json")))
     notes_files = [f for f in files if kind_of(f) == "notes"]
     article_files = [f for f in files if kind_of(f) == "articles"]
-    unknown = [f for f in files if f not in notes_files and f not in article_files]
+    product_files = sorted((f for f in files if kind_of(f) == "products"), key=os.path.getmtime)
+    unknown = [f for f in files if f not in notes_files and f not in article_files and f not in product_files]
     if unknown:
-        print("Skipped (not a GET NOTES! or GET ARTICLES! file):")
+        print("Skipped (not a GET NOTES!, GET ARTICLES! or GET PRODUCTS file):")
         for f in unknown:
             print("  ", f)
+    if product_files:
+        step("Mystical Spiral products: prices and stock for crystals.html and the vaults")
+        run(os.path.join(TOOLS, "update_products.py"), product_files[-1])   # newest file wins
+        if not notes_files and not article_files and not rebuild_only:
+            print("\n=== Done (products only; notes and articles unchanged)")
+            return 0
     if not notes_files and not article_files and not rebuild_only:
         print("No export files found. Put them in incoming/ or name them on the command line,")
         print("or run with --rebuild to rebuild every page from the current _data/.")
