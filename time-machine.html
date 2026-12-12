@@ -480,7 +480,7 @@ fieldset.field legend, .field label { display: flex; align-items: center; gap: 1
       '<span><b>' + esc(p.name || handle) + '</b>@' + esc(handle) + '</span></a>' +
       '<header class="date"><h1 class="etch">' + long(day) + '</h1><p class="dateline"><span>🗓️ ' + wd + ', the ' + ordinal(doy) + ' day of ' + d.getFullYear() + '</span>' +
       '<span>⏳ ' + ago(day) + '</span><span class="moon">' + m.svg + m.name + ', ' + m.lit + '% lit</span>' +
-      '<span>💌 ' + plural(notes.length, 'note') + '</span>' + (got.archive ? '<span>📚 from the Magick Mica archive</span>' : '') + '</p></header>';
+      '<span>💌 ' + plural(notes.length, 'note') + '</span>' + (got.archive ? '<span>📚 from the Magick Mica archive</span>' : got.memory ? '<span>⚡ opened from the yearbook memory</span>' : '') + '</p></header>';
 
     if (!notes.length) {
       var msg;
@@ -716,6 +716,64 @@ fieldset.field legend, .field label { display: flex; align-items: center; gap: 1
       first: all.length ? all[0].date : null, reach: null, capped: false };
   }
 
+  /* ---- the yearbook memory (shared with the Senior Page and Signatures) ----
+     When anyone has read a person's whole year there in the last day, a trip
+     into that year opens from it at once. And when a trip here happens to walk
+     back past the start of this year, the year is saved there for them.
+     If the memory is missing or slow, the machine simply travels as usual. */
+  var MEM = 'https://yearbook-memory.magickmica.workers.dev/m', memMiss = {}, memSaved = {}, memGot = {};
+  var SAFE_IMG = /^https:\/\/([\w-]+\.)*(substack\.com|substackcdn\.com|s3\.amazonaws\.com)\//;
+  function safeImg(u) { return typeof u === 'string' && SAFE_IMG.test(u) ? u : null; }
+  function plainHandle(input) {
+    var h = String(input || '').toLowerCase().replace(/^.*substack\.com\/@/, '').replace(/^@/, '').replace(/[\/?#].*$/, '').trim();
+    return /^[a-z0-9_.-]{1,64}$/.test(h) ? h : null;
+  }
+  async function fromMemory(input, day) {
+    var h = plainHandle(input), y = +day.slice(0, 4), k = h && 'notes:' + y + ':' + h;
+    if (!k || y !== +TODAY().slice(0, 4) || memMiss[k] || !window.DecompressionStream) return null;
+    try {
+      var rec, at;
+      if (memGot[k]) { rec = memGot[k].rec; at = memGot[k].at; }
+      else {
+        var r = await Promise.race([fetch(MEM + '?k=' + encodeURIComponent(k), { credentials: 'omit' }),
+          new Promise(function (_, rej) { setTimeout(function () { rej(new Error('slow')); }, 5000); })]);
+        if (r.status === 404) memMiss[k] = 1;
+        if (!r.ok) return null;
+        rec = JSON.parse(await new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).text());
+        at = +r.headers.get('X-Saved-At') || 0;
+        memGot[k] = { rec: rec, at: at };
+      }
+      /* only whole years, and only days that had ended before it was saved */
+      if (!rec || rec.v !== 1 || rec.year !== y || String(rec.handle || '').toLowerCase() !== h || !rec.profile || rec.partial || !Array.isArray(rec.notes)) return null;
+      if (!at || day >= iso(new Date(at - 864e5))) return null;
+      var P = rec.profile;
+      var all = rec.notes.filter(function (n) { return n && /^\d+$/.test(String(n.id)) && typeof n.date === 'string' && !isNaN(new Date(n.date)); }).map(function (n) {
+        return { id: n.id, date: n.date, text: String(n.text || '').slice(0, 600), likes: +n.likes || 0, restacks: +n.restacks || 0, replies: +n.replies || 0,
+          image: safeImg(n.image), url: 'https://substack.com/@' + h + '/note/c-' + n.id };
+      }).sort(function (a, b) { return a.date < b.date ? -1 : 1; });
+      var before = null, after = null;
+      all.forEach(function (n) { var d = iso(new Date(n.date)); if (d < day) before = n.date; else if (d > day && !after) after = n.date; });
+      return { profile: { id: P.id, handle: String(P.handle || h).slice(0, 64), name: String(P.name || '').slice(0, 120), photo_url: safeImg(P.photo_url) },
+        notes: all.filter(function (n) { return iso(new Date(n.date)) === day; }), all: all, before: before, after: after,
+        first: null, reach: new Date(y, 0, 1).toISOString(), capped: false, memory: true };
+    } catch (e) { return null; }
+  }
+  function saveYear(input, got) {
+    var h = plainHandle(input), y = +TODAY().slice(0, 4), k = h && 'notes:' + y + ':' + h, start = new Date(y, 0, 1);
+    if (!k || memSaved[k] || got.memory || got.archive || got.capped || !got.profile || got.profile.id == null || !window.CompressionStream) return;
+    if (got.reach && new Date(got.reach) >= start) return;   /* hasn't walked back past January 1 yet */
+    memSaved[k] = 1;
+    var rec = { v: 1, year: y, handle: h, partial: false,
+      profile: { id: got.profile.id, handle: String(got.profile.handle || h).slice(0, 64), name: String(got.profile.name || '').slice(0, 120), photo_url: safeImg(got.profile.photo_url) },
+      notes: got.all.filter(function (n) { var d = new Date(n.date); return d >= start && d.getFullYear() === y; }).map(function (n) {
+        return { id: n.id, date: n.date, text: String(n.text || '').slice(0, 500), likes: n.likes || 0, restacks: n.restacks || 0, replies: n.replies || 0, image: n.image || null };
+      }) };
+    if (!rec.notes.length) return;
+    new Response(new Blob([JSON.stringify(rec)]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer().then(function (gz) {
+      return fetch(MEM + '?k=' + encodeURIComponent(k), { method: 'POST', body: gz, headers: { 'Content-Type': 'text/plain' }, credentials: 'omit' });
+    }).catch(function () {});
+  }
+
   /* ---- the lever ---- */
   var busy = false;
   async function run(scroll) {
@@ -729,7 +787,8 @@ fieldset.field legend, .field label { display: flex; align-items: center; gap: 1
     say('');
     try {
       $('passing').textContent = 'Today'; $('passN').textContent = 'winding the hands back to ' + long(day) + '…';
-      var got = (isMica(input) && await fromArchive(day)) || await W.travel(input, day, { say: function () {}, meter: meter, progress: passing });
+      var got = (isMica(input) && await fromArchive(day)) || await fromMemory(input, day);
+      if (!got) { got = await W.travel(input, day, { say: function () {}, meter: meter, progress: passing }); saveYear(input, got); }
       meter(100); say('');
       render(got, day);
       if (scroll !== false) dayEl.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
@@ -797,7 +856,8 @@ fieldset.field legend, .field label { display: flex; align-items: center; gap: 1
     var k = input.toLowerCase() + '|' + day;
     if (k === warmFor) return;
     warmFor = k;
-    W.travel(input, day).catch(function () { if (warmFor === k) warmFor = ''; });
+    /* a day the yearbook memory already holds needs no walk */
+    fromMemory(input, day).then(function (m) { return m || W.travel(input, day); }).catch(function () { if (warmFor === k) warmFor = ''; });
   }
   function warmSoon() { clearTimeout(warmT); warmT = setTimeout(warm, 1200); }
   $('handle').addEventListener('input', warmSoon);
