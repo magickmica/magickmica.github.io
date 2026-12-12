@@ -788,6 +788,21 @@ fieldset.field legend, .field label { display: flex; align-items: center; gap: 1
   $('month').onchange = function () { pick(selY, +this.value, selD); };
   $('dayn').onchange = function () { pick(selY, selM, +this.value); };
   $('dial').addEventListener('submit', function (e) { e.preventDefault(); run(); });
+  /* start travelling quietly as soon as a handle is typed, toward the chosen day,
+     so much of the trip is done by the time the lever is pulled */
+  var warmFor = '', warmT = null;
+  function warm() {
+    var input = $('handle').value.trim(), day = $('when').value;
+    if (busy || !input || input.length < 2 || isMica(input) || !/^\d{4}-\d{2}-\d{2}$/.test(day) || day > TODAY() || day < MIN) return;
+    var k = input.toLowerCase() + '|' + day;
+    if (k === warmFor) return;
+    warmFor = k;
+    W.travel(input, day).catch(function () { if (warmFor === k) warmFor = ''; });
+  }
+  function warmSoon() { clearTimeout(warmT); warmT = setTimeout(warm, 1200); }
+  $('handle').addEventListener('input', warmSoon);
+  $('handle').addEventListener('change', warm);
+  ['years', 'month', 'dayn'].forEach(function (id) { $(id).addEventListener(id === 'years' ? 'click' : 'change', warmSoon); });
   document.querySelectorAll('.quick button').forEach(function (b) {
     b.onclick = function () {
       var d = new Date(), k = b.getAttribute('data-ago');
