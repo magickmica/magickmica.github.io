@@ -147,10 +147,10 @@
      one page at a time through any route. */
   var batchOff = false;
   var BATCH_RELAY = WORKER && { name: 'magick relay', wrap: function (u) { return u; } };
-  async function getFeed(url, start, n) {
+  async function getFeed(url, start, n, keep) {
     if (BATCH_RELAY && !batchOff) {
       try {
-        var b = await tryFetch(WORKER.replace(/\/$/, '') + '/?url=' + encodeURIComponent(url) + '&slim=1&batch=' + (n || 8) + '&until=' + start, BATCH_RELAY);
+        var b = await tryFetch(WORKER.replace(/\/$/, '') + '/?url=' + encodeURIComponent(url) + '&slim=1&batch=' + (n || 8) + '&until=' + start + (keep ? '&keep=1' : ''), BATCH_RELAY);
         if (b && Array.isArray(b.items)) return b;
       } catch (e) { if (e.notFound) throw e; }
       batchOff = true;
@@ -447,7 +447,7 @@
     while (!T.done && (!T.started || !T.oldest || new Date(T.oldest) >= b.from)) {
       if (T.pages >= MAX_TRIP_PAGES) { T.done = true; T.capped = true; break; }
       var url = url0 + (T.cursor != null ? '&cursor=' + encodeURIComponent(T.cursor) : ''), data;
-      try { data = await getFeed(url, until, TRIP_BATCH); }
+      try { data = await getFeed(url, until, TRIP_BATCH, true); }
       catch (e) {
         /* a remembered trip whose place in the feed has gone stale: start this person over */
         if (T.restored && !T.fresh) { trip = null; try { localStorage.removeItem(TRIP_KEY); } catch (x) {} return travel(input, day, h); }

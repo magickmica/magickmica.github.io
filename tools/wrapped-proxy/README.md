@@ -17,3 +17,13 @@ That's it. The page will try your relay first and only fall back to the public o
 ## What the relay will and won't do
 
 It only fetches `substack.com` and `*.substack.com` addresses under `/api/v1/`, only for GET requests, and only for pages on `magickmica.github.io` (plus localhost for testing). Anyone trying to use it for other sites gets turned away.
+
+## Shared trip memory for the Time Travel Machine (optional, free)
+
+With this, a trip anyone makes (any handle, any day at least 3 days old) is kept for a week, so the next person who travels to the same handle and day gets it instantly.
+
+1. In Cloudflare, go to **Storage & Databases → KV → Create** (older dashboards: **Workers & Pages → KV**). Name it `trips` and create it.
+2. Open the `wrapped-relay` worker → **Settings → Bindings → Add → KV namespace**. Set the variable name to exactly `TRIPS`, pick the `trips` namespace, and save.
+3. Press **Edit code**, paste in the latest `worker.js`, and press **Deploy**.
+
+Without the `TRIPS` binding the relay works exactly as before; it just doesn't remember trips. The free plan allows 1,000 saves and 100,000 reads a day, far more than this needs.
