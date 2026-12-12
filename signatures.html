@@ -160,6 +160,20 @@ a{color:inherit}
 footer{text-align:center;padding:40px 20px 60px;font:400 13px/1.8 var(--f-mono);color:var(--ink-dim)}
 footer a{color:var(--gold)}
 footer .tools{font:700 13px/1.8 var(--f-mono);letter-spacing:.04em;color:var(--cream);margin-bottom:6px}
+
+/* ── keep your yearbook ── */
+.kp{max-width:720px;margin:34px auto 0;padding:24px 22px;border:1.5px solid var(--line);border-radius:22px;background:rgba(22,10,43,.88);box-shadow:6px 6px 0 var(--purple);text-align:center}
+.kp-k{font:700 12px/1 var(--f-mono);letter-spacing:.26em;text-transform:uppercase;color:var(--gold)}
+.kp-lede{font:italic 400 21px/1.4 var(--f-body);color:var(--cream);margin:10px 0 0}
+.kp-row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:16px}
+.kp .btn{font-size:12px;padding:12px 18px}
+.kp-fine{font:400 12px/1.6 var(--f-mono);color:var(--ink-dim);margin:12px auto 0;max-width:560px}
+.kp-sub{margin-top:24px;padding-top:22px;border-top:1.5px dashed var(--line)}
+.kp-sub p{font:400 18px/1.5 var(--f-body);color:var(--ink);max-width:520px;margin:10px auto 14px}
+.kp-frame{max-width:480px;margin:0 auto;border-radius:16px;overflow:hidden;background:#fff;box-shadow:4px 4px 0 var(--pink)}
+.kp-frame iframe{display:block;width:100%;height:320px;border:0;background:#fff}
+.kp-alt{display:inline-block;margin-top:14px;font:700 12px var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--gold)}
+@media (max-width:600px){.kp{padding:20px 14px}.kp .btn{width:100%}}
 @media (max-width:600px){
   .cover{padding-top:36px}
   .dial{padding:16px}
@@ -526,10 +540,12 @@ footer .tools{font:700 13px/1.8 var(--f-mono);letter-spacing:.04em;color:var(--c
         '<div class="share"><button class="btn" id="save" type="button">Save my signatures card ✦</button><button class="btn ghost" id="savewhole" type="button">Save my whole page ✦</button>' +
           '<a class="btn ghost" href="senior.html' + query(handle) + '">Senior Page →</a>' +
           '<button class="btn ghost" id="cp" type="button">Copy my yearbook link</button><button class="btn ghost" id="again" type="button">Sign another yearbook</button></div>' +
+        keepHTML('sign') +
         '<p class="note-small" id="notebox"></p>';
       out.querySelectorAll('.owner img').forEach(function (im) { im.onerror = function () { im.remove(); }; });
       if ($('foot-senior')) $('foot-senior').href = 'senior.html' + query(handle);
       if ($('foot-con')) $('foot-con').href = 'constellation.html' + query(handle);
+      $('kp-csv').onclick = function () { signersCSV(current.got.list, handle); };
       $('save').onclick = function () { if (current.got.list.length) saveImage($('save'), drawCard, 'my-signatures-', 'Inking the card…'); };
       $('savewhole').onclick = function () { if (current.got.list.length) saveImage($('savewhole'), drawWhole, 'my-signatures-page-', 'Copying every signature…'); };
       $('cp').onclick = function () {
@@ -940,6 +956,49 @@ footer .tools{font:700 13px/1.8 var(--f-mono);letter-spacing:.04em;color:var(--c
     });
     var T = g.T || {};
     return { list: rank(people), T: { restacks: +T.restacks || 0, quotes: +T.quotes || 0, mentions: +T.mentions || 0 }, notes: +g.notes || 0, partial: false, reach: typeof g.reach === 'string' ? g.reach : null };
+  }
+
+  /* ── keep your yearbook: a spreadsheet of the year, and the newsletter ── */
+  function keepHTML(kind) {
+    var notes = kind === 'notes';
+    return '<section class="kp" aria-label="Keep your yearbook"><div class="kp-k">✦ Keep your yearbook ✦</div>' +
+      '<p class="kp-lede">Take your year with you.</p>' +
+      '<div class="kp-row"><button class="btn" id="kp-csv" type="button">' + (notes ? 'Download my notes' : 'Download my signatures') + ' · spreadsheet</button>' +
+        '<a class="btn ghost" href="get-notes.html">Your own notes in full: GET NOTES! →</a></div>' +
+      '<p class="kp-fine">The spreadsheet opens in Excel, Google Sheets or Numbers. ' +
+        (notes ? 'Long notes are shortened in it; GET NOTES! saves every one of your notes in full.' : 'It lists everyone who signed, with their restacks, quotes and tags.') + '</p>' +
+      '<div class="kp-sub"><div class="kp-k">✦ From the maker ✦</div>' +
+        '<p>I keep building free, magical tools like this for Substack writers. Subscribe and you\'ll get the next one first.</p>' +
+        '<div class="kp-frame"><iframe src="https://magickmica.substack.com/embed" title="Subscribe to Magick Mica" loading="lazy" scrolling="no"></iframe></div>' +
+        '<a class="kp-alt" href="https://magickmica.substack.com/subscribe" target="_blank" rel="noopener">Or subscribe on Substack →</a></div></section>';
+  }
+  function csvCell(v) {
+    v = v == null ? '' : String(v);
+    if (/^[=+@\t\r]/.test(v) || /^-[^\s-]/.test(v)) v = "'" + v;   /* keeps spreadsheet apps from treating text as a formula */
+    return /[",\n\r]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v;
+  }
+  function downloadCSV(name, rows) {
+    var blob = new Blob(['﻿' + rows.map(function (r) { return r.map(csvCell).join(','); }).join('\r\n')], { type: 'text/csv;charset=utf-8' });
+    var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click();
+    setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 2000);
+  }
+  function pad2(n) { return (n < 10 ? '0' : '') + n; }
+  function localStamp(iso) { var d = new Date(iso); return isNaN(d) ? ['', ''] : [d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()), pad2(d.getHours()) + ':' + pad2(d.getMinutes())]; }
+  function notesCSV(notes, handle) {
+    var rows = [['Date', 'Time', 'Note', 'Hearts', 'Restacks', 'Replies', 'Photo', 'Link']];
+    notes.slice().sort(function (a, b) { return a.date < b.date ? -1 : 1; }).forEach(function (n) {
+      var t = localStamp(n.date);
+      rows.push([t[0], t[1], String(n.text || '').replace(/\s+/g, ' ').trim(), n.likes || 0, n.restacks || 0, n.replies || 0, n.image || '', n.url || '']);
+    });
+    downloadCSV('my-notes-' + YEAR + '-' + String(handle || 'me').toLowerCase() + '.csv', rows);
+  }
+  function signersCSV(list, handle) {
+    var rows = [['Name', 'Handle', 'Profile', 'Restacks', 'Quotes', 'Tags', 'First signal', 'Last signal']];
+    list.forEach(function (p) {
+      rows.push([p.name, p.handle || '', p.handle ? 'https://substack.com/@' + p.handle : 'https://substack.com/profile/' + p.id,
+        p.restacks || 0, p.quotes || 0, p.mentions || 0, localStamp(p.first)[0], localStamp(p.last)[0]]);
+    });
+    downloadCSV('my-signatures-' + YEAR + '-' + String(handle || 'me').toLowerCase() + '.csv', rows);
   }
 
   var busy = false;
