@@ -18,10 +18,12 @@
  *   batch=N    follow the feed's "next page" N times right here, close to
  *              Substack, and send them all in one answer (until=YYYY-MM-DD
  *              stops early once the year is covered)
- *   keep=1     (Time Travel Machine) also keep the batch for a week in
- *              the TRIPS storage, so anyone travelling to the same handle
- *              and day later gets it instantly. Only days at least 3 days
- *              old are kept, so a day still being written isn't frozen.
+ *   keep=1     (Time Travel Machine) also keep each batch of a person's
+ *              feed for a week in the TRIPS storage, shared by every
+ *              visitor and every date. A fresh walk from today joins the
+ *              remembered pages as soon as it reaches a note they hold, so
+ *              only the newest stretch is read from Substack again. The
+ *              newest batch ("from today") is only reused for an hour.
  *              Without a TRIPS storage bound, keep=1 is simply ignored.
  *
  * Setup: see README.md in this folder.
@@ -33,7 +35,7 @@ const ALLOWED_ORIGINS = [
 ];
 const CACHE_SECONDS = 900;
 const KEEP_SECONDS = 7 * 24 * 3600;  // shared trip memory: one week
-const KEEP_AFTER_DAYS = 3;           // only remember days that are settled
+const KEEP_TOP_SECONDS = 3600;       // the newest stretch of a feed is read fresh after an hour
 const MAX_BATCH = 24;  // the Time Travel Machine asks for 24 pages a trip; still inside the free plan's 50 subrequests
 
 function cors(origin) {
@@ -72,12 +74,60 @@ function slimFeed(j) {
   };
 }
 
-async function keepKey(s) {
+async function sha(s) {
   const d = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s));
-  return 'trip:' + [...new Uint8Array(d)].map((b) => b.toString(16).padStart(2, '0')).join('');
+  return [...new Uint8Array(d)].map((b) => b.toString(16).padStart(2, '0')).join('').slice(0, 40);
 }
 
-async function batchFeed(target, n, until) {
+/* Shared trip memory. Each batch is stored by person + the cursor it started
+   from (whatever date asked for it), and a small index per person says which
+   dates each stored batch covers. A fresh walk from today can't reuse old
+   cursors (new notes shift them), so when its batch reaches a note that a
+   stored batch also holds, the rest of that stored batch and its onward
+   cursor are joined on: from there on every batch comes from storage. */
+async function keepBatch(env, ctx, target, n, until) {
+  const pid = (target.pathname.match(/\/profile\/(\d+)/) || [])[1];
+  if (!pid) return null;
+  const T = env.TRIPS, cin = target.searchParams.get('cursor') || '', now = Date.now();
+  /* the top of the feed changes whenever the person posts, so "from today" is
+     only reused for an hour; batches further down never change */
+  const ck = cin ? await sha(cin) : await T.get('top:' + pid).catch(() => null);
+  const kept = ck ? await T.get('b:' + pid + ':' + ck).catch(() => null) : null;
+  if (kept) return { status: 200, body: kept };
+  const h = cin ? ck : await sha('top' + now);
+
+  let ix = (await T.get('ix:' + pid, 'json').catch(() => null)) || [];
+  ix = ix.filter((e) => e.x > now && e.h !== h);
+  const own = (items) => items.map((it) => it.comment).filter((c) => String(c.user_id) === pid && c.date);
+  /* after each page read from Substack: does a stored batch already hold its oldest note? */
+  const join = async (items) => {
+    const m = own(items);
+    if (!m.length) return null;
+    const last = m.reduce((o, c) => (c.date < o.date ? c : o));
+    const e = ix.find((e) => e.n >= last.date && e.o <= last.date);
+    const sb = e ? await T.get('b:' + pid + ':' + e.h, 'json').catch(() => null) : null;
+    const k = sb ? sb.items.findIndex((it) => it.comment.id === last.id) : -1;
+    return k >= 0 ? { items: sb.items.slice(k + 1), nextCursor: sb.nextCursor } : null;
+  };
+
+  const b = await batchFeed(target, n, until, join);
+  if (b.status !== 200) return b;
+  const res = JSON.parse(b.body), mine = own(res.items);
+
+  const body = JSON.stringify(res);
+  if (mine.length) {
+    const newest = mine.reduce((o, c) => (c.date > o ? c.date : o), ''), oldest = mine.reduce((o, c) => (c.date < o ? c.date : o), newest);
+    ix.push({ h, n: newest, o: oldest, x: now + KEEP_SECONDS * 1000 });
+    ctx.waitUntil(Promise.all([
+      T.put('b:' + pid + ':' + h, body, { expirationTtl: KEEP_SECONDS }),
+      T.put('ix:' + pid, JSON.stringify(ix.slice(-400)), { expirationTtl: KEEP_SECONDS }),
+      cin ? null : T.put('top:' + pid, h, { expirationTtl: KEEP_TOP_SECONDS }),
+    ]).catch(() => {}));
+  }
+  return { status: 200, body };
+}
+
+async function batchFeed(target, n, until, join) {
   const items = [];
   let cursor = target.searchParams.get('cursor'), pages = 0, next = null;
   while (pages < n) {
@@ -87,6 +137,8 @@ async function batchFeed(target, n, until) {
     if (!up.ok) { if (!pages) return { status: up.status }; break; }
     const page = slimFeed(await up.json());
     pages++; items.push(...page.items); next = page.nextCursor;
+    const j = join && next != null ? await join(page.items) : null;
+    if (j) { items.push(...j.items); next = j.nextCursor; return { status: 200, body: JSON.stringify({ items, nextCursor: next, pages, joined: true }) }; }
     const oldest = page.items.reduce((o, it) => (!o || it.comment.date < o ? it.comment.date : o), null);
     if (next == null || !page.items.length || (until && oldest && oldest < until)) break;
     cursor = next;
@@ -122,16 +174,10 @@ export default {
     if (!res) {
       let status, body, type = 'application/json';
       /* shared week-long memory for Time Travel Machine trips (needs a KV namespace bound as TRIPS) */
-      const keep = batch && until && params.get('keep') === '1' && env && env.TRIPS &&
-        Date.parse(until) <= Date.now() - KEEP_AFTER_DAYS * 864e5;
-      const kk = keep ? await keepKey(key.url) : null;
-      const kept = kk ? await env.TRIPS.get(kk).catch(() => null) : null;
-      if (kept) {
-        status = 200; body = kept;
-      } else if (batch) {
-        const b = await batchFeed(target, batch, until);
+      const keep = batch && params.get('keep') === '1' && env && env.TRIPS;
+      const b = batch ? (keep && await keepBatch(env, ctx, target, batch, until).catch(() => null)) || await batchFeed(target, batch, until) : null;
+      if (b) {
         status = b.status; body = b.body || 'Substack said ' + b.status;
-        if (kk && status === 200) ctx.waitUntil(env.TRIPS.put(kk, body, { expirationTtl: KEEP_SECONDS }).catch(() => {}));
       } else {
         const up = await upstream(target.toString());
         status = up.status; type = up.headers.get('Content-Type') || type;

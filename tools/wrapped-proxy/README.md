@@ -20,7 +20,7 @@ It only fetches `substack.com` and `*.substack.com` addresses under `/api/v1/`, 
 
 ## Shared trip memory for the Time Travel Machine (optional, free)
 
-With this, a trip anyone makes (any handle, any day at least 3 days old) is kept for a week, so the next person who travels to the same handle and day gets it instantly.
+With this, the pages any trip reads (any handle, any date) are kept for a week and shared by every visitor and every date. A later trip for the same person only reads the newest stretch from Substack, then joins the remembered pages.
 
 1. In Cloudflare, go to **Storage & Databases → KV → Create** (older dashboards: **Workers & Pages → KV**). Name it `trips` and create it.
 2. Open the `wrapped-relay` worker → **Settings → Bindings → Add → KV namespace**. Set the variable name to exactly `TRIPS`, pick the `trips` namespace, and save.

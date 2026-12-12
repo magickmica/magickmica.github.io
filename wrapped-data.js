@@ -433,8 +433,20 @@
     var p = String(day).split('-').map(Number);
     return { from: new Date(p[0], p[1] - 1, p[2]), to: new Date(p[0], p[1] - 1, p[2] + 1) };
   }
-  async function travel(input, day, h) {
-    hooks = { say: h && h.say || function () {}, meter: h && h.meter || function () {}, progress: h && h.progress || function () {} };
+  /* One walk at a time. The page starts a quiet trip as soon as a handle is
+     typed; pressing the lever while it runs hands the live progress over to
+     the visible dial and carries on from wherever the quiet trip got to. */
+  var tripChain = Promise.resolve(), tripGen = 0;
+  function travel(input, day, h) {
+    var mk = function () { hooks = { say: h && h.say || function () {}, meter: h && h.meter || function () {}, progress: h && h.progress || function () {} }; };
+    var gen = ++tripGen;
+    if (h) mk();
+    /* a quiet trip (no hooks) gives way after its current batch once anything newer is asked for */
+    var p = tripChain.then(function () { mk(); return travelOnce(input, day, h ? 0 : gen); });
+    tripChain = p.catch(function () {});
+    return p;
+  }
+  async function travelOnce(input, day, quiet) {
     var key = cleanHandle(input), k = key.handle || key.sub;
     if (!trip || (trip.key !== k && trip.handle !== k)) trip = tripLoad(k);
     if (!trip) {
@@ -445,12 +457,13 @@
     var T = trip, b = dayBounds(day), until = b.from.toISOString().slice(0, 10), now = Date.now();
     var url0 = 'https://substack.com/api/v1/reader/feed/profile/' + T.profile.id + '?types%5B%5D=note&limit=50';
     while (!T.done && (!T.started || !T.oldest || new Date(T.oldest) >= b.from)) {
+      if (quiet && quiet !== tripGen) break;
       if (T.pages >= MAX_TRIP_PAGES) { T.done = true; T.capped = true; break; }
       var url = url0 + (T.cursor != null ? '&cursor=' + encodeURIComponent(T.cursor) : ''), data;
       try { data = await getFeed(url, until, TRIP_BATCH, true); }
       catch (e) {
         /* a remembered trip whose place in the feed has gone stale: start this person over */
-        if (T.restored && !T.fresh) { trip = null; try { localStorage.removeItem(TRIP_KEY); } catch (x) {} return travel(input, day, h); }
+        if (T.restored && !T.fresh) { trip = null; try { localStorage.removeItem(TRIP_KEY); } catch (x) {} return travelOnce(input, day, quiet); }
         if (!T.started || e.notFound) throw e;
         await sleep(2500);
         data = await getJSON(url);
