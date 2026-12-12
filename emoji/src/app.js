@@ -63,7 +63,7 @@ function sec(title, sub, child, moreHref, moreText){
   s.appendChild(h); if (child) s.appendChild(child); return s;
 }
 
-/* ---- search ---- */
+
 /* ---- search ----
    Whole-word matching (so "yes" doesn't find "eyes"), everyday words and slang,
    plurals and -ing/-ed endings, typo tolerance, and a best-matches fallback
@@ -311,6 +311,18 @@ function combosFor(q, r){
   const byEmoji = want.length ? pool.filter(t => want.some(w => bare(t).includes(w))) : [];
   return [...new Set([...byWord, ...byEmoji])];
 }
+/* one tap copies every emoji in the results (in your skin tone), in the order shown */
+function copyAllBtn(list){
+  const b = el("button", "copyall", "📋 Copy all " + list.length);
+  b.type = "button"; b.setAttribute("aria-label", "Copy all " + list.length + " emojis");
+  b.addEventListener("click", async () => {
+    const text = list.map(x => withTone(x)).join("");
+    if (typeof boxCatch === "function" && boxCatch(text, b)) return;   // Emoji Box open: add them all to the box
+    const ok = await copyText(text);
+    toast(ok ? "Copied all " + list.length + " emojis 📋" : "Couldn't copy: try a smaller search");
+  });
+  return b;
+}
 function noResults(){
   const box = el("div", "empty");
   box.appendChild(el("p", null, "No emoji matches that yet. Try one of these:"));
@@ -347,7 +359,9 @@ function pageHome(app, q){
       const sets = [...DIVIDER_SETS.map(y => ({...y, base:"dividers"})), ...EGYPT_SETS.map(y => ({...y, base:"egyptian"})), ...SUB_SETS.map(y => ({...y, base:"substack"})), ...SYMBOL_SETS.map(y => ({...y, base:"symbols"})), ...COMBO_SETS.map(y => ({...y, base:"combos"})), ...HOLIDAY_SETS.map(y => ({...y, base:"holiday"}))].filter(y => y.n.toLowerCase().includes(lv) || y.s.includes(lv) || (y.k || "").includes(lv));
       if (sets.length){ const g = el("nav", "groups"); sets.forEach(y => { const a = el("a"); a.href = "#/" + y.base + "/" + y.s; a.appendChild(el("b", null, y.i)); a.appendChild(document.createTextNode(y.n + (y.base === "symbols" ? " symbols" : y.base === "combos" ? " combos" : y.base === "egyptian" ? " · Egyptian" : y.base === "dividers" ? " dividers" : y.base === "holiday" ? " · Holiday" : " · Substack"))); g.appendChild(a); }); body.appendChild(g); }
       if (lastFix && r.length) body.appendChild(el("p", "pagesub", "No exact match for “" + v + "”, so here are the closest spellings."));
-      body.appendChild(sec("Results for “" + v + "”", r.length + " emoji" + (r.length === 1 ? "" : "s"), r.length ? grid(r.slice(0, 300), true) : noResults()));
+      const rs = sec("Results for “" + v + "”", r.length + " emoji" + (r.length === 1 ? "" : "s"), r.length ? grid(r.slice(0, 300), true) : noResults());
+      if (r.length > 1) rs.querySelector(".sh").appendChild(copyAllBtn(r.slice(0, 300)));
+      body.appendChild(rs);
       const combos = combosFor(v, r);
       if (combos.length) body.appendChild(sec("🧩 Combos with " + r.slice(0, 3).map(x => x.e).join(" ") , combos.length + " ready-made combos · tap to copy", savableGrid(combos.slice(0, 24), "combo hiero holi")));
       return;
