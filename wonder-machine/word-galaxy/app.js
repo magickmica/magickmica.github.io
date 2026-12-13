@@ -79,7 +79,8 @@ async function mapHandle(input, { resume = false } = {}) {
   try {
     const r = await readNotes(parsed, {
       year: state.year, resume, signal: ctl.signal,
-      onProgress: p => showLoading('Gathering your words across the cosmos… ' + fmt(p.notes) + ' notes from ' + state.year +
+      onProgress: p => p.waiting ? showLoading('Substack asked us to slow down. Waiting ' + p.waiting + ' seconds, then reading on from ' + day(p.oldest) + '…')
+        : showLoading('Gathering your words across the cosmos… ' + fmt(p.notes) + ' notes from ' + state.year +
         (p.oldest ? ', back to ' + day(p.oldest) : ''), p.pct)
     });
     if (ctl.signal.aborted) return;
@@ -185,6 +186,7 @@ function draw(fresh) {
     p1.append(fmt(r.notes.length) + ' public notes by @' + src.handle + ' from ' + state.year +
       (r.notes.length ? ', dated ' + day(r.oldest) + ' to ' + day(r.newest) : '') + '. ' +
       (r.partial ? 'The feed stopped answering part-way, so this galaxy may be missing older notes from the year. ' : '') +
+      (r.fromArchive ? fmt(r.fromArchive) + ' of the older notes came from the notes archive kept on this site, because Substack stopped answering part-way. ' : '') +
       'Restacks of other people\'s notes aren\'t counted. Substack has no official way to read notes, so a few may be missed.');
   } else if (src.kind === 'sample') {
     p1.append('A fixed sample: Magick Mica\'s newest ' + fmt(src.meta.sampleSize) + ' public notes from ' + src.meta.year + ', bundled with this page.');

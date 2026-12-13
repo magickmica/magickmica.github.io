@@ -124,7 +124,7 @@ export function mountNotesInput(root, opts) {
     const slow = setTimeout(() => { if (ctl === mine) loading('This one is taking the scenic route. Still reading…'); }, 20000);
     try {
       const r = await readNotes(parsed, { year, resume, signal: mine.signal,
-        onProgress: p => loading('Gathering words… ' + fmt(p.notes) + ' notes from ' + year + (p.oldest ? ', back to ' + day(p.oldest) : ''), p.pct) });
+        onProgress: p => p.waiting ? loading('Substack asked us to slow down. Waiting ' + p.waiting + ' seconds, then reading on from ' + day(p.oldest) + '…') : loading('Gathering words… ' + fmt(p.notes) + ' notes from ' + year + (p.oldest ? ', back to ' + day(p.oldest) : ''), p.pct) });
       if (mine.signal.aborted) return;
       status(null);
       o.onSource({ kind: 'notes', handle: r.profile.handle, label: r.profile.name || '@' + r.profile.handle,
