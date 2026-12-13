@@ -51,7 +51,7 @@ export const PROJECTS = Object.freeze([
   {
     id: 'vocabulary-garden', slug: 'vocabulary-garden', name: 'My Vocabulary Garden',
     tagline: 'Meaningful words bloom into a garden of their own.',
-    category: 'word-worlds', route: null, status: 'planned',
+    category: 'word-worlds', route: '/wonder-machine/vocabulary-garden/', status: 'beta',
     image: null, listed: true, accent: '#8ff5c8', glyph: '❀'
   },
   {

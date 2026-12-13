@@ -16,6 +16,8 @@ import { analyse, findings, layout, renderSVG, drawCard, SIZE } from '../word-ga
 import { DRAWERS, allQuestions } from '../cosmic-question-machine/questions.js';
 import { createBag, questionOfTheDay } from '../cosmic-question-machine/machine.js';
 
+import { growGarden, plant, renderGarden, renderGardenCard, flowerFor } from '../vocabulary-garden/garden.js';
+import { splitPaste } from '../shared/notes-input.js';
 import { QUESTIONS as IP_Q, buildPark, renderMap, renderCard, validAnswers, randomAnswers, cleanName, labelLines, mapSpots } from '../imagination-park/park.js';
 
 /* ── tiny harness ── */
@@ -499,6 +501,33 @@ group('Cosmic Question Machine', () => {
     const bag = createBag(['future'], 1); for (let i = 0; i < 30; i++) eq(bag.draw().drawer, 'future');
     eq(createBag([], 1).draw(), null);
   });
+});
+
+/* ── Vocabulary Garden ── */
+group('Vocabulary Garden', () => {
+  const texts = []; for (let i = 0; i < 30; i++) texts.push('moonlight garden ' + (i % 2 ? 'starlight wonder' : 'crystal ocean') + ' magic number' + (i % 5 ? ' wonderful kaleidoscope' : ''));
+  test('a word always grows the same flower', () => { eq(JSON.stringify(flowerFor('moon')), JSON.stringify(flowerFor('moon'))); ok(new Set(['a','moon','star','tea','ocean','light','dream','wonder'].map(w => flowerFor(w).kind)).size >= 3); });
+  test('grows the top words, tallest first, with a title', () => {
+    const G = growGarden(texts, { top: 24 }); ok(G.words.length >= 5); eq(G.finds.tallest, G.words[0]); ok(G.finds.title.length > 3);
+  });
+  test('the rare bloom is a long word outside the top three', () => { const G = growGarden(texts); ok(!G.finds.rare || (G.finds.rare.word.length >= 8 && G.words.indexOf(G.finds.rare) >= 3)); });
+  test('freshest sprout uses dates when given', () => {
+    const dated = texts.map((t, i) => ({ date: '2026-0' + (1 + (i % 6)) + '-10', text: t }));
+    for (let d = 10; d < 16; d++) dated.push({ date: '2026-12-' + d, text: 'sprout garden' });
+    const G = growGarden(dated.map(d => d.text), { dated }); ok(G.finds.fresh, 'has a fresh word'); eq(G.finds.fresh.word, 'sprout');
+  });
+  test('plants stay inside the scene, labels do not overlap within a bed', () => {
+    const many = []; for (let i = 0; i < 80; i++) many.push(['alpha','bravo','charlie','delta','echo','foxtrot','golf','hotel','india','juliet','kilo','lima','mike','november','oscar','papa','quebec','romeo','sierra','tango','uniform','victor','whiskey','xray','yankee','zulu','amber','birch','cedar','dahlia','elm','fern','ginger','holly','iris','jasmine'].slice(0, 36 - (i % 30)).join(' '));
+    [false, true].forEach(compact => { const G = growGarden(many, { top: compact ? 15 : 36 }); const L = plant(G.words, 's', { compact });
+      L.plants.forEach(p => ok(p.x > 20 && p.x < 980 && p.groundY - p.stem - p.head * 1.3 > 0, p.word));
+      [0, 1, 2].forEach(b => { const row = L.plants.filter(p => p.bed === b).sort((a, c) => a.x - c.x); for (let i = 1; i < row.length; i++) { const a = row[i - 1], c = row[i]; ok(a.x + a.word.length * a.fs * 0.3 <= c.x - c.word.length * c.fs * 0.3 + 6, a.word + '/' + c.word + (compact ? ' compact' : '')); } }); });
+  });
+  test('scene and card are valid SVG; words are escaped', () => {
+    const G = growGarden(['<b>&amp; tag</b> rose rose', 'rose <b>', 'tulip rose'], { top: 15 }); const L = plant(G.words, 'x');
+    const parse = s => new DOMParser().parseFromString(s, 'image/svg+xml');
+    ok(!parse(renderGarden(L, 'night')).querySelector('parsererror')); ok(!parse(renderGardenCard(L, 'morning', { title: 'T & "q"', line: 'l', top: ['a'] })).querySelector('parsererror'));
+  });
+  test('pasted writing splits at blank lines', () => { eq(splitPaste('one\n\n two \n\n\n three\nstill three'), ['one', 'two', 'three\nstill three']); eq(splitPaste('   '), []); });
 });
 
 /* ── Imagination Park ── */
