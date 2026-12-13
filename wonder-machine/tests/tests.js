@@ -19,6 +19,7 @@ import { createBag, questionOfTheDay } from '../cosmic-question-machine/machine.
 import { growGarden, plant, renderGarden, renderGardenCard, flowerFor } from '../vocabulary-garden/garden.js';
 import { splitPaste } from '../shared/notes-input.js';
 import { readYear, renderKeepsake } from '../year-in-words/year.js';
+import { buildCard, renderCard as renderArcadeCard, longestStreak, rarity } from '../creator-card/card.js';
 import { QUESTIONS as IP_Q, buildPark, renderMap, renderCard, validAnswers, randomAnswers, cleanName, labelLines, mapSpots } from '../imagination-park/park.js';
 
 /* ── tiny harness ── */
@@ -547,6 +548,20 @@ group('Year in Words', () => {
   test('late bloomer grew in the second half', () => eq(Y.breakout.word, 'harvest'));
   test('quiet months are handled', () => { const Q = readYear(dated.filter(n => !n.date.startsWith('2026-03')), 2026); eq(Q.months[2].notes, 0); eq(Q.months[2].word, null); });
   test('keepsake is valid 1080 × 1350 SVG', () => { const d = new DOMParser().parseFromString(renderKeepsake(Y, { who: '@a&b' }), 'image/svg+xml'); ok(!d.querySelector('parsererror')); eq(d.documentElement.getAttribute('height'), '1350'); });
+});
+
+/* ── Creator Arcade Card ── */
+group('Creator Arcade Card', () => {
+  const texts = []; for (let i = 0; i < 60; i++) texts.push('moonlight garden ' + (i % 3 ? 'kaleidoscope' : 'tea') + (i % 4 ? '?' : '!') + ' wonder');
+  const src = { kind: 'notes', handle: 'tester', label: 'Tess <T>', texts, dated: texts.map((t, i) => ({ date: '2026-03-' + String(1 + (i % 20)).padStart(2, '0'), text: t })) };
+  test('same notes give the same card', () => eq(JSON.stringify(buildCard(src)), JSON.stringify(buildCard(src))));
+  test('stats are 1–99 and say how they were counted', () => { const C = buildCard(src); ok(C.stats.length === 5); C.stats.forEach(s => ok(s.value >= 1 && s.value <= 99 && s.how.length > 5, s.key)); });
+  test('curiosity follows question marks', () => { const C = buildCard(src); eq(C.stats[0].how, '75% of notes ask a question'); });
+  test('streak counts consecutive days', () => { eq(longestStreak(['2026-01-01', '2026-01-02', '2026-01-02', '2026-01-04', '2026-01-05', '2026-01-06']), 3); eq(longestStreak([]), 0); });
+  test('rarity tiers', () => { eq(rarity(10), 'Common'); eq(rarity(50), 'Rare'); eq(rarity(200), 'Holo'); eq(rarity(5000), 'Cosmic Holo'); });
+  test('pasted writing: no streak, anonymous name', () => { const C = buildCard({ kind: 'paste', texts }); eq(C.name, 'Mystery Writer'); ok(!C.stats.some(s => s.key === 'streak')); });
+  test('too little writing gives no card', () => eq(buildCard({ kind: 'paste', texts: ['hi'] }), null));
+  test('card SVG is valid and escapes the name', () => { const svg = renderArcadeCard(buildCard(src)); ok(svg.includes('Tess &lt;T&gt;')); ok(!new DOMParser().parseFromString(svg, 'image/svg+xml').querySelector('parsererror')); });
 });
 
 /* ── Imagination Park ── */

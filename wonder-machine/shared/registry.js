@@ -57,7 +57,7 @@ export const PROJECTS = Object.freeze([
   {
     id: 'creator-card', slug: 'creator-card', name: 'My Creator Arcade Card',
     tagline: 'A collectible card with delightfully fictional stats.',
-    category: 'creator-machines', route: null, status: 'planned',
+    category: 'creator-machines', route: '/wonder-machine/creator-card/', status: 'beta',
     image: null, listed: true, accent: '#ffd88a', glyph: '◇'
   },
   {
