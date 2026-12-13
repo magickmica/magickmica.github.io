@@ -1,0 +1,632 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>MY YEAR IN RHYTHM (beta) — when you post, all year long</title>
+<meta name="description" content="Type your Substack handle and see your year as a rhythm: when you post, your golden hour, your longest streak and your busiest month. Beta, by Magick Mica.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Magick Mica">
+<meta property="og:title" content="MY YEAR IN RHYTHM — when you post, all year long">
+<meta property="og:description" content="Your posting heatmap, golden hour, longest streak and busiest month.">
+<meta property="og:url" content="https://magickmica.github.io/rhythm.html">
+<meta property="og:image" content="https://magickmica.github.io/og-card.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sedgwick+Ave+Display&family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="wrapped-readings.css?v=4">
+<style>
+/* ==========================================================
+   MY YEAR IN RHYTHM (beta) — type a handle, see WHEN you
+   posted all year: a calendar of every day, a week × hour
+   clock, your golden hour, longest streak and busiest month.
+   Not linked from the site yet; noindex while friends test it.
+   ========================================================== */
+:root{
+  --void:#0B0417; --deep:#160A2B; --plum:#2B1240;
+  --gold:#F5C044; --cream:#FFF6FB; --mint:#5FE8D0; --lav:#B79CFF;
+  --ink:rgba(255,246,251,.88); --ink-dim:rgba(255,246,251,.56);
+  --line:rgba(245,192,68,.24);
+  --orange:#F0572A; --teal:#1FA59A; --yellow:#F7B928; --purple:#7B4BA0; --pink:#E9557F;
+  --holo:linear-gradient(90deg,var(--orange),var(--yellow),var(--teal),var(--lav),var(--pink),var(--orange));
+  --f-tag:"Sedgwick Ave Display",cursive;
+  --f-body:"Cormorant Garamond",Georgia,serif;
+  --f-mono:"Space Mono",ui-monospace,monospace;
+  /* one-hue heat ramp (gold), empty → loudest */
+  --h0:rgba(255,246,251,.07); --h1:rgba(245,192,68,.26); --h2:rgba(245,192,68,.48); --h3:rgba(245,192,68,.74); --h4:#F5C044;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--void);color:var(--ink);font-family:var(--f-body);font-size:18px;line-height:1.55;overflow-x:hidden;-webkit-font-smoothing:antialiased}
+body::before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;background:
+  radial-gradient(60% 45% at 50% -5%,rgba(245,192,68,.20),transparent 65%),
+  radial-gradient(40% 30% at 0% 40%,rgba(233,85,127,.14),transparent 70%),
+  radial-gradient(40% 30% at 100% 70%,rgba(95,232,208,.12),transparent 70%)}
+#stars{position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.7;background-image:
+  radial-gradient(1.4px 1.4px at 12% 18%,#fff,transparent),radial-gradient(1.2px 1.2px at 74% 8%,var(--lav),transparent),
+  radial-gradient(1.6px 1.6px at 38% 62%,#fff,transparent),radial-gradient(1.3px 1.3px at 22% 84%,var(--pink),transparent),
+  radial-gradient(1.5px 1.5px at 92% 72%,#fff,transparent),radial-gradient(1.2px 1.2px at 6% 52%,var(--gold),transparent);
+  background-size:520px 520px,700px 700px,460px 460px,560px 560px,740px 740px,600px 600px;animation:twinkle 6s ease-in-out infinite alternate}
+@keyframes twinkle{to{opacity:.4}}
+.holo-bar{position:relative;z-index:2;height:3px;background:var(--holo);background-size:200% auto;animation:shimmer 9s linear infinite}
+@keyframes shimmer{to{background-position:200% center}}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}}
+@keyframes pulse{50%{transform:scale(1.06)}}
+main,header,footer,nav{position:relative;z-index:2}
+a{color:inherit}
+.wrap{max-width:1000px;margin:0 auto;padding:0 20px}
+.kicker{font:700 12px/1 var(--f-mono);letter-spacing:.28em;text-transform:uppercase;color:var(--gold)}
+.beta{display:inline-block;margin-left:8px;padding:4px 9px;border-radius:999px;background:var(--pink);color:var(--cream);font:700 10px/1 var(--f-mono);letter-spacing:.18em;vertical-align:middle}
+.btn{font:700 15px/1 var(--f-mono);letter-spacing:.08em;text-transform:uppercase;border:0;border-radius:999px;padding:15px 24px;cursor:pointer;color:var(--void);background:var(--gold);box-shadow:4px 4px 0 var(--pink);transition:transform .12s;text-decoration:none;display:inline-block}
+.btn:hover{transform:translate(-1px,-1px)}
+.btn:disabled{opacity:.5;cursor:wait}
+.btn.ghost{background:transparent;color:var(--cream);border:1.5px solid var(--line);box-shadow:none}
+.btn.small{font-size:12px;padding:11px 16px;margin-top:12px}
+
+/* ── cover ── */
+.cover{text-align:center;padding-top:58px;padding-bottom:10px}
+.cover h1{font:400 clamp(52px,10vw,118px)/.9 var(--f-tag);color:var(--cream);margin:16px 0 8px;text-shadow:4px 4px 0 var(--purple),8px 8px 0 rgba(233,85,127,.5)}
+.cover h1 em{display:block;font-style:normal;font-size:.5em;margin-top:.4em;background:var(--holo);background-size:200% auto;-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none;animation:shimmer 7s linear infinite}
+.lede{font-size:clamp(19px,2.4vw,23px);font-style:italic;max-width:640px;margin:14px auto 0}
+.dial{max-width:620px;margin:28px auto 0;padding:22px;border:1px solid var(--line);border-radius:18px;background:rgba(22,10,43,.85);box-shadow:6px 6px 0 var(--purple),0 18px 50px rgba(0,0,0,.45);text-align:left}
+.dial label{display:block;font:700 11px/1 var(--f-mono);letter-spacing:.2em;text-transform:uppercase;color:var(--ink-dim);margin-bottom:10px}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+.at{flex:1 1 240px;display:flex;align-items:center;border:2px solid var(--gold);border-radius:999px;background:var(--void);padding:0 6px 0 18px}
+.at span{font:700 20px var(--f-mono);color:var(--gold)}
+#handle{flex:1;min-width:0;background:none;border:0;outline:0;color:var(--cream);font:400 19px var(--f-mono);padding:13px 6px}
+.fine{font:400 12.5px/1.6 var(--f-mono);color:var(--ink-dim);margin-top:12px}
+#status{margin-top:14px;font:400 14px/1.6 var(--f-mono);color:var(--mint);min-height:1.6em;white-space:pre-line}
+#status.err{color:var(--pink)}
+.meter{height:8px;border-radius:99px;background:rgba(255,255,255,.08);overflow:hidden;margin-top:8px;display:none}
+.meter i{display:block;height:100%;width:0;background:var(--holo);background-size:200% auto;animation:shimmer 3s linear infinite;transition:width .3s}
+
+/* ── the result ── */
+#out{display:none;padding-top:34px;padding-bottom:10px;scroll-margin-top:20px;animation:rise .6s both}
+.owner.solo{text-align:center}
+.owner{display:flex;align-items:center;justify-content:center;gap:16px;flex-wrap:wrap;text-align:left;margin-bottom:8px}
+.owner img{width:72px;height:72px;border-radius:50%;border:3px solid var(--gold);box-shadow:4px 4px 0 var(--pink);object-fit:cover}
+.owner h2{font:400 clamp(28px,5vw,42px)/1 var(--f-tag);color:var(--cream)}
+.owner .h{font:400 14px var(--f-mono);color:var(--gold);margin-top:6px}
+.sign{text-align:center;margin:22px auto 6px;max-width:680px}
+.sign .k{font:700 11px/1 var(--f-mono);letter-spacing:.24em;text-transform:uppercase;color:var(--lav)}
+.sign h3{font:400 clamp(34px,6vw,58px)/1.05 var(--f-tag);margin:12px 0 8px;background:var(--holo);background-size:200% auto;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shimmer 8s linear infinite}
+.sign p{font-style:italic;font-size:20px}
+
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:26px 0 8px}
+.stat{padding:16px 14px;border-radius:16px;border:1.5px solid var(--line);background:rgba(22,10,43,.85);text-align:center;animation:rise .5s both}
+.stat .k{font:700 10.5px/1.3 var(--f-mono);letter-spacing:.18em;text-transform:uppercase;color:var(--ink-dim)}
+.stat b{display:block;font:700 clamp(24px,3.6vw,34px)/1.1 var(--f-mono);color:var(--gold);margin:10px 0 6px}
+.stat span{font:400 12.5px/1.45 var(--f-mono);color:var(--ink)}
+.stat.gold{border-color:var(--gold);box-shadow:4px 4px 0 var(--pink)}
+
+.panel{margin:28px 0 0;padding:22px;border-radius:18px;border:1px solid var(--line);background:rgba(22,10,43,.82);box-shadow:6px 6px 0 var(--purple)}
+.panel h4{font:700 12px/1 var(--f-mono);letter-spacing:.24em;text-transform:uppercase;color:var(--gold);margin-bottom:6px}
+.panel .sub{font:400 13px/1.5 var(--f-mono);color:var(--ink-dim);margin-bottom:16px}
+.legend{display:flex;align-items:center;gap:5px;justify-content:flex-end;font:400 11px var(--f-mono);color:var(--ink-dim);margin-top:14px}
+.legend i{width:13px;height:13px;border-radius:3px;display:inline-block}
+
+/* calendar: twelve little months */
+.months{display:grid;grid-template-columns:repeat(4,1fr);gap:18px 22px}
+.mo .mn{font:700 11px/1 var(--f-mono);letter-spacing:.16em;text-transform:uppercase;color:var(--ink-dim);margin-bottom:7px;display:flex;justify-content:space-between}
+.mo .mn em{font-style:normal;color:var(--ink-dim);letter-spacing:0;font-weight:400}
+.mo.top .mn{color:var(--gold)}
+.mo.top .mn em{color:var(--gold)}
+.mgrid{display:grid;grid-template-columns:repeat(7,1fr);gap:3px}
+.c{aspect-ratio:1;border-radius:3px;background:var(--h0);cursor:default}
+.c.blank{background:none}
+.c.future{background:none;outline:1px dashed rgba(255,246,251,.10);outline-offset:-2px}
+.c.l1{background:var(--h1)}.c.l2{background:var(--h2)}.c.l3{background:var(--h3)}.c.l4{background:var(--h4);box-shadow:0 0 8px rgba(245,192,68,.55)}
+.c.streak{outline:1.5px solid var(--mint);outline-offset:-1px}
+.c:hover{outline:2px solid var(--cream);outline-offset:-1px}
+
+/* clock: 7 weekdays × 24 hours */
+.clock{display:grid;grid-template-columns:42px repeat(24,minmax(0,1fr));gap:3px;align-items:center}
+.clock .dl{font:400 11px var(--f-mono);color:var(--ink-dim)}
+.clock .hl{font:400 10px var(--f-mono);color:var(--ink-dim);text-align:left;white-space:nowrap;width:0;overflow:visible}
+.clock .c{border-radius:3px}
+.clock .c.gh{outline:2px solid var(--pink);outline-offset:-1px}
+
+/* month bars */
+.bars{display:grid;grid-template-columns:repeat(12,1fr);gap:8px;align-items:end;height:150px}
+.bar{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%}
+.bar i{display:block;width:100%;max-width:38px;border-radius:4px 4px 0 0;background:var(--h2);min-height:2px}
+.bar.top i{background:var(--h4);box-shadow:0 0 12px rgba(245,192,68,.5)}
+.bar b{font:700 11px var(--f-mono);color:var(--ink);margin-bottom:5px}
+.bar em{font:400 11px var(--f-mono);font-style:normal;color:var(--ink-dim);margin-top:6px}
+
+#tip{position:fixed;z-index:50;pointer-events:none;padding:8px 11px;border-radius:10px;background:var(--cream);color:var(--void);font:700 12px/1.4 var(--f-mono);box-shadow:3px 3px 0 var(--pink);display:none;max-width:240px}
+
+.share{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin:32px 0 6px}
+.share .btn:first-child{animation:pulse 2.4s ease-in-out 3}
+#saved{max-width:620px;margin:14px auto 0;text-align:center;font:400 14px/1.6 var(--f-mono);color:var(--ink)}
+#saved .k{display:block;font:700 12px/1 var(--f-mono);letter-spacing:.2em;text-transform:uppercase;color:var(--mint);margin-bottom:8px}
+.next{text-align:center;margin:26px auto 0;max-width:640px;padding:18px;border:1.5px dashed var(--line);border-radius:18px}
+.next .k{font:700 11px/1 var(--f-mono);letter-spacing:.24em;text-transform:uppercase;color:var(--gold);margin-bottom:14px}
+.next .row{justify-content:center}
+.note-small{font:400 12px/1.6 var(--f-mono);color:var(--ink-dim);text-align:center;margin-top:16px}
+.note-small a{color:var(--gold)}
+footer{text-align:center;padding:40px 20px 60px;font:400 13px/1.8 var(--f-mono);color:var(--ink-dim)}
+footer a{color:var(--gold)}
+footer .tools{font:700 13px/1.8 var(--f-mono);letter-spacing:.04em;color:var(--cream);margin-bottom:6px}
+@media (max-width:760px){
+  .stats{grid-template-columns:repeat(2,1fr)}
+  .months{grid-template-columns:repeat(3,1fr);gap:14px 14px}
+  .clock{grid-template-columns:30px repeat(24,minmax(0,1fr));gap:2px}
+  .clock .hl{font-size:9px}
+  .panel{padding:16px}
+  .bars{gap:4px}
+  .bar b{font-size:9.5px}
+}
+@media (max-width:520px){
+  .cover{padding-top:36px}
+  .dial{padding:16px}
+  .btn{width:100%;text-align:center}
+  .mgrid{gap:2px}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head>
+<body>
+<div id="stars"></div>
+<div class="holo-bar"></div>
+
+<header class="wrap cover">
+  <div class="kicker">✦ Magick Mica TV presents ✦<span class="beta">BETA</span></div>
+  <h1>My Year in Rhythm<em id="yr">2026</em></h1>
+  <p class="lede">Type your Substack handle and see your year as a beat: every day you posted, the hour you can't stay away, your golden hour, your longest streak and your busiest month.</p>
+
+  <form class="dial" id="dial" autocomplete="off">
+    <label for="handle">Whose rhythm?</label>
+    <div class="row">
+      <div class="at"><span>@</span><input id="handle" type="text" placeholder="yourhandle" autocapitalize="off" spellcheck="false" aria-label="Substack handle"></div>
+      <button class="btn" id="go" type="submit">Find my rhythm ✦</button>
+    </div>
+    <p class="fine">Your handle, or a profile link like substack.com/@you. Only your public notes are read, right here in your browser, and nothing is saved. Times show in your own time zone. Busy accounts take a minute.</p>
+    <div class="meter" id="meter"><i></i></div>
+    <div id="status" role="status" aria-live="polite"></div>
+    <div id="live"></div>
+  </form>
+</header>
+
+<main class="wrap" id="out" aria-live="polite"></main>
+<div id="tip" role="tooltip"></div>
+
+<footer>
+  <div class="tools">More free tools: <a href="constellation.html" id="foot-const">Word Constellation</a> · <a href="signatures.html" id="foot-sign">Yearbook Signatures</a> · <a href="senior.html" id="foot-senior">Senior Page</a></div>
+  <div>made by <a href="https://magickmica.substack.com" target="_blank" rel="noopener">Magick Mica TV</a> ✦ not affiliated with Substack · beta, thanks for testing ✦</div>
+</footer>
+
+<script src="wrapped-data.js?v=4"></script>
+<script>
+(function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  var W = window.MMWrapped, YEAR = W.YEAR;
+  var MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  var MONTHS_LONG = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+  var DAYS = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+  var DAYS_LONG = ['Sundays','Mondays','Tuesdays','Wednesdays','Thursdays','Fridays','Saturdays'];
+  $('yr').textContent = YEAR;
+  document.title = 'MY YEAR IN RHYTHM ' + YEAR + ' (beta) — when you post, all year long';
+
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function fmt(n) { return (n || 0).toLocaleString('en-US'); }
+  function plural(n, w) { return fmt(n) + ' ' + w + (n === 1 ? '' : 's'); }
+  function say(msg, err) { var s = $('status'); s.textContent = msg; s.className = err ? 'err' : ''; }
+  function meter(p) { var m = $('meter'); m.style.display = p == null ? 'none' : 'block'; m.firstChild.style.width = Math.max(4, Math.min(100, p || 0)) + '%'; }
+  function query(handle) { return '?u=' + encodeURIComponent(handle) + (YEAR !== new Date().getFullYear() ? '&year=' + YEAR : ''); }
+  function hr(h) { return (h % 12 === 0 ? 12 : h % 12) + (h < 12 ? ' AM' : ' PM'); }
+  function hrShort(h) { return (h % 12 === 0 ? 12 : h % 12) + (h < 12 ? 'a' : 'p'); }
+  function dkey(d) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+  function nice(d) { return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }); }
+
+  /* ── the math: everything in the visitor's own time zone ── */
+  function crunchRhythm(notes) {
+    var R = { total: 0, perDay: {}, months: Array(12).fill(0), wd: Array(7).fill(0), hours: Array(24).fill(0),
+      grid: [], love: Array(24).fill(0) };
+    for (var d = 0; d < 7; d++) R.grid.push(Array(24).fill(0));
+    notes.forEach(function (n) {
+      var t = new Date(n.date); if (isNaN(t) || t.getFullYear() !== YEAR) return;
+      R.total++;
+      var k = dkey(t); R.perDay[k] = (R.perDay[k] || 0) + 1;
+      R.months[t.getMonth()]++; R.wd[t.getDay()]++; R.hours[t.getHours()]++; R.grid[t.getDay()][t.getHours()]++;
+      R.love[t.getHours()] += (n.likes || 0) + (n.restacks || 0) * 2 + (n.replies || 0);
+    });
+    var today = new Date(), last = new Date(YEAR, 11, 31);
+    R.end = today.getFullYear() === YEAR ? new Date(YEAR, today.getMonth(), today.getDate()) : last;
+    R.elapsed = Math.round((R.end - new Date(YEAR, 0, 1)) / 864e5) + 1;
+    R.activeDays = Object.keys(R.perDay).length;
+
+    /* longest streak: consecutive days with at least one note */
+    var best = { len: 0 }, run = 0, start = null, cur = new Date(YEAR, 0, 1);
+    for (var i = 0; i < R.elapsed; i++) {
+      var on = !!R.perDay[dkey(cur)];
+      if (on) { if (!run) start = new Date(cur); run++; if (run > best.len) best = { len: run, from: new Date(start), to: new Date(cur) }; }
+      else run = 0;
+      cur.setDate(cur.getDate() + 1);
+    }
+    R.streak = best;
+    R.streakDays = {};
+    if (best.len) { var s = new Date(best.from); while (s <= best.to) { R.streakDays[dkey(s)] = 1; s.setDate(s.getDate() + 1); } }
+
+    function argmax(a) { var m = 0; for (var j = 1; j < a.length; j++) if (a[j] > a[m]) m = j; return m; }
+    R.topMonth = argmax(R.months); R.topWd = argmax(R.wd); R.topHour = argmax(R.hours);
+    /* golden hour: the hour your notes got the most love per note (needs a few notes there) */
+    var minN = Math.max(3, Math.round(R.total * 0.02)), gh = -1, ghAvg = -1;
+    for (var h = 0; h < 24; h++) if (R.hours[h] >= minN) { var avg = R.love[h] / R.hours[h]; if (avg > ghAvg) { ghAvg = avg; gh = h; } }
+    R.golden = gh < 0 ? R.topHour : gh; R.goldenAvg = gh < 0 ? 0 : ghAvg;
+    R.loudDay = null;
+    Object.keys(R.perDay).forEach(function (k) { if (!R.loudDay || R.perDay[k] > R.perDay[R.loudDay]) R.loudDay = k; });
+
+    /* heat levels from the spread of busy days, so quiet and loud accounts both get a full ramp */
+    var vals = Object.keys(R.perDay).map(function (k) { return R.perDay[k]; }).sort(function (a, b) { return a - b; });
+    function q(p) { return vals.length ? vals[Math.min(vals.length - 1, Math.floor(p * vals.length))] : 1; }
+    R.cut = [q(.25), q(.55), q(.85)];
+    var gv = []; R.grid.forEach(function (r) { r.forEach(function (v) { if (v) gv.push(v); }); }); gv.sort(function (a, b) { return a - b; });
+    function gq(p) { return gv.length ? gv[Math.min(gv.length - 1, Math.floor(p * gv.length))] : 1; }
+    R.gcut = [gq(.25), gq(.55), gq(.85)];
+    R.sign = signOf(R);
+    return R;
+  }
+  function level(v, cut) { return !v ? 0 : v <= cut[0] ? 1 : v <= cut[1] ? 2 : v <= cut[2] ? 3 : 4; }
+
+  /* the rhythm "sign": when in the day you live, plus how you keep the beat */
+  function signOf(R) {
+    var t = R.total || 1, H = R.hours;
+    function sum(a, b) { var s = 0; for (var h = a; h !== b; h = (h + 1) % 24) s += H[h]; return s / t; }
+    var night = sum(21, 4), dawn = sum(4, 9), morning = sum(9, 12), noon = sum(12, 15), after = sum(15, 18), dusk = sum(18, 21);
+    var part = [
+      { v: night, n: 'Night Owl', d: 'You come alive after dark. The notes feed is your moonlit stage.' },
+      { v: dawn * 1.4, n: 'Early Bird', d: 'You post before most people have had coffee. The sunrise shift is yours.' },
+      { v: morning, n: 'Morning Glory', d: 'Mid-morning is your spark: fresh brain, fresh notes.' },
+      { v: noon, n: 'Lunch Break Oracle', d: 'You feed the timeline while everyone else eats lunch.' },
+      { v: after, n: 'Afternoon Drifter', d: 'The slow golden afternoon is when your words show up.' },
+      { v: dusk, n: 'Twilight Broadcaster', d: 'Dinner-time dispatches: you post as the sky turns pink.' }
+    ].sort(function (a, b) { return b.v - a.v; })[0];
+    var weekend = (R.wd[0] + R.wd[6]) / t, pace = R.activeDays / Math.max(1, R.elapsed), flair;
+    if (pace >= .6) flair = { p: 'Daily Devotee', d: 'You showed up on ' + Math.round(pace * 100) + '% of the days this year.' };
+    else if (R.streak.len >= 14) flair = { p: 'Streak Keeper', d: 'You once went ' + R.streak.len + ' days in a row without missing a beat.' };
+    else if (weekend >= .4) flair = { p: 'Weekend Wild Card', d: Math.round(weekend * 100) + '% of your notes landed on a Saturday or Sunday.' };
+    else if (R.months[R.topMonth] / t >= .25) flair = { p: MONTHS_LONG[R.topMonth] + ' Main Character', d: 'A quarter of your whole year happened in ' + MONTHS_LONG[R.topMonth] + '.' };
+    else flair = { p: 'Free Spirit', d: 'No set schedule: you post when the muse shows up.' };
+    return { title: 'The ' + flair.p + ' ' + part.n, line: part.d + ' ' + flair.d, part: part.n };
+  }
+
+  /* ── on screen ── */
+  var current = null;
+  function render(got) {
+    var p = got.profile, handle = String(p.handle || ''), out = $('out'), R = crunchRhythm(got.N.notes);
+    current = { profile: p, R: R, handle: handle };
+    if (!R.total) {
+      out.innerHTML = '<div class="sign"><div class="k">the ' + YEAR + ' rhythm of @' + esc(handle) + '</div><h3>Silent night</h3><p>No public notes from ' + YEAR + ' yet. Post a few and come back for your beat ✦</p></div>';
+      out.style.display = 'block'; return;
+    }
+    var st = R.streak;
+    var stats = [
+      { k: 'Longest streak', b: plural(st.len, 'day'), s: st.len > 1 ? nice(st.from) + ' → ' + nice(st.to) : 'one bright day', gold: true },
+      { k: 'Golden hour', b: hr(R.golden), s: R.goldenAvg ? 'your notes got the most love here' : 'when you post most' },
+      { k: 'Busiest month', b: MONTHS_LONG[R.topMonth], s: plural(R.months[R.topMonth], 'note') },
+      { k: 'Favorite day', b: DAYS_LONG[R.topWd], s: Math.round(R.wd[R.topWd] / R.total * 100) + '% of your notes' },
+      { k: 'Notes in ' + YEAR, b: fmt(R.total), s: 'on ' + plural(R.activeDays, 'day') },
+      { k: 'Busiest hour', b: hr(R.topHour), s: plural(R.hours[R.topHour], 'note') + ' at this hour' },
+      { k: 'Loudest day', b: nice(new Date(R.loudDay + 'T12:00')), s: plural(R.perDay[R.loudDay], 'note') + ' in one day' },
+      { k: 'Days you showed up', b: Math.round(R.activeDays / R.elapsed * 100) + '%', s: fmt(R.activeDays) + ' of ' + fmt(R.elapsed) + ' days so far' }
+    ];
+    out.innerHTML =
+      '<div class="owner' + (p.photo_url ? '' : ' solo') + '">' + (p.photo_url ? '<img src="' + esc(p.photo_url) + '" alt="">' : '') +
+        '<div><div class="kicker">the ' + YEAR + ' rhythm of</div><h2>' + esc(p.name || handle) + '</h2><div class="h">@' + esc(handle) + '</div></div></div>' +
+      '<div class="sign"><div class="k">✦ your rhythm sign ✦</div><h3>' + esc(R.sign.title) + '</h3><p>' + esc(R.sign.line) + '</p></div>' +
+      '<div class="stats">' + stats.map(function (x, i) {
+        return '<div class="stat' + (x.gold ? ' gold' : '') + '" style="animation-delay:' + (0.1 + i * 0.05).toFixed(2) + 's"><div class="k">' + esc(x.k) + '</div><b>' + esc(x.b) + '</b><span>' + esc(x.s) + '</span></div>';
+      }).join('') + '</div>' +
+      '<section class="panel"><h4>Every day of ' + YEAR + '</h4><div class="sub">Each square is a day. The brighter it glows, the more you posted. Your longest streak is outlined in mint.</div>' +
+        '<div class="months">' + calendarHTML(R) + '</div>' + legendHTML() + '</section>' +
+      '<section class="panel"><h4>Your week, hour by hour</h4><div class="sub">When in the week you post. Your golden hour is ringed in pink.</div>' +
+        '<div class="clock">' + clockHTML(R) + '</div>' + legendHTML() + '</section>' +
+      '<section class="panel"><h4>Month by month</h4><div class="sub">Notes per month in ' + YEAR + '.</div><div class="bars">' + barsHTML(R) + '</div></section>' +
+      '<div class="share"><button class="btn" id="save" type="button">Save my rhythm card ✦</button><button class="btn ghost" id="cp" type="button">Copy my rhythm link</button><button class="btn ghost" id="again" type="button">Find another rhythm</button></div>' +
+      '<div id="saved" aria-live="polite"></div>' +
+      '<div class="next"><div class="k">✦ More free tools for your year ✦</div><div class="row">' +
+        '<a class="btn" href="constellation.html' + query(handle) + '">Word Constellation →</a>' +
+        '<a class="btn ghost" href="signatures.html' + query(handle) + '">Yearbook Signatures →</a></div></div>' +
+      '<p class="note-small">Built from your public notes in ' + YEAR + (got.N.partial ? ' (Substack stopped answering partway, so a few may be missing)' : '') +
+        '. Times are shown in your own time zone. This page is a beta: tell Magick Mica what you think ✦</p>';
+    out.querySelectorAll('img').forEach(function (im) { im.onerror = function () { im.remove(); }; });
+    out.style.display = 'block';
+    wireTips(out);
+    $('save').onclick = function () { saveImage($('save')).then(function (ok) { if (ok) savedNudge(); }); };
+    $('cp').onclick = function () {
+      var link = location.origin + location.pathname + query(handle);
+      (navigator.clipboard ? navigator.clipboard.writeText(link) : Promise.reject()).then(function () { $('cp').textContent = 'Copied ✓'; }, function () { prompt('Copy this link', link); });
+    };
+    $('again').onclick = function () { $('handle').value = ''; $('handle').focus(); window.scrollTo({ top: 0, behavior: 'smooth' }); };
+    ['foot-const', 'foot-sign', 'foot-senior'].forEach(function (id) { var a = $(id); if (a) a.href = a.getAttribute('href').split('?')[0] + query(handle); });
+    history.replaceState(null, '', query(handle));
+    out.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  function calendarHTML(R) {
+    var html = '';
+    for (var m = 0; m < 12; m++) {
+      var first = new Date(YEAR, m, 1), days = new Date(YEAR, m + 1, 0).getDate(), cells = '';
+      for (var b = 0; b < first.getDay(); b++) cells += '<i class="c blank"></i>';
+      for (var d = 1; d <= days; d++) {
+        var dt = new Date(YEAR, m, d), k = dkey(dt), v = R.perDay[k] || 0;
+        if (dt > R.end) { cells += '<i class="c future"></i>'; continue; }
+        var cls = 'c l' + level(v, R.cut) + (R.streakDays[k] ? ' streak' : '');
+        var tip = dt.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' }) + ': ' + (v ? plural(v, 'note') : 'quiet');
+        cells += '<i class="' + cls + '" data-t="' + esc(tip) + '" aria-label="' + esc(tip) + '"></i>';
+      }
+      html += '<div class="mo' + (m === R.topMonth ? ' top' : '') + '"><div class="mn">' + MONTHS[m] + '<em>' + fmt(R.months[m]) + '</em></div><div class="mgrid">' + cells + '</div></div>';
+    }
+    return html;
+  }
+  function clockHTML(R) {
+    var html = '<span></span>';
+    for (var h = 0; h < 24; h++) html += '<span class="hl">' + (h % 3 === 0 ? hrShort(h) : '') + '</span>';
+    /* Monday first reads more like a week */
+    [1, 2, 3, 4, 5, 6, 0].forEach(function (d) {
+      html += '<span class="dl">' + DAYS[d] + '</span>';
+      for (var h = 0; h < 24; h++) {
+        var v = R.grid[d][h], tip = DAYS_LONG[d] + ' at ' + hr(h) + ': ' + (v ? plural(v, 'note') : 'quiet');
+        html += '<i class="c l' + level(v, R.gcut) + (h === R.golden && v ? ' gh' : '') + '" data-t="' + esc(tip) + '" aria-label="' + esc(tip) + '"></i>';
+      }
+    });
+    return html;
+  }
+  function barsHTML(R) {
+    var mx = Math.max.apply(null, R.months) || 1;
+    return R.months.map(function (v, m) {
+      return '<div class="bar' + (m === R.topMonth ? ' top' : '') + '" data-t="' + MONTHS_LONG[m] + ': ' + plural(v, 'note') + '"><b>' + (v ? fmt(v) : '') + '</b><i style="height:' + (v / mx * 100).toFixed(1) + '%"></i><em>' + MONTHS[m].charAt(0) + '</em></div>';
+    }).join('');
+  }
+  function legendHTML() {
+    return '<div class="legend">quiet <i style="background:var(--h0)"></i><i style="background:var(--h1)"></i><i style="background:var(--h2)"></i><i style="background:var(--h3)"></i><i style="background:var(--h4)"></i> loud</div>';
+  }
+  function wireTips(root) {
+    var tip = $('tip');
+    function show(e) {
+      var t = e.target.closest('[data-t]'); if (!t) { tip.style.display = 'none'; return; }
+      tip.textContent = t.getAttribute('data-t'); tip.style.display = 'block';
+      var x = e.clientX, y = e.clientY, w = tip.offsetWidth;
+      tip.style.left = Math.max(8, Math.min(window.innerWidth - w - 8, x - w / 2)) + 'px';
+      tip.style.top = Math.max(8, y - tip.offsetHeight - 14) + 'px';
+    }
+    root.addEventListener('mousemove', show);
+    root.addEventListener('click', show);
+    root.addEventListener('mouseleave', function () { tip.style.display = 'none'; });
+    window.addEventListener('scroll', function () { tip.style.display = 'none'; }, { passive: true });
+  }
+
+  /* ── the card: 1080 × 1350, made to post in a Substack note ── */
+  function loadImg(src) {
+    return new Promise(function (res) {
+      if (!src) return res(null);
+      var im = new Image(); im.crossOrigin = 'anonymous';
+      var t = setTimeout(function () { res(null); }, 6000);
+      im.onload = function () { clearTimeout(t); res(im); }; im.onerror = function () { clearTimeout(t); res(null); };
+      im.src = src;
+    });
+  }
+  function roundRect(g, x, y, w, h, r) { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); }
+  function fitFont(g, txt, font, size, maxW, min) { var s = size; do { g.font = font.replace('{s}', s); if (g.measureText(txt).width <= maxW) break; s -= 2; } while (s > (min || 14)); return s; }
+  var HEAT = ['rgba(255,246,251,.08)', 'rgba(245,192,68,.26)', 'rgba(245,192,68,.48)', 'rgba(245,192,68,.74)', '#F5C044'];
+
+  async function drawCard(withPhoto) {
+    var p = current.profile, R = current.R, handle = current.handle;
+    var Wd = 1080, H = 1350, cv = document.createElement('canvas'); cv.width = Wd; cv.height = H;
+    var g = cv.getContext('2d');
+    try { await Promise.all([document.fonts.load('80px "Sedgwick Ave Display"'), document.fonts.load('700 20px "Space Mono"'), document.fonts.load('400 20px "Space Mono"'), document.fonts.load('italic 30px "Cormorant Garamond"')]); } catch (e) {}
+    /* night sky + holo frame */
+    g.fillStyle = '#0B0417'; g.fillRect(0, 0, Wd, H);
+    var fr = g.createLinearGradient(0, 0, Wd, H);
+    ['#F0572A', '#F7B928', '#1FA59A', '#B79CFF', '#E9557F'].forEach(function (c, i) { fr.addColorStop(i / 4, c); });
+    g.strokeStyle = fr; g.lineWidth = 8; roundRect(g, 26, 26, Wd - 52, H - 52, 34); g.stroke();
+    var glow = g.createRadialGradient(Wd / 2, 0, 40, Wd / 2, 120, 820);
+    glow.addColorStop(0, 'rgba(245,192,68,.28)'); glow.addColorStop(1, 'rgba(11,4,23,0)');
+    g.fillStyle = glow; g.fillRect(30, 30, Wd - 60, H - 60);
+    var rnd = (function (s) { return function () { s = (s * 9301 + 49297) % 233280; return s / 233280; }; })(handle.length * 977 + 13);
+    for (var i = 0; i < 90; i++) { g.fillStyle = ['#fff', '#B79CFF', '#E9557F', '#F5C044'][i % 4]; g.globalAlpha = .25 + rnd() * .5; g.beginPath(); g.arc(40 + rnd() * (Wd - 80), 40 + rnd() * (H - 80), .8 + rnd() * 1.6, 0, 7); g.fill(); }
+    g.globalAlpha = 1;
+
+    g.textAlign = 'center'; g.textBaseline = 'alphabetic';
+    g.fillStyle = '#F5C044'; g.font = '700 22px "Space Mono"'; g.fillText('✦  MY ' + YEAR + ' YEAR IN RHYTHM  ✦', Wd / 2, 102);
+
+    /* who */
+    var img = withPhoto ? await loadImg(p.photo_url) : null, name = p.name || handle;
+    var ny = 178;
+    g.font = '400 58px "Sedgwick Ave Display"';
+    var nsz = fitFont(g, name, '400 {s}px "Sedgwick Ave Display"', 58, img ? 760 : 880, 30), nw = g.measureText(name).width;
+    var nx = img ? Wd / 2 + 46 : Wd / 2;
+    if (img) {
+      var cx = nx - nw / 2 - 62, cy = ny - 18, r = 40;
+      g.save(); g.beginPath(); g.arc(cx, cy, r + 4, 0, 7); g.fillStyle = '#F5C044'; g.fill(); g.restore();
+      g.save(); g.beginPath(); g.arc(cx, cy, r, 0, 7); g.clip(); g.drawImage(img, cx - r, cy - r, r * 2, r * 2); g.restore();
+    }
+    g.fillStyle = '#7B4BA0'; g.fillText(name, nx + 4, ny + 4); g.fillStyle = '#FFF6FB'; g.fillText(name, nx, ny);
+
+    /* the sign */
+    var sign = R.sign.title;
+    var ssz = fitFont(g, sign, '400 {s}px "Sedgwick Ave Display"', 66, Wd - 160, 30);
+    var sg = g.createLinearGradient(140, 0, Wd - 140, 0);
+    ['#F7B928', '#5FE8D0', '#B79CFF', '#E9557F'].forEach(function (c, i) { sg.addColorStop(i / 3, c); });
+    g.fillStyle = sg; g.fillText(sign, Wd / 2, 278);
+
+    /* twelve months of squares */
+    var gx0 = 86, gx1 = Wd - 86, gy0 = 320, cols = 4, gapX = 34, mw = (gx1 - gx0 - gapX * (cols - 1)) / cols, cell = (mw - 6 * 4) / 7, mh = 24 + cell * 6 + 5 * 4 + 18;
+    for (var m = 0; m < 12; m++) {
+      var ox = gx0 + (m % cols) * (mw + gapX), oy = gy0 + Math.floor(m / cols) * mh;
+      g.textAlign = 'left'; g.font = '700 16px "Space Mono"'; g.fillStyle = m === R.topMonth ? '#F5C044' : 'rgba(255,246,251,.6)';
+      g.fillText(MONTHS[m].toUpperCase(), ox, oy + 14);
+      g.textAlign = 'right'; g.font = '400 15px "Space Mono"'; g.fillText(fmt(R.months[m]), ox + mw, oy + 14);
+      var first = new Date(YEAR, m, 1).getDay(), days = new Date(YEAR, m + 1, 0).getDate();
+      for (var d = 1; d <= days; d++) {
+        var idx = first + d - 1, x = ox + (idx % 7) * (cell + 4), y = oy + 24 + Math.floor(idx / 7) * (cell + 4);
+        var dt = new Date(YEAR, m, d), k = dkey(dt);
+        if (dt > R.end) { g.strokeStyle = 'rgba(255,246,251,.12)'; g.lineWidth = 1; roundRect(g, x + .5, y + .5, cell - 1, cell - 1, 4); g.stroke(); continue; }
+        var lv = level(R.perDay[k] || 0, R.cut);
+        if (lv === 4) { g.shadowColor = 'rgba(245,192,68,.6)'; g.shadowBlur = 10; }
+        g.fillStyle = HEAT[lv]; roundRect(g, x, y, cell, cell, 4); g.fill(); g.shadowBlur = 0;
+        if (R.streakDays[k]) { g.strokeStyle = '#5FE8D0'; g.lineWidth = 2.5; roundRect(g, x + 1, y + 1, cell - 2, cell - 2, 4); g.stroke(); }
+      }
+    }
+
+    /* four stat tiles */
+    var ty = gy0 + 3 * mh + 14, tw = (Wd - 172 - 3 * 18) / 4, th = 150;
+    var tiles = [
+      ['LONGEST STREAK', R.streak.len + (R.streak.len === 1 ? ' day' : ' days'), R.streak.len > 1 ? nice(R.streak.from) + '–' + nice(R.streak.to) : ''],
+      ['GOLDEN HOUR', hr(R.golden), R.goldenAvg ? 'most love' : 'most notes'],
+      ['BUSIEST MONTH', MONTHS_LONG[R.topMonth], plural(R.months[R.topMonth], 'note')],
+      ['NOTES', fmt(R.total), 'on ' + plural(R.activeDays, 'day')]
+    ];
+    tiles.forEach(function (t, i) {
+      var x = 86 + i * (tw + 18);
+      g.fillStyle = 'rgba(22,10,43,.92)'; roundRect(g, x, ty, tw, th, 18); g.fill();
+      g.strokeStyle = i === 0 ? '#F5C044' : 'rgba(245,192,68,.3)'; g.lineWidth = 2; g.stroke();
+      g.textAlign = 'center'; g.fillStyle = 'rgba(255,246,251,.6)'; g.font = '700 14px "Space Mono"'; g.fillText(t[0], x + tw / 2, ty + 36);
+      g.fillStyle = '#F5C044'; fitFont(g, t[1], '700 {s}px "Space Mono"', 36, tw - 24, 18); g.fillText(t[1], x + tw / 2, ty + 88);
+      g.fillStyle = 'rgba(255,246,251,.85)'; fitFont(g, t[2], '400 {s}px "Space Mono"', 15, tw - 20, 11); g.fillText(t[2], x + tw / 2, ty + 122);
+    });
+
+    /* legend + footer */
+    var ly = ty + th + 40;
+    g.textAlign = 'left'; g.font = '400 15px "Space Mono"'; g.fillStyle = 'rgba(255,246,251,.6)';
+    var lx = Wd / 2 - 190; g.fillText('quiet', lx, ly);
+    HEAT.forEach(function (c, i) { g.fillStyle = c; roundRect(g, lx + 60 + i * 26, ly - 15, 18, 18, 4); g.fill(); });
+    g.fillStyle = 'rgba(255,246,251,.6)'; g.fillText('loud', lx + 60 + 5 * 26 + 6, ly);
+    g.strokeStyle = '#5FE8D0'; g.lineWidth = 2.5; roundRect(g, lx + 250, ly - 15, 18, 18, 4); g.stroke();
+    g.fillStyle = 'rgba(255,246,251,.6)'; g.fillText('streak', lx + 276, ly);
+    g.textAlign = 'center';
+    g.fillStyle = '#FFF6FB'; g.font = '700 26px "Space Mono"'; g.fillText('@' + handle, Wd / 2, H - 100);
+    g.fillStyle = '#B79CFF'; g.font = '400 17px "Space Mono"'; g.fillText('magickmica.github.io/rhythm ✦ Magick Mica TV', Wd / 2, H - 66);
+    return cv;
+  }
+  function toBlob(cv) { return new Promise(function (res, rej) { try { cv.toBlob(function (b) { b ? res(b) : rej(new Error('no image')); }, 'image/png'); } catch (e) { rej(e); } }); }
+  async function saveImage(btn) {
+    btn.disabled = true; var old = btn.textContent; btn.textContent = 'Drawing your card…';
+    try {
+      var blob;
+      try { blob = await toBlob(await drawCard(true)); }
+      catch (e) { blob = await toBlob(await drawCard(false)); }   /* the photo blocked the save: leave it off */
+      var name = 'year-in-rhythm-' + YEAR + '-' + (current.handle || 'me') + '.png';
+      var file = new File([blob], name, { type: 'image/png' });
+      if (/Android|iPhone|iPad|iPod/i.test(navigator.userAgent) && navigator.canShare && navigator.canShare({ files: [file] })) {
+        try { await navigator.share({ files: [file], title: 'My ' + YEAR + ' Year in Rhythm' }); return true; } catch (e) { if (e.name === 'AbortError') return false; }
+      }
+      var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click();
+      setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 2000);
+      return true;
+    } catch (e) { alert('The picture didn\'t save (' + (e.message || e) + '). A screenshot works too ✦'); return false; }
+    finally { btn.disabled = false; btn.textContent = old; }
+  }
+  function savedNudge() {
+    var R = current.R, link = location.origin + location.pathname + query(current.handle);
+    var cap = 'My ' + YEAR + ' rhythm: ' + R.sign.title + ' ✦ Longest streak ' + plural(R.streak.len, 'day') + ', golden hour ' + hr(R.golden) +
+      ', busiest month ' + MONTHS_LONG[R.topMonth] + '. Find your rhythm: ' + link;
+    $('saved').innerHTML = '<span class="k">✓ Card saved</span>Post it in a Substack note and ask your crew what their golden hour is ✦' +
+      '<br><button class="btn small" id="capbtn" type="button">Copy a caption with your link</button>';
+    $('capbtn').onclick = function () {
+      (navigator.clipboard ? navigator.clipboard.writeText(cap) : Promise.reject()).then(function () { $('capbtn').textContent = 'Caption copied ✓'; }, function () { prompt('Copy this caption', cap); });
+    };
+  }
+
+  /* ── yearbook memory (same shared notes cache as the Word Constellation):
+     a finished year is saved on Cloudflare for a day, so anyone who opens the
+     same handle gets it instantly. ?fresh=1 skips it. ── */
+  var MEM = 'https://yearbook-memory.magickmica.workers.dev/m';
+  var FRESH = new URLSearchParams(location.search).get('fresh') === '1';
+  function memKey(kind, h) { h = String(h || '').toLowerCase(); return /^[a-z0-9_.-]{1,64}$/.test(h) ? kind + ':' + YEAR + ':' + h : null; }
+  async function memGet(kind, h) {
+    var k = memKey(kind, h); if (!k || FRESH || !window.DecompressionStream) return null;
+    try {
+      var r = await Promise.race([fetch(MEM + '?k=' + encodeURIComponent(k), { credentials: 'omit' }),
+        new Promise(function (_, rej) { setTimeout(function () { rej(new Error('slow')); }, 6000); })]);
+      if (!r.ok) return null;
+      var rec = JSON.parse(await new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).text());
+      if (!rec || rec.v !== 1 || rec.year !== YEAR || String(rec.handle || '').toLowerCase() !== String(h).toLowerCase() || !rec.profile) return null;
+      rec.savedAt = +r.headers.get('X-Saved-At') || null;
+      return rec;
+    } catch (e) { return null; }
+  }
+  async function memPut(kind, h, rec) {
+    var k = memKey(kind, h); if (!k || !window.CompressionStream) return;
+    try {
+      rec.v = 1; rec.year = YEAR; rec.handle = String(h).toLowerCase();
+      var gz = await new Response(new Blob([JSON.stringify(rec)]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer();
+      fetch(MEM + '?k=' + encodeURIComponent(k), { method: 'POST', body: gz, headers: { 'Content-Type': 'text/plain' }, credentials: 'omit' }).catch(function () {});
+    } catch (e) {}
+  }
+  var SAFE_IMG = /^https:\/\/([\w-]+\.)*(substack\.com|substackcdn\.com|s3\.amazonaws\.com)\//;
+  function safeImg(u) { return typeof u === 'string' && SAFE_IMG.test(u) ? u : null; }
+  function cleanProfile(p) { p = p || {}; return { id: p.id, handle: String(p.handle || '').slice(0, 64), name: String(p.name || '').slice(0, 120), photo_url: safeImg(p.photo_url) }; }
+  function cleanNotes(list, h) {
+    return (Array.isArray(list) ? list : []).filter(function (n) { return n && /^\d+$/.test(String(n.id)) && typeof n.date === 'string'; }).map(function (n) {
+      return { id: n.id, date: n.date, text: String(n.text || '').slice(0, 500), likes: +n.likes || 0, restacks: +n.restacks || 0, replies: +n.replies || 0,
+        image: safeImg(n.image), url: 'https://substack.com/@' + h + '/note/c-' + n.id };
+    });
+  }
+  function notesRecord(profile, notes, partial) {
+    return { profile: cleanProfile(profile), partial: !!partial, notes: notes.map(function (n) {
+      return { id: n.id, date: n.date, text: String(n.text || '').slice(0, 500), likes: n.likes || 0, restacks: n.restacks || 0, replies: n.replies || 0, image: n.image || null };
+    }) };
+  }
+  function engineFresh(h) { try { var c = JSON.parse(localStorage.getItem('mmWrapped.v2') || 'null'); return !!(c && c.h === h && c.y === YEAR && Date.now() - c.t < 36e5); } catch (e) { return false; } }
+  function seedEngine(rec, h) {
+    try { localStorage.setItem('mmWrapped.v2', JSON.stringify({ h: h, y: YEAR, t: Date.now(), full: false, profile: cleanProfile(rec.profile), N: { notes: cleanNotes(rec.notes, h), partial: !!rec.partial }, P: null })); return true; }
+    catch (e) { return false; }
+  }
+  function memHandle(v) {
+    v = String(v || '').trim(); var m = v.match(/substack\.com\/@([\w.-]+)/i);
+    return (m ? m[1] : v.replace(/^@/, '').replace(/[\/?#].*$/, '')).toLowerCase();
+  }
+  async function memoryFirst(input) {
+    var h = memHandle(input);
+    if (FRESH) { try { var c = JSON.parse(localStorage.getItem('mmWrapped.v2') || 'null'); if (c && c.h === h) localStorage.removeItem('mmWrapped.v2'); } catch (e) {} return { h: h, had: false, at: null }; }
+    if (engineFresh(h)) return { h: h, had: true, at: null };
+    var rec = await memGet('notes', h);
+    if (rec && Array.isArray(rec.notes) && seedEngine(rec, h)) return { h: h, had: true, at: rec.savedAt || Date.now() };
+    return { h: h, had: false, at: null };
+  }
+
+  var busy = false;
+  async function run(input) {
+    if (busy || !String(input || '').trim()) return;
+    busy = true; $('go').disabled = true; $('out').style.display = 'none'; $('tip').style.display = 'none'; meter(3);
+    say('Looking up ' + input.trim() + '…');
+    var L = W.loader($('live'), { nums: ['notes'], quiet: true });
+    try {
+      var mem = await memoryFirst(input);
+      var got = await W.load(input, { say: say, meter: meter, progress: L.progress, notesOnly: true });
+      meter(100); say('');
+      render(got);
+      if (!mem.had) memPut('notes', String(got.profile.handle || '').toLowerCase(), notesRecord(got.profile, got.N.notes, got.N.partial));
+      if (mem.at) {
+        var ns = $('out').querySelector('.note-small'), hrs = Math.max(0, Math.round((Date.now() - mem.at) / 36e5));
+        if (ns) ns.insertAdjacentHTML('beforeend', ' Opened instantly from the yearbook memory (read ' + (hrs < 1 ? 'less than an hour' : plural(hrs, 'hour')) + ' ago). <a href="rhythm.html' + query(mem.h) + '&fresh=1">Read it fresh →</a>');
+      }
+    } catch (e) {
+      if (!e.notFound && !e.net) {
+        if (window.console) console.error(e);
+        say('Something on this page tripped over your notes (' + (e && e.message || e) + '). Please send Magick Mica a screenshot of this message.', true);
+        return;
+      }
+      say(e.notFound ? 'Couldn\'t find "' + input.trim() + '". Check the handle: it\'s the part after the @ on a Substack profile.'
+                     : 'The signal is fuzzy right now: Substack didn\'t answer. Wait a minute and try again.' +
+                       (W.relayReport() ? '\n\n(details: ' + W.relayReport() + ')' : ''), true);
+    } finally {
+      busy = false; $('go').disabled = false; setTimeout(function () { meter(null); }, 600);
+      L.hide();
+    }
+  }
+  $('dial').addEventListener('submit', function (e) { e.preventDefault(); run($('handle').value); });
+  var pre = new URLSearchParams(location.search).get('u');
+  if (pre) { $('handle').value = pre; run(pre); }
+  /* for the beta screenshots and tests: window.MMRhythm.draw() returns the card canvas */
+  window.MMRhythm = { draw: function () { return current ? drawCard(false) : null; } };
+})();
+</script>
+<script src="mm-nav.js?v=3" defer></script>
+<script src="/mm-advent-eggs.js?v=2" defer></script>
+</body>
+</html>
