@@ -139,6 +139,33 @@ a{color:inherit}
 .hagy{text-align:right;margin-top:30px;font:400 34px/1 "Reenie Beanie",cursive;color:var(--pink);transform:rotate(-3deg)}
 
 .share{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin:32px 0 6px}
+/* ── "you can save this" labels: a price tag above the page, a sale sticker on its corner ── */
+.pricetag{display:flex;align-items:center;gap:10px;margin:0 auto 26px;width:max-content;max-width:100%;cursor:pointer;border:0;
+  font:700 12px/1.25 var(--f-mono);letter-spacing:.12em;text-transform:uppercase;color:var(--void);text-align:left;
+  background:var(--gold);padding:9px 18px 9px 30px;border-radius:6px 10px 10px 6px;transform:rotate(-1.5deg);
+  clip-path:polygon(16px 0,100% 0,100% 100%,16px 100%,0 50%);filter:drop-shadow(3px 3px 0 var(--pink));position:relative;transition:transform .15s}
+.pricetag::before{content:"";position:absolute;left:14px;top:50%;width:8px;height:8px;margin-top:-4px;border-radius:50%;background:var(--void)}
+.pricetag b{font:400 20px/1 var(--f-tag);letter-spacing:0;text-transform:none;color:var(--pink)}
+.pricetag:hover{transform:rotate(0) scale(1.03)}
+.pricetag:disabled{opacity:.6;cursor:wait}
+.pagewrap{position:relative}
+.sticker{position:absolute;z-index:3;top:-26px;right:-18px;width:124px;height:124px;border:0;cursor:pointer;padding:0;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;color:var(--gold);
+  background:var(--pink);transform:rotate(12deg);filter:drop-shadow(3px 4px 0 rgba(43,18,64,.55));
+  clip-path:polygon(50% 0%,59% 9%,71% 4%,75% 16%,88% 15%,86% 28%,97% 33%,91% 45%,100% 54%,90% 62%,95% 74%,83% 77%,82% 90%,70% 88%,62% 99%,52% 91%,41% 99%,34% 88%,21% 92%,19% 79%,6% 76%,10% 63%,0% 55%,8% 45%,2% 33%,13% 28%,11% 15%,24% 15%,28% 3%,40% 9%);
+  animation:wobble 2.6s ease-in-out infinite;transition:transform .15s}
+.sticker .big{font:400 25px/.95 var(--f-tag);color:#FFF6FB;text-shadow:2px 2px 0 var(--purple)}
+.sticker .sm{font:700 10px/1.25 var(--f-mono);letter-spacing:.1em;text-transform:uppercase;margin-top:5px}
+.sticker:hover{animation:none;transform:rotate(4deg) scale(1.07)}
+.sticker:disabled{opacity:.7;cursor:wait;animation:none}
+@keyframes wobble{0%,100%{transform:rotate(12deg)}50%{transform:rotate(7deg) scale(1.04)}}
+/* save buttons inside the paper, right under the portrait and quote */
+.savebar{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:34px;padding-top:24px;border-top:2px dashed rgba(123,75,160,.25)}
+.savebar .btn.ghost{color:#2B1240;border-color:rgba(123,75,160,.35)}
+.savednote{max-width:640px;margin:16px auto 0;padding:14px 18px;border-radius:16px;border:1.5px dashed var(--mint);background:rgba(22,10,43,.92);text-align:center;font:italic 400 19px/1.45 var(--f-body);color:var(--cream);animation:rise .4s both}
+.savednote:empty{display:none}
+.savednote .k{display:block;font:700 12px/1 var(--f-mono);font-style:normal;letter-spacing:.2em;text-transform:uppercase;color:var(--mint);margin-bottom:8px}
+.savednote .btn{margin-top:10px;width:auto}
 .note-small{font:400 12px/1.6 var(--f-mono);color:var(--ink-dim);text-align:center;margin:12px auto 0;max-width:720px}
 footer{text-align:center;padding:40px 20px 60px;font:400 13px/1.8 var(--f-mono);color:var(--ink-dim)}
 footer a{color:var(--gold)}
@@ -153,6 +180,12 @@ footer .tools{font:700 13px/1.8 var(--f-mono);letter-spacing:.04em;color:var(--c
   .dial{padding:16px}
   .btn{width:100%;text-align:center}
   .qtools .btn{width:auto}
+  .sticker{width:86px;height:86px;top:-54px;right:-8px}
+  .sticker .big{font-size:18px}
+  .sticker .sm{font-size:7.5px;margin-top:3px}
+  .sp-kick{padding:0 30px}
+  .pricetag{font-size:11px;letter-spacing:.08em;margin-bottom:62px}
+  .pricetag b{font-size:17px}
   .sp-paper{padding:24px 16px 30px 40px;background:
     linear-gradient(90deg,transparent 28px,rgba(233,85,127,.45) 28px 30px,transparent 30px),
     repeating-linear-gradient(180deg,transparent 0 35px,rgba(123,75,160,.11) 35px 36px),
@@ -282,12 +315,16 @@ footer .tools{font:700 13px/1.8 var(--f-mono);letter-spacing:.04em;color:var(--c
       '<li><b>The year in numbers</b>' + plural(s.notes, 'note') + ' · ' + plural(photos.length, 'photo') + ' · ' + plural(s.likes, 'heart') + '</li></ul>';
 
     out.innerHTML =
+      '<button class="pricetag" id="tagsave" type="button"><span>Psst! Your senior page<br>saves as a picture ✦ tap me</span><b>free!</b></button>' +
+      '<div class="pagewrap"><button class="sticker" id="sticker" type="button" aria-label="Save my senior page card as a picture"><span class="big">Save<br>me!</span><span class="sm">&amp; share it ✨</span></button>' +
       '<section class="sp-paper">' +
         '<div class="sp-kick">✦ Senior page · Class of ' + YEAR + ' ✦</div>' +
         '<div class="sp-top"><div>' + portrait + '</div>' +
           '<div><div class="quote-lab">❝ Senior quote</div><div class="quote" id="quote"></div>' +
           (cands.length > 1 ? '<div class="qtools"><button class="btn ghost small" id="nextq" type="button">✦ Pick a different quote</button><span id="qcount"></span></div>' : '') +
           facts + '</div></div>' +
+        '<div class="savebar"><button class="btn" id="save" type="button">Save my senior page card ✦</button><button class="btn ghost" id="cp" type="button">Copy my senior page link</button></div>' +
+        '<div class="savednote" role="status" aria-live="polite"></div>' +
         '<div class="sp-sec" id="photos"><h3>Photo Pages</h3>' +
           (photos.length
             ? '<p class="sub">' + plural(photos.length, 'photo') + ' from your notes in ' + YEAR + '. These are the most loved.</p><div class="pols best">' + best.map(function (n, k) { return polHTML(n, k, true); }).join('') + '</div>' +
@@ -302,11 +339,11 @@ footer .tools{font:700 13px/1.8 var(--f-mono);letter-spacing:.04em;color:var(--c
             : '<div class="nophotos">No photos in your notes this year. Your words did all the talking ✦</div>') +
         '</div>' +
         '<div class="hagy">H.A.G.Y.! ' + (YEAR + 1) + ' here we come ✦</div>' +
-      '</section>' +
-      '<div class="share"><button class="btn" id="save" type="button">Save my senior page card ✦</button>' +
-        '<button class="btn ghost" id="cp" type="button">Copy my senior page link</button>' +
+      '</section></div>' +
+      '<div class="share"><button class="btn" id="save2" type="button">Save my senior page card ✦</button>' +
         '<a class="btn ghost" href="signatures.html?u=' + encodeURIComponent(handle) + (YEAR !== new Date().getFullYear() ? '&year=' + YEAR : '') + '">Yearbook Signatures →</a>' +
         '<button class="btn ghost" id="again" type="button">Open another</button></div>' +
+      '<div class="savednote" role="status" aria-live="polite"></div>' +
       '<p class="note-small">Made from your public notes in ' + YEAR + '. Your senior quote is your most-loved short note (pick a different one if you like), and the photos are the pictures you posted in notes.' +
         (got.N.partial ? ' This is a very busy year, so the page shows the newest part of it.' : '') + '</p>';
 
@@ -320,7 +357,8 @@ footer .tools{font:700 13px/1.8 var(--f-mono);letter-spacing:.04em;color:var(--c
       out.querySelectorAll('.pols[data-m="' + i + '"] img[data-raw]').forEach(function (im) { im.onerror = function () { if (!im.dataset.tried) { im.dataset.tried = 1; im.src = im.dataset.raw; } }; });
       b.parentNode.remove();
     });
-    $('save').onclick = saveCard;
+    /* every "save" label (price tag, sticker, both yellow buttons) saves the same card */
+    ['save', 'save2', 'sticker', 'tagsave'].forEach(function (id) { $(id).onclick = saveCard; });
     if ($('foot-sign')) $('foot-sign').href = 'signatures.html?u=' + encodeURIComponent(handle) + (YEAR !== new Date().getFullYear() ? '&year=' + YEAR : '');
     if ($('foot-con')) $('foot-con').href = 'constellation.html?u=' + encodeURIComponent(handle) + (YEAR !== new Date().getFullYear() ? '&year=' + YEAR : '');
     $('cp').onclick = function () {
@@ -447,8 +485,14 @@ footer .tools{font:700 13px/1.8 var(--f-mono);letter-spacing:.04em;color:var(--c
     return cv;
   }
   function toBlob(cv) { return new Promise(function (res, rej) { try { cv.toBlob(function (b) { b ? res(b) : rej(new Error('no image')); }, 'image/png'); } catch (e) { rej(e); } }); }
-  async function saveCard() {
-    var btn = $('save'); btn.disabled = true; var old = btn.textContent; btn.textContent = 'Printing your page…';
+  var CARD_BTNS = ['save', 'save2', 'sticker', 'tagsave'];
+  async function saveCard(e) {
+    if ($('save').disabled) return;
+    var me = e && e.currentTarget, btn = me && me.id === 'save2' ? me : $('save'), ok = false;
+    if (btn === $('save') && me && me.id !== 'save') btn.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    var near = btn.id === 'save2' ? 1 : 0;
+    CARD_BTNS.forEach(function (id) { if ($(id)) $(id).disabled = true; });
+    var old = btn.textContent; btn.textContent = 'Printing your page…';
     try {
       var blob;
       try { blob = await toBlob(await drawCard(true)); }
@@ -456,12 +500,33 @@ footer .tools{font:700 13px/1.8 var(--f-mono);letter-spacing:.04em;color:var(--c
       var name = 'my-senior-page-' + YEAR + '-' + String(current.profile.handle || 'me') + '.png';
       var file = new File([blob], name, { type: 'image/png' });
       if (/Android|iPhone|iPad|iPod/i.test(navigator.userAgent) && navigator.canShare && navigator.canShare({ files: [file] })) {
-        try { await navigator.share({ files: [file], title: 'My ' + YEAR + ' senior page' }); return; } catch (e) { if (e.name === 'AbortError') return; }
+        var shared = false;
+        try { await navigator.share({ files: [file], title: 'My ' + YEAR + ' senior page' }); shared = true; } catch (e) { if (e.name === 'AbortError') return; }
+        if (shared) { ok = true; return; }
       }
       var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click();
       setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 2000);
+      ok = true;
     } catch (e) { alert('The card didn\'t save (' + (e.message || e) + '). A screenshot works too ✦'); }
-    finally { btn.disabled = false; btn.textContent = old; }
+    finally {
+      CARD_BTNS.forEach(function (id) { if ($(id)) $(id).disabled = false; });
+      btn.textContent = old;
+      if (ok) savedNudge(near);
+    }
+  }
+  /* after a save: nudge toward posting it, with a ready-made caption */
+  function savedNudge(near) {
+    var c = current.cands[current.qi], link = location.origin + location.pathname + linkQuery();
+    var cap = 'My ' + YEAR + ' senior page ✦ ' + (c ? 'senior quote: “' + snip(c.t, 110) + '” ' : '') + '✦ Make yours: ' + link;
+    var boxes = $('book').querySelectorAll('.savednote');
+    boxes.forEach(function (b) { b.innerHTML = ''; });
+    var box = boxes[near] || boxes[0];
+    box.innerHTML = '<span class="k">✓ Senior page saved</span>Now post it in a Substack note. Tag your best friends so they make theirs too ✦' +
+      '<br><button class="btn small" type="button">Copy a caption with your link</button>';
+    var cb = box.querySelector('button');
+    cb.onclick = function () {
+      (navigator.clipboard ? navigator.clipboard.writeText(cap) : Promise.reject()).then(function () { cb.textContent = 'Caption copied ✓'; }, function () { prompt('Copy this caption', cap); });
+    };
   }
 
   /* ── the form ── */
