@@ -75,7 +75,7 @@ export const PROJECTS = Object.freeze([
   {
     id: 'imagination-park', slug: 'imagination-park', name: 'My Imagination Park',
     tagline: 'Answer a few questions. Open a fantasy amusement park.',
-    category: 'imagination-lab', route: null, status: 'planned',
+    category: 'imagination-lab', route: '/wonder-machine/imagination-park/', status: 'beta',
     image: null, listed: true, accent: '#9fb4ff', glyph: '◠'
   },
   {
