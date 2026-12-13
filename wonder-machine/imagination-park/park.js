@@ -62,7 +62,7 @@ const KEEP = { photos: { nouns: ['Polaroid', 'Snapshot', 'Memory Lane'], coin: '
   stubs: { nouns: ['Ticket Stub', 'Encore', 'Front Row'], coin: 'encores' },
   stones: { nouns: ['Pebble', 'Riverbed', 'Skipping Stone'], coin: 'smooth stones' } };
 const SOUND_SAID = { synth: 'arcade synths', ocean: 'the ocean', vinyl: 'a record player', chimes: 'wind chimes' };
-const PARK_WORDS = ['Park', 'Pier', 'Fairground', 'Funland', 'Midway', 'Gardens'];
+const PARK_WORDS = ['Park', 'Pier', 'Fairground', 'Funland', 'Boardwalk', 'Gardens'];
 const MOTTOS = {
   cozy: ['Bring a sweater. Stay as long as you like.', 'Everybody gets a window seat.', 'No lines, only blankets.'],
   thrilling: ['Hold on to your hat. Then let it go.', 'Scream first, laugh second.', 'Every ride goes one loop further.'],
