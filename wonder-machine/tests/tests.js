@@ -13,6 +13,8 @@ import { buildShareUrl, readShareParams, copyText } from '../shared/share.js';
 import { PROJECTS, validateRegistry, projectHref, projectsByCategory } from '../shared/registry.js';
 import { readNotes, collectNotes, forgetNotes, RELAY, defaultYear, validYear } from '../word-galaxy/notes-source.js';
 import { analyse, findings, layout, renderSVG, drawCard, SIZE } from '../word-galaxy/galaxy.js';
+import { DRAWERS, allQuestions } from '../cosmic-question-machine/questions.js';
+import { createBag, questionOfTheDay } from '../cosmic-question-machine/machine.js';
 
 /* ── tiny harness ── */
 const groups = [];
@@ -467,6 +469,33 @@ group('Word Galaxy: galaxy artwork', () => {
     const c = drawCard(document.createElement('canvas'), L, 'deepsea', { title: 'Test', top: [{ word: 'moon' }], line: '@x', year: 2026 });
     eq([c.width, c.height], [1080, 1350]);
     const px = c.getContext('2d').getImageData(540, 120 + 540, 1, 1).data; ok(px[0] + px[1] + px[2] > 60, 'the bright core is drawn');
+  });
+});
+
+/* ── Cosmic Question Machine ── */
+group('Cosmic Question Machine', () => {
+  const all = allQuestions();
+  test('every drawer has questions, and every question ends with "?"', () => {
+    ok(DRAWERS.length === 6 && DRAWERS.every(d => d.questions.length >= 12));
+    all.forEach(q => ok(/\?$/.test(q.text), q.text));
+  });
+  test('no duplicate questions', () => eq(new Set(all.map(q => q.text.toLowerCase())).size, all.length));
+  test('question of the day is the same all day, and changes by date', () => {
+    eq(questionOfTheDay(new Date(2026, 11, 13, 8)), questionOfTheDay(new Date(2026, 11, 13, 23)));
+    const week = new Set([...Array(7)].map((_, i) => questionOfTheDay(new Date(2026, 11, 13 + i)).id)); ok(week.size >= 5, 'varies over a week');
+  });
+  test('the bag gives every question once before repeating', () => {
+    const bag = createBag(['joys', 'memory'], 'seed'), seen = new Set();
+    for (let i = 0; i < bag.size; i++) seen.add(bag.draw().id);
+    eq(seen.size, bag.size);
+  });
+  test('never the same question twice in a row, even across refills', () => {
+    const bag = createBag(['wonder'], 7); let prev = null;
+    for (let i = 0; i < 200; i++) { const q = bag.draw(); ok(q.id !== prev, 'repeat at ' + i); prev = q.id; }
+  });
+  test('only chosen drawers are used; none chosen gives nothing', () => {
+    const bag = createBag(['future'], 1); for (let i = 0; i < 30; i++) eq(bag.draw().drawer, 'future');
+    eq(createBag([], 1).draw(), null);
   });
 });
 

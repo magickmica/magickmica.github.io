@@ -81,7 +81,7 @@ export const PROJECTS = Object.freeze([
   {
     id: 'cosmic-question-machine', slug: 'cosmic-question-machine', name: 'The Cosmic Question Machine',
     tagline: 'Unexpected questions for journaling and conversation.',
-    category: 'cosmic-arcade', route: null, status: 'planned',
+    category: 'cosmic-arcade', route: '/wonder-machine/cosmic-question-machine/', status: 'beta',
     image: null, listed: true, accent: '#6ff5e6', glyph: '?'
   }
 ]);
