@@ -2,7 +2,7 @@
 
 ## Removed My Imagination Park (13 Dec 2026)
 
-- Mica tried it and didn't like it. Removed `wonder-machine/imagination-park/`, its registry entry and tests, and the now-empty Imagination Lab wing. The portal now hides empty wings and counts the wings it shows.
+- Mica tried it and didn't like it. Removed `wonder-machine/imagination-park/` (now a redirect stub that sends visitors to the homepage, like the retired betas), its registry entry and tests, and the now-empty Imagination Lab wing. The portal now hides empty wings and counts the wings it shows.
 
 ## Phase 2b: the other six machines (13 Dec 2026, local branch `wonder-machine/more-machines`)
 
