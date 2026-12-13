@@ -69,7 +69,7 @@ export const PROJECTS = Object.freeze([
   {
     id: 'year-in-words', slug: 'year-in-words', name: 'My Year in Words',
     tagline: 'A vocabulary keepsake for the year you just lived.',
-    category: 'memory-machines', route: null, status: 'planned',
+    category: 'memory-machines', route: '/wonder-machine/year-in-words/', status: 'beta',
     image: null, listed: true, accent: '#ffa6e1', glyph: 'Aa'
   },
   {

@@ -18,6 +18,7 @@ import { createBag, questionOfTheDay } from '../cosmic-question-machine/machine.
 
 import { growGarden, plant, renderGarden, renderGardenCard, flowerFor } from '../vocabulary-garden/garden.js';
 import { splitPaste } from '../shared/notes-input.js';
+import { readYear, renderKeepsake } from '../year-in-words/year.js';
 import { QUESTIONS as IP_Q, buildPark, renderMap, renderCard, validAnswers, randomAnswers, cleanName, labelLines, mapSpots } from '../imagination-park/park.js';
 
 /* ── tiny harness ── */
@@ -528,6 +529,24 @@ group('Vocabulary Garden', () => {
     ok(!parse(renderGarden(L, 'night')).querySelector('parsererror')); ok(!parse(renderGardenCard(L, 'morning', { title: 'T & "q"', line: 'l', top: ['a'] })).querySelector('parsererror'));
   });
   test('pasted writing splits at blank lines', () => { eq(splitPaste('one\n\n two \n\n\n three\nstill three'), ['one', 'two', 'three\nstill three']); eq(splitPaste('   '), []); });
+});
+
+/* ── Year in Words ── */
+group('Year in Words', () => {
+  const dated = [];
+  for (let m = 0; m < 12; m++) for (let i = 0; i < 10; i++) {
+    const words = ['moon tea', 'garden ' + (m < 6 ? 'snow' : 'harvest'), 'month' + 'abcdefghijkl'[m] + 'word glimmer'][i % 3];
+    dated.push({ date: '2026-' + String(m + 1).padStart(2, '0') + '-' + String(i + 1).padStart(2, '0'), text: words + ' ' + (m === 4 ? 'maypole maypole' : '') });
+  }
+  dated.push({ date: '2025-12-31', text: 'outside outside' });
+  const Y = readYear(dated, 2026);
+  test('only notes from the chosen year are read', () => { eq(Y.notes, 120); ok(!Y.count.words.some(w => w.word === 'outside')); });
+  test('every month gets a distinct word when it can', () => { const ws = Y.months.map(m => m.word && m.word.word).filter(Boolean); eq(ws.length, 12); eq(new Set(ws).size, 12); });
+  test('a month\'s own word wins that month', () => eq(Y.months[4].word.word, 'maypole'));
+  test('steadiest word appears in all 12 months', () => { ok(['moon', 'tea', 'garden', 'glimmer'].includes(Y.steady.word)); eq(Y.steady.months, 12); });
+  test('late bloomer grew in the second half', () => eq(Y.breakout.word, 'harvest'));
+  test('quiet months are handled', () => { const Q = readYear(dated.filter(n => !n.date.startsWith('2026-03')), 2026); eq(Q.months[2].notes, 0); eq(Q.months[2].word, null); });
+  test('keepsake is valid 1080 × 1350 SVG', () => { const d = new DOMParser().parseFromString(renderKeepsake(Y, { who: '@a&b' }), 'image/svg+xml'); ok(!d.querySelector('parsererror')); eq(d.documentElement.getAttribute('height'), '1350'); });
 });
 
 /* ── Imagination Park ── */
