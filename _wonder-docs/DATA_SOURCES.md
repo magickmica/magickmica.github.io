@@ -21,6 +21,13 @@ What each machine reads, where it comes from, what is kept, and the rules every 
 | My Word Galaxy (Notes) | Beta (Phase 2) | A person's public notes for one year (id, date, text up to 600 characters) and their name, handle, photo | Substack's public JSON (`/api/v1/user/{handle}/public_profile`, `/api/v1/reader/feed/profile/{id}`, and for newsletter addresses `/api/v1/archive`) through the relay only | Kept in memory for the open tab only, so the same sky isn't fetched twice. Nothing in localStorage, nothing uploaded. Share links hold only handle + settings. The relay's own 15-minute edge cache still applies |
 | My Word Galaxy (Paste) | Beta | Text the visitor pastes | The visitor | Never leaves the browser; gone when the tab closes |
 | My Word Galaxy (Sample) | Beta | `word-galaxy/sample-notes.json`: 400 of Magick Mica's own public 2026 notes | This repository | Static file |
+| My Vocabulary Garden | Beta | Same as Word Galaxy (Notes, Paste, Sample) | Same relay-only reader (`word-galaxy/notes-source.js` via `shared/notes-input.js`) | Same as Word Galaxy |
+| My Year in Words | Beta | Public notes with their dates (no paste mode, because months need dates) or the sample | Same relay-only reader | Same as Word Galaxy |
+| My Creator Arcade Card | Beta | Public notes (or pasted writing, or the sample). Stats use only counts: question marks, “!”/emoji, distinct words, number of notes, longest daily streak | Same relay-only reader | Same as Word Galaxy |
+| Our Constellation | Beta | Two people's public notes (either side can be pasted instead). The page asks visitors to compare only with people who'd enjoy it | Same relay-only reader, once per handle | Same as Word Galaxy. Share link holds only the two handles |
+| Year sample | – | `shared/sample-year.json`: up to 35 of Magick Mica's own public 2026 notes per month (420), cut to 500 characters, from `explore/notes-data.js` | This repository | Static file |
+| My Imagination Park | Beta | Six multiple-choice answers and an optional name | The visitor | Never sent. Share link holds only the answers and name |
+| The Cosmic Question Machine | Beta | Nothing | – | Nothing. The question history lives only on the open page |
 
 ## What the relay is (and isn't)
 

@@ -63,7 +63,7 @@ export const PROJECTS = Object.freeze([
   {
     id: 'our-constellation', slug: 'our-constellation', name: 'Our Constellation',
     tagline: 'Two writers, one shared sky.',
-    category: 'social-magic', route: null, status: 'planned',
+    category: 'social-magic', route: '/wonder-machine/our-constellation/', status: 'beta',
     image: null, listed: true, accent: '#c4a3e6', glyph: '✧ ✧'
   },
   {

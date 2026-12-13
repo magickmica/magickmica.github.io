@@ -20,6 +20,7 @@ import { growGarden, plant, renderGarden, renderGardenCard, flowerFor } from '..
 import { splitPaste } from '../shared/notes-input.js';
 import { readYear, renderKeepsake } from '../year-in-words/year.js';
 import { buildCard, renderCard as renderArcadeCard, longestStreak, rarity } from '../creator-card/card.js';
+import { compare, placeStars, renderSky, renderPoster } from '../our-constellation/sky.js';
 import { QUESTIONS as IP_Q, buildPark, renderMap, renderCard, validAnswers, randomAnswers, cleanName, labelLines, mapSpots } from '../imagination-park/park.js';
 
 /* ── tiny harness ── */
@@ -562,6 +563,27 @@ group('Creator Arcade Card', () => {
   test('pasted writing: no streak, anonymous name', () => { const C = buildCard({ kind: 'paste', texts }); eq(C.name, 'Mystery Writer'); ok(!C.stats.some(s => s.key === 'streak')); });
   test('too little writing gives no card', () => eq(buildCard({ kind: 'paste', texts: ['hi'] }), null));
   test('card SVG is valid and escapes the name', () => { const svg = renderArcadeCard(buildCard(src)); ok(svg.includes('Tess &lt;T&gt;')); ok(!new DOMParser().parseFromString(svg, 'image/svg+xml').querySelector('parsererror')); });
+});
+
+/* ── Our Constellation ── */
+group('Our Constellation', () => {
+  const A = [], B = [];
+  for (let i = 0; i < 30; i++) { A.push('moon tea garden ' + (i % 2 ? 'violin' : 'harbor')); B.push('moon tea ' + (i % 2 ? 'volcano' : 'meadow') + ' pixel'); }
+  const C = compare(A, B);
+  test('shared words are on both sides', () => { const ws = C.both.map(w => w.word).sort(); eq(ws, ['moon', 'tea']); eq(C.overlap, 2); });
+  test('solo words belong to one side only', () => { ok(C.onlyA.some(w => w.word === 'violin')); ok(!C.onlyA.some(w => w.word === 'pixel')); ok(C.onlyB.some(w => w.word === 'pixel')); });
+  test('stars stay in their region and never overlap', () => {
+    [false, true].forEach(compact => { const S = placeStars(C, 'x', { compact });
+      S.stars.forEach(s => { ok(s.x > 0 && s.x < S.W && s.y > 0 && s.y < S.H);
+        if (!compact) ok(s.who === 'a' ? s.x < 350 : s.who === 'b' ? s.x > 650 : s.x >= 350 && s.x <= 650, s.word + ' region'); });
+      const bx = S.stars.map(s => ({ x0: s.x - s.word.length * s.fs * 0.3, x1: s.x + s.word.length * s.fs * 0.3, y0: s.y - s.fs * 1.2 - 14, y1: s.y }));
+      for (let i = 0; i < bx.length; i++) for (let j = i + 1; j < bx.length; j++) ok(bx[i].x1 < bx[j].x0 || bx[i].x0 > bx[j].x1 || bx[i].y1 < bx[j].y0 || bx[i].y0 > bx[j].y1, 'overlap ' + i + '/' + j); });
+  });
+  test('the constellation joins every shared star', () => { const S = placeStars(C, 'x'); eq(S.path.length, S.stars.filter(s => s.who === 'both').length); });
+  test('nothing in common still draws, with a gentle title', () => { const D = compare(['apple pear plum', 'apple pear'], ['rocket comet orbit', 'rocket comet']); eq(D.both.length, 0); eq(D.title, 'Two Distant Skies'); });
+  test('sky and poster are valid SVG; names escaped', () => { const S = placeStars(C, 'x'), names = { a: '@a<b>', b: 'x&y' };
+    ok(!new DOMParser().parseFromString(renderSky(S, names), 'image/svg+xml').querySelector('parsererror'));
+    ok(!new DOMParser().parseFromString(renderPoster(S, names, { title: 'T', line: 'a & b' }), 'image/svg+xml').querySelector('parsererror')); });
 });
 
 /* ── Imagination Park ── */

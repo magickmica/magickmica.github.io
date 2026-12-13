@@ -26,7 +26,7 @@ const NOTE_WORDS = ['also', 'around', 'back', 'even', 'every', 'first', 'going',
   'sure', 'via', 'ago', 'yes', 'oh', 'ok', 'okay', 'hey', 'hi', 'wow', 'etc',
   'already', 'simply', 'someone', 'everything', 'everyone', 'anything', 'nothing', 'become', 'becomes', 'becoming',
   'actually', 'really', 'literally', 'basically', 'still', 'though', 'without', 'whatever', 'somehow', 'getting',
-  'came', 'coming', 'place', 'made', 'make', 'makes', 'thing', 'things', 'got', 'get', 'gets', 'went', 'said', 'says', 'able'];
+  'came', 'coming', 'place', 'made', 'make', 'makes', 'thing', 'things', 'got', 'get', 'gets', 'went', 'said', 'says', 'able', 'else', 'entire'];
 export const GALAXY_STOP = makeStopSet(undefined, { add: NOTE_WORDS });
 
 export const PALETTES = Object.freeze({
