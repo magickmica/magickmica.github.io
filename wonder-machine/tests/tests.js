@@ -361,7 +361,7 @@ group('Word Galaxy: reading notes', () => {
         if (/public_profile/.test(target)) { if (opts.missing) status = 404; else body = PROFILE; }
         else if (/reader\/feed/.test(target)) {
           const m = target.match(/cursor=([^&]+)/), i = m ? +decodeURIComponent(m[1]) : 0;
-          if (opts.failAt === i) status = 503;
+          if (opts.failAt === i && !(opts.failTimes != null && (f.fails = (f.fails || 0) + 1) > opts.failTimes)) status = 503;
           else if (opts.hangAt === i) { if (init.signal) init.signal.addEventListener('abort', () => { const e = new Error('a'); e.name = 'AbortError'; reject(e); }); return; }
           else body = { items: pages[i] || [], nextCursor: i + 1 < pages.length ? String(i + 1) : null, pages: 8 };
         } else status = 404;
@@ -381,7 +381,7 @@ group('Word Galaxy: reading notes', () => {
   test('reads every page until the year begins, through the relay only', async () => {
     forgetNotes();
     const f = relay(P), seen = [];
-    const r = await readNotes({ ok: true, kind: 'handle', value: 'mica' }, { year: 2026, fetchImpl: f, onProgress: p => seen.push(p.notes) });
+    const r = await readNotes({ ok: true, kind: 'handle', value: 'mica' }, { year: 2026, pause: 0, recoverWait: 0, fetchImpl: f, onProgress: p => seen.push(p.notes) });
     eq(r.notes.length, 3); eq([r.partial, r.reachedStart], [false, true]); eq(r.profile, { id: 77, handle: 'mica', name: 'Mica', photo: 'https://substackcdn.com/x.png' });
     ok(f.calls.every(u => u.indexOf(RELAY + '/?url=') === 0), 'every request went to the relay');
     ok(f.calls.some(u => /slim=1&batch=8&until=2026-01-01/.test(u)), 'asks for slim batches that stop at the year start');
@@ -389,28 +389,43 @@ group('Word Galaxy: reading notes', () => {
   });
   test('only keeps what the galaxy needs (no extra profile fields)', async () => {
     forgetNotes();
-    const r = await readNotes({ ok: true, kind: 'handle', value: 'mica' }, { year: 2026, fetchImpl: relay(P) });
+    const r = await readNotes({ ok: true, kind: 'handle', value: 'mica' }, { year: 2026, pause: 0, recoverWait: 0, fetchImpl: relay(P) });
     ok(!('email' in r.profile)); eq(Object.keys(r.notes[0]).sort(), ['date', 'id', 'text']);
   });
   test('the same sky twice in one visit asks only once', async () => {
     forgetNotes(); const f = relay(P);
-    await readNotes({ ok: true, kind: 'handle', value: 'mica' }, { year: 2026, fetchImpl: f });
+    await readNotes({ ok: true, kind: 'handle', value: 'mica' }, { year: 2026, pause: 0, recoverWait: 0, fetchImpl: f });
     const n = f.calls.length;
-    await readNotes({ ok: true, kind: 'handle', value: 'mica' }, { year: 2026, fetchImpl: f });
+    await readNotes({ ok: true, kind: 'handle', value: 'mica' }, { year: 2026, pause: 0, recoverWait: 0, fetchImpl: f });
     eq(f.calls.length, n);
   });
   test('a failure part-way keeps what was read and says it\'s partial', async () => {
     forgetNotes();
-    const r = await readNotes({ ok: true, kind: 'handle', value: 'mica' }, { year: 2026, fetchImpl: relay(P, { failAt: 1 }) });
+    const r = await readNotes({ ok: true, kind: 'handle', value: 'mica' }, { year: 2026, pause: 0, recoverWait: 0, fetchImpl: relay(P, { failAt: 1 }) });
     eq([r.notes.length, r.partial, r.reachedStart], [2, true, false]);
+  });
+  test('a short hiccup part-way is waited out, and the whole year is still read', async () => {
+    forgetNotes();
+    const r = await readNotes({ ok: true, kind: 'handle', value: 'mica' }, { year: 2026, pause: 0, recoverWait: 0, fetchImpl: relay(P, { failAt: 1, failTimes: 4 }) });
+    eq([r.notes.length, r.partial, r.reachedStart], [3, false, true]);
+  });
+  test('"keep reading" resumes a partial read from where it stopped', async () => {
+    forgetNotes();
+    const first = await readNotes({ ok: true, kind: 'handle', value: 'mica' }, { year: 2026, pause: 0, recoverWait: 0, fetchImpl: relay(P, { failAt: 1 }) });
+    eq([first.notes.length, first.partial], [2, true]);
+    const f = relay(P);
+    const more = await readNotes({ ok: true, kind: 'handle', value: 'mica' }, { year: 2026, pause: 0, recoverWait: 0, resume: true, fetchImpl: f });
+    eq([more.notes.length, more.partial, more.reachedStart], [3, false, true]);
+    ok(!f.calls.some(u => /public_profile/.test(decodeURIComponent(u))), 'did not look the profile up again');
+    ok(f.calls.every(u => /cursor%3D1/.test(u)), 'started from the saved cursor');
   });
   test('an unknown handle is "not-found"', async () => {
     forgetNotes();
-    await rejects(readNotes({ ok: true, kind: 'handle', value: 'nobody' }, { year: 2026, fetchImpl: relay(P, { missing: true }) }), 'not-found');
+    await rejects(readNotes({ ok: true, kind: 'handle', value: 'nobody' }, { year: 2026, pause: 0, recoverWait: 0, fetchImpl: relay(P, { missing: true }) }), 'not-found');
   });
   test('Cancel stops a slow read', async () => {
     forgetNotes(); const ctl = new AbortController();
-    const p = readNotes({ ok: true, kind: 'handle', value: 'mica' }, { year: 2026, signal: ctl.signal, fetchImpl: relay(P, { hangAt: 1 }) });
+    const p = readNotes({ ok: true, kind: 'handle', value: 'mica' }, { year: 2026, pause: 0, recoverWait: 0, signal: ctl.signal, fetchImpl: relay(P, { hangAt: 1 }) });
     setTimeout(() => ctl.abort(), 60);
     await rejects(p, 'cancelled');
   });

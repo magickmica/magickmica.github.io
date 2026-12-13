@@ -17,6 +17,7 @@ let box;
 function show(src) {
   state.src = src;
   const Y = readYear(src.dated, src.year);
+  const whole = !(src.kind === 'notes' && src.meta.partial);
   const res = $('yw-result');
   if (Y.notes < 6 || !Y.wordsOfYear.length) {
     res.hidden = true;
@@ -38,17 +39,18 @@ function show(src) {
     const li = node('li', 'yw-month' + (m.word ? '' : ' is-quiet')); li.style.setProperty('--c', MONTH_COLORS[i]); li.style.setProperty('--i', i);
     const bar = node('div', 'yw-bar'); const fill = node('i'); fill.style.setProperty('--w', Math.round(m.notes / max * 100) + '%'); bar.append(fill);
     bar.setAttribute('aria-hidden', 'true');
-    li.append(node('h3', null, m.name), node('b', null, m.word ? m.word.word : (m.notes ? 'a little of everything' : 'a quiet month')),
-      node('p', null, m.notes ? fmt(m.notes) + (m.notes === 1 ? ' note' : ' notes') + (m.word ? ' · in ' + m.word.docs + ' of them' : '') : 'no public notes'), bar);
+    const notReached = !m.notes && src.kind === 'notes' && src.meta.partial && src.meta.readBackTo && i < +String(src.meta.readBackTo).slice(5, 7) - 1;
+    li.append(node('h3', null, m.name), node('b', null, m.word ? m.word.word : notReached ? 'not read yet' : (m.notes ? 'a little of everything' : 'a quiet month')),
+      node('p', null, m.notes ? fmt(m.notes) + (m.notes === 1 ? ' note' : ' notes') + (m.word ? ' · in ' + m.word.docs + ' of them' : '') : notReached ? 'tap “Keep reading” above' : 'no public notes'), bar);
     ol.append(li);
   });
 
   const fx = $('yw-finds'); fx.replaceChildren();
   const find = (h, w, p) => { const d = node('div', 'yw-find'); d.append(node('h3', null, h), node('b', null, w), node('p', null, p)); fx.append(d); };
   if (Y.steady) find('Steadiest word', Y.steady.word, 'Showed up in ' + Y.steady.months + ' of 12 months.');
-  if (Y.breakout) find('Late bloomer', Y.breakout.word, 'In ' + Y.breakout.early + ' notes from January to June, then ' + Y.breakout.late + ' from July on.');
-  if (Y.busiest && src.kind !== 'sample') find('Busiest month', Y.busiest.name, fmt(Y.busiest.notes) + ' notes.');
-  if (Y.quietest && Y.quietest !== Y.busiest && src.kind !== 'sample') find('Quietest month', Y.quietest.name, fmt(Y.quietest.notes) + (Y.quietest.notes === 1 ? ' note.' : ' notes.'));
+  if (Y.breakout && whole) find('Late bloomer', Y.breakout.word, 'In ' + Y.breakout.early + ' notes from January to June, then ' + Y.breakout.late + ' from July on.');
+  if (Y.busiest && src.kind !== 'sample' && whole) find('Busiest month', Y.busiest.name, fmt(Y.busiest.notes) + ' notes.');
+  if (Y.quietest && Y.quietest !== Y.busiest && src.kind !== 'sample' && whole) find('Quietest month', Y.quietest.name, fmt(Y.quietest.notes) + (Y.quietest.notes === 1 ? ' note.' : ' notes.'));
 
   const m = $('yw-method'); m.replaceChildren();
   const p1 = node('p'); p1.append(node('b', null, 'What was read. '));

@@ -22,7 +22,7 @@
    Results are kept in memory for this visit only, so mapping the
    same sky twice doesn't ask Substack twice. A reload forgets them.
    ============================================================ */
-import { guardedJSON, WonderFetchError } from '../shared/fetch-guard.js';
+import { guardedJSON, WonderFetchError, sleep } from '../shared/fetch-guard.js';
 
 export const RELAY = 'https://wrapped-relay.magickmica.workers.dev';
 export const MAX_PAGES = 300;             // the same ceiling Constellation uses
@@ -105,42 +105,59 @@ export function collectNotes(items, profile, year, seen = new Set()) {
   return { notes: out, oldest };
 }
 
-export async function readNotes(parsed, { year = defaultYear(), signal, onProgress, fetchImpl } = {}) {
+export async function readNotes(parsed, { year = defaultYear(), signal, onProgress, fetchImpl, resume = false, pause = 250, recoverWait = 3000 } = {}) {
   const key = (parsed && parsed.kind + ':' + parsed.value) + ':' + year;
-  if (memory.has(key)) return memory.get(key);
+  const kept = memory.get(key);
+  if (kept && !(resume && kept.partial)) return kept;
 
-  const profile = await findProfile(parsed, { signal, fetchImpl });
+  // Resuming picks up where a partial read stopped: same cursor, same notes.
+  const st = kept && kept._state ? kept._state : null;
+  const profile = st ? kept.profile : await findProfile(parsed, { signal, fetchImpl });
   const start = year + '-01-01', yearStart = new Date(year, 0, 1), yearEnd = Math.min(Date.now(), +new Date(year + 1, 0, 1));
-  const seen = new Set(), notes = [];
-  let cursor = null, pages = 0, partial = false, reachedStart = false, oldest = null, batchOff = false;
+  const seen = st ? st.seen : new Set(), notes = st ? st.notes : [];
+  let cursor = st ? st.cursor : null, pages = st ? st.pages : 0, partial = false, reachedStart = false, oldest = st ? st.oldest : null;
+  let batchOff = st ? st.batchOff : false, batch = BATCH, misses = 0;
 
   while (pages < MAX_PAGES) {
     let data;
     try {
       data = batchOff
         ? await relayGet(feedUrl(profile.id, cursor), '&slim=1', signal, fetchImpl)
-        : await relayGet(feedUrl(profile.id, cursor), '&slim=1&batch=' + BATCH + '&until=' + start, signal, fetchImpl);
+        : await relayGet(feedUrl(profile.id, cursor), '&slim=1&batch=' + batch + '&until=' + start, signal, fetchImpl);
     } catch (e) {
       if (e.kind === 'cancelled' || e.kind === 'not-found') throw e;
       if (!batchOff && pages === 0 && e.kind === 'http') { batchOff = true; continue; }   // an older relay without batch: one page at a time
       if (!notes.length && pages === 0) throw e;      // nothing at all: a real failure
-      partial = true; break;                          // some notes read: keep what we have
+      // Substack sometimes slows down busy accounts part-way. Wait, ask for less, and try again before giving up.
+      if (misses < 4) {
+        misses++;
+        if (batch > 1) batch = Math.max(1, batch >> 1);
+        await sleep(recoverWait * misses, signal);
+        continue;
+      }
+      partial = true; break;                          // some notes read: keep what we have, and allow "keep reading"
     }
+    misses = 0;
     pages += data.pages || 1;
     const got = collectNotes(data.items, profile, year, seen);
     notes.push(...got.notes);
     if (got.oldest && (!oldest || got.oldest < oldest)) oldest = got.oldest;
     const pct = oldest ? Math.max(4, Math.min(97, (yearEnd - new Date(oldest)) / Math.max(1, yearEnd - yearStart) * 100)) : 4;
     if (onProgress) { try { onProgress({ notes: notes.length, oldest, pct, profile }); } catch (e) {} }
-    cursor = data.nextCursor != null ? data.nextCursor : data.next_cursor;
+    const next = data.nextCursor != null ? data.nextCursor : data.next_cursor;
     if (oldest && oldest < start) { reachedStart = true; break; }
-    if (cursor == null || !(data.items || []).length) { reachedStart = true; break; }   // the feed ended: that's everything
+    if (next == null || !(data.items || []).length) { reachedStart = true; break; }   // the feed ended: that's everything
+    cursor = next;
+    if (batch < BATCH) batch = Math.min(BATCH, batch * 2);
+    if (pause) await sleep(pause, signal);
   }
   if (pages >= MAX_PAGES && !reachedStart) partial = true;
 
   notes.sort((a, b) => (a.date < b.date ? 1 : -1));
   const result = { profile, notes, partial, reachedStart, year, pagesRead: pages,
-    oldest: notes.length ? notes[notes.length - 1].date : null, newest: notes.length ? notes[0].date : null };
+    oldest: notes.length ? notes[notes.length - 1].date : null, newest: notes.length ? notes[0].date : null,
+    readBackTo: oldest };
+  if (partial && pages < MAX_PAGES) Object.defineProperty(result, '_state', { value: { cursor, seen, notes: notes.slice(), pages, oldest, batchOff }, enumerable: false });
   memory.set(key, result);
   return result;
 }

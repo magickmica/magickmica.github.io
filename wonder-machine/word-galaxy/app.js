@@ -67,7 +67,7 @@ function fieldError(msg) {
 }
 
 /* ── sources ──────────────────────────────────────────────── */
-async function mapHandle(input) {
+async function mapHandle(input, { resume = false } = {}) {
   const parsed = parseHandle(input);
   if (!parsed.ok) { fieldError(parsed.message); $('wg-handle').focus(); return; }
   fieldError('');
@@ -78,7 +78,7 @@ async function mapHandle(input) {
   const slow = setTimeout(() => { if (state.ctl === ctl) showLoading('This universe is taking the scenic route. Still reading…'); }, 20000);
   try {
     const r = await readNotes(parsed, {
-      year: state.year, signal: ctl.signal,
+      year: state.year, resume, signal: ctl.signal,
       onProgress: p => showLoading('Gathering your words across the cosmos… ' + fmt(p.notes) + ' notes from ' + state.year +
         (p.oldest ? ', back to ' + day(p.oldest) : ''), p.pct)
     });
@@ -87,6 +87,12 @@ async function mapHandle(input) {
     state.source = { kind: 'notes', handle: r.profile.handle, label: r.profile.name || '@' + r.profile.handle,
       texts: r.notes.map(n => n.text), meta: r };
     draw(true);
+    if (r.partial) {
+      showError('Only part of ' + state.year + ' so far', 'Substack stopped answering after ' + fmt(r.notes.length) + ' notes' + (r.readBackTo ? ', back to ' + day(r.readBackTo) : '') + '. Busy accounts sometimes need a second pass. This galaxy uses only the notes read so far.');
+      const b = node('button', 'wm-btn wm-btn--small', 'Keep reading'); b.type = 'button'; b.onclick = () => mapHandle(input, { resume: true });
+      const row = node('div', 'wm-inline'); row.append(b); $('wg-status').querySelector('.wm-error').append(row);
+      $('wg-status').querySelector('.wm-error').setAttribute('role', 'status');
+    }
   } catch (e) {
     if (e && e.kind === 'cancelled') { showError('Stopped', FETCH_MESSAGES.cancelled); return; }
     if (e && e.kind === 'not-found') { showError('We couldn’t find that sky', 'Check the handle: it’s the part after the @ on a Substack profile.', {}); fieldError('We couldn’t find “' + input.trim() + '”.'); return; }
