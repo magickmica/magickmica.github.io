@@ -1,0 +1,680 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>MY 2027 HOROSCOPE — your Substack year, read in the stars (beta)</title>
+<meta name="description" content="Type your Substack handle. Your words, posting hours and busiest months turn into a playful 2027 horoscope. Save it as a card. Beta, by Magick Mica.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Magick Mica">
+<meta property="og:title" content="MY 2027 HOROSCOPE — read from your Substack year">
+<meta property="og:description" content="Your words, hours and busiest months, turned into a playful 2027 reading.">
+<meta property="og:image" content="https://magickmica.github.io/og-card.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sedgwick+Ave+Display&family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400;1,600&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="wrapped-readings.css?v=4">
+<style>
+/* ==========================================================
+   MY 2027 HOROSCOPE (beta) — type a handle, your year of
+   notes becomes a playful reading for next year: a sign, a
+   ruling planet, lucky things and four seasons. Save the card.
+   Not linked anywhere yet: shared by URL with beta friends.
+   ========================================================== */
+:root{
+  --void:#0B0417; --deep:#160A2B; --plum:#2B1240;
+  --gold:#F5C044; --cream:#FFF6FB; --mint:#5FE8D0; --lav:#B79CFF;
+  --ink:rgba(255,246,251,.88); --ink-dim:rgba(255,246,251,.56);
+  --line:rgba(245,192,68,.24);
+  --orange:#F0572A; --teal:#1FA59A; --yellow:#F7B928; --purple:#7B4BA0; --pink:#E9557F;
+  --holo:linear-gradient(90deg,var(--orange),var(--yellow),var(--teal),var(--lav),var(--pink),var(--orange));
+  --f-tag:"Sedgwick Ave Display",cursive;
+  --f-body:"Cormorant Garamond",Georgia,serif;
+  --f-mono:"Space Mono",ui-monospace,monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--void);color:var(--ink);font-family:var(--f-body);font-size:18px;line-height:1.55;overflow-x:hidden;-webkit-font-smoothing:antialiased}
+body::before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;background:
+  radial-gradient(60% 45% at 50% -5%,rgba(183,156,255,.30),transparent 65%),
+  radial-gradient(40% 30% at 0% 40%,rgba(233,85,127,.14),transparent 70%),
+  radial-gradient(40% 30% at 100% 70%,rgba(95,232,208,.12),transparent 70%)}
+#stars{position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.8;background-image:
+  radial-gradient(1.4px 1.4px at 12% 18%,#fff,transparent),radial-gradient(1.2px 1.2px at 74% 8%,var(--lav),transparent),
+  radial-gradient(1.6px 1.6px at 38% 62%,#fff,transparent),radial-gradient(1.3px 1.3px at 22% 84%,var(--pink),transparent),
+  radial-gradient(1.5px 1.5px at 92% 72%,#fff,transparent),radial-gradient(1.2px 1.2px at 6% 52%,var(--gold),transparent);
+  background-size:520px 520px,700px 700px,460px 460px,560px 560px,740px 740px,600px 600px;animation:twinkle 6s ease-in-out infinite alternate}
+@keyframes twinkle{to{opacity:.45}}
+.holo-bar{position:relative;z-index:2;height:3px;background:var(--holo);background-size:200% auto;animation:shimmer 9s linear infinite}
+@keyframes shimmer{to{background-position:200% center}}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+main,header,footer,nav{position:relative;z-index:2}
+a{color:inherit}
+.wrap{max-width:1000px;margin:0 auto;padding:0 20px}
+.kicker{font:700 12px/1 var(--f-mono);letter-spacing:.28em;text-transform:uppercase;color:var(--gold)}
+.btn{font:700 15px/1 var(--f-mono);letter-spacing:.08em;text-transform:uppercase;border:0;border-radius:999px;padding:15px 24px;cursor:pointer;color:var(--void);background:var(--gold);box-shadow:4px 4px 0 var(--pink);transition:transform .12s;text-decoration:none;display:inline-block}
+.btn:hover{transform:translate(-1px,-1px)}
+.btn:disabled{opacity:.5;cursor:wait}
+.btn.ghost{background:transparent;color:var(--cream);border:1.5px solid var(--line);box-shadow:none}
+.btn.small{font-size:12px;padding:11px 16px;margin-top:12px}
+
+/* ── beta ribbon ── */
+.beta{display:inline-flex;align-items:center;gap:8px;margin-top:14px;font:700 11px/1.4 var(--f-mono);letter-spacing:.16em;text-transform:uppercase;color:var(--void);background:var(--mint);padding:7px 14px;border-radius:999px;box-shadow:3px 3px 0 var(--purple)}
+
+/* ── cover ── */
+.cover{text-align:center;padding-top:50px;padding-bottom:10px}
+.cover h1{font:400 clamp(52px,10vw,118px)/.9 var(--f-tag);color:var(--cream);margin:16px 0 8px;text-shadow:4px 4px 0 var(--purple),8px 8px 0 rgba(233,85,127,.5)}
+.cover h1 em{display:block;font-style:normal;font-size:.5em;margin-top:.4em;background:var(--holo);background-size:200% auto;-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none;animation:shimmer 7s linear infinite}
+.lede{font-size:clamp(19px,2.4vw,23px);font-style:italic;max-width:640px;margin:14px auto 0}
+.dial{max-width:620px;margin:28px auto 0;padding:22px;border:1px solid var(--line);border-radius:18px;background:rgba(22,10,43,.85);box-shadow:6px 6px 0 var(--purple),0 18px 50px rgba(0,0,0,.45);text-align:left}
+.dial label{display:block;font:700 11px/1 var(--f-mono);letter-spacing:.2em;text-transform:uppercase;color:var(--ink-dim);margin-bottom:10px}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+.at{flex:1 1 240px;display:flex;align-items:center;border:2px solid var(--gold);border-radius:999px;background:var(--void);padding:0 6px 0 18px}
+.at span{font:700 20px var(--f-mono);color:var(--gold)}
+#handle{flex:1;min-width:0;background:none;border:0;outline:0;color:var(--cream);font:400 19px var(--f-mono);padding:13px 6px}
+.fine{font:400 12.5px/1.6 var(--f-mono);color:var(--ink-dim);margin-top:12px}
+#status{margin-top:14px;font:400 14px/1.6 var(--f-mono);color:var(--mint);min-height:1.6em;white-space:pre-line}
+#status.err{color:var(--pink)}
+.meter{height:8px;border-radius:99px;background:rgba(255,255,255,.08);overflow:hidden;margin-top:8px;display:none}
+.meter i{display:block;height:100%;width:0;background:var(--holo);background-size:200% auto;animation:shimmer 3s linear infinite;transition:width .3s}
+
+/* ── the reading ── */
+#reading{display:none;padding-top:34px;padding-bottom:10px;scroll-margin-top:20px;animation:rise .6s both}
+.owner{display:flex;align-items:center;justify-content:center;gap:16px;flex-wrap:wrap;text-align:left;margin-bottom:22px}
+.owner img{width:72px;height:72px;border-radius:50%;border:3px solid var(--gold);box-shadow:4px 4px 0 var(--pink);object-fit:cover}
+.owner h2{font:400 clamp(28px,5vw,42px)/1 var(--f-tag);color:var(--cream)}
+.owner .h{font:400 14px var(--f-mono);color:var(--gold);margin-top:6px}
+
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:26px;align-items:center;padding:28px;border-radius:22px;border:1px solid var(--line);
+  background:linear-gradient(160deg,rgba(43,18,64,.92),rgba(11,4,23,.95));box-shadow:6px 6px 0 var(--purple),0 18px 50px rgba(0,0,0,.45)}
+.wheel{width:100%;max-width:380px;margin:0 auto;display:block}
+.wheel .ring{transform-origin:200px 200px;animation:spin 120s linear infinite}
+.sign .kicker{color:var(--lav)}
+.sign h3{font:400 clamp(40px,6.4vw,66px)/.95 var(--f-tag);color:var(--cream);margin:12px 0 10px;text-shadow:3px 3px 0 var(--purple)}
+.sign .rule{font:italic 600 22px/1.4 var(--f-body);color:var(--gold)}
+.sign p{margin-top:12px;font-size:19px}
+.why{font:400 12px/1.6 var(--f-mono);color:var(--ink-dim);margin-top:12px}
+
+.lucky{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:26px}
+.lucky div{padding:16px 14px;border-radius:16px;border:1.5px solid var(--line);background:rgba(22,10,43,.85);text-align:center;animation:rise .5s both}
+.lucky span{display:block;font:700 10.5px/1.3 var(--f-mono);letter-spacing:.2em;text-transform:uppercase;color:var(--lav)}
+.lucky b{display:block;font:700 clamp(18px,2.6vw,24px)/1.2 var(--f-mono);color:var(--gold);margin:8px 0 6px;word-break:break-word}
+.lucky em{display:block;font:italic 400 15px/1.35 var(--f-body);color:var(--ink-dim)}
+
+.sec{margin-top:34px}
+.sec>h4{font:700 12px/1 var(--f-mono);letter-spacing:.24em;text-transform:uppercase;color:var(--lav);text-align:center;margin-bottom:14px}
+.seasons{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.seasons article{padding:18px 16px;border-radius:16px;border:1.5px solid var(--line);background:rgba(22,10,43,.85);animation:rise .5s both;position:relative}
+.seasons article.peak{border-color:var(--gold);box-shadow:4px 4px 0 var(--pink)}
+.seasons .q{font:700 11px/1 var(--f-mono);letter-spacing:.16em;text-transform:uppercase;color:var(--gold)}
+.seasons h5{font:400 26px/1.05 var(--f-tag);color:var(--cream);margin:8px 0}
+.seasons p{font-size:17px;line-height:1.45}
+.seasons .w{font:700 13px var(--f-mono);color:var(--mint)}
+.seasons small{display:block;margin-top:10px;font:400 11.5px/1.5 var(--f-mono);color:var(--ink-dim)}
+.seasons .badge{position:absolute;top:-10px;right:12px;font:700 10px/1 var(--f-mono);letter-spacing:.12em;text-transform:uppercase;background:var(--gold);color:var(--void);padding:5px 9px;border-radius:99px}
+
+.mantra{margin:34px auto 0;max-width:760px;text-align:center;padding:24px 22px;border-radius:20px;border:1.5px dashed var(--gold);background:rgba(43,18,64,.6)}
+.mantra .kicker{color:var(--pink)}
+.mantra q{display:block;font:italic 600 clamp(24px,3.6vw,34px)/1.25 var(--f-body);color:var(--cream);margin-top:12px;quotes:"“" "”"}
+.costar{margin:18px auto 0;max-width:760px;display:flex;align-items:center;gap:16px;padding:16px 20px;border-radius:18px;border:1.5px solid var(--line);background:rgba(22,10,43,.85)}
+.costar img{width:56px;height:56px;border-radius:50%;border:2px solid var(--mint);object-fit:cover}
+.costar b{font:700 13px var(--f-mono);letter-spacing:.14em;text-transform:uppercase;color:var(--mint)}
+.costar p{font-size:18px;margin-top:2px}
+
+.share{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin:32px 0 6px}
+#saved{margin:16px auto 0;max-width:620px;text-align:center;font:400 14px/1.6 var(--f-mono);color:var(--ink)}
+#saved:empty{display:none}
+#saved .k{display:block;color:var(--mint);font-weight:700;letter-spacing:.14em;text-transform:uppercase;margin-bottom:6px}
+.feedback{text-align:center;margin:26px auto 0;max-width:640px;padding:16px 18px;border:1.5px dashed var(--line);border-radius:18px;font:400 13px/1.7 var(--f-mono);color:var(--ink-dim)}
+.feedback b{color:var(--mint)}
+.note-small{font:400 12px/1.6 var(--f-mono);color:var(--ink-dim);text-align:center;margin-top:14px}
+footer{text-align:center;padding:40px 20px 60px;font:400 13px/1.8 var(--f-mono);color:var(--ink-dim)}
+footer a{color:var(--gold)}
+footer .tools{font:700 13px/1.8 var(--f-mono);letter-spacing:.04em;color:var(--cream);margin-bottom:6px}
+@media (max-width:820px){
+  .hero{grid-template-columns:1fr;text-align:center;padding:20px}
+  .seasons{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (max-width:520px){
+  .cover{padding-top:34px}
+  .dial{padding:16px}
+  .btn{width:100%;text-align:center}
+  .lucky{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .seasons{grid-template-columns:1fr}
+  .costar{flex-direction:column;text-align:center}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head>
+<body>
+<div id="stars"></div>
+<div class="holo-bar"></div>
+
+<header class="wrap cover">
+  <div class="kicker">✦ Magick Mica TV presents ✦</div>
+  <h1>My Horoscope<em id="yr">2027</em></h1>
+  <div class="beta">✦ Beta · friends only for now</div>
+  <p class="lede">Type your Substack handle. Your words, your posting hours and your busiest months get read like a star chart, and out comes your sign for the year ahead.</p>
+
+  <form class="dial" id="dial" autocomplete="off">
+    <label for="handle">Whose stars?</label>
+    <div class="row">
+      <div class="at"><span>@</span><input id="handle" type="text" placeholder="yourhandle" autocapitalize="off" spellcheck="false" aria-label="Substack handle"></div>
+      <button class="btn" id="go" type="submit">Read my stars ✦</button>
+    </div>
+    <p class="fine">Your handle, or a profile link like substack.com/@you. Only your public notes are read, right here in your browser, and nothing is saved. Busy accounts take a minute.</p>
+    <div class="meter" id="meter"><i></i></div>
+    <div id="status" role="status" aria-live="polite"></div>
+    <div id="live"></div>
+  </form>
+</header>
+
+<main class="wrap" id="reading" aria-live="polite"></main>
+
+<footer>
+  <div class="tools">More free tools: <a href="constellation.html" id="foot-sky">Word Constellation</a> · <a href="signatures.html" id="foot-sign">Yearbook Signatures</a> · <a href="senior.html" id="foot-senior">Senior Page</a></div>
+  <div>made by <a href="https://magickmica.substack.com" target="_blank" rel="noopener">Magick Mica TV</a> ✦ just for fun, not real astrology ✦ not affiliated with Substack</div>
+</footer>
+
+<script src="wrapped-data.js?v=4"></script>
+<script src="wrapped-readings.js?v=4"></script>
+<script>
+(function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  var W = window.MMWrapped, YEAR = W.YEAR, NEXT = YEAR + 1;
+  var MONTHS_FULL = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+  $('yr').textContent = NEXT;
+  document.title = 'MY ' + NEXT + ' HOROSCOPE — your Substack year, read in the stars (beta)';
+
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function fmt(n) { return Math.round(n || 0).toLocaleString('en-US'); }
+  function say(msg, err) { var s = $('status'); s.textContent = msg; s.className = err ? 'err' : ''; }
+  function meter(p) { var m = $('meter'); m.style.display = p == null ? 'none' : 'block'; m.firstChild.style.width = Math.max(4, Math.min(100, p || 0)) + '%'; }
+  function query(handle) { return '?u=' + encodeURIComponent(handle) + (YEAR !== new Date().getFullYear() ? '&year=' + YEAR : ''); }
+  function hash(str) { var h = 2166136261; for (var i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
+  function cap1(w) { w = String(w || ''); return w.charAt(0).toUpperCase() + w.slice(1); }
+  function hourName(h) { return h === 0 ? 'midnight' : h === 12 ? 'noon' : (h % 12) + (h < 12 ? ' AM' : ' PM'); }
+  function shortName(n) { n = String(n || '').trim(); return n.split(/\s+/)[0] || n; }
+
+  /* ── what the stars look for ── */
+  /* the hour you post most names the first half of your sign */
+  function timeSign(s) {
+    var h = s.topHour, nightShare = s.notes ? s.night / s.notes : 0;
+    if (nightShare >= 0.4 || h >= 21 || h <= 1) return { k: 'Night Owl', why: 'most of your notes land after dark' };
+    if (h >= 2 && h <= 4) return { k: 'Witching Hour', why: 'you post when everyone else is asleep' };
+    if (h >= 5 && h <= 8) return { k: 'Sunrise', why: 'your notes arrive with the first light' };
+    if (h >= 9 && h <= 11) return { k: 'Morning Star', why: 'your sky is brightest before lunch' };
+    if (h >= 12 && h <= 16) return { k: 'High Noon', why: 'you shine in the middle of the day' };
+    return { k: 'Twilight', why: 'your golden hour is the early evening' };
+  }
+  /* how people answer your notes names the second half */
+  var ROLES = {
+    echo:   { k: 'Echo Maker', glyph: '✺', line: 'People carry your words further than you throw them. In {Y}, what you say travels.' },
+    spark:  { k: 'Spark Caster', glyph: '✷', line: 'One line from you can light up a whole feed. In {Y}, trust the short ones.' },
+    fire:   { k: 'Campfire Keeper', glyph: '☀', line: 'Your notes turn into conversations. In {Y}, the circle around your fire gets bigger.' },
+    image:  { k: 'Picture Witch', glyph: '❖', line: 'You speak in pictures as much as words. In {Y}, one image says the thing you couldn\'t.' },
+    streak: { k: 'Streak Keeper', glyph: '✧', line: 'You keep showing up, and the stars noticed. In {Y}, the habit becomes the magic.' },
+    oracle: { k: 'Daily Oracle', glyph: '☾', line: 'You post like breathing. In {Y}, your daily little signals add up to something big.' },
+    comet:  { k: 'Quiet Comet', glyph: '☄', line: 'You don\'t post often, but when you do, people look up. In {Y}, one big appearance is coming.' }
+  };
+  function roleSign(s, images) {
+    var n = Math.max(1, s.notes);
+    if (s.notes < 40) return { r: ROLES.comet, why: 'you wrote ' + fmt(s.notes) + ' notes, each one a rare sighting' };
+    var sc = {
+      echo: (s.restacks / n) / 0.6,
+      spark: (s.likes / n) / 12,
+      fire: (s.replies / n) / 2.5,
+      image: (images / n) / 0.35,
+      streak: s.streak / 21,
+      oracle: (s.activeDays / 365) / 0.55
+    };
+    var best = Object.keys(sc).sort(function (a, b) { return sc[b] - sc[a]; })[0];
+    var why = {
+      echo: 'your notes were restacked ' + fmt(s.restacks) + ' times',
+      spark: 'your notes average ' + (s.likes / n).toFixed(1) + ' likes',
+      fire: 'your notes pulled in ' + fmt(s.replies) + ' replies',
+      image: fmt(images) + ' of your notes came with a picture',
+      streak: 'you posted ' + s.streak + ' days in a row',
+      oracle: 'you showed up on ' + fmt(s.activeDays) + ' different days'
+    }[best];
+    return { r: ROLES[best], why: why };
+  }
+  /* what you wrote about picks your ruling planet, element and colour */
+  var TOPICS = [
+    { k: 'crystals', re: /\b(crystal|crystals|quartz|amethyst|gem|gems|stone|stones|mineral|geode|opal|labradorite|citrine|obsidian|jewel)\b/, planet: 'Saturn', el: 'Earth', col: 'Amethyst', hex: '#B79CFF', about: 'crystals and stones' },
+    { k: 'ai', re: /\b(ai|prompt|prompts|prompting|chatgpt|gpt|claude|midjourney|gemini|model|models|llm|agent|agents|algorithm|code|coding|bot)\b/, planet: 'Uranus', el: 'Air', col: 'Electric Teal', hex: '#5FE8D0', about: 'AI and machine magic' },
+    { k: 'art', re: /\b(art|artist|paint|painting|draw|drawing|image|images|style|design|color|colour|portrait|illustration|gallery|museum|gif|aesthetic)\b/, planet: 'Venus', el: 'Fire', col: 'Rose Gold', hex: '#FFB3C7', about: 'art and making things' },
+    { k: 'cosmic', re: /\b(cosmic|universe|galaxy|star|stars|moon|planet|planets|alien|aliens|space|orbit|astral|celestial|stardust|nebula|ufo)\b/, planet: 'Neptune', el: 'Aether', col: 'Nebula Violet', hex: '#9B7BFF', about: 'the cosmos' },
+    { k: 'mind', re: /\b(soul|heal|healing|peace|calm|mindful|gratitude|grateful|breathe|intention|manifest|manifesting|energy|spirit|spiritual|aura|meditation|self)\b/, planet: 'the Moon', el: 'Water', col: 'Moonstone Blue', hex: '#8FE3FF', about: 'heart and spirit' },
+    { k: 'writing', re: /\b(write|writing|writer|writers|story|stories|essay|essays|book|books|poem|poetry|read|reading|reader|readers|publish|publishing|newsletter|words)\b/, planet: 'Mercury', el: 'Air', col: 'Ink Indigo', hex: '#8E9BFF', about: 'words and stories' },
+    { k: 'community', re: /\b(friend|friends|community|together|welcome|congrats|congratulations|shoutout|collab|join|everyone|people|tag|share)\b/, planet: 'the Sun', el: 'Fire', col: 'Marigold', hex: '#F7B928', about: 'your people' },
+    { k: 'play', re: /\b(game|games|play|playing|arcade|carnival|circus|prize|prizes|fun|toy|puzzle|quiz|advent|candy|chocolate)\b/, planet: 'Jupiter', el: 'Fire', col: 'Candy Pink', hex: '#E9557F', about: 'play and fun' },
+    { k: 'dream', re: /\b(dream|dreams|dreaming|wonder|wonderland|imagine|imagination|magic|magical|magick|fairy|fantasy|whimsical|enchanted)\b/, planet: 'Neptune', el: 'Water', col: 'Opal Lilac', hex: '#D9B8FF', about: 'dreams and magic' },
+    { k: 'biz', re: /\b(subscribe|subscribers|growth|grow|audience|business|money|sell|shop|store|paid|launch|brand|marketing|followers)\b/, planet: 'Jupiter', el: 'Earth', col: 'Lucky Green', hex: '#7BE38B', about: 'growing your thing' }
+  ];
+  var TOTEMS = [
+    { k: 'moon', name: 'The Moon', glyph: '☾', re: /\b(moon|moons|lunar|moonlit|moonlight)\b/, means: 'Trust your timing. The tide comes in when it comes in.' },
+    { k: 'star', name: 'The Star', glyph: '★', re: /\b(star|stars|starlight|stardust|starry)\b/, means: 'Something far away is pointing you home.' },
+    { k: 'door', name: 'The Door', glyph: '⌂', re: /\b(door|doors|portal|portals|gate|gateway|threshold)\b/, means: 'A new opening appears. Walk through before you feel ready.' },
+    { k: 'water', name: 'The Wave', glyph: '≈', re: /\b(water|ocean|sea|rain|river|wave|waves|tide|tides|pool)\b/, means: 'Let the feelings move. They\'re carrying you somewhere good.' },
+    { k: 'cat', name: 'The Cat', glyph: '◆', re: /\b(cat|cats|kitten|kitty|cheshire)\b/, means: 'Go your own way, and grin about it.' },
+    { k: 'rabbit', name: 'The White Rabbit', glyph: '❦', re: /\b(rabbit|rabbits|bunny|hare)\b/, means: 'Follow the strange thing. It knows a shortcut.' },
+    { k: 'tea', name: 'The Teacup', glyph: '♨', re: /\b(tea|teacup|cup|cups|coffee|cocoa)\b/, means: 'Small daily rituals hold the whole year together.' },
+    { k: 'crystal', name: 'The Crystal', glyph: '◇', re: /\b(crystal|crystals|quartz|gem|gems|jewel|jewels|diamond)\b/, means: 'Keep polishing the idea until it catches the light.' },
+    { k: 'light', name: 'The Lantern', glyph: '✹', re: /\b(light|glow|glowing|shine|shining|sparkle|sparkling|neon|luminous|radiant)\b/, means: 'Step further into being seen.' },
+    { k: 'garden', name: 'The Garden', glyph: '❀', re: /\b(garden|gardens|flower|flowers|bloom|blooming|rose|roses|orchard|petal|petals)\b/, means: 'The seeds you planted this year open in spring.' },
+    { k: 'mirror', name: 'The Mirror', glyph: '◐', re: /\b(mirror|mirrors|reflection|reflect)\b/, means: 'You meet a truer version of yourself.' },
+    { k: 'fire', name: 'The Flame', glyph: '♢', re: /\b(fire|flame|flames|burn|burning|spark|sparks)\b/, means: 'A creative fire keeps you moving. Feed it.' },
+    { k: 'key', name: 'The Key', glyph: '⚷', re: /\b(key|keys|unlock|unlocked|lock)\b/, means: 'You already carry the answer. Try the old key in the new door.' },
+    { k: 'sky', name: 'The Open Sky', glyph: '☁', re: /\b(sky|skies|cloud|clouds|heaven|horizon)\b/, means: 'Your ceiling keeps turning out to be a floor.' },
+    { k: 'alien', name: 'The Visitor', glyph: '✦', re: /\b(alien|aliens|ufo|ufos|visitor|visitors|martian)\b/, means: 'Being a little otherworldly is your superpower.' },
+    { k: 'machine', name: 'The Signal', glyph: '⌁', re: /\b(computer|screen|screens|software|system|reality|update|upload|download|signal|transmission|broadcast)\b/, means: 'You\'re rewriting your own operating system. Ship the update.' }
+  ];
+  function scan(notes) {
+    var topics = {}, totems = {}, images = 0, qWords = [{}, {}, {}, {}];
+    notes.forEach(function (n) {
+      if (n.image) images++;
+      var t = String(n.text || '').toLowerCase().replace(/https?:\/\/\S+/g, ' ').replace(/[@#][\w.-]+/g, ' ');
+      TOPICS.forEach(function (tp) { if (tp.re.test(t)) topics[tp.k] = (topics[tp.k] || 0) + 1; });
+      TOTEMS.forEach(function (sy) { if (sy.re.test(t)) totems[sy.k] = (totems[sy.k] || 0) + 1; });
+    });
+    var topic = TOPICS.slice().sort(function (a, b) { return (topics[b.k] || 0) - (topics[a.k] || 0); })[0];
+    if (!topics[topic.k]) topic = null;
+    var totem = TOTEMS.slice().sort(function (a, b) { return (totems[b.k] || 0) - (totems[a.k] || 0); })[0];
+    var totemN = totems[totem.k] || 0;
+    return { topic: topic, topicN: topic ? topics[topic.k] : 0, totem: totemN ? totem : null, totemN: totemN, images: images };
+  }
+  /* which words lived in which season, so each season of next year gets its own */
+  function seasonWords(notes, top) {
+    var set = {}; top.forEach(function (w) { set[w.w] = 0; });
+    var byQ = [{}, {}, {}, {}];
+    notes.forEach(function (n) {
+      var qi = Math.floor(new Date(n.date).getMonth() / 3), t = String(n.text || '').toLowerCase();
+      top.forEach(function (w) { if (t.indexOf(w.w) !== -1) byQ[qi][w.w] = (byQ[qi][w.w] || 0) + 1; });
+    });
+    var used = {};
+    return byQ.map(function (m, qi) {
+      var pick = Object.keys(m).filter(function (w) { return !used[w]; }).sort(function (a, b) { return m[b] - m[a]; })[0];
+      if (!pick) pick = top.filter(function (w) { return !used[w.w]; }).map(function (w) { return w.w; })[qi] || null;
+      if (pick) used[pick] = 1;
+      return pick;
+    });
+  }
+
+  var SEASONS = [
+    { name: 'The Thaw', months: 'Jan – Mar' },
+    { name: 'The Bloom', months: 'Apr – Jun' },
+    { name: 'The Blaze', months: 'Jul – Sep' },
+    { name: 'The Harvest', months: 'Oct – Dec' }
+  ];
+  var FORTUNES = [
+    '“{w}” walks back in through the front door. Say yes to the first odd invitation.',
+    'Write about {w} when you\'re tired of thinking about it. That\'s when it gets good.',
+    'Someone new finds you through {w}. Answer them; it turns into something.',
+    'The stars suggest a little project about {w}. Small, finished, shared.',
+    'You\'ll be tempted to drop {w}. Don\'t. It\'s one note away from catching fire.',
+    'A note about {w} gets restacked by someone you admire. Act cool.',
+    '{W} becomes a habit, then a ritual, then the thing people know you for.',
+    'Clear a shelf in your head for {w}. Something is about to move in.',
+    'Go back to an old note about {w}. There\'s a sequel hiding in it.',
+    'A collaboration knocks, and it smells like {w}.'
+  ];
+  var QUIET = [
+    'The sky is wide open here. Plant something new and see what grows.',
+    'A blank season, which is the luckiest kind. Start the thing.',
+    'Rest here. The quiet is part of the spell.'
+  ];
+  var MANTRAS = [
+    'More {a}. More {b}. Same old sparkle.',
+    'Less waiting, more {a}.',
+    '{A} is the plan. {B} is the bonus.',
+    'Follow the {a}. It knows the way.',
+    'Post the {a} thing. Then post it again.'
+  ];
+
+  function reading(got) {
+    var s = got.s, notes = got.N.notes, p = got.profile, handle = String(p.handle || '').toLowerCase();
+    var ctx = { profile: p, s: s, notes: notes, posts: [], year: YEAR, big: true };
+    /* a few everyday words that make dull lucky words */
+    var MEH = { tonight: 1, tomorrow: 1, yesterday: 1, lately: 1, morning: 1, week: 1, weekend: 1, people: 1, everyone: 1, gonna: 1, right: 1, actually: 1, maybe: 1, pretty: 1, literally: 1, great: 1 };
+    var top = window.MMReadings.topWords(ctx).filter(function (w) { return !MEH[w.w]; }).slice(0, 12);
+    var R = hash(handle + ':' + NEXT), sc = scan(notes), ts = timeSign(s), rs = roleSign(s, sc.images);
+    var topic = sc.topic || { planet: 'Pluto', el: 'Stardust', col: 'Holo Silver', hex: '#E6E0FF', about: 'a little bit of everything' };
+    var totem = sc.totem || TOTEMS[R % TOTEMS.length];
+    var lucky = top[0] ? top[0].w : 'magic';
+    var num = s.streak >= 2 && s.streak <= 99 ? { n: s.streak, why: 'your longest streak was ' + s.streak + ' days' }
+      : { n: 1 + (s.activeDays % 9), why: 'from your ' + fmt(s.activeDays) + ' days of notes' };
+    var sw = seasonWords(notes, top.slice(1));
+    var peak = s.months.length ? [0, 1, 2, 3].map(function (q) { return s.months.slice(q * 3, q * 3 + 3).reduce(function (a, b) { return a + b; }, 0); }) : [0, 0, 0, 0];
+    var seasonsUsed = [];
+    var peakQ = peak.indexOf(Math.max.apply(null, peak)), lowQ = peak.indexOf(Math.min.apply(null, peak));
+    var seasons = SEASONS.map(function (se, qi) {
+      var w = sw[qi], f;
+      if (w) { f = FORTUNES[(R >>> (qi * 3)) % FORTUNES.length]; if (qi && f === seasonsUsed[qi - 1]) f = FORTUNES[(R + qi + 1) % FORTUNES.length]; }
+      else f = QUIET[(R + qi) % QUIET.length];
+      seasonsUsed[qi] = f;
+      var note = qi === peakQ && peak[qi] ? 'Your loudest season in ' + YEAR + ' (' + fmt(peak[qi]) + ' notes). Expect an encore.'
+        : qi === lowQ ? 'Your quietest stretch in ' + YEAR + '. ' + NEXT + ' hands it back to you, rested.'
+        : fmt(peak[qi]) + ' notes here in ' + YEAR + '.';
+      return { name: se.name, months: se.months, w: w, text: f.replace(/\{w\}/g, w || '').replace(/\{W\}/g, cap1(w)), note: note, peak: qi === peakQ && peak[qi] > 0 };
+    });
+    var a = top[0] ? top[0].w : 'magic', b = top[1] ? top[1].w : 'mischief';
+    var mantra = MANTRAS[(R >>> 7) % MANTRAS.length].replace(/\{a\}/g, a).replace(/\{b\}/g, b).replace(/\{A\}/g, cap1(a)).replace(/\{B\}/g, cap1(b));
+    return {
+      handle: handle, name: p.name || handle, photo: p.photo_url,
+      sign: ts.k + ' ' + rs.r.k, glyph: rs.r.glyph, line: rs.r.line.replace(/\{Y\}/g, NEXT), why: [ts.why, rs.why],
+      planet: topic.planet, element: topic.el, color: topic.col, hex: topic.hex, about: topic.about,
+      totem: totem, totemN: sc.totemN, lucky: lucky, luckyN: top[0] ? top[0].n : 0, num: num,
+      day: W.DAYS[s.topDay] || 'Fridays', hour: hourName(s.topHour), month: MONTHS_FULL[s.topMonth] || 'January', monthN: s.months[s.topMonth] || 0,
+      seasons: seasons, mantra: mantra, months: s.months.slice(), notes: s.notes, costar: null
+    };
+  }
+
+  /* ── the wheel: last year's months as rays around your sign ── */
+  function wheelSVG(H) {
+    var cx = 200, cy = 200, max = Math.max.apply(null, H.months.concat([1])), out = [];
+    out.push('<svg class="wheel" viewBox="0 0 400 400" role="img" aria-label="Your ' + YEAR + ' notes by month, drawn as a star wheel">');
+    out.push('<defs><radialGradient id="wg" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="' + H.hex + '" stop-opacity=".45"/><stop offset="1" stop-color="#0B0417" stop-opacity="0"/></radialGradient>' +
+      '<linearGradient id="hl" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFB3E1"/><stop offset=".25" stop-color="#B79CFF"/><stop offset=".5" stop-color="#8FE3FF"/><stop offset=".75" stop-color="#B6FFD8"/><stop offset="1" stop-color="#FFF3A8"/></linearGradient></defs>');
+    out.push('<circle cx="200" cy="200" r="196" fill="url(#wg)"/>');
+    out.push('<g class="ring"><circle cx="200" cy="200" r="186" fill="none" stroke="url(#hl)" stroke-width="2" stroke-dasharray="2 8"/></g>');
+    out.push('<circle cx="200" cy="200" r="168" fill="none" stroke="rgba(245,192,68,.35)" stroke-width="1"/>');
+    out.push('<circle cx="200" cy="200" r="78" fill="rgba(11,4,23,.85)" stroke="rgba(245,192,68,.6)" stroke-width="1.5"/>');
+    for (var m = 0; m < 12; m++) {
+      var ang = (m / 12) * Math.PI * 2 - Math.PI / 2 + Math.PI / 12, v = H.months[m] / max;
+      var r0 = 86, r1 = 86 + 70 * Math.max(.06, v);
+      var x0 = cx + Math.cos(ang) * r0, y0 = cy + Math.sin(ang) * r0, x1 = cx + Math.cos(ang) * r1, y1 = cy + Math.sin(ang) * r1;
+      var hot = H.months[m] === max;
+      out.push('<line x1="' + x0.toFixed(1) + '" y1="' + y0.toFixed(1) + '" x2="' + x1.toFixed(1) + '" y2="' + y1.toFixed(1) + '" stroke="' + (hot ? '#F5C044' : 'url(#hl)') + '" stroke-width="' + (hot ? 12 : 9) + '" stroke-linecap="round" opacity="' + (hot ? 1 : .55 + .45 * v).toFixed(2) + '"><title>' + W.MONTHS[m] + ': ' + fmt(H.months[m]) + ' notes</title></line>');
+      var lx = cx + Math.cos(ang) * 178, ly = cy + Math.sin(ang) * 178;
+      out.push('<text x="' + lx.toFixed(1) + '" y="' + (ly + 4).toFixed(1) + '" text-anchor="middle" font-family="Space Mono, monospace" font-size="11" font-weight="700" fill="' + (hot ? '#F5C044' : 'rgba(255,246,251,.6)') + '">' + W.MONTHS[m].charAt(0) + '</text>');
+    }
+    out.push('<text x="200" y="214" text-anchor="middle" font-size="54" fill="#F5C044" font-family="Cormorant Garamond, serif">' + esc(H.glyph) + '</text>');
+    out.push('<text x="200" y="250" text-anchor="middle" font-family="Space Mono, monospace" font-size="10" letter-spacing="2" fill="rgba(255,246,251,.65)">' + NEXT + '</text>');
+    out.push('</svg>');
+    return out.join('');
+  }
+
+  var current = null;
+  function render(H) {
+    current = H;
+    var out = $('reading');
+    var luck = [
+      ['Lucky word', H.lucky, 'in ' + fmt(H.luckyN) + ' of your notes'],
+      ['Lucky number', String(H.num.n), H.num.why],
+      ['Lucky day', H.day, 'your busiest day of the week'],
+      ['Golden hour', H.hour, 'when your notes land most'],
+      ['Power month', H.month, fmt(H.monthN) + ' notes last ' + H.month],
+      ['Your colour', H.color, 'the colour of ' + H.about]
+    ];
+    out.innerHTML =
+      '<div class="owner">' + (H.photo ? '<img src="' + esc(H.photo) + '" alt="">' : '') +
+        '<div><div class="kicker">the ' + NEXT + ' stars of</div><h2>' + esc(H.name) + '</h2><div class="h">@' + esc(H.handle) + '</div></div></div>' +
+      '<section class="hero">' + wheelSVG(H) +
+        '<div class="sign"><div class="kicker">Your ' + NEXT + ' sign</div><h3>' + esc(H.sign) + '</h3>' +
+        '<div class="rule">Ruled by ' + esc(H.planet) + ' · Element of ' + esc(H.element) + '</div>' +
+        '<p>' + esc(H.line) + '</p>' +
+        '<div class="why">Why: ' + esc(H.why[0]) + ', and ' + esc(H.why[1]) + '. You wrote about ' + esc(H.about) + ' more than anything else.</div></div>' +
+      '</section>' +
+      '<div class="lucky">' + luck.map(function (l, i) { return '<div style="animation-delay:' + (0.15 + i * 0.07).toFixed(2) + 's"><span>' + esc(l[0]) + '</span><b>' + esc(l[1]) + '</b><em>' + esc(l[2]) + '</em></div>'; }).join('') + '</div>' +
+      '<div class="sec"><h4>Your ' + NEXT + ' totem</h4><div class="mantra" style="margin-top:0;border-style:solid;border-color:var(--line)"><div class="kicker" style="color:var(--gold)">' + esc(H.totem.glyph) + ' ' + esc(H.totem.name) + ' ' + esc(H.totem.glyph) + '</div>' +
+        '<q style="font-size:clamp(20px,3vw,27px)">' + esc(H.totem.means) + '</q>' +
+        (H.totemN ? '<div class="why">It showed up in ' + fmt(H.totemN) + ' of your notes this year.</div>' : '') + '</div></div>' +
+      '<div class="sec"><h4>Your ' + NEXT + ' forecast, season by season</h4><div class="seasons">' + H.seasons.map(function (se, i) {
+        return '<article class="' + (se.peak ? 'peak' : '') + '" style="animation-delay:' + (0.2 + i * 0.08).toFixed(2) + 's">' + (se.peak ? '<span class="badge">peak season</span>' : '') +
+          '<div class="q">' + esc(se.months) + '</div><h5>' + esc(se.name) + '</h5>' +
+          (se.w ? '<div class="w">✦ ' + esc(se.w) + '</div>' : '') + '<p>' + esc(se.text) + '</p><small>' + esc(se.note) + '</small></article>';
+      }).join('') + '</div></div>' +
+      '<div class="mantra"><div class="kicker">✦ Your ' + NEXT + ' mantra ✦</div><q>' + esc(H.mantra) + '</q></div>' +
+      '<div id="costar"></div>' +
+      '<div class="share"><button class="btn" id="save" type="button">Save my horoscope card ✦</button><button class="btn ghost" id="capb" type="button">Copy a caption</button><button class="btn ghost" id="cp" type="button">Copy my link</button><button class="btn ghost" id="again" type="button">Read another</button></div>' +
+      '<div id="saved"></div>' +
+      '<div class="feedback"><b>✦ You\'re a beta tester ✦</b><br>This page is brand new and only a few friends have the link. Tell Mica what made you laugh, what felt spot on, and what felt off.</div>' +
+      '<p class="note-small">Read from your ' + fmt(H.notes) + ' public notes in ' + YEAR + '. Just for fun: the stars here are made of your own words.</p>';
+    out.querySelectorAll('img').forEach(function (im) { im.onerror = function () { im.remove(); }; });
+    out.style.display = 'block';
+    $('save').onclick = function () { saveCard($('save')); };
+    $('capb').onclick = function () { copy(caption(), $('capb'), 'Caption copied ✓'); };
+    $('cp').onclick = function () { copy(link(), $('cp'), 'Copied ✓'); };
+    $('again').onclick = function () { $('handle').value = ''; $('handle').focus(); window.scrollTo({ top: 0, behavior: 'smooth' }); };
+    if ($('foot-sky')) $('foot-sky').href = 'constellation.html' + query(H.handle);
+    if ($('foot-sign')) $('foot-sign').href = 'signatures.html' + query(H.handle);
+    if ($('foot-senior')) $('foot-senior').href = 'senior.html' + query(H.handle);
+    history.replaceState(null, '', query(H.handle));
+    out.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+  function renderCostar(H) {
+    var c = H.costar, box = $('costar'); if (!c || !box) return;
+    box.innerHTML = '<div class="costar">' + (c.photo ? '<img src="' + esc(c.photo) + '" alt="">' : '') +
+      '<div><b>✦ Your ' + NEXT + ' co-star</b><p>' + esc(c.name) + (c.handle ? ' <span style="font:400 13px var(--f-mono);color:var(--gold)">@' + esc(c.handle) + '</span>' : '') +
+      '. You were all over each other\'s notes in ' + YEAR + '. The stars say: make something together.</p></div></div>';
+    box.querySelectorAll('img').forEach(function (im) { im.onerror = function () { im.remove(); }; });
+  }
+  function link() { return location.origin + location.pathname + query(current.handle); }
+  function caption() {
+    var H = current;
+    return 'My ' + NEXT + ' horoscope says I\'m a ' + H.sign + ' ' + H.glyph + ' Lucky word: ' + H.lucky + '. Power month: ' + H.month + '. Mantra: "' + H.mantra + '" ✦ Read your stars: ' + link();
+  }
+  function copy(text, btn, done) {
+    (navigator.clipboard ? navigator.clipboard.writeText(text) : Promise.reject()).then(function () { btn.textContent = done; }, function () { prompt('Copy this', text); });
+  }
+
+  /* ── the card: 1080×1350, ready for a Substack note ── */
+  function roundRect(g, x, y, w, h, r) { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); }
+  function fitFont(g, txt, weight, size, family, maxW) { var s = size; do { g.font = weight + ' ' + s + 'px ' + family; if (g.measureText(txt).width <= maxW) break; s -= 2; } while (s > 14); return s; }
+  function wrapLines(g, txt, maxW) {
+    var words = String(txt).split(' '), lines = [], line = '';
+    words.forEach(function (w) { var t = line ? line + ' ' + w : w; if (g.measureText(t).width > maxW && line) { lines.push(line); line = w; } else line = t; });
+    if (line) lines.push(line); return lines;
+  }
+  async function drawCard() {
+    var H = current, Wd = 1080, Ht = 1350, cv = document.createElement('canvas'); cv.width = Wd; cv.height = Ht;
+    var g = cv.getContext('2d');
+    try { await Promise.all([document.fonts.load('80px "Sedgwick Ave Display"'), document.fonts.load('700 20px "Space Mono"'), document.fonts.load('400 20px "Space Mono"'), document.fonts.load('italic 600 30px "Cormorant Garamond"')]); } catch (e) {}
+    var fr = g.createLinearGradient(0, 0, Wd, Ht);
+    ['#FFB3E1', '#B79CFF', '#8FE3FF', '#B6FFD8', '#FFF3A8'].forEach(function (c, i) { fr.addColorStop(i / 4, c); });
+    g.fillStyle = '#0B0417'; g.fillRect(0, 0, Wd, Ht);
+    g.fillStyle = fr; roundRect(g, 26, 26, Wd - 52, Ht - 52, 34); g.fill();
+    var bg = g.createLinearGradient(0, 44, 0, Ht - 44); bg.addColorStop(0, '#2B1240'); bg.addColorStop(.55, '#160A2B'); bg.addColorStop(1, '#0B0417');
+    g.fillStyle = bg; roundRect(g, 44, 44, Wd - 88, Ht - 88, 24); g.fill();
+    g.save(); roundRect(g, 44, 44, Wd - 88, Ht - 88, 24); g.clip();
+    /* a sprinkle of stars, the same for the same person */
+    var t = hash(H.handle + 'card');
+    function rnd() { t += 0x6D2B79F5; var r = Math.imul(t ^ t >>> 15, 1 | t); r ^= r + Math.imul(r ^ r >>> 7, 61 | r); return ((r ^ r >>> 14) >>> 0) / 4294967296; }
+    for (var i = 0; i < 140; i++) { g.globalAlpha = .25 + rnd() * .6; g.fillStyle = ['#fff', '#B79CFF', '#FFB3E1', '#F5C044'][i % 4]; g.beginPath(); g.arc(50 + rnd() * (Wd - 100), 50 + rnd() * (Ht - 100), rnd() * 1.8 + .4, 0, 7); g.fill(); }
+    g.globalAlpha = 1;
+    var glow = g.createRadialGradient(Wd / 2, 352, 20, Wd / 2, 352, 280); glow.addColorStop(0, H.hex + '66'); glow.addColorStop(1, 'rgba(11,4,23,0)');
+    g.fillStyle = glow; g.fillRect(0, 0, Wd, 700);
+    g.restore();
+
+    g.textAlign = 'center'; g.textBaseline = 'alphabetic';
+    g.fillStyle = '#F5C044'; g.font = '700 22px "Space Mono"'; g.fillText('✦  MY ' + NEXT + ' HOROSCOPE  ✦', Wd / 2, 108);
+
+    /* the wheel */
+    var cx = Wd / 2, cy = 352, max = Math.max.apply(null, H.months.concat([1]));
+    var hl = g.createLinearGradient(cx - 200, cy - 200, cx + 200, cy + 200);
+    ['#FFB3E1', '#B79CFF', '#8FE3FF', '#B6FFD8', '#FFF3A8'].forEach(function (c, i) { hl.addColorStop(i / 4, c); });
+    g.strokeStyle = 'rgba(245,192,68,.4)'; g.lineWidth = 1.5; g.beginPath(); g.arc(cx, cy, 182, 0, 7); g.stroke();
+    g.setLineDash([3, 12]); g.strokeStyle = hl; g.lineWidth = 3; g.beginPath(); g.arc(cx, cy, 194, 0, 7); g.stroke(); g.setLineDash([]);
+    g.lineCap = 'round';
+    for (var m = 0; m < 12; m++) {
+      var ang = (m / 12) * Math.PI * 2 - Math.PI / 2 + Math.PI / 12, v = H.months[m] / max, hot = H.months[m] === max;
+      var r0 = 98, r1 = 98 + 74 * Math.max(.06, v);
+      g.strokeStyle = hot ? '#F5C044' : hl; g.globalAlpha = hot ? 1 : .55 + .45 * v; g.lineWidth = hot ? 15 : 11;
+      g.beginPath(); g.moveTo(cx + Math.cos(ang) * r0, cy + Math.sin(ang) * r0); g.lineTo(cx + Math.cos(ang) * r1, cy + Math.sin(ang) * r1); g.stroke();
+      g.globalAlpha = 1; g.fillStyle = hot ? '#F5C044' : 'rgba(255,246,251,.6)'; g.font = '700 15px "Space Mono"';
+      g.fillText(W.MONTHS[m].charAt(0), cx + Math.cos(ang) * 212, cy + Math.sin(ang) * 212 + 5);
+    }
+    g.fillStyle = 'rgba(11,4,23,.9)'; g.beginPath(); g.arc(cx, cy, 88, 0, 7); g.fill();
+    g.strokeStyle = 'rgba(245,192,68,.7)'; g.lineWidth = 2; g.stroke();
+    g.fillStyle = '#F5C044'; g.font = '600 74px "Cormorant Garamond"'; g.fillText(H.glyph, cx, cy + 22);
+    g.fillStyle = 'rgba(255,246,251,.7)'; g.font = '400 14px "Space Mono"'; g.fillText('@' + H.handle, cx, cy + 58, 160);
+
+    /* the sign */
+    g.fillStyle = '#B79CFF'; g.font = '700 18px "Space Mono"'; g.fillText('MY ' + NEXT + ' SIGN', Wd / 2, 618);
+    var sz = fitFont(g, H.sign, '400', 92, '"Sedgwick Ave Display"', Wd - 180);
+    g.fillStyle = '#7B4BA0'; g.fillText(H.sign, Wd / 2 + 4, 708 + 4);
+    g.fillStyle = '#FFF6FB'; g.fillText(H.sign, Wd / 2, 708);
+    g.fillStyle = '#F5C044'; g.font = 'italic 600 32px "Cormorant Garamond"';
+    g.fillText('Ruled by ' + H.planet + ' · Element of ' + H.element, Wd / 2, 760, Wd - 160);
+
+    /* lucky grid */
+    var cells = [['LUCKY WORD', H.lucky], ['LUCKY NUMBER', String(H.num.n)], ['LUCKY DAY', H.day], ['GOLDEN HOUR', H.hour], ['POWER MONTH', H.month], ['TOTEM', H.totem.name.replace(/^The /, '')]];
+    var gx = 92, gy = 806, cw = (Wd - 184 - 2 * 20) / 3, ch = 116;
+    cells.forEach(function (c, k) {
+      var x = gx + (k % 3) * (cw + 20), y = gy + Math.floor(k / 3) * (ch + 18);
+      g.fillStyle = 'rgba(22,10,43,.9)'; roundRect(g, x, y, cw, ch, 18); g.fill();
+      g.strokeStyle = 'rgba(245,192,68,.35)'; g.lineWidth = 2; g.stroke();
+      g.fillStyle = '#B79CFF'; g.font = '700 15px "Space Mono"'; g.fillText(c[0], x + cw / 2, y + 38);
+      var fs = fitFont(g, c[1], '700', 34, '"Space Mono"', cw - 28);
+      g.fillStyle = '#F5C044'; g.fillText(c[1], x + cw / 2, y + 86);
+    });
+
+    /* mantra */
+    g.fillStyle = '#E9557F'; g.font = '700 16px "Space Mono"'; g.fillText('✦ MANTRA ✦', Wd / 2, 1118);
+    g.fillStyle = '#FFF6FB'; g.font = 'italic 600 38px "Cormorant Garamond"';
+    var ml = wrapLines(g, '“' + H.mantra + '”', Wd - 200).slice(0, 2);
+    ml.forEach(function (l, k) { g.fillText(l, Wd / 2, 1166 + k * 44); });
+
+    g.fillStyle = '#7B4BA0'; g.globalAlpha = .9; g.fillRect(140, 1236, Wd - 280, 1); g.globalAlpha = 1;
+    g.fillStyle = 'rgba(255,246,251,.75)'; g.font = '400 17px "Space Mono"';
+    g.fillText('read from my ' + YEAR + ' Substack notes ✦ magickmica.github.io/horoscope', Wd / 2, 1272, Wd - 140);
+    return cv;
+  }
+  function toBlob(cv) { return new Promise(function (res, rej) { try { cv.toBlob(function (b) { b ? res(b) : rej(new Error('no image')); }, 'image/png'); } catch (e) { rej(e); } }); }
+  async function saveCard(btn) {
+    btn.disabled = true; var old = btn.textContent; btn.textContent = 'Reading the stars…';
+    try {
+      var blob = await toBlob(await drawCard());
+      var name = 'horoscope-' + NEXT + '-' + current.handle + '.png';
+      var file = new File([blob], name, { type: 'image/png' });
+      var shared = false;
+      if (/Android|iPhone|iPad|iPod/i.test(navigator.userAgent) && navigator.canShare && navigator.canShare({ files: [file] })) {
+        try { await navigator.share({ files: [file], title: 'My ' + NEXT + ' horoscope' }); shared = true; } catch (e) { if (e.name === 'AbortError') return; }
+      }
+      if (!shared) {
+        var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click();
+        setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 2000);
+      }
+      savedNudge();
+    } catch (e) { alert('The picture didn\'t save (' + (e.message || e) + '). A screenshot works too ✦'); }
+    finally { btn.disabled = false; btn.textContent = old; }
+  }
+  function savedNudge() {
+    $('saved').innerHTML = '<span class="k">✓ Card saved</span>Now post it in a Substack note so your friends can read their stars too ✦' +
+      '<br><button class="btn small" id="capbtn" type="button">Copy a caption with your link</button>';
+    $('capbtn').onclick = function () { copy(caption(), $('capbtn'), 'Caption copied ✓'); };
+  }
+  window.MMHoroscope = { drawCard: drawCard };   /* lets the preview tool grab the card */
+
+  /* ── yearbook memory: same shared cache as the Constellation, Senior and
+     Signatures pages. A finished year is saved on Cloudflare for a day, so
+     anyone who opens the same handle gets it instantly. ?fresh=1 skips it. ── */
+  var MEM = 'https://yearbook-memory.magickmica.workers.dev/m';
+  var FRESH = new URLSearchParams(location.search).get('fresh') === '1';
+  function memKey(kind, h) { h = String(h || '').toLowerCase(); return /^[a-z0-9_.-]{1,64}$/.test(h) ? kind + ':' + YEAR + ':' + h : null; }
+  async function memGet(kind, h) {
+    var k = memKey(kind, h); if (!k || FRESH || !window.DecompressionStream) return null;
+    try {
+      var r = await Promise.race([fetch(MEM + '?k=' + encodeURIComponent(k), { credentials: 'omit' }),
+        new Promise(function (_, rej) { setTimeout(function () { rej(new Error('slow')); }, 6000); })]);
+      if (!r.ok) return null;
+      var rec = JSON.parse(await new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).text());
+      if (!rec || rec.v !== 1 || rec.year !== YEAR || String(rec.handle || '').toLowerCase() !== String(h).toLowerCase() || !rec.profile) return null;
+      rec.savedAt = +r.headers.get('X-Saved-At') || null;
+      return rec;
+    } catch (e) { return null; }
+  }
+  async function memPut(kind, h, rec) {
+    var k = memKey(kind, h); if (!k || !window.CompressionStream) return;
+    try {
+      rec.v = 1; rec.year = YEAR; rec.handle = String(h).toLowerCase();
+      var gz = await new Response(new Blob([JSON.stringify(rec)]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer();
+      fetch(MEM + '?k=' + encodeURIComponent(k), { method: 'POST', body: gz, headers: { 'Content-Type': 'text/plain' }, credentials: 'omit' }).catch(function () {});
+    } catch (e) {}
+  }
+  var SAFE_IMG = /^https:\/\/([\w-]+\.)*(substack\.com|substackcdn\.com|s3\.amazonaws\.com)\//;
+  function safeImg(u) { return typeof u === 'string' && SAFE_IMG.test(u) ? u : null; }
+  function cleanProfile(p) { p = p || {}; return { id: p.id, handle: String(p.handle || '').slice(0, 64), name: String(p.name || '').slice(0, 120), photo_url: safeImg(p.photo_url) }; }
+  function cleanNotes(list, h) {
+    return (Array.isArray(list) ? list : []).filter(function (n) { return n && /^\d+$/.test(String(n.id)) && typeof n.date === 'string'; }).map(function (n) {
+      return { id: n.id, date: n.date, text: String(n.text || '').slice(0, 500), likes: +n.likes || 0, restacks: +n.restacks || 0, replies: +n.replies || 0,
+        image: safeImg(n.image), url: 'https://substack.com/@' + h + '/note/c-' + n.id };
+    });
+  }
+  function notesRecord(profile, notes, partial) {
+    return { profile: cleanProfile(profile), partial: !!partial, notes: notes.map(function (n) {
+      return { id: n.id, date: n.date, text: String(n.text || '').slice(0, 500), likes: n.likes || 0, restacks: n.restacks || 0, replies: n.replies || 0, image: n.image || null };
+    }) };
+  }
+  function engineFresh(h) { try { var c = JSON.parse(localStorage.getItem('mmWrapped.v2') || 'null'); return !!(c && c.h === h && c.y === YEAR && Date.now() - c.t < 36e5); } catch (e) { return false; } }
+  function seedEngine(rec, h) {
+    try { localStorage.setItem('mmWrapped.v2', JSON.stringify({ h: h, y: YEAR, t: Date.now(), full: false, profile: cleanProfile(rec.profile), N: { notes: cleanNotes(rec.notes, h), partial: !!rec.partial }, P: null })); return true; }
+    catch (e) { return false; }
+  }
+  function memHandle(v) {
+    v = String(v || '').trim(); var m = v.match(/substack\.com\/@([\w.-]+)/i);
+    return (m ? m[1] : v.replace(/^@/, '').replace(/[\/?#].*$/, '')).toLowerCase();
+  }
+  async function memoryFirst(input) {
+    var h = memHandle(input);
+    if (FRESH) { try { var c = JSON.parse(localStorage.getItem('mmWrapped.v2') || 'null'); if (c && c.h === h) localStorage.removeItem('mmWrapped.v2'); } catch (e) {} return { h: h, had: false }; }
+    if (engineFresh(h)) return { h: h, had: true };
+    var rec = await memGet('notes', h);
+    if (rec && Array.isArray(rec.notes) && seedEngine(rec, h)) return { h: h, had: true };
+    return { h: h, had: false };
+  }
+  /* the co-star is a bonus: if someone already made their Signatures page,
+     the yearbook memory knows their best friend. Never waits on it. */
+  async function findCostar(H) {
+    var rec = await memGet('sign', H.handle);
+    var p = rec && rec.got && Array.isArray(rec.got.list) && rec.got.list[0];
+    if (!p || current !== H) return;
+    var handle = /^[\w.-]{1,64}$/.test(String(p.handle || '')) ? String(p.handle) : '';
+    var name = String(p.name || handle || '').slice(0, 80);
+    if (!name) return;
+    H.costar = { name: name, handle: handle, photo: safeImg(p.photo) };
+    renderCostar(H);
+  }
+
+  var busy = false;
+  async function run(input) {
+    if (busy || !String(input || '').trim()) return;
+    busy = true; $('go').disabled = true; $('reading').style.display = 'none'; meter(3);
+    say('Looking up ' + input.trim() + '…');
+    var L = W.loader($('live'), { nums: ['notes'], quiet: true });
+    try {
+      var mem = await memoryFirst(input);
+      var got = await W.load(input, { say: say, meter: meter, progress: L.progress, notesOnly: true });
+      meter(100); say('');
+      if (!got.N.notes.length) { say('No public notes from ' + YEAR + ' yet, so the stars have nothing to read. Write a few notes and come back ✦', true); return; }
+      var H = reading(got);
+      render(H);
+      findCostar(H);
+      if (!mem.had) memPut('notes', String(got.profile.handle || '').toLowerCase(), notesRecord(got.profile, got.N.notes, got.N.partial));
+    } catch (e) {
+      if (!e.notFound && !e.net) {
+        if (window.console) console.error(e);
+        say('Something on this page tripped over your notes (' + (e && e.message || e) + '). Please send Magick Mica a screenshot of this message.', true);
+        return;
+      }
+      say(e.notFound ? 'Couldn\'t find "' + input.trim() + '". Check the handle: it\'s the part after the @ on a Substack profile.'
+                     : 'The signal is fuzzy right now: Substack didn\'t answer. Wait a minute and try again.' +
+                       (W.relayReport() ? '\n\n(details: ' + W.relayReport() + ')' : ''), true);
+    } finally {
+      busy = false; $('go').disabled = false; setTimeout(function () { meter(null); }, 600);
+      L.hide();
+    }
+  }
+  $('dial').addEventListener('submit', function (e) { e.preventDefault(); run($('handle').value); });
+  var pre = new URLSearchParams(location.search).get('u');
+  if (pre) { $('handle').value = pre; run(pre); }
+})();
+</script>
+<script src="mm-nav.js?v=3" defer></script>
+<script src="/mm-advent-eggs.js?v=2" defer></script>
+</body>
+</html>
