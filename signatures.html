@@ -155,6 +155,32 @@ a{color:inherit}
 .sup a{text-decoration:none}
 
 .share{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin:32px 0 6px}
+.share.top{margin:26px 0 0}
+.share.more{margin:30px 0 6px}
+/* ── "you can save this" labels: a price tag up top, a sale sticker on the page corner ── */
+.pricetag{display:flex;align-items:center;gap:10px;margin:-6px auto 22px;width:max-content;max-width:100%;cursor:pointer;border:0;
+  font:700 12px/1.25 var(--f-mono);letter-spacing:.12em;text-transform:uppercase;color:var(--void);text-align:left;
+  background:var(--gold);padding:9px 18px 9px 30px;border-radius:6px 10px 10px 6px;transform:rotate(-1.5deg);
+  clip-path:polygon(16px 0,100% 0,100% 100%,16px 100%,0 50%);filter:drop-shadow(3px 3px 0 var(--pink));position:relative;transition:transform .15s}
+.pricetag::before{content:"";position:absolute;left:14px;top:50%;width:8px;height:8px;margin-top:-4px;border-radius:50%;background:var(--void)}
+.pricetag b{font:400 20px/1 var(--f-tag);letter-spacing:0;text-transform:none;color:var(--pink)}
+.pricetag:hover{transform:rotate(0) scale(1.03)}
+.pricetag:disabled{opacity:.6;cursor:wait}
+.pagewrap{position:relative;max-width:980px;margin:0 auto}
+.sticker{position:absolute;z-index:3;top:-26px;right:-18px;width:124px;height:124px;border:0;cursor:pointer;padding:0;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;color:var(--gold);
+  background:var(--pink);transform:rotate(12deg);filter:drop-shadow(3px 4px 0 rgba(43,18,64,.55));
+  clip-path:polygon(50% 0%,59% 9%,71% 4%,75% 16%,88% 15%,86% 28%,97% 33%,91% 45%,100% 54%,90% 62%,95% 74%,83% 77%,82% 90%,70% 88%,62% 99%,52% 91%,41% 99%,34% 88%,21% 92%,19% 79%,6% 76%,10% 63%,0% 55%,8% 45%,2% 33%,13% 28%,11% 15%,24% 15%,28% 3%,40% 9%);
+  animation:wobble 2.6s ease-in-out infinite;transition:transform .15s}
+.sticker .big{font:400 25px/.95 var(--f-tag);color:#FFF6FB;text-shadow:2px 2px 0 var(--purple)}
+.sticker .sm{font:700 10px/1.25 var(--f-mono);letter-spacing:.1em;text-transform:uppercase;margin-top:5px}
+.sticker:hover{animation:none;transform:rotate(4deg) scale(1.07)}
+.sticker:disabled{opacity:.7;cursor:wait;animation:none}
+@keyframes wobble{0%,100%{transform:rotate(12deg)}50%{transform:rotate(7deg) scale(1.04)}}
+#saved{max-width:640px;margin:16px auto 0;padding:14px 18px;border-radius:16px;border:1.5px dashed var(--mint);background:rgba(22,10,43,.9);text-align:center;font:italic 400 19px/1.45 var(--f-body);color:var(--cream);animation:rise .4s both}
+#saved:empty{display:none}
+#saved .k{display:block;font:700 12px/1 var(--f-mono);font-style:normal;letter-spacing:.2em;text-transform:uppercase;color:var(--mint);margin-bottom:8px}
+#saved button{margin-top:10px}
 .note-small{font:400 12px/1.6 var(--f-mono);color:var(--ink-dim);text-align:center;margin:12px auto 0;max-width:720px}
 .empty{text-align:center;padding:30px 10px;font:italic 400 22px/1.5 var(--f-body);color:#5a3d6e}
 footer{text-align:center;padding:40px 20px 60px;font:400 13px/1.8 var(--f-mono);color:var(--ink-dim)}
@@ -172,6 +198,11 @@ footer .tools{font:700 13px/1.8 var(--f-mono);letter-spacing:.04em;color:var(--c
     radial-gradient(120% 80% at 50% 0%,#FFFDF5,#FFF3E6)}
   .sig .nm{max-width:230px;font-size:min(var(--fs),34px)}
   .tally div{min-width:0;flex:1 1 40%}
+  .sticker{width:92px;height:92px;top:-30px;right:-12px}
+  .sticker .big{font-size:19px}
+  .sticker .sm{font-size:8px;margin-top:3px}
+  .pricetag{font-size:11px;letter-spacing:.08em;margin-top:-10px}
+  .pricetag b{font-size:17px}
 }
 @media (prefers-reduced-motion:reduce){*{animation:none!important}}
 </style>
@@ -519,19 +550,36 @@ footer .tools{font:700 13px/1.8 var(--f-mono);letter-spacing:.04em;color:var(--c
       out.innerHTML =
         '<div class="owner">' + (profile.photo_url ? '<img src="' + esc(profile.photo_url) + '" alt="">' : '') +
           '<div><div class="kicker">the ' + YEAR + ' yearbook of</div><h2>' + esc(profile.name || handle) + '</h2><div class="h">@' + esc(handle) + '</div></div></div>' +
+        '<button class="pricetag" id="tagsave" type="button"><span>Psst! Your card saves<br>as a picture ✦ tap me</span><b>free!</b></button>' +
         '<form class="findme" id="findme" autocomplete="off"><label for="mehandle">✦ Are you in this book? Find yourself</label><div class="row"><div class="at"><span>@</span><input id="mehandle" type="text" placeholder="yourhandle" autocapitalize="off" spellcheck="false" aria-label="Your Substack handle or name"></div><button class="btn small" type="submit">Find me ✦</button></div><div id="found" role="status" aria-live="polite"></div></form>' +
         '<div class="strip" id="strip" aria-live="polite"></div>' +
-        '<section class="page" id="pagebox"></section>' +
+        '<div class="pagewrap"><button class="sticker" id="sticker" type="button" aria-label="Save my signatures card as a picture"><span class="big">Save<br>me!</span><span class="sm">&amp; share it ✨</span></button>' +
+        '<section class="page" id="pagebox"></section></div>' +
+        '<div class="share top"><button class="btn" id="save" type="button">Save my signatures card ✦</button><button class="btn ghost" id="savewhole" type="button">Save my whole page ✦</button>' +
+          '<button class="btn ghost" id="cp" type="button">Copy my yearbook link</button></div>' +
+        '<div id="saved" role="status" aria-live="polite"></div>' +
         '<div class="tally" id="tallybox"></div><div id="supbox"></div>' +
-        '<div class="share"><button class="btn" id="save" type="button">Save my signatures card ✦</button><button class="btn ghost" id="savewhole" type="button">Save my whole page ✦</button>' +
+        '<div class="share more"><button class="btn" id="save2" type="button">Save my signatures card ✦</button>' +
           '<a class="btn ghost" href="senior.html' + query(handle) + '">Senior Page →</a>' +
-          '<button class="btn ghost" id="cp" type="button">Copy my yearbook link</button><button class="btn ghost" id="again" type="button">Sign another yearbook</button></div>' +
+          '<button class="btn ghost" id="again" type="button">Sign another yearbook</button></div>' +
         '<p class="note-small" id="notebox"></p>';
       out.querySelectorAll('.owner img').forEach(function (im) { im.onerror = function () { im.remove(); }; });
       if ($('foot-senior')) $('foot-senior').href = 'senior.html' + query(handle);
       if ($('foot-con')) $('foot-con').href = 'constellation.html' + query(handle);
-      $('save').onclick = function () { if (current.got.list.length) saveImage($('save'), drawCard, 'my-signatures-', 'Inking the card…'); };
-      $('savewhole').onclick = function () { if (current.got.list.length) saveImage($('savewhole'), drawWhole, 'my-signatures-page-', 'Copying every signature…'); };
+      /* every "save" label (price tag, sticker, both yellow buttons) saves the same card */
+      var cardBtns = ['save', 'save2', 'sticker', 'tagsave'];
+      var saveCard = function (e) {
+        if (!current.got.list.length || $('save').disabled) return;
+        var me = e.currentTarget, useMe = me.id === 'save' || me.id === 'save2';
+        cardBtns.forEach(function (id) { $(id).disabled = true; });
+        saveImage(useMe ? me : $('save'), drawCard, 'my-signatures-', 'Inking the card…').then(function (ok) {
+          cardBtns.forEach(function (id) { $(id).disabled = false; });
+          if (ok) savedNudge('card');
+        });
+        if (!useMe) $('save').scrollIntoView({ behavior: 'smooth', block: 'center' });
+      };
+      cardBtns.forEach(function (id) { $(id).onclick = saveCard; });
+      $('savewhole').onclick = function () { if (current.got.list.length) saveImage($('savewhole'), drawWhole, 'my-signatures-page-', 'Copying every signature…').then(function (ok) { if (ok) savedNudge('page'); }); };
       $('cp').onclick = function () {
         var link = location.origin + location.pathname + query(handle);
         (navigator.clipboard ? navigator.clipboard.writeText(link) : Promise.reject()).then(function () { $('cp').textContent = 'Copied ✓'; }, function () { prompt('Copy this link', link); });
@@ -757,12 +805,25 @@ footer .tools{font:700 13px/1.8 var(--f-mono);letter-spacing:.04em;color:var(--c
       var name = prefix + YEAR + '-' + String(current.profile.handle || 'me') + '.png';
       var file = new File([blob], name, { type: 'image/png' });
       if (/Android|iPhone|iPad|iPod/i.test(navigator.userAgent) && navigator.canShare && navigator.canShare({ files: [file] })) {
-        try { await navigator.share({ files: [file], title: 'My ' + YEAR + ' yearbook signatures' }); return; } catch (e) { if (e.name === 'AbortError') return; }
+        try { await navigator.share({ files: [file], title: 'My ' + YEAR + ' yearbook signatures' }); return true; } catch (e) { if (e.name === 'AbortError') return false; }
       }
       var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click();
       setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 2000);
-    } catch (e) { alert('The picture didn\'t save (' + (e.message || e) + '). A screenshot works too ✦'); }
+      return true;
+    } catch (e) { alert('The picture didn\'t save (' + (e.message || e) + '). A screenshot works too ✦'); return false; }
     finally { btn.disabled = false; btn.textContent = old; }
+  }
+
+  /* after a save: nudge toward posting it, with a ready-made caption */
+  function savedNudge(kind) {
+    var box = $('saved'), handle = S.h, list = current.got.list, bff = list[0];
+    var link = location.origin + location.pathname + query(handle);
+    var cap = 'My ' + YEAR + ' yearbook got signed by ' + plural(list.length, 'person') + (bff ? ', and ' + shortName(bff.name) + ' is my best friend forever' : '') + ' ✦ Sign yours: ' + link;
+    box.innerHTML = '<span class="k">✓ ' + (kind === 'page' ? 'Page' : 'Card') + ' saved</span>Now post it in a Substack note and tag the people who signed your book. They\'ll want to see it ✦' +
+      '<br><button class="btn small" id="capbtn" type="button">Copy a caption with your link</button>';
+    $('capbtn').onclick = function () {
+      (navigator.clipboard ? navigator.clipboard.writeText(cap) : Promise.reject()).then(function () { $('capbtn').textContent = 'Caption copied ✓'; }, function () { prompt('Copy this caption', cap); });
+    };
   }
 
   /* ── "save my whole page": the notebook page as one tall picture, with
