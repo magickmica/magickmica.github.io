@@ -51,37 +51,37 @@ export const PROJECTS = Object.freeze([
   {
     id: 'vocabulary-garden', slug: 'vocabulary-garden', name: 'My Vocabulary Garden',
     tagline: 'Meaningful words bloom into a garden of their own.',
-    category: 'word-worlds', route: null, status: 'planned',
+    category: 'word-worlds', route: '/wonder-machine/vocabulary-garden/', status: 'beta',
     image: null, listed: true, accent: '#8ff5c8', glyph: '❀'
   },
   {
     id: 'creator-card', slug: 'creator-card', name: 'My Creator Arcade Card',
     tagline: 'A collectible card with delightfully fictional stats.',
-    category: 'creator-machines', route: null, status: 'planned',
+    category: 'creator-machines', route: '/wonder-machine/creator-card/', status: 'beta',
     image: null, listed: true, accent: '#ffd88a', glyph: '◇'
   },
   {
     id: 'our-constellation', slug: 'our-constellation', name: 'Our Constellation',
     tagline: 'Two writers, one shared sky.',
-    category: 'social-magic', route: null, status: 'planned',
+    category: 'social-magic', route: '/wonder-machine/our-constellation/', status: 'beta',
     image: null, listed: true, accent: '#c4a3e6', glyph: '✧ ✧'
   },
   {
     id: 'year-in-words', slug: 'year-in-words', name: 'My Year in Words',
     tagline: 'A vocabulary keepsake for the year you just lived.',
-    category: 'memory-machines', route: null, status: 'planned',
+    category: 'memory-machines', route: '/wonder-machine/year-in-words/', status: 'beta',
     image: null, listed: true, accent: '#ffa6e1', glyph: 'Aa'
   },
   {
     id: 'imagination-park', slug: 'imagination-park', name: 'My Imagination Park',
     tagline: 'Answer a few questions. Open a fantasy amusement park.',
-    category: 'imagination-lab', route: null, status: 'planned',
+    category: 'imagination-lab', route: '/wonder-machine/imagination-park/', status: 'beta',
     image: null, listed: true, accent: '#9fb4ff', glyph: '◠'
   },
   {
     id: 'cosmic-question-machine', slug: 'cosmic-question-machine', name: 'The Cosmic Question Machine',
     tagline: 'Unexpected questions for journaling and conversation.',
-    category: 'cosmic-arcade', route: null, status: 'planned',
+    category: 'cosmic-arcade', route: '/wonder-machine/cosmic-question-machine/', status: 'beta',
     image: null, listed: true, accent: '#6ff5e6', glyph: '?'
   }
 ]);

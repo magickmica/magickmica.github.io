@@ -13,6 +13,15 @@ import { buildShareUrl, readShareParams, copyText } from '../shared/share.js';
 import { PROJECTS, validateRegistry, projectHref, projectsByCategory } from '../shared/registry.js';
 import { readNotes, collectNotes, forgetNotes, RELAY, defaultYear, validYear } from '../word-galaxy/notes-source.js';
 import { analyse, findings, layout, renderSVG, drawCard, SIZE } from '../word-galaxy/galaxy.js';
+import { DRAWERS, allQuestions } from '../cosmic-question-machine/questions.js';
+import { createBag, questionOfTheDay } from '../cosmic-question-machine/machine.js';
+
+import { growGarden, plant, renderGarden, renderGardenCard, flowerFor } from '../vocabulary-garden/garden.js';
+import { splitPaste } from '../shared/notes-input.js';
+import { readYear, renderKeepsake } from '../year-in-words/year.js';
+import { buildCard, renderCard as renderArcadeCard, longestStreak, rarity } from '../creator-card/card.js';
+import { compare, placeStars, renderSky, renderPoster } from '../our-constellation/sky.js';
+import { QUESTIONS as IP_Q, buildPark, renderMap, renderCard, validAnswers, randomAnswers, cleanName, labelLines, mapSpots } from '../imagination-park/park.js';
 
 /* ── tiny harness ── */
 const groups = [];
@@ -468,6 +477,142 @@ group('Word Galaxy: galaxy artwork', () => {
     eq([c.width, c.height], [1080, 1350]);
     const px = c.getContext('2d').getImageData(540, 120 + 540, 1, 1).data; ok(px[0] + px[1] + px[2] > 60, 'the bright core is drawn');
   });
+});
+
+/* ── Cosmic Question Machine ── */
+group('Cosmic Question Machine', () => {
+  const all = allQuestions();
+  test('every drawer has questions, and every question ends with "?"', () => {
+    ok(DRAWERS.length === 6 && DRAWERS.every(d => d.questions.length >= 12));
+    all.forEach(q => ok(/\?$/.test(q.text), q.text));
+  });
+  test('no duplicate questions', () => eq(new Set(all.map(q => q.text.toLowerCase())).size, all.length));
+  test('question of the day is the same all day, and changes by date', () => {
+    eq(questionOfTheDay(new Date(2026, 11, 13, 8)), questionOfTheDay(new Date(2026, 11, 13, 23)));
+    const week = new Set([...Array(7)].map((_, i) => questionOfTheDay(new Date(2026, 11, 13 + i)).id)); ok(week.size >= 5, 'varies over a week');
+  });
+  test('the bag gives every question once before repeating', () => {
+    const bag = createBag(['joys', 'memory'], 'seed'), seen = new Set();
+    for (let i = 0; i < bag.size; i++) seen.add(bag.draw().id);
+    eq(seen.size, bag.size);
+  });
+  test('never the same question twice in a row, even across refills', () => {
+    const bag = createBag(['wonder'], 7); let prev = null;
+    for (let i = 0; i < 200; i++) { const q = bag.draw(); ok(q.id !== prev, 'repeat at ' + i); prev = q.id; }
+  });
+  test('only chosen drawers are used; none chosen gives nothing', () => {
+    const bag = createBag(['future'], 1); for (let i = 0; i < 30; i++) eq(bag.draw().drawer, 'future');
+    eq(createBag([], 1).draw(), null);
+  });
+});
+
+/* ── Vocabulary Garden ── */
+group('Vocabulary Garden', () => {
+  const texts = []; for (let i = 0; i < 30; i++) texts.push('moonlight garden ' + (i % 2 ? 'starlight wonder' : 'crystal ocean') + ' magic number' + (i % 5 ? ' wonderful kaleidoscope' : ''));
+  test('a word always grows the same flower', () => { eq(JSON.stringify(flowerFor('moon')), JSON.stringify(flowerFor('moon'))); ok(new Set(['a','moon','star','tea','ocean','light','dream','wonder'].map(w => flowerFor(w).kind)).size >= 3); });
+  test('grows the top words, tallest first, with a title', () => {
+    const G = growGarden(texts, { top: 24 }); ok(G.words.length >= 5); eq(G.finds.tallest, G.words[0]); ok(G.finds.title.length > 3);
+  });
+  test('the rare bloom is a long word outside the top three', () => { const G = growGarden(texts); ok(!G.finds.rare || (G.finds.rare.word.length >= 8 && G.words.indexOf(G.finds.rare) >= 3)); });
+  test('freshest sprout uses dates when given', () => {
+    const dated = texts.map((t, i) => ({ date: '2026-0' + (1 + (i % 6)) + '-10', text: t }));
+    for (let d = 10; d < 16; d++) dated.push({ date: '2026-12-' + d, text: 'sprout garden' });
+    const G = growGarden(dated.map(d => d.text), { dated }); ok(G.finds.fresh, 'has a fresh word'); eq(G.finds.fresh.word, 'sprout');
+  });
+  test('plants stay inside the scene, labels do not overlap within a bed', () => {
+    const many = []; for (let i = 0; i < 80; i++) many.push(['alpha','bravo','charlie','delta','echo','foxtrot','golf','hotel','india','juliet','kilo','lima','mike','november','oscar','papa','quebec','romeo','sierra','tango','uniform','victor','whiskey','xray','yankee','zulu','amber','birch','cedar','dahlia','elm','fern','ginger','holly','iris','jasmine'].slice(0, 36 - (i % 30)).join(' '));
+    [false, true].forEach(compact => { const G = growGarden(many, { top: compact ? 15 : 36 }); const L = plant(G.words, 's', { compact });
+      L.plants.forEach(p => ok(p.x > 20 && p.x < 980 && p.groundY - p.stem - p.head * 1.3 > 0, p.word));
+      [0, 1, 2].forEach(b => { const row = L.plants.filter(p => p.bed === b).sort((a, c) => a.x - c.x); for (let i = 1; i < row.length; i++) { const a = row[i - 1], c = row[i]; ok(a.x + a.word.length * a.fs * 0.3 <= c.x - c.word.length * c.fs * 0.3 + 6, a.word + '/' + c.word + (compact ? ' compact' : '')); } }); });
+  });
+  test('scene and card are valid SVG; words are escaped', () => {
+    const G = growGarden(['<b>&amp; tag</b> rose rose', 'rose <b>', 'tulip rose'], { top: 15 }); const L = plant(G.words, 'x');
+    const parse = s => new DOMParser().parseFromString(s, 'image/svg+xml');
+    ok(!parse(renderGarden(L, 'night')).querySelector('parsererror')); ok(!parse(renderGardenCard(L, 'morning', { title: 'T & "q"', line: 'l', top: ['a'] })).querySelector('parsererror'));
+  });
+  test('pasted writing splits at blank lines', () => { eq(splitPaste('one\n\n two \n\n\n three\nstill three'), ['one', 'two', 'three\nstill three']); eq(splitPaste('   '), []); });
+});
+
+/* ── Year in Words ── */
+group('Year in Words', () => {
+  const dated = [];
+  for (let m = 0; m < 12; m++) for (let i = 0; i < 10; i++) {
+    const words = ['moon tea', 'garden ' + (m < 6 ? 'snow' : 'harvest'), 'month' + 'abcdefghijkl'[m] + 'word glimmer'][i % 3];
+    dated.push({ date: '2026-' + String(m + 1).padStart(2, '0') + '-' + String(i + 1).padStart(2, '0'), text: words + ' ' + (m === 4 ? 'maypole maypole' : '') });
+  }
+  dated.push({ date: '2025-12-31', text: 'outside outside' });
+  const Y = readYear(dated, 2026);
+  test('only notes from the chosen year are read', () => { eq(Y.notes, 120); ok(!Y.count.words.some(w => w.word === 'outside')); });
+  test('every month gets a distinct word when it can', () => { const ws = Y.months.map(m => m.word && m.word.word).filter(Boolean); eq(ws.length, 12); eq(new Set(ws).size, 12); });
+  test('a month\'s own word wins that month', () => eq(Y.months[4].word.word, 'maypole'));
+  test('steadiest word appears in all 12 months', () => { ok(['moon', 'tea', 'garden', 'glimmer'].includes(Y.steady.word)); eq(Y.steady.months, 12); });
+  test('late bloomer grew in the second half', () => eq(Y.breakout.word, 'harvest'));
+  test('quiet months are handled', () => { const Q = readYear(dated.filter(n => !n.date.startsWith('2026-03')), 2026); eq(Q.months[2].notes, 0); eq(Q.months[2].word, null); });
+  test('keepsake is valid 1080 × 1350 SVG', () => { const d = new DOMParser().parseFromString(renderKeepsake(Y, { who: '@a&b' }), 'image/svg+xml'); ok(!d.querySelector('parsererror')); eq(d.documentElement.getAttribute('height'), '1350'); });
+});
+
+/* ── Creator Arcade Card ── */
+group('Creator Arcade Card', () => {
+  const texts = []; for (let i = 0; i < 60; i++) texts.push('moonlight garden ' + (i % 3 ? 'kaleidoscope' : 'tea') + (i % 4 ? '?' : '!') + ' wonder');
+  const src = { kind: 'notes', handle: 'tester', label: 'Tess <T>', texts, dated: texts.map((t, i) => ({ date: '2026-03-' + String(1 + (i % 20)).padStart(2, '0'), text: t })) };
+  test('same notes give the same card', () => eq(JSON.stringify(buildCard(src)), JSON.stringify(buildCard(src))));
+  test('stats are 1–99 and say how they were counted', () => { const C = buildCard(src); ok(C.stats.length === 5); C.stats.forEach(s => ok(s.value >= 1 && s.value <= 99 && s.how.length > 5, s.key)); });
+  test('curiosity follows question marks', () => { const C = buildCard(src); eq(C.stats[0].how, '75% of notes ask a question'); });
+  test('streak counts consecutive days', () => { eq(longestStreak(['2026-01-01', '2026-01-02', '2026-01-02', '2026-01-04', '2026-01-05', '2026-01-06']), 3); eq(longestStreak([]), 0); });
+  test('rarity tiers', () => { eq(rarity(10), 'Common'); eq(rarity(50), 'Rare'); eq(rarity(200), 'Holo'); eq(rarity(5000), 'Cosmic Holo'); });
+  test('pasted writing: no streak, anonymous name', () => { const C = buildCard({ kind: 'paste', texts }); eq(C.name, 'Mystery Writer'); ok(!C.stats.some(s => s.key === 'streak')); });
+  test('too little writing gives no card', () => eq(buildCard({ kind: 'paste', texts: ['hi'] }), null));
+  test('card SVG is valid and escapes the name', () => { const svg = renderArcadeCard(buildCard(src)); ok(svg.includes('Tess &lt;T&gt;')); ok(!new DOMParser().parseFromString(svg, 'image/svg+xml').querySelector('parsererror')); });
+});
+
+/* ── Our Constellation ── */
+group('Our Constellation', () => {
+  const A = [], B = [];
+  for (let i = 0; i < 30; i++) { A.push('moon tea garden ' + (i % 2 ? 'violin' : 'harbor')); B.push('moon tea ' + (i % 2 ? 'volcano' : 'meadow') + ' pixel'); }
+  const C = compare(A, B);
+  test('shared words are on both sides', () => { const ws = C.both.map(w => w.word).sort(); eq(ws, ['moon', 'tea']); eq(C.overlap, 2); });
+  test('solo words belong to one side only', () => { ok(C.onlyA.some(w => w.word === 'violin')); ok(!C.onlyA.some(w => w.word === 'pixel')); ok(C.onlyB.some(w => w.word === 'pixel')); });
+  test('stars stay in their region and never overlap', () => {
+    [false, true].forEach(compact => { const S = placeStars(C, 'x', { compact });
+      S.stars.forEach(s => { ok(s.x > 0 && s.x < S.W && s.y > 0 && s.y < S.H);
+        if (!compact) ok(s.who === 'a' ? s.x < 350 : s.who === 'b' ? s.x > 650 : s.x >= 350 && s.x <= 650, s.word + ' region'); });
+      const bx = S.stars.map(s => ({ x0: s.x - s.word.length * s.fs * 0.3, x1: s.x + s.word.length * s.fs * 0.3, y0: s.y - s.fs * 1.2 - 14, y1: s.y }));
+      for (let i = 0; i < bx.length; i++) for (let j = i + 1; j < bx.length; j++) ok(bx[i].x1 < bx[j].x0 || bx[i].x0 > bx[j].x1 || bx[i].y1 < bx[j].y0 || bx[i].y0 > bx[j].y1, 'overlap ' + i + '/' + j); });
+  });
+  test('the constellation joins every shared star', () => { const S = placeStars(C, 'x'); eq(S.path.length, S.stars.filter(s => s.who === 'both').length); });
+  test('nothing in common still draws, with a gentle title', () => { const D = compare(['apple pear plum', 'apple pear'], ['rocket comet orbit', 'rocket comet']); eq(D.both.length, 0); eq(D.title, 'Two Distant Skies'); });
+  test('sky and poster are valid SVG; names escaped', () => { const S = placeStars(C, 'x'), names = { a: '@a<b>', b: 'x&y' };
+    ok(!new DOMParser().parseFromString(renderSky(S, names), 'image/svg+xml').querySelector('parsererror'));
+    ok(!new DOMParser().parseFromString(renderPoster(S, names, { title: 'T', line: 'a & b' }), 'image/svg+xml').querySelector('parsererror')); });
+});
+
+/* ── Imagination Park ── */
+group('Imagination Park', () => {
+  const A = { sky: 'midnight', feel: 'dreamy', era: 'y1999', snack: 'cotton', sound: 'synth', keep: 'postcards' };
+  test('same answers and name give the same park', () => eq(JSON.stringify(buildPark(A, 'Mica')), JSON.stringify(buildPark(A, 'Mica'))));
+  test('a different answer changes the park', () => ok(JSON.stringify(buildPark(A)) !== JSON.stringify(buildPark({ ...A, snack: 'popcorn' }))));
+  test('six rides with unique names', () => { const p = buildPark(A); eq(p.attractions.length, 6); eq(new Set(p.attractions.map(a => a.name)).size, 6); });
+  test('every possible answer set builds (all 4096)', () => {
+    const ids = IP_Q.map(q => q.options.map(o => o.id)); let n = 0;
+    const walk = (i, a) => { if (i === ids.length) { const p = buildPark(a); ok(p.attractions.length === 6 && new Set(p.attractions.map(x => x.name)).size === 6, JSON.stringify(a)); n++; return; } ids[i].forEach(v => walk(i + 1, { ...a, [IP_Q[i].id]: v })); };
+    walk(0, {}); eq(n, 4096);
+  });
+  test('missing or unknown answers are refused', () => { ok(!validAnswers({ ...A, sky: 'noon' })); ok(!validAnswers({ sky: 'dawn' })); let threw = false; try { buildPark({}); } catch (e) { threw = true; } ok(threw); });
+  test('names are cleaned, capped, and escaped in the map', () => {
+    eq(cleanName('  <b>Hi</b>  there '), 'bHi/b there'); eq(cleanName('x'.repeat(60)).length, 24);
+    const p = buildPark(A, 'Tom & "Jo"'); ok(p.name.startsWith('Tom & "Jo"’s')); ok(!renderMap(p).includes('Tom & "'));
+    ok(renderCard(p).includes('Tom &amp; &quot;Jo&quot;'));
+  });
+  test('map and card are valid SVG', () => {
+    const p = buildPark(A, 'Mica'), parse = s => new DOMParser().parseFromString(s, 'image/svg+xml');
+    ok(!parse(renderMap(p)).querySelector('parsererror')); const c = parse(renderCard(p)); ok(!c.querySelector('parsererror'));
+    eq(c.documentElement.getAttribute('width'), '1080'); eq(c.documentElement.getAttribute('height'), '1350');
+  });
+  test('labels wrap to at most two lines; spots stay inside the map', () => {
+    ok(labelLines('Short').length === 1); ok(labelLines('Dial-Up Cotton Candy Mirror Maze').length === 2);
+    mapSpots(6).forEach(s => ok(s.x > 100 && s.x < 900 && s.y > 150 && s.y < 680));
+  });
+  test('surprise answers are always valid', () => { for (let i = 0; i < 50; i++) ok(validAnswers(randomAnswers(i))); });
 });
 
 /* ── run ── */

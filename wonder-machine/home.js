@@ -89,9 +89,10 @@ function renderProjects() {
   if (rest.length) {
     const grid = el('div', { class: 'wm-grid' });
     rest.forEach(p => { try { grid.append(card(p)); } catch (e) { console.error('Card failed:', p && p.id, e); } });
+    const open = rest.filter(p => projectHref(p)).length, allOpen = open === rest.length;
     frag.append(el('section', { class: 'hm-cat', 'aria-labelledby': 'hm-next-title' },
-      el('div', { class: 'hm-cat__head' }, el('h3', { class: 'hm-cat__name', id: 'hm-next-title' }, 'Coming to the lab'),
-        el('p', { class: 'hm-cat__blurb' }, 'Ideas on the drawing board. Not open yet.')), grid));
+      el('div', { class: 'hm-cat__head' }, el('h3', { class: 'hm-cat__name', id: 'hm-next-title' }, allOpen ? 'More machines' : 'Coming to the lab'),
+        el('p', { class: 'hm-cat__blurb' }, allOpen ? 'All open to try. Still being tuned.' : open ? 'Some are open to try; the rest are on the drawing board.' : 'Ideas on the drawing board. Not open yet.')), grid));
   }
   root.replaceChildren(frag);
 }

@@ -1,5 +1,22 @@
 # The Wonder Machine · Changelog
 
+## Phase 2b: the other six machines (13 Dec 2026, local branch `wonder-machine/more-machines`)
+
+**Added**
+- `cosmic-question-machine/`: 96 original questions in six drawers, a lever (or space bar), a question of the day, a no-repeat shuffle bag, history for the visit, ticket PNG and copy.
+- `imagination-park/`: six-question form (+ optional name, “Surprise me”), a seeded park with six rides, a park map SVG, a poster PNG, and a settings-only share link. All 4,096 answer sets tested.
+- `vocabulary-garden/`: top words grow in three beds (five narrow beds on phones); tallest bloom, rare bloom, freshest sprout; PNG card and SVG.
+- `year-in-words/`: a word for each month, words of the year, steadiest word, late bloomer; keepsake PNG. Needs dated notes, so no paste mode.
+- `creator-card/`: a collectible card with five playful stats, each shown with how it was counted; PNG card.
+- `our-constellation/`: two writers' words in one sky, shared words joined into a constellation; sample pair (Mica's first vs second half of 2026).
+- `shared/notes-input.js` + `notes-input.css`: the handle / paste / sample box used by the four notes machines. Relay only.
+- `shared/sample-year.json`: a year-spread sample of Mica's own public notes.
+- 43 new tests (157 total, all passing in Chrome).
+
+**Changed**
+- Registry: all six machines are Beta with routes. Still `noindex` and unlinked from the main site.
+- Word Galaxy: more everyday filler words left out (already, simply, someone, came, place…), after Mica's first real-handle run.
+
 ## Phase 2: My Word Galaxy, Notes Edition (13 Dec 2026, local branch `wonder-machine/phase-2-word-galaxy`, not pushed)
 
 **Added**
