@@ -1,0 +1,713 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<!-- BETA: not linked from the homepage or the menu, and kept out of search. Share the URL by hand. -->
+<meta name="robots" content="noindex, nofollow">
+<title>MY TIME CAPSULE — a note to next year's you, sealed until December</title>
+<meta name="description" content="Write a note to your future self. It's sealed with your top Substack words of the year and opens next December. Free, by Magick Mica.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Magick Mica">
+<meta property="og:title" content="MY TIME CAPSULE — a note to next year's you">
+<meta property="og:description" content="Seal a note to your future self with your top words of the year. It opens next December.">
+<meta property="og:url" content="https://magickmica.github.io/capsule.html">
+<meta property="og:image" content="https://magickmica.github.io/og-card.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sedgwick+Ave+Display&family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=Space+Mono:wght@400;700&family=Reenie+Beanie&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="wrapped-readings.css?v=4">
+<style>
+/* ==========================================================
+   MY TIME CAPSULE (beta) — type a handle, your year's top
+   words and moments go inside, write a note to next year's
+   you, seal it. It opens on December 1 next year.
+   No server: the sealed capsule lives in this browser AND in
+   a private link (after the #, so it never reaches a server).
+   ========================================================== */
+:root{
+  --void:#0B0417; --deep:#160A2B; --plum:#2B1240;
+  --gold:#F5C044; --cream:#FFF6FB; --mint:#5FE8D0; --lav:#B79CFF;
+  --ink:rgba(255,246,251,.88); --ink-dim:rgba(255,246,251,.56);
+  --line:rgba(245,192,68,.24);
+  --orange:#F0572A; --teal:#1FA59A; --yellow:#F7B928; --purple:#7B4BA0; --pink:#E9557F;
+  --holo:linear-gradient(90deg,var(--orange),var(--yellow),var(--teal),var(--lav),var(--pink),var(--orange));
+  --f-tag:"Sedgwick Ave Display",cursive;
+  --f-body:"Cormorant Garamond",Georgia,serif;
+  --f-mono:"Space Mono",ui-monospace,monospace;
+  --f-hand:"Reenie Beanie",cursive;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--void);color:var(--ink);font-family:var(--f-body);font-size:18px;line-height:1.55;overflow-x:hidden;-webkit-font-smoothing:antialiased}
+body::before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;background:
+  radial-gradient(60% 45% at 50% -5%,rgba(183,156,255,.30),transparent 65%),
+  radial-gradient(40% 30% at 0% 40%,rgba(233,85,127,.14),transparent 70%),
+  radial-gradient(40% 30% at 100% 70%,rgba(95,232,208,.12),transparent 70%)}
+#stars{position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.8;background-image:
+  radial-gradient(1.4px 1.4px at 12% 18%,#fff,transparent),radial-gradient(1.2px 1.2px at 74% 8%,var(--lav),transparent),
+  radial-gradient(1.6px 1.6px at 38% 62%,#fff,transparent),radial-gradient(1.3px 1.3px at 22% 84%,var(--pink),transparent),
+  radial-gradient(1.5px 1.5px at 92% 72%,#fff,transparent),radial-gradient(1.2px 1.2px at 6% 52%,var(--gold),transparent);
+  background-size:520px 520px,700px 700px,460px 460px,560px 560px,740px 740px,600px 600px;animation:twinkle 6s ease-in-out infinite alternate}
+@keyframes twinkle{to{opacity:.45}}
+.holo-bar{position:relative;z-index:2;height:3px;background:var(--holo);background-size:200% auto;animation:shimmer 9s linear infinite}
+@keyframes shimmer{to{background-position:200% center}}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}}
+main,header,footer,nav,section{position:relative;z-index:2}
+a{color:inherit}
+[hidden]{display:none!important}
+.wrap{max-width:1000px;margin:0 auto;padding:0 20px}
+.beta{position:relative;z-index:3;text-align:center;font:700 11px/1.5 var(--f-mono);letter-spacing:.18em;text-transform:uppercase;color:var(--void);background:var(--mint);padding:7px 12px}
+.kicker{font:700 12px/1 var(--f-mono);letter-spacing:.28em;text-transform:uppercase;color:var(--gold)}
+.btn{font:700 15px/1 var(--f-mono);letter-spacing:.08em;text-transform:uppercase;border:0;border-radius:999px;padding:15px 24px;cursor:pointer;color:var(--void);background:var(--gold);box-shadow:4px 4px 0 var(--pink);transition:transform .12s;text-decoration:none;display:inline-block;text-align:center}
+.btn:hover{transform:translate(-1px,-1px)}
+.btn:disabled{opacity:.5;cursor:wait}
+.btn.ghost{background:transparent;color:var(--cream);border:1.5px solid var(--line);box-shadow:none}
+.btn.small{font-size:12px;padding:11px 16px}
+
+/* ── cover ── */
+.cover{text-align:center;padding-top:50px;padding-bottom:10px}
+.cover h1{font:400 clamp(50px,10vw,112px)/.9 var(--f-tag);color:var(--cream);margin:16px 0 8px;text-shadow:4px 4px 0 var(--purple),8px 8px 0 rgba(233,85,127,.5)}
+.cover h1 em{display:block;font-style:normal;font-size:.46em;margin-top:.75em;background:var(--holo);background-size:200% auto;-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none;animation:shimmer 7s linear infinite}
+.lede{font-size:clamp(19px,2.4vw,23px);font-style:italic;max-width:640px;margin:14px auto 0}
+.steps{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin:20px 0 4px}
+.steps span{font:700 12px var(--f-mono);letter-spacing:.12em;text-transform:uppercase;padding:8px 14px;border-radius:999px;border:1.5px solid var(--line);background:rgba(22,10,43,.7)}
+.panel{max-width:640px;margin:28px auto 0;padding:22px;border:1px solid var(--line);border-radius:18px;background:rgba(22,10,43,.85);box-shadow:6px 6px 0 var(--purple),0 18px 50px rgba(0,0,0,.45);text-align:left}
+.panel label,.lbl{display:block;font:700 11px/1 var(--f-mono);letter-spacing:.2em;text-transform:uppercase;color:var(--ink-dim);margin-bottom:10px}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+.at{flex:1 1 240px;display:flex;align-items:center;border:2px solid var(--gold);border-radius:999px;background:var(--void);padding:0 6px 0 18px}
+.at span{font:700 20px var(--f-mono);color:var(--gold)}
+#handle{flex:1;min-width:0;background:none;border:0;outline:0;color:var(--cream);font:400 19px var(--f-mono);padding:13px 6px}
+.fine{font:400 12.5px/1.6 var(--f-mono);color:var(--ink-dim);margin-top:12px}
+#status{margin-top:14px;font:400 14px/1.6 var(--f-mono);color:var(--mint);min-height:1.6em;white-space:pre-line}
+#status.err{color:var(--pink)}
+.meter{height:8px;border-radius:99px;background:rgba(255,255,255,.08);overflow:hidden;margin-top:8px;display:none}
+.meter i{display:block;height:100%;width:0;background:var(--holo);background-size:200% auto;animation:shimmer 3s linear infinite;transition:width .3s}
+.waiting{max-width:640px;margin:18px auto 0;padding:14px 18px;border-radius:14px;border:1.5px dashed var(--mint);font:400 14px/1.6 var(--f-mono);color:var(--ink);text-align:left}
+.waiting a{color:var(--mint)}
+
+/* ── step 2: what goes inside + the letter ── */
+#pack{padding-top:30px;animation:rise .6s both;scroll-margin-top:80px}
+.owner{display:flex;align-items:center;justify-content:center;gap:16px;flex-wrap:wrap;text-align:left;margin-bottom:6px}
+.owner img{width:72px;height:72px;border-radius:50%;border:3px solid var(--gold);box-shadow:4px 4px 0 var(--pink);object-fit:cover}
+.owner h2{font:400 clamp(28px,5vw,42px)/1 var(--f-tag);color:var(--cream)}
+.owner .h{font:400 14px var(--f-mono);color:var(--gold);margin-top:6px}
+.inside{max-width:760px;margin:26px auto 0}
+.inside h3,.h3{font:700 12px/1 var(--f-mono);letter-spacing:.24em;text-transform:uppercase;color:var(--lav);margin-bottom:14px;text-align:center}
+.items{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.item{padding:14px 10px;border-radius:14px;border:1.5px solid var(--line);background:rgba(22,10,43,.85);text-align:center;animation:rise .5s both}
+.item b{display:block;font:700 22px/1.1 var(--f-mono);color:var(--gold)}
+.item span{display:block;font:400 11px/1.4 var(--f-mono);color:var(--ink-dim);margin-top:6px;letter-spacing:.06em}
+.quote{margin-top:12px;padding:14px 18px;border-radius:14px;border:1.5px solid var(--line);background:rgba(22,10,43,.85);font-style:italic;font-size:18px}
+.quote .q-k{display:block;font:700 10px/1 var(--f-mono);font-style:normal;letter-spacing:.2em;text-transform:uppercase;color:var(--pink);margin-bottom:8px}
+.words{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
+.word{font:700 17px var(--f-mono);padding:10px 16px;border-radius:999px;border:1.5px solid var(--line);background:rgba(22,10,43,.85);color:var(--cream);cursor:pointer;transition:transform .12s}
+.word small{font:400 11px var(--f-mono);color:var(--ink-dim);margin-left:6px}
+.word:hover{transform:translateY(-1px)}
+.word[aria-pressed="true"]{background:var(--gold);color:var(--void);border-color:var(--gold);box-shadow:3px 3px 0 var(--pink)}
+.word[aria-pressed="true"] small{color:var(--plum)}
+.hint{font:400 12.5px/1.6 var(--f-mono);color:var(--ink-dim);text-align:center;margin-top:10px}
+.letter{max-width:720px;margin:30px auto 0}
+.paper{position:relative;border-radius:6px;background:#FFF6FB;box-shadow:6px 6px 0 var(--purple),0 18px 50px rgba(0,0,0,.45);padding:26px 26px 18px 64px;
+  background-image:linear-gradient(90deg,transparent 46px,rgba(233,85,127,.45) 46px,rgba(233,85,127,.45) 48px,transparent 48px),repeating-linear-gradient(180deg,transparent 0 37px,rgba(123,75,160,.22) 37px 38px);background-position:0 0,0 18px}
+.paper .dear{font:400 34px/38px var(--f-hand);color:#2B1240}
+#letter{display:block;width:100%;min-height:304px;resize:vertical;border:0;outline:0;background:transparent;font:400 30px/38px var(--f-hand);color:#3B1D6E}
+#letter::placeholder{color:rgba(59,29,110,.4)}
+.count{font:400 12px var(--f-mono);color:rgba(43,18,64,.55);text-align:right}
+.chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:14px 0 0}
+.chip{font:400 13px var(--f-mono);padding:8px 13px;border-radius:999px;border:1px dashed var(--lav);background:transparent;color:var(--lav);cursor:pointer}
+.chip:hover{background:rgba(183,156,255,.12)}
+.seal-row{text-align:center;margin-top:24px}
+.seal-row .fine{max-width:560px;margin:12px auto 0}
+
+/* ── the envelope ── */
+#capsule{padding-top:34px;animation:rise .6s both;scroll-margin-top:80px}
+.env-wrap{display:flex;justify-content:center;perspective:900px;margin-top:22px}
+.env{position:relative;width:min(440px,88vw);aspect-ratio:1.55;border-radius:10px;background:linear-gradient(160deg,#3A1A5C,#24103E);border:1.5px solid rgba(245,192,68,.45);box-shadow:8px 8px 0 var(--purple),0 24px 60px rgba(0,0,0,.5)}
+.env::before{content:"";position:absolute;inset:0;border-radius:10px;background:linear-gradient(to top right,transparent 49.6%,rgba(245,192,68,.25) 50%,transparent 50.4%),linear-gradient(to top left,transparent 49.6%,rgba(245,192,68,.25) 50%,transparent 50.4%);pointer-events:none}
+.flap{position:absolute;left:0;right:0;top:0;height:58%;transform-origin:top;clip-path:polygon(0 0,100% 0,50% 100%);background:linear-gradient(180deg,#4B2276,#331656);transition:transform .9s cubic-bezier(.5,0,.3,1);z-index:2}
+.env.open .flap{transform:rotateX(180deg);z-index:0}
+.env-wrap.opened{padding-top:calc(min(440px,88vw) / 1.55 * .58)}
+.wax{position:absolute;left:50%;top:58%;width:92px;height:92px;margin:-46px 0 0 -46px;border-radius:50%;z-index:3;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  background:radial-gradient(circle at 35% 30%,#FF8FB0,var(--pink) 45%,#A92C55 100%);box-shadow:0 0 0 6px rgba(233,85,127,.35),0 6px 18px rgba(0,0,0,.45);color:#FFE3EC;transition:transform .5s,opacity .5s}
+.wax b{font:400 30px/1 var(--f-tag)}
+.wax i{font:700 9px/1.2 var(--f-mono);font-style:normal;letter-spacing:.12em;text-transform:uppercase;max-width:80px;text-align:center;margin-top:4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.env.sealing .wax{animation:stamp .6s .7s both}
+@keyframes stamp{0%{transform:scale(2.2);opacity:0}70%{transform:scale(.92);opacity:1}100%{transform:scale(1)}}
+.env.open .wax{transform:translateY(40px) scale(.7) rotate(-20deg);opacity:0}
+.env-label{position:absolute;left:0;right:0;bottom:14px;text-align:center;font:400 26px/1 var(--f-hand);color:rgba(255,246,251,.85);z-index:1}
+.countdown{text-align:center;margin-top:28px}
+.countdown .big{font:400 clamp(56px,12vw,104px)/1 var(--f-tag);color:var(--cream);text-shadow:4px 4px 0 var(--purple)}
+.countdown .sub{font:700 12px/1.6 var(--f-mono);letter-spacing:.2em;text-transform:uppercase;color:var(--gold);margin-top:22px}
+.sealedwith{text-align:center;margin-top:22px}
+.sealedwith .words .word{cursor:default}
+.acts{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin:28px 0 6px}
+.keep{max-width:640px;margin:22px auto 0;padding:18px 20px;border-radius:18px;border:1.5px solid var(--mint);background:rgba(22,10,43,.85)}
+.keep .k{font:700 11px/1 var(--f-mono);letter-spacing:.22em;text-transform:uppercase;color:var(--mint);margin-bottom:10px}
+.keep p{font:400 13.5px/1.65 var(--f-mono);color:var(--ink)}
+.keep .row{margin-top:14px}
+#saved{max-width:640px;margin:16px auto 0;text-align:center;font:400 14px/1.7 var(--f-mono);color:var(--ink)}
+#saved .k{display:block;font:700 12px var(--f-mono);letter-spacing:.2em;text-transform:uppercase;color:var(--mint);margin-bottom:6px}
+#saved .btn{margin-top:10px}
+
+/* ── opened ── */
+.opened-note{text-align:center;font:400 13px/1.6 var(--f-mono);color:var(--mint);margin-top:16px}
+.peek{max-width:640px;margin:16px auto 0;padding:10px 14px;border-radius:12px;background:rgba(95,232,208,.12);border:1px solid var(--mint);font:400 13px/1.6 var(--f-mono);color:var(--mint);text-align:center}
+.reveal{max-width:720px;margin:26px auto 0;animation:rise .8s .6s both}
+.reveal .paper{padding-bottom:26px}
+.reveal .body{font:400 30px/38px var(--f-hand);color:#3B1D6E;white-space:pre-wrap;word-wrap:break-word}
+.reveal .sign{font:400 30px/38px var(--f-hand);color:#2B1240;text-align:right;margin-top:8px}
+.next{text-align:center;margin:30px auto 0;max-width:640px;padding:18px;border:1.5px dashed var(--line);border-radius:18px}
+.next .k{font:700 11px/1 var(--f-mono);letter-spacing:.24em;text-transform:uppercase;color:var(--gold);margin-bottom:14px}
+.next .row{justify-content:center}
+.note-small{font:400 12px/1.6 var(--f-mono);color:var(--ink-dim);text-align:center;margin-top:12px}
+.note-small a{color:var(--gold)}
+footer{text-align:center;padding:40px 20px 60px;font:400 13px/1.8 var(--f-mono);color:var(--ink-dim)}
+footer a{color:var(--gold)}
+footer .tools{font:700 13px/1.8 var(--f-mono);letter-spacing:.04em;color:var(--cream);margin-bottom:6px}
+@media (max-width:640px){
+  .items{grid-template-columns:repeat(2,1fr)}
+}
+@media (max-width:520px){
+  .cover{padding-top:34px}
+  .panel{padding:16px}
+  .btn{width:100%}
+  .acts .btn,.keep .btn,.next .btn{width:100%}
+  .paper{padding:20px 14px 14px 44px;background-image:linear-gradient(90deg,transparent 30px,rgba(233,85,127,.45) 30px,rgba(233,85,127,.45) 32px,transparent 32px),repeating-linear-gradient(180deg,transparent 0 37px,rgba(123,75,160,.22) 37px 38px)}
+  #letter,.reveal .body,.reveal .sign{font-size:27px}
+  .wax{width:76px;height:76px;margin:-38px 0 0 -38px}
+  .wax b{font-size:24px}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="stars"></div>
+<div class="beta">✦ Beta · thanks for testing ✦ tell Mica what you think ✦</div>
+<div class="holo-bar"></div>
+
+<header class="wrap cover" id="top">
+  <div class="kicker">✦ Magick Mica TV presents ✦</div>
+  <h1>My Time Capsule<em id="yrline">2026 → 2027</em></h1>
+  <p class="lede" id="lede">Write a note to next year's you. We seal it with your top Substack words and your year in numbers, and it stays shut until <b id="opensOn">December 1, 2027</b>.</p>
+  <div class="steps"><span>1 · Your handle</span><span>2 · Your note</span><span>3 · Seal it</span></div>
+
+  <div class="waiting" id="waiting" hidden></div>
+
+  <form class="panel" id="dial" autocomplete="off">
+    <label for="handle">Whose capsule?</label>
+    <div class="row">
+      <div class="at"><span>@</span><input id="handle" type="text" placeholder="yourhandle" autocapitalize="off" spellcheck="false" aria-label="Substack handle"></div>
+      <button class="btn" id="go" type="submit">Fill my capsule ✦</button>
+    </div>
+    <p class="fine">Your handle, or a profile link like substack.com/@you. Only your public notes are read, right here in your browser. Your note never leaves your device unless you send the capsule link to someone. Busy accounts take a minute.</p>
+    <div class="meter" id="meter"><i></i></div>
+    <div id="status" role="status" aria-live="polite"></div>
+    <div id="live"></div>
+  </form>
+</header>
+
+<main class="wrap" id="pack" hidden></main>
+<main class="wrap" id="capsule" hidden></main>
+
+<footer>
+  <div class="tools">More free tools: <a href="constellation.html" id="foot-const">Word Constellation</a> · <a href="signatures.html" id="foot-sign">Yearbook Signatures</a> · <a href="senior.html" id="foot-senior">Senior Page</a></div>
+  <div>made by <a href="https://magickmica.substack.com" target="_blank" rel="noopener">Magick Mica TV</a> ✦ not affiliated with Substack</div>
+</footer>
+
+<script src="wrapped-data.js?v=4"></script>
+<script src="wrapped-readings.js?v=4"></script>
+<script>
+(function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  var W = window.MMWrapped, YEAR = W.YEAR, MONTHS = W.MONTHS;
+  var FULL_MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+  var PARAMS = new URLSearchParams(location.search);
+  /* ?peek=1 (beta testers only): show what an opened capsule will look like, today */
+  var PEEK = PARAMS.get('peek') === '1';
+  var STORE = 'mmCapsule.v1', MAX_LETTER = 1500;
+
+  function openDateFor(year) { return new Date(year + 1, 11, 1); }   /* December 1 of next year, local midnight */
+  function longDate(d) { return FULL_MONTHS[d.getMonth()] + ' ' + d.getDate() + ', ' + d.getFullYear(); }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function fmt(n) { return (n || 0).toLocaleString('en-US'); }
+  function plural(n, w) { return fmt(n) + ' ' + w + (n === 1 ? '' : 's'); }
+  function say(msg, err) { var s = $('status'); s.textContent = msg; s.className = err ? 'err' : ''; }
+  function meter(p) { var m = $('meter'); m.style.display = p == null ? 'none' : 'block'; m.firstChild.style.width = Math.max(4, Math.min(100, p || 0)) + '%'; }
+  function query(handle) { return '?u=' + encodeURIComponent(handle) + (YEAR !== new Date().getFullYear() ? '&year=' + YEAR : ''); }
+  function hourName(h) { if (h == null || h < 0) return '—'; var ap = h < 12 ? 'am' : 'pm', x = h % 12 || 12; return x + ap; }
+  function daysUntil(d) { return Math.max(0, Math.ceil((d - Date.now()) / 864e5)); }
+
+  $('yrline').textContent = YEAR + ' → ' + (YEAR + 1);
+  $('opensOn').textContent = longDate(openDateFor(YEAR));
+  document.title = 'MY TIME CAPSULE ' + YEAR + ' → ' + (YEAR + 1) + ' — a note to next year\'s you';
+
+  /* ══════════════════════════════════════════════════════════
+     THE SEAL. There's no server, so a capsule is kept two ways:
+       1. in this browser (localStorage), so coming back here on
+          the same phone or computer finds it;
+       2. inside a private link, after the # (browsers never send
+          that part to any server, GitHub included).
+     The page won't show the note before the opening date. It's
+     a promise seal, not a vault: the note is squeezed, not
+     encrypted, so someone determined could read the link.
+     ══════════════════════════════════════════════════════════ */
+  function b64url(bytes) { var s = ''; for (var i = 0; i < bytes.length; i += 0x8000) s += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000)); return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); }
+  function unb64url(t) { t = t.replace(/-/g, '+').replace(/_/g, '/'); while (t.length % 4) t += '='; var s = atob(t), out = new Uint8Array(s.length); for (var i = 0; i < s.length; i++) out[i] = s.charCodeAt(i); return out; }
+  async function pack(obj) {
+    var raw = new TextEncoder().encode(JSON.stringify(obj));
+    if (window.CompressionStream) {
+      try { return 'z' + b64url(new Uint8Array(await new Response(new Blob([raw]).stream().pipeThrough(new CompressionStream('deflate-raw'))).arrayBuffer())); } catch (e) {}
+    }
+    return 'u' + b64url(raw);
+  }
+  async function unpack(code) {
+    code = String(code || ''); var kind = code.charAt(0), bytes = unb64url(code.slice(1)), txt;
+    if (kind === 'z') txt = await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text();
+    else if (kind === 'u') txt = new TextDecoder().decode(bytes);
+    else throw new Error('not a capsule');
+    return cleanCapsule(JSON.parse(txt));
+  }
+  /* anything read back from a link is cleaned before use */
+  var SAFE_IMG = /^https:\/\/([\w-]+\.)*(substack\.com|substackcdn\.com|s3\.amazonaws\.com)\//;
+  function safeImg(u) { return typeof u === 'string' && SAFE_IMG.test(u) ? u : null; }
+  function str(v, n) { return String(v == null ? '' : v).slice(0, n); }
+  function cleanCapsule(c) {
+    if (!c || c.v !== 1) throw new Error('not a capsule');
+    var y = +c.y; if (!(y >= 2020 && y <= 2100)) throw new Error('not a capsule');
+    var st = c.st || {};
+    return {
+      v: 1, y: y, h: str(c.h, 64).replace(/[^\w.-]/g, ''), n: str(c.n, 120), p: safeImg(c.p),
+      w: (Array.isArray(c.w) ? c.w : []).slice(0, 5).map(function (x) { return { w: str(x && x.w, 32), n: +(x && x.n) || 0 }; }).filter(function (x) { return x.w; }),
+      c: str(c.c, 32),
+      st: { notes: +st.notes || 0, month: st.month >= 0 && st.month < 12 ? +st.month : -1, hour: st.hour >= 0 && st.hour < 24 ? +st.hour : -1, streak: +st.streak || 0, days: +st.days || 0 },
+      f: c.f && c.f.t ? { d: str(c.f.d, 30), t: str(c.f.t, 240) } : null,
+      l: str(c.l, MAX_LETTER),
+      s: +c.s || Date.now()
+    };
+  }
+  function opensAt(cap) { return openDateFor(cap.y); }
+  function isOpen(cap) { return Date.now() >= opensAt(cap).getTime(); }
+  function capsuleLink(code) { return location.origin + location.pathname + '#c=' + code; }
+
+  /* this browser's shelf of sealed capsules (newest first) */
+  function shelf() { try { var a = JSON.parse(localStorage.getItem(STORE) || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; } }
+  function shelve(cap, code) {
+    try {
+      var a = shelf().filter(function (x) { return !(x.h === cap.h && x.y === cap.y); });
+      a.unshift({ h: cap.h, y: cap.y, s: cap.s, code: code });
+      localStorage.setItem(STORE, JSON.stringify(a.slice(0, 10)));
+    } catch (e) {}
+  }
+
+  /* ── yearbook memory: the same shared Cloudflare cache the Constellation,
+     Senior, Signatures and Time Machine pages use. A year someone already
+     read opens instantly; if the memory is missing or slow, the page reads
+     Substack as usual. ?fresh=1 skips it. ── */
+  var MEM = 'https://yearbook-memory.magickmica.workers.dev/m';
+  var FRESH = PARAMS.get('fresh') === '1';
+  function memKey(kind, h) { h = String(h || '').toLowerCase(); return /^[a-z0-9_.-]{1,64}$/.test(h) ? kind + ':' + YEAR + ':' + h : null; }
+  async function memGet(kind, h) {
+    var k = memKey(kind, h); if (!k || FRESH || !window.DecompressionStream) return null;
+    try {
+      var r = await Promise.race([fetch(MEM + '?k=' + encodeURIComponent(k), { credentials: 'omit' }),
+        new Promise(function (_, rej) { setTimeout(function () { rej(new Error('slow')); }, 6000); })]);
+      if (!r.ok) return null;
+      var rec = JSON.parse(await new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).text());
+      if (!rec || rec.v !== 1 || rec.year !== YEAR || String(rec.handle || '').toLowerCase() !== String(h).toLowerCase() || !rec.profile) return null;
+      return rec;
+    } catch (e) { return null; }
+  }
+  async function memPut(kind, h, rec) {
+    var k = memKey(kind, h); if (!k || !window.CompressionStream) return;
+    try {
+      rec.v = 1; rec.year = YEAR; rec.handle = String(h).toLowerCase();
+      var gz = await new Response(new Blob([JSON.stringify(rec)]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer();
+      fetch(MEM + '?k=' + encodeURIComponent(k), { method: 'POST', body: gz, headers: { 'Content-Type': 'text/plain' }, credentials: 'omit' }).catch(function () {});
+    } catch (e) {}
+  }
+  function cleanProfile(p) { p = p || {}; return { id: p.id, handle: String(p.handle || '').slice(0, 64), name: String(p.name || '').slice(0, 120), photo_url: safeImg(p.photo_url) }; }
+  function cleanNotes(list, h) {
+    return (Array.isArray(list) ? list : []).filter(function (n) { return n && /^\d+$/.test(String(n.id)) && typeof n.date === 'string'; }).map(function (n) {
+      return { id: n.id, date: n.date, text: String(n.text || '').slice(0, 500), likes: +n.likes || 0, restacks: +n.restacks || 0, replies: +n.replies || 0,
+        image: safeImg(n.image), url: 'https://substack.com/@' + h + '/note/c-' + n.id };
+    });
+  }
+  function notesRecord(profile, notes, partial) {
+    return { profile: cleanProfile(profile), partial: !!partial, notes: notes.map(function (n) {
+      return { id: n.id, date: n.date, text: String(n.text || '').slice(0, 500), likes: n.likes || 0, restacks: n.restacks || 0, replies: n.replies || 0, image: n.image || null };
+    }) };
+  }
+  function engineFresh(h) { try { var c = JSON.parse(localStorage.getItem('mmWrapped.v2') || 'null'); return !!(c && c.h === h && c.y === YEAR && Date.now() - c.t < 36e5); } catch (e) { return false; } }
+  function seedEngine(rec, h) {
+    try { localStorage.setItem('mmWrapped.v2', JSON.stringify({ h: h, y: YEAR, t: Date.now(), full: false, profile: cleanProfile(rec.profile), N: { notes: cleanNotes(rec.notes, h), partial: !!rec.partial }, P: null })); return true; }
+    catch (e) { return false; }
+  }
+  function memHandle(v) {
+    v = String(v || '').trim(); var m = v.match(/substack\.com\/@([\w.-]+)/i);
+    return (m ? m[1] : v.replace(/^@/, '').replace(/[\/?#].*$/, '')).toLowerCase();
+  }
+  async function memoryFirst(input) {
+    var h = memHandle(input);
+    if (FRESH) { try { var c = JSON.parse(localStorage.getItem('mmWrapped.v2') || 'null'); if (c && c.h === h) localStorage.removeItem('mmWrapped.v2'); } catch (e) {} return { had: false }; }
+    if (engineFresh(h)) return { had: true };
+    var rec = await memGet('notes', h);
+    if (rec && Array.isArray(rec.notes) && seedEngine(rec, h)) return { had: true };
+    return { had: false };
+  }
+
+  /* ── step 2: fill the capsule ── */
+  var draft = null;   /* the capsule being packed (no letter yet) */
+  function plainText(t) { return String(t || '').replace(/\s+/g, ' ').trim(); }
+  function buildDraft(got) {
+    var p = got.profile, notes = got.N.notes || [], s = got.s;
+    var ctx = { profile: p, s: s, notes: notes, posts: [], year: YEAR, big: true };
+    var top = window.MMReadings.topWords(ctx).slice(0, 5);
+    var first = notes.filter(function (n) { return plainText(n.text).length > 12; })
+      .sort(function (a, b) { return new Date(a.date) - new Date(b.date); })[0];
+    return {
+      v: 1, y: YEAR, h: String(p.handle || '').toLowerCase(), n: String(p.name || p.handle || ''), p: safeImg(p.photo_url),
+      w: top.map(function (x) { return { w: x.w, n: x.n }; }), c: top[0] ? top[0].w : '',
+      st: { notes: s.notes || 0, month: s.notes ? s.topMonth : -1, hour: s.notes ? s.topHour : -1, streak: s.streak || 0, days: s.activeDays || 0 },
+      f: first ? { d: first.date, t: plainText(first.text).slice(0, 220) } : null,
+      l: '', s: 0
+    };
+  }
+  function itemsHtml(cap) {
+    var st = cap.st;
+    return '<div class="items">' +
+      '<div class="item"><b>' + fmt(st.notes) + '</b><span>notes written in ' + cap.y + '</span></div>' +
+      '<div class="item" style="animation-delay:.08s"><b>' + (st.month >= 0 ? MONTHS[st.month] : '—') + '</b><span>your busiest month</span></div>' +
+      '<div class="item" style="animation-delay:.16s"><b>' + hourName(st.hour) + '</b><span>your golden hour</span></div>' +
+      '<div class="item" style="animation-delay:.24s"><b>' + fmt(st.streak) + '</b><span>days in your longest streak</span></div></div>' +
+      (cap.f ? '<div class="quote"><span class="q-k">Your first note of ' + cap.y + ' · ' + esc(shortDate(cap.f.d)) + '</span>“' + esc(cap.f.t) + (cap.f.t.length >= 220 ? '…' : '') + '”</div>' : '');
+  }
+  function shortDate(iso) { var d = new Date(iso); return isNaN(d) ? '' : MONTHS[d.getMonth()] + ' ' + d.getDate(); }
+  function ownerHtml(cap, kicker) {
+    return '<div class="owner">' + (cap.p ? '<img src="' + esc(cap.p) + '" alt="">' : '') +
+      '<div><div class="kicker">' + kicker + '</div><h2>' + esc(cap.n || cap.h) + '</h2><div class="h">@' + esc(cap.h) + '</div></div></div>';
+  }
+  var PROMPTS = ['I hope you are still…', 'By now I bet you…', 'Please stop worrying about…', 'Remember how it felt when…', 'Say thank you to…', 'My wildest wish for you:', 'Don\'t forget:'];
+
+  function renderPack(cap) {
+    var out = $('pack');
+    out.innerHTML = ownerHtml(cap, 'the ' + cap.y + ' time capsule of') +
+      '<div class="inside"><h3>✦ Going inside your capsule ✦</h3>' + itemsHtml(cap) + '</div>' +
+      (cap.w.length ? '<div class="inside"><h3>Pick the word you\'ll carry into ' + (cap.y + 1) + '</h3><div class="words" id="carry">' +
+        cap.w.map(function (x, i) { return '<button type="button" class="word" data-w="' + esc(x.w) + '" aria-pressed="' + (i === 0) + '">' + esc(x.w) + '<small>×' + fmt(x.n) + '</small></button>'; }).join('') +
+        '</div><p class="hint">These are your top words of ' + cap.y + '. They seal the capsule. The one you pick goes on the wax.</p></div>' : '') +
+      '<div class="letter"><div class="lbl" style="text-align:center">Your note to ' + (cap.y + 1) + ' you</div>' +
+        '<div class="paper"><div class="dear">Dear ' + (cap.y + 1) + ' me,</div>' +
+        '<textarea id="letter" maxlength="' + MAX_LETTER + '" placeholder="Tell future you what this year was really like…" aria-label="Your note to your future self"></textarea>' +
+        '<div class="count"><span id="cnt">0</span> / ' + fmt(MAX_LETTER) + '</div></div>' +
+        '<div class="chips">' + PROMPTS.map(function (t) { return '<button type="button" class="chip">' + esc(t) + '</button>'; }).join('') + '</div></div>' +
+      '<div class="seal-row"><button class="btn" id="seal" type="button">Seal it until ' + esc(longDate(openDateFor(cap.y))) + ' 🔒</button>' +
+        '<p class="fine">Once it\'s sealed, this page won\'t show the note until then. You\'ll get a private link to keep, a calendar reminder and a card to post.</p></div>';
+    out.querySelectorAll('img').forEach(function (im) { im.onerror = function () { im.remove(); }; });
+    out.hidden = false;
+    var ta = $('letter'), saved = '';
+    try { saved = sessionStorage.getItem('mmCapsule.draft.' + cap.h) || ''; } catch (e) {}
+    if (saved) ta.value = saved.slice(0, MAX_LETTER);
+    function count() { $('cnt').textContent = fmt(ta.value.length); try { sessionStorage.setItem('mmCapsule.draft.' + cap.h, ta.value); } catch (e) {} }
+    ta.addEventListener('input', count); count();
+    out.querySelectorAll('.chip').forEach(function (b) {
+      b.onclick = function () {
+        var add = (ta.value && !/\n$/.test(ta.value) ? '\n' : '') + b.textContent + ' ';
+        if (ta.value.length + add.length > MAX_LETTER) return;
+        ta.value += add; count(); ta.focus(); ta.setSelectionRange(ta.value.length, ta.value.length);
+      };
+    });
+    out.querySelectorAll('#carry .word').forEach(function (b) {
+      b.onclick = function () {
+        out.querySelectorAll('#carry .word').forEach(function (x) { x.setAttribute('aria-pressed', 'false'); });
+        b.setAttribute('aria-pressed', 'true'); cap.c = b.getAttribute('data-w');
+      };
+    });
+    $('seal').onclick = function () {
+      var text = ta.value.trim();
+      if (text.length < 3) { ta.focus(); ta.placeholder = 'Write at least a line first ✦'; return; }
+      seal(cap, text);
+    };
+    out.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  async function seal(cap, text) {
+    $('seal').disabled = true;
+    cap.l = text.slice(0, MAX_LETTER); cap.s = Date.now();
+    var code = await pack(cap);
+    shelve(cap, code);
+    try { sessionStorage.removeItem('mmCapsule.draft.' + cap.h); } catch (e) {}
+    history.replaceState(null, '', location.pathname + '#c=' + code);
+    $('pack').hidden = true; $('dial').hidden = true;
+    showCapsule(cap, code, true);
+  }
+
+  /* ── a sealed (or opened) capsule ── */
+  var current = null;
+  function envHtml(cap, label) {
+    return '<div class="env-wrap"><div class="env" id="env"><div class="flap"></div>' +
+      '<div class="wax"><b>✦</b><i>' + esc(cap.c || cap.y) + '</i></div>' +
+      '<div class="env-label">' + esc(label) + '</div></div></div>';
+  }
+  function showCapsule(cap, code, justSealed) {
+    current = { cap: cap, code: code };
+    var out = $('capsule'), opens = opensAt(cap), open = isOpen(cap) || PEEK;
+    $('lede').hidden = true; document.querySelector('.steps').hidden = true; $('dial').hidden = true; $('waiting').hidden = true; $('pack').hidden = true;
+    if (!open) {
+      var d = daysUntil(opens);
+      out.innerHTML = ownerHtml(cap, justSealed ? 'sealed ✦ the ' + cap.y + ' time capsule of' : 'the ' + cap.y + ' time capsule of') +
+        envHtml(cap, 'to @' + cap.h + ', ' + (cap.y + 1)) +
+        '<div class="countdown"><div class="big">' + fmt(d) + ' ' + (d === 1 ? 'day' : 'days') + '</div><div class="sub">until it opens · ' + esc(longDate(opens)) + '</div></div>' +
+        (cap.w.length ? '<div class="sealedwith"><div class="h3">Sealed with your top words</div><div class="words">' +
+          cap.w.map(function (x) { return '<span class="word"' + (x.w === cap.c ? ' aria-pressed="true"' : '') + '>' + esc(x.w) + '</span>'; }).join('') + '</div></div>' : '') +
+        '<div class="acts"><button class="btn" id="savecard" type="button">Save my capsule card</button>' +
+          '<button class="btn ghost" id="ics" type="button">Add a reminder to my calendar</button></div>' +
+        '<div id="saved" aria-live="polite"></div>' +
+        '<div class="keep"><div class="k">🔑 Keep your capsule link</div>' +
+          '<p>Your note is saved in this browser. To open it on another device, or if you clear your browser, you\'ll need this link. ' +
+          'Anyone with it can open your capsule on ' + esc(longDate(opens)) + ', so keep it to yourself (or give it to someone you\'d like to open it with).</p>' +
+          '<div class="row"><button class="btn small" id="cplink" type="button">Copy my private link</button>' +
+          '<a class="btn small ghost" id="mail" href="#">Email it to myself</a></div></div>' +
+        '<p class="note-small">Sealed ' + esc(longDate(new Date(cap.s))) + '. It\'s a promise seal, not a vault: this page won\'t show your note before ' + esc(longDate(opens)) + ', and nobody else gets the link unless you share it. ' +
+          '<a href="' + location.pathname + '">Seal another capsule →</a></p>';
+      out.hidden = false;
+      var env = $('env'); if (justSealed) env.classList.add('sealing');
+      wireSealed(cap, code);
+    } else {
+      out.innerHTML = ownerHtml(cap, 'the ' + cap.y + ' time capsule of') +
+        (PEEK && !isOpen(cap) ? '<div class="peek">Beta preview: this is what opening looks like. The real one stays sealed until ' + esc(longDate(opens)) + '.</div>' : '') +
+        envHtml(cap, 'to @' + cap.h + ', ' + (cap.y + 1)).replace('class="env-wrap"', 'class="env-wrap opened"') +
+        '<p class="opened-note">✦ Opened ' + esc(longDate(new Date())) + ' · sealed ' + esc(longDate(new Date(cap.s))) + ' ✦</p>' +
+        '<div class="reveal"><div class="paper"><div class="dear">Dear ' + (cap.y + 1) + ' me,</div><div class="body">' + esc(cap.l) + '</div><div class="sign">love, ' + esc(cap.y) + ' me ✦</div></div></div>' +
+        '<div class="inside reveal"><h3>✦ Also in your capsule ✦</h3>' + itemsHtml(cap) + '</div>' +
+        (cap.w.length ? '<div class="sealedwith reveal"><div class="h3">Your top words of ' + cap.y + '</div><div class="words">' +
+          cap.w.map(function (x) { return '<span class="word"' + (x.w === cap.c ? ' aria-pressed="true"' : '') + '>' + esc(x.w) + '<small>×' + fmt(x.n) + '</small></span>'; }).join('') + '</div>' +
+          (cap.c ? '<p class="hint">You chose to carry <b style="color:var(--gold)">' + esc(cap.c) + '</b> into ' + (cap.y + 1) + '. Did you?</p>' : '') + '</div>' : '') +
+        '<div class="acts"><button class="btn" id="savecard" type="button">Save my opened-capsule card</button></div>' +
+        '<div id="saved" aria-live="polite"></div>' +
+        '<div class="next"><div class="k">✦ Seal the next one ✦</div><div class="row">' +
+          '<a class="btn" href="' + location.pathname + '?u=' + encodeURIComponent(cap.h) + '">Write to ' + (cap.y + 2) + ' me →</a>' +
+          '<a class="btn ghost" href="constellation.html?u=' + encodeURIComponent(cap.h) + '">My Word Constellation →</a></div></div>';
+      out.hidden = false;
+      setTimeout(function () { var e = $('env'); if (e) e.classList.add('open'); }, 500);
+      $('savecard').onclick = function () { saveCard(this, true); };
+    }
+    out.querySelectorAll('img').forEach(function (im) { im.onerror = function () { im.remove(); }; });
+    out.scrollIntoView({ behavior: justSealed ? 'smooth' : 'auto', block: 'start' });
+  }
+
+  function wireSealed(cap, code) {
+    var link = capsuleLink(code), opens = opensAt(cap);
+    $('savecard').onclick = function () { saveCard(this, false); };
+    $('cplink').onclick = function () {
+      var b = this;
+      (navigator.clipboard ? navigator.clipboard.writeText(link) : Promise.reject()).then(function () { b.textContent = 'Copied ✓ keep it safe'; }, function () { prompt('Copy your private capsule link', link); });
+    };
+    $('mail').href = 'mailto:?subject=' + encodeURIComponent('My time capsule (opens ' + longDate(opens) + ')') +
+      '&body=' + encodeURIComponent('Dear future me,\n\nYour ' + cap.y + ' time capsule opens on ' + longDate(opens) + '. Open it here:\n\n' + link + '\n\n✦ sealed ' + longDate(new Date(cap.s)));
+    $('ics').onclick = function () { downloadIcs(cap, link); this.textContent = 'Reminder downloaded ✓'; };
+  }
+
+  /* a calendar file: an all-day event on the opening day, with the link inside */
+  function downloadIcs(cap, link) {
+    var o = opensAt(cap), ymd = function (d) { return d.getFullYear() + String(d.getMonth() + 1).padStart(2, '0') + String(d.getDate()).padStart(2, '0'); };
+    var next = new Date(o.getFullYear(), o.getMonth(), o.getDate() + 1);
+    var stamp = new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d+/, '');
+    var icsText = function (t) { return String(t).replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\n/g, '\\n'); };
+    var fold = function (line) { var out = [], i = 0; while (i < line.length) { out.push((i ? ' ' : '') + line.slice(i, i ? i + 73 : i + 74)); i += i ? 73 : 74; } return out.join('\r\n'); };
+    var lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Magick Mica//Time Capsule//EN', 'CALSCALE:GREGORIAN', 'BEGIN:VEVENT',
+      'UID:capsule-' + cap.h + '-' + cap.y + '-' + cap.s + '@magickmica.github.io', 'DTSTAMP:' + stamp,
+      'DTSTART;VALUE=DATE:' + ymd(o), 'DTEND;VALUE=DATE:' + ymd(next),
+      'SUMMARY:' + icsText('✦ Open my ' + cap.y + ' time capsule'),
+      'DESCRIPTION:' + icsText('Past you sealed a note for today. Open it here: ' + link),
+      'URL:' + link,
+      'BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:' + icsText('Your time capsule is open ✦'), 'TRIGGER:PT9H', 'END:VALARM',
+      'END:VEVENT', 'END:VCALENDAR'];
+    var blob = new Blob([lines.map(fold).join('\r\n') + '\r\n'], { type: 'text/calendar' });
+    var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'open-my-time-capsule-' + (cap.y + 1) + '.ics';
+    document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 2000);
+  }
+
+  /* ── the card: 1080×1350, made for a Substack note or a story ── */
+  function fontsReady() {
+    if (!document.fonts || !document.fonts.load) return Promise.resolve();
+    return Promise.all(['400 80px "Sedgwick Ave Display"', '700 30px "Space Mono"', '400 30px "Space Mono"', '400 40px "Reenie Beanie"', 'italic 400 30px "Cormorant Garamond"']
+      .map(function (f) { return document.fonts.load(f).catch(function () {}); }));
+  }
+  function roundRect(g, x, y, w, h, r) { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); }
+  function fitText(g, text, family, weight, size, max) { g.font = weight + ' ' + size + 'px ' + family; while (size > 14 && g.measureText(text).width > max) { size -= 2; g.font = weight + ' ' + size + 'px ' + family; } return size; }
+  function drawCard(cap, opened) {
+    var Wd = 1080, H = 1350, cv = document.createElement('canvas'); cv.width = Wd; cv.height = H;
+    var g = cv.getContext('2d'), opens = opensAt(cap);
+    /* sky */
+    var bg = g.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, '#1E0C38'); bg.addColorStop(1, '#0B0417'); g.fillStyle = bg; g.fillRect(0, 0, Wd, H);
+    var glow = g.createRadialGradient(Wd / 2, 0, 20, Wd / 2, 0, 760); glow.addColorStop(0, 'rgba(183,156,255,.35)'); glow.addColorStop(1, 'rgba(183,156,255,0)'); g.fillStyle = glow; g.fillRect(0, 0, Wd, H);
+    var seed = 7; function rnd() { seed = (seed * 16807) % 2147483647; return seed / 2147483647; }
+    for (var i = 0; i < 170; i++) { g.fillStyle = ['#fff', '#B79CFF', '#F5C044', '#E9557F'][i % 4]; g.globalAlpha = .35 + rnd() * .6; g.beginPath(); g.arc(rnd() * Wd, rnd() * H, .6 + rnd() * 1.9, 0, 7); g.fill(); }
+    g.globalAlpha = 1;
+    var holo = g.createLinearGradient(0, 0, Wd, 0); ['#F0572A', '#F7B928', '#1FA59A', '#B79CFF', '#E9557F'].forEach(function (c, k) { holo.addColorStop(k / 4, c); });
+    g.fillStyle = holo; g.fillRect(0, 0, Wd, 10); g.fillRect(0, H - 10, Wd, 10);
+    /* title */
+    g.textAlign = 'center';
+    g.fillStyle = '#F5C044'; g.font = '700 24px "Space Mono"'; g.fillText((opened ? '✦ I OPENED MY ' : '✦ I SEALED MY ') + cap.y + ' TIME CAPSULE ✦', Wd / 2, 92);
+    g.font = '400 112px "Sedgwick Ave Display"';
+    g.fillStyle = '#7B4BA0'; g.fillText('Time Capsule', Wd / 2 + 6, 214); g.fillStyle = '#FFF6FB'; g.fillText('Time Capsule', Wd / 2, 208);
+    g.fillStyle = holo; g.font = '400 54px "Sedgwick Ave Display"'; g.fillText(cap.y + ' → ' + (cap.y + 1), Wd / 2, 300);
+    /* envelope */
+    var ex = 190, ey = 350, ew = 700, eh = 440;
+    g.fillStyle = '#7B4BA0'; roundRect(g, ex + 12, ey + 12, ew, eh, 18); g.fill();
+    var eg = g.createLinearGradient(ex, ey, ex + ew, ey + eh); eg.addColorStop(0, '#3A1A5C'); eg.addColorStop(1, '#24103E');
+    g.fillStyle = eg; roundRect(g, ex, ey, ew, eh, 18); g.fill();
+    g.strokeStyle = 'rgba(245,192,68,.55)'; g.lineWidth = 3; roundRect(g, ex, ey, ew, eh, 18); g.stroke();
+    g.strokeStyle = 'rgba(245,192,68,.3)'; g.lineWidth = 2; g.beginPath(); g.moveTo(ex, ey + eh); g.lineTo(ex + ew / 2, ey + eh * .55); g.lineTo(ex + ew, ey + eh); g.stroke();
+    if (opened) {
+      /* flap open: a triangle above the envelope, and a letter peeking out */
+      g.fillStyle = '#FFF6FB'; roundRect(g, ex + 70, ey - 14, ew - 140, 230, 8); g.fill();
+      g.strokeStyle = 'rgba(123,75,160,.25)'; g.lineWidth = 2; for (var ln = 0; ln < 3; ln++) { g.beginPath(); g.moveTo(ex + 100, ey + 62 + ln * 40); g.lineTo(ex + ew - 100, ey + 62 + ln * 40); g.stroke(); }
+      g.fillStyle = '#3B1D6E'; g.font = '400 50px "Reenie Beanie"'; g.textAlign = 'left'; g.fillText('Dear ' + (cap.y + 1) + ' me,', ex + 110, ey + 52); g.textAlign = 'center';
+      g.fillStyle = eg; roundRect(g, ex, ey + 150, ew, eh - 150, 18); g.fill();
+      g.strokeStyle = 'rgba(245,192,68,.55)'; g.lineWidth = 3; roundRect(g, ex, ey + 150, ew, eh - 150, 18); g.stroke();
+      if (cap.c) {
+        g.fillStyle = '#B79CFF'; g.font = '700 20px "Space Mono"'; g.fillText('THE WORD I CARRIED INTO ' + (cap.y + 1), Wd / 2, ey + 222);
+        g.fillStyle = '#F5C044'; fitText(g, cap.c, '"Sedgwick Ave Display"', '400', 72, ew - 80); g.fillText(cap.c, Wd / 2, ey + 300);
+      }
+    } else {
+      var fg = g.createLinearGradient(0, ey, 0, ey + eh * .58); fg.addColorStop(0, '#4B2276'); fg.addColorStop(1, '#331656');
+      g.fillStyle = fg; g.beginPath(); g.moveTo(ex + 4, ey + 4); g.lineTo(ex + ew - 4, ey + 4); g.lineTo(ex + ew / 2, ey + eh * .58); g.closePath(); g.fill();
+      g.strokeStyle = 'rgba(245,192,68,.35)'; g.lineWidth = 2; g.stroke();
+      /* wax seal */
+      var cx = Wd / 2, cy = ey + eh * .58;
+      g.fillStyle = 'rgba(233,85,127,.35)'; g.beginPath(); g.arc(cx, cy, 92, 0, 7); g.fill();
+      var wg = g.createRadialGradient(cx - 26, cy - 30, 8, cx, cy, 82); wg.addColorStop(0, '#FF8FB0'); wg.addColorStop(.5, '#E9557F'); wg.addColorStop(1, '#A92C55');
+      g.fillStyle = wg; g.beginPath(); g.arc(cx, cy, 80, 0, 7); g.fill();
+      g.fillStyle = '#FFE3EC'; g.font = '400 56px "Sedgwick Ave Display"'; g.fillText('✦', cx, cy + 8);
+      fitText(g, String(cap.c || cap.y).toUpperCase(), '"Space Mono"', '700', 20, 120); g.fillText(String(cap.c || cap.y).toUpperCase(), cx, cy + 46);
+    }
+    g.fillStyle = 'rgba(255,246,251,.85)'; g.font = '400 46px "Reenie Beanie"'; g.fillText('to @' + cap.h + ', ' + (cap.y + 1), Wd / 2, ey + eh - 28);
+    /* opens / opened */
+    var y0 = ey + eh + 92;
+    g.fillStyle = '#FFF6FB'; g.font = '400 70px "Sedgwick Ave Display"';
+    g.fillText(opened ? 'Opened!' : 'Opens ' + FULL_MONTHS[opens.getMonth()].slice(0, 3) + ' ' + opens.getDate() + ', ' + opens.getFullYear(), Wd / 2, y0);
+    g.fillStyle = '#5FE8D0'; g.font = '400 24px "Space Mono"';
+    g.fillText(opened ? 'a note from ' + cap.y + ' me, one year later' : 'a note to ' + (cap.y + 1) + ' me · no peeking till then', Wd / 2, y0 + 58);
+    /* sealed with */
+    var y1 = y0 + 124;
+    g.fillStyle = '#B79CFF'; g.font = '700 22px "Space Mono"'; g.fillText('SEALED WITH MY TOP WORDS OF ' + cap.y, Wd / 2, y1);
+    var ws = cap.w.slice(0, 5), pills = [], tot = 0;
+    g.font = '700 30px "Space Mono"';
+    ws.forEach(function (x) { var w = g.measureText(x.w).width + 44; pills.push(w); tot += w; });
+    var gap = 14; tot += gap * Math.max(0, ws.length - 1);
+    var scale = tot > Wd - 120 ? (Wd - 120) / tot : 1, px = (Wd - tot * scale) / 2, py = y1 + 26;
+    ws.forEach(function (x, k) {
+      var pw = pills[k] * scale, on = x.w === cap.c;
+      g.fillStyle = on ? '#F5C044' : 'rgba(22,10,43,.9)'; roundRect(g, px, py, pw, 60, 30); g.fill();
+      g.strokeStyle = on ? '#F5C044' : 'rgba(245,192,68,.45)'; g.lineWidth = 2; roundRect(g, px, py, pw, 60, 30); g.stroke();
+      g.fillStyle = on ? '#0B0417' : '#FFF6FB'; g.font = '700 ' + Math.round(30 * scale) + 'px "Space Mono"'; g.fillText(x.w, px + pw / 2, py + 40);
+      px += pw + gap * scale;
+    });
+    /* numbers */
+    var st = cap.st, y2 = py + 120, cells = [[fmt(st.notes), 'notes'], [st.month >= 0 ? MONTHS[st.month] : '—', 'busiest month'], [hourName(st.hour), 'golden hour'], [fmt(st.streak) + 'd', 'longest streak']];
+    cells.forEach(function (c, k) {
+      var cx2 = 135 + k * 270;
+      g.fillStyle = '#F5C044'; g.font = '700 40px "Space Mono"'; g.fillText(c[0], cx2, y2);
+      g.fillStyle = 'rgba(255,246,251,.6)'; g.font = '400 19px "Space Mono"'; g.fillText(c[1], cx2, y2 + 32);
+    });
+    /* footer */
+    g.fillStyle = '#FFF6FB'; g.font = '700 26px "Space Mono"'; g.fillText('@' + cap.h, Wd / 2, H - 76);
+    g.fillStyle = '#B79CFF'; g.font = '400 18px "Space Mono"'; g.fillText('magickmica.github.io/capsule ✦ Magick Mica TV', Wd / 2, H - 42);
+    return cv;
+  }
+  function toBlob(cv) { return new Promise(function (res, rej) { try { cv.toBlob(function (b) { b ? res(b) : rej(new Error('no image')); }, 'image/png'); } catch (e) { rej(e); } }); }
+  async function saveCard(btn, opened) {
+    var cap = current.cap, old = btn.textContent; btn.disabled = true; btn.textContent = 'Drawing your card…';
+    try {
+      await fontsReady();
+      var blob = await toBlob(drawCard(cap, opened));
+      var name = 'time-capsule-' + cap.y + '-' + (cap.h || 'me') + (opened ? '-opened' : '') + '.png';
+      var file = new File([blob], name, { type: 'image/png' }), shared = false;
+      if (/Android|iPhone|iPad|iPod/i.test(navigator.userAgent) && navigator.canShare && navigator.canShare({ files: [file] })) {
+        try { await navigator.share({ files: [file], title: 'My ' + cap.y + ' time capsule' }); shared = true; } catch (e) { if (e.name === 'AbortError') return; }
+      }
+      if (!shared) {
+        var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click();
+        setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 2000);
+      }
+      savedNudge(cap, opened);
+    } catch (e) { alert('The picture didn\'t save (' + (e.message || e) + '). A screenshot works too ✦'); }
+    finally { btn.disabled = false; btn.textContent = old; }
+  }
+  /* after a save: a ready-made caption. It links to this page (so friends can seal
+     their own), never to the private capsule link. */
+  function savedNudge(cap, opened) {
+    var page = location.origin + location.pathname, words = cap.w.slice(0, 3).map(function (x) { return x.w; }).join(', ');
+    var cap1 = opened
+      ? 'I just opened the time capsule I sealed in ' + cap.y + ' ✦ The word I promised to carry: ' + (cap.c || words) + '. Write one to your future self: ' + page
+      : 'I sealed a note to my ' + (cap.y + 1) + ' self with my top words of ' + cap.y + (words ? ': ' + words : '') + ' ✦ No peeking until ' + longDate(opensAt(cap)) + '. Seal yours: ' + page;
+    var box = $('saved');
+    box.innerHTML = '<span class="k">✓ Card saved</span>Post it in a Substack note so your friends seal one too. The caption links to this page, not to your note ✦' +
+      '<br><button class="btn small" id="capbtn" type="button">Copy a caption</button>';
+    $('capbtn').onclick = function () {
+      var b = this;
+      (navigator.clipboard ? navigator.clipboard.writeText(cap1) : Promise.reject()).then(function () { b.textContent = 'Caption copied ✓'; }, function () { prompt('Copy this caption', cap1); });
+    };
+  }
+
+  /* ── step 1: read the year ── */
+  var busy = false;
+  async function run(input) {
+    if (busy || !String(input || '').trim()) return;
+    busy = true; $('go').disabled = true; $('pack').hidden = true; meter(3);
+    say('Looking up ' + input.trim() + '…');
+    var L = W.loader($('live'), { nums: ['notes'], quiet: true });
+    try {
+      var mem = await memoryFirst(input);
+      var got = await W.load(input, { say: say, meter: meter, progress: L.progress, notesOnly: true });
+      meter(100); say('');
+      if (!mem.had) memPut('notes', String(got.profile.handle || '').toLowerCase(), notesRecord(got.profile, got.N.notes, got.N.partial));
+      draft = buildDraft(got);
+      if (!draft.st.notes) { say('No public notes from ' + YEAR + ' turned up for @' + draft.h + '. You can still write your note ✦'); }
+      history.replaceState(null, '', location.pathname + query(draft.h));
+      ['foot-const', 'foot-sign', 'foot-senior'].forEach(function (id) { var a = $(id); if (a) a.href = a.getAttribute('href').split('?')[0] + query(draft.h); });
+      renderPack(draft);
+    } catch (e) {
+      if (!e.notFound && !e.net) {
+        if (window.console) console.error(e);
+        say('Something on this page tripped over your notes (' + (e && e.message || e) + '). Please send Magick Mica a screenshot of this message.', true);
+        return;
+      }
+      say(e.notFound ? 'Couldn\'t find "' + input.trim() + '". Check the handle: it\'s the part after the @ on a Substack profile.'
+                     : 'The signal is fuzzy right now: Substack didn\'t answer. Wait a minute and try again.' +
+                       (W.relayReport() ? '\n\n(details: ' + W.relayReport() + ')' : ''), true);
+    } finally {
+      busy = false; $('go').disabled = false; setTimeout(function () { meter(null); }, 600);
+      L.hide();
+    }
+  }
+  $('dial').addEventListener('submit', function (e) { e.preventDefault(); run($('handle').value); });
+
+  /* ── on arrival: a capsule link, a capsule waiting in this browser, or a fresh start ── */
+  async function boot() {
+    var m = location.hash.match(/^#c=([zu][\w-]+)$/);
+    if (m) {
+      try { var cap = await unpack(m[1]); shelve(cap, m[1]); showCapsule(cap, m[1], false); return; }
+      catch (e) { say('That capsule link looks broken or cut short. Check that you copied all of it ✦', true); }
+    }
+    var mine = shelf();
+    if (mine.length) {
+      var w = $('waiting');
+      w.innerHTML = '✦ This browser is keeping ' + (mine.length === 1 ? 'a sealed capsule' : mine.length + ' sealed capsules') + ': ' +
+        mine.map(function (x) { return '<a href="#c=' + esc(x.code) + '">@' + esc(x.h) + ' · ' + esc(x.y) + ' → ' + esc(x.y + 1) + '</a>'; }).join(' · ');
+      w.hidden = false;
+    }
+    var pre = PARAMS.get('u');
+    if (pre) { $('handle').value = pre; run(pre); }
+  }
+  window.addEventListener('hashchange', function () { if (/^#c=/.test(location.hash)) boot(); });
+  boot();
+})();
+</script>
+<script src="mm-nav.js?v=3" defer></script>
+<script src="/mm-advent-eggs.js?v=2" defer></script>
+</body>
+</html>
