@@ -95,6 +95,14 @@ export function mountNotesInput(root, opts) {
     if (row.childElementCount) w.append(row);
     status(w);
   }
+  function partialNotice(r, input) {
+    const w = el('div', 'wm-error wm-ni__partial'); w.setAttribute('role', 'status');
+    w.append(el('p', 'wm-error__title', 'Only part of ' + year + ' so far'),
+      el('p', 'wm-error__text', 'Substack stopped answering after ' + fmt(r.notes.length) + ' notes' + (r.readBackTo ? ', back to ' + day(r.readBackTo) : '') + '. Busy accounts sometimes need a second pass. What you see uses only the notes read so far.'));
+    const row = el('div', 'wm-inline');
+    const b = el('button', 'wm-btn wm-btn--small', 'Keep reading'); b.type = 'button'; b.onclick = () => mapHandle(input, { resume: true });
+    row.append(b); w.append(row); status(w);
+  }
   function busy(b) { $('go').disabled = b; if (sampleBtn) sampleBtn.disabled = b; $('paste').querySelector('button').disabled = b; }
   function fieldError(msg) {
     $('field').classList.toggle('wm-field--error', !!msg);
@@ -106,7 +114,7 @@ export function mountNotesInput(root, opts) {
     if (focus) { $('text').focus(); $('paste').scrollIntoView({ block: 'center' }); }
   }
 
-  async function mapHandle(input) {
+  async function mapHandle(input, { resume = false } = {}) {
     const parsed = parseHandle(input);
     if (!parsed.ok) { fieldError(parsed.message); $('handle').focus(); return; }
     fieldError('');
@@ -115,12 +123,13 @@ export function mountNotesInput(root, opts) {
     busy(true); loading('Gathering words across the cosmos…');
     const slow = setTimeout(() => { if (ctl === mine) loading('This one is taking the scenic route. Still reading…'); }, 20000);
     try {
-      const r = await readNotes(parsed, { year, signal: mine.signal,
+      const r = await readNotes(parsed, { year, resume, signal: mine.signal,
         onProgress: p => loading('Gathering words… ' + fmt(p.notes) + ' notes from ' + year + (p.oldest ? ', back to ' + day(p.oldest) : ''), p.pct) });
       if (mine.signal.aborted) return;
       status(null);
       o.onSource({ kind: 'notes', handle: r.profile.handle, label: r.profile.name || '@' + r.profile.handle,
         texts: r.notes.map(n => n.text), dated: r.notes, year, meta: r });
+      if (r.partial) partialNotice(r, input);
     } catch (e) {
       const kind = e && e.kind;
       if (kind === 'cancelled') error('Stopped', FETCH_MESSAGES.cancelled);
