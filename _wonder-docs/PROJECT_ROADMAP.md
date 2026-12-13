@@ -24,7 +24,6 @@ Status words match the registry: **Planned · In Development · Beta · Live**.
 | My Creator Arcade Card | Creator Machines | Beta | Real-handle test |
 | Our Constellation | Social Magic | Beta | Real-handle test with two consenting writers |
 | My Year in Words | Memory Machines | Beta | Real-handle test; best in late December / January |
-| My Imagination Park | Imagination Lab | Beta | Mica's review of the word lists |
 | The Cosmic Question Machine | Cosmic Arcade | Beta | Mica's review of the 96 questions |
 
 The full idea list (28 machines in six wings) is in `WONDER_MACHINE_MASTER_SPEC.md`, section 8. Only a handful are shown on the portal so it stays calm.

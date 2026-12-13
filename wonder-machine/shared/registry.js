@@ -35,7 +35,6 @@ export const CATEGORIES = Object.freeze([
   { id: 'creator-machines', name: 'Creator Machines', blurb: 'Playful portraits of a creative life online.' },
   { id: 'social-magic',     name: 'Social Magic',     blurb: 'Little experiments for two or more imaginations.' },
   { id: 'memory-machines',  name: 'Memory Machines',  blurb: 'Keepsakes for a year, a moment, a milestone.' },
-  { id: 'imagination-lab',  name: 'Imagination Lab',  blurb: 'Build a world out of what you love.' },
   { id: 'cosmic-arcade',    name: 'Cosmic Arcade',    blurb: 'Pull a lever. See what the machine says.' }
 ]);
 
@@ -71,12 +70,6 @@ export const PROJECTS = Object.freeze([
     tagline: 'A vocabulary keepsake for the year you just lived.',
     category: 'memory-machines', route: '/wonder-machine/year-in-words/', status: 'beta',
     image: null, listed: true, accent: '#ffa6e1', glyph: 'Aa'
-  },
-  {
-    id: 'imagination-park', slug: 'imagination-park', name: 'My Imagination Park',
-    tagline: 'Answer a few questions. Open a fantasy amusement park.',
-    category: 'imagination-lab', route: '/wonder-machine/imagination-park/', status: 'beta',
-    image: null, listed: true, accent: '#9fb4ff', glyph: '◠'
   },
   {
     id: 'cosmic-question-machine', slug: 'cosmic-question-machine', name: 'The Cosmic Question Machine',

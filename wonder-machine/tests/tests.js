@@ -21,7 +21,6 @@ import { splitPaste } from '../shared/notes-input.js';
 import { readYear, renderKeepsake } from '../year-in-words/year.js';
 import { buildCard, renderCard as renderArcadeCard, longestStreak, rarity } from '../creator-card/card.js';
 import { compare, placeStars, renderSky, renderPoster } from '../our-constellation/sky.js';
-import { QUESTIONS as IP_Q, buildPark, renderMap, renderCard, validAnswers, randomAnswers, cleanName, labelLines, mapSpots } from '../imagination-park/park.js';
 
 /* ── tiny harness ── */
 const groups = [];
@@ -584,35 +583,6 @@ group('Our Constellation', () => {
   test('sky and poster are valid SVG; names escaped', () => { const S = placeStars(C, 'x'), names = { a: '@a<b>', b: 'x&y' };
     ok(!new DOMParser().parseFromString(renderSky(S, names), 'image/svg+xml').querySelector('parsererror'));
     ok(!new DOMParser().parseFromString(renderPoster(S, names, { title: 'T', line: 'a & b' }), 'image/svg+xml').querySelector('parsererror')); });
-});
-
-/* ── Imagination Park ── */
-group('Imagination Park', () => {
-  const A = { sky: 'midnight', feel: 'dreamy', era: 'y1999', snack: 'cotton', sound: 'synth', keep: 'postcards' };
-  test('same answers and name give the same park', () => eq(JSON.stringify(buildPark(A, 'Mica')), JSON.stringify(buildPark(A, 'Mica'))));
-  test('a different answer changes the park', () => ok(JSON.stringify(buildPark(A)) !== JSON.stringify(buildPark({ ...A, snack: 'popcorn' }))));
-  test('six rides with unique names', () => { const p = buildPark(A); eq(p.attractions.length, 6); eq(new Set(p.attractions.map(a => a.name)).size, 6); });
-  test('every possible answer set builds (all 4096)', () => {
-    const ids = IP_Q.map(q => q.options.map(o => o.id)); let n = 0;
-    const walk = (i, a) => { if (i === ids.length) { const p = buildPark(a); ok(p.attractions.length === 6 && new Set(p.attractions.map(x => x.name)).size === 6, JSON.stringify(a)); n++; return; } ids[i].forEach(v => walk(i + 1, { ...a, [IP_Q[i].id]: v })); };
-    walk(0, {}); eq(n, 4096);
-  });
-  test('missing or unknown answers are refused', () => { ok(!validAnswers({ ...A, sky: 'noon' })); ok(!validAnswers({ sky: 'dawn' })); let threw = false; try { buildPark({}); } catch (e) { threw = true; } ok(threw); });
-  test('names are cleaned, capped, and escaped in the map', () => {
-    eq(cleanName('  <b>Hi</b>  there '), 'bHi/b there'); eq(cleanName('x'.repeat(60)).length, 24);
-    const p = buildPark(A, 'Tom & "Jo"'); ok(p.name.startsWith('Tom & "Jo"’s')); ok(!renderMap(p).includes('Tom & "'));
-    ok(renderCard(p).includes('Tom &amp; &quot;Jo&quot;'));
-  });
-  test('map and card are valid SVG', () => {
-    const p = buildPark(A, 'Mica'), parse = s => new DOMParser().parseFromString(s, 'image/svg+xml');
-    ok(!parse(renderMap(p)).querySelector('parsererror')); const c = parse(renderCard(p)); ok(!c.querySelector('parsererror'));
-    eq(c.documentElement.getAttribute('width'), '1080'); eq(c.documentElement.getAttribute('height'), '1350');
-  });
-  test('labels wrap to at most two lines; spots stay inside the map', () => {
-    ok(labelLines('Short').length === 1); ok(labelLines('Dial-Up Cotton Candy Mirror Maze').length === 2);
-    mapSpots(6).forEach(s => ok(s.x > 100 && s.x < 900 && s.y > 150 && s.y < 680));
-  });
-  test('surprise answers are always valid', () => { for (let i = 0; i < 50; i++) ok(validAnswers(randomAnswers(i))); });
 });
 
 /* ── run ── */
