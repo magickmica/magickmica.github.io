@@ -1,0 +1,149 @@
+/* ============================================================
+   MY WORD GALAXY · NOTES SOURCE       word-galaxy/notes-source.js
+   ------------------------------------------------------------
+   Reads one person's public Substack notes for one year, ONLY
+   through Magick Mica's own Cloudflare relay. No public CORS
+   proxies, no Yearbook Memory, nothing saved to the device.
+
+   It asks for the same Substack addresses Word Constellation
+   uses (it does not load or change wrapped-data.js):
+     profile  https://substack.com/api/v1/user/{handle}/public_profile
+     notes    https://substack.com/api/v1/reader/feed/profile/{id}?types[]=note&limit=50
+   The relay follows up to 8 feed pages per request (batch=8),
+   sends only the fields used (slim=1), and stops early once
+   the year is covered (until=YYYY-01-01).
+
+     const r = await readNotes(parsedHandle, {
+       year: 2026, signal, onProgress: ({ notes, oldest, pct }) => {}
+     });
+     r = { profile: { id, handle, name, photo }, notes: [{ id, date, text }],
+           partial, reachedStart, oldest, newest, pagesRead }
+
+   Results are kept in memory for this visit only, so mapping the
+   same sky twice doesn't ask Substack twice. A reload forgets them.
+   ============================================================ */
+import { guardedJSON, WonderFetchError } from '../shared/fetch-guard.js';
+
+export const RELAY = 'https://wrapped-relay.magickmica.workers.dev';
+export const MAX_PAGES = 300;             // the same ceiling Constellation uses
+const BATCH = 8;
+const NOTE_TEXT_MAX = 600;                // the relay's slim notes are cut to 600 characters
+
+const memory = new Map();                 // this visit only
+
+/** The year to read: this year, except before 15 January it means last year. */
+export function defaultYear(now = new Date()) {
+  return now.getMonth() === 0 && now.getDate() < 15 ? now.getFullYear() - 1 : now.getFullYear();
+}
+export function validYear(y, now = new Date()) {
+  y = Number(y);
+  return Number.isInteger(y) && y >= 2020 && y <= now.getFullYear() ? y : null;
+}
+
+export function relayUrl(target, extra = '') {
+  return RELAY + '/?url=' + encodeURIComponent(target) + extra;
+}
+
+function relayGet(target, extra, signal, fetchImpl) {
+  return guardedJSON(relayUrl(target, extra), {
+    timeout: 20000, retries: 2, backoff: 1200, signal,
+    allowedOrigins: [RELAY], fetchImpl
+  });
+}
+
+/** Keep only what the galaxy needs from a profile. */
+function slimProfile(p) {
+  return { id: p.id, handle: String(p.handle || '').toLowerCase(), name: String(p.name || p.handle || '').slice(0, 120),
+    photo: typeof p.photo_url === 'string' && /^https:\/\/([\w-]+\.)*(substack\.com|substackcdn\.com|s3\.amazonaws\.com)\//.test(p.photo_url) ? p.photo_url : null };
+}
+
+export async function findProfile(parsed, { signal, fetchImpl } = {}) {
+  if (!parsed || !parsed.ok) throw new WonderFetchError('not-found', 'No handle');
+  if (parsed.kind === 'handle') {
+    try { return slimProfile(await relayGet('https://substack.com/api/v1/user/' + encodeURIComponent(parsed.value) + '/public_profile', '', signal, fetchImpl)); }
+    catch (e) { if (e.kind !== 'not-found') throw e; }
+  }
+  if (parsed.kind === 'profile-id') {
+    // A numeric profile link: read the first feed page and take the name from the person's own notes.
+    const data = await relayGet(feedUrl(parsed.value, null), '&slim=1', signal, fetchImpl);
+    const own = (data.items || []).map(it => it.comment || it).find(c => String(c.user_id) === parsed.value && c.handle);
+    if (own) return slimProfile({ id: parsed.value, handle: own.handle, name: own.name || own.handle });
+    throw new WonderFetchError('not-found', 'Not found');
+  }
+  // A newsletter address (or a handle that wasn't found): ask the newsletter who writes it.
+  const sub = parsed.value;
+  let posts = null;
+  try { posts = await relayGet('https://' + sub + '.substack.com/api/v1/archive?sort=new', '', signal, fetchImpl); }
+  catch (e) { if (e.kind === 'cancelled') throw e; }
+  const list = Array.isArray(posts) ? posts : posts && Array.isArray(posts.posts) ? posts.posts : [];
+  const by = list[0] && list[0].publishedBylines && list[0].publishedBylines[0];
+  if (by && by.handle) return slimProfile(await relayGet('https://substack.com/api/v1/user/' + encodeURIComponent(by.handle) + '/public_profile', '', signal, fetchImpl));
+  throw new WonderFetchError('not-found', 'Not found');
+}
+
+function feedUrl(id, cursor) {
+  return 'https://substack.com/api/v1/reader/feed/profile/' + encodeURIComponent(id) + '?types%5B%5D=note&limit=50' +
+    (cursor != null ? '&cursor=' + encodeURIComponent(cursor) : '');
+}
+
+/**
+ * Turn feed items into the person's own notes for the year.
+ * Restacks of other people's notes, and anything outside the year, are skipped.
+ */
+export function collectNotes(items, profile, year, seen = new Set()) {
+  const start = year + '-01-01', end = (year + 1) + '-01-01', out = [];
+  let oldest = null;
+  for (const it of items || []) {
+    const c = it && (it.comment || it);
+    if (!c || c.id == null || typeof c.date !== 'string') continue;
+    if (!oldest || c.date < oldest) oldest = c.date;
+    const mine = String(c.user_id) === String(profile.id) || String(c.handle || '').toLowerCase() === profile.handle;
+    if (!mine || seen.has(String(c.id)) || c.date < start || c.date >= end) continue;
+    seen.add(String(c.id));
+    out.push({ id: String(c.id), date: c.date, text: String(c.body || '').slice(0, NOTE_TEXT_MAX) });
+  }
+  return { notes: out, oldest };
+}
+
+export async function readNotes(parsed, { year = defaultYear(), signal, onProgress, fetchImpl } = {}) {
+  const key = (parsed && parsed.kind + ':' + parsed.value) + ':' + year;
+  if (memory.has(key)) return memory.get(key);
+
+  const profile = await findProfile(parsed, { signal, fetchImpl });
+  const start = year + '-01-01', yearStart = new Date(year, 0, 1), yearEnd = Math.min(Date.now(), +new Date(year + 1, 0, 1));
+  const seen = new Set(), notes = [];
+  let cursor = null, pages = 0, partial = false, reachedStart = false, oldest = null, batchOff = false;
+
+  while (pages < MAX_PAGES) {
+    let data;
+    try {
+      data = batchOff
+        ? await relayGet(feedUrl(profile.id, cursor), '&slim=1', signal, fetchImpl)
+        : await relayGet(feedUrl(profile.id, cursor), '&slim=1&batch=' + BATCH + '&until=' + start, signal, fetchImpl);
+    } catch (e) {
+      if (e.kind === 'cancelled' || e.kind === 'not-found') throw e;
+      if (!batchOff && pages === 0 && e.kind === 'http') { batchOff = true; continue; }   // an older relay without batch: one page at a time
+      if (!notes.length && pages === 0) throw e;      // nothing at all: a real failure
+      partial = true; break;                          // some notes read: keep what we have
+    }
+    pages += data.pages || 1;
+    const got = collectNotes(data.items, profile, year, seen);
+    notes.push(...got.notes);
+    if (got.oldest && (!oldest || got.oldest < oldest)) oldest = got.oldest;
+    const pct = oldest ? Math.max(4, Math.min(97, (yearEnd - new Date(oldest)) / Math.max(1, yearEnd - yearStart) * 100)) : 4;
+    if (onProgress) { try { onProgress({ notes: notes.length, oldest, pct, profile }); } catch (e) {} }
+    cursor = data.nextCursor != null ? data.nextCursor : data.next_cursor;
+    if (oldest && oldest < start) { reachedStart = true; break; }
+    if (cursor == null || !(data.items || []).length) { reachedStart = true; break; }   // the feed ended: that's everything
+  }
+  if (pages >= MAX_PAGES && !reachedStart) partial = true;
+
+  notes.sort((a, b) => (a.date < b.date ? 1 : -1));
+  const result = { profile, notes, partial, reachedStart, year, pagesRead: pages,
+    oldest: notes.length ? notes[notes.length - 1].date : null, newest: notes.length ? notes[0].date : null };
+  memory.set(key, result);
+  return result;
+}
+
+/** Forget this visit's remembered results (used by tests and "read it fresh"). */
+export function forgetNotes() { memory.clear(); }

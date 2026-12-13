@@ -1,5 +1,19 @@
 # The Wonder Machine · Changelog
 
+## Phase 2: My Word Galaxy, Notes Edition (13 Dec 2026, local branch `wonder-machine/phase-2-word-galaxy`, not pushed)
+
+**Added**
+- `wonder-machine/word-galaxy/`: `index.html`, `app.js`, `galaxy.css`, `galaxy.js` (analysis, spiral layout, SVG, PNG card), `notes-source.js` (relay-only notes reader), `sample-notes.json` (400 of Magick Mica's own public 2026 notes, for the sample button and tests).
+- Handle mode, paste mode (never leaves the browser), sample mode. Loading with real progress and Cancel; friendly errors for not found, slow, busy, offline; partial-year notice; empty-sky message.
+- Findings (cosmic signature, unexpected star with its rule shown, next brightest), honest counts, full word table, method and coverage notes.
+- Customize: 20/40/60 stars, size by notes or by total uses, three palettes. Phones default to 20 larger stars so labels stay readable.
+- Save PNG (1080x1350 card drawn from the same layout), save SVG, copy a settings-only link.
+- 21 new tests (114 total, all passing in Chrome).
+
+**Changed**
+- Registry: My Word Galaxy now has its route and status Beta, so its card links to it. Home readout shows "Open to try".
+- Home cards link relatively, so the portal works from any address.
+
 ## Phase 1: Shared foundation (13 Dec 2026, branch `wonder-machine/phase-1-foundation`, not merged)
 
 **Added**

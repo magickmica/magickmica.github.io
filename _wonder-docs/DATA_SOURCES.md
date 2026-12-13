@@ -18,7 +18,9 @@ What each machine reads, where it comes from, what is kept, and the rules every 
 |---|---|---|---|---|
 | Wonder Machine home | Phase 1 | Nothing | – | Nothing |
 | Toolkit tests | Phase 1 | Made-up data only | – | Nothing |
-| My Word Galaxy (Notes) | In development (Phase 2) | A person's public notes for one year | Substack's public JSON (`/api/v1/user/{handle}/public_profile`, `/api/v1/reader/feed/profile/{id}`) through the relay | Not decided yet; default is nothing beyond the open page |
+| My Word Galaxy (Notes) | Beta (Phase 2) | A person's public notes for one year (id, date, text up to 600 characters) and their name, handle, photo | Substack's public JSON (`/api/v1/user/{handle}/public_profile`, `/api/v1/reader/feed/profile/{id}`, and for newsletter addresses `/api/v1/archive`) through the relay only | Kept in memory for the open tab only, so the same sky isn't fetched twice. Nothing in localStorage, nothing uploaded. Share links hold only handle + settings. The relay's own 15-minute edge cache still applies |
+| My Word Galaxy (Paste) | Beta | Text the visitor pastes | The visitor | Never leaves the browser; gone when the tab closes |
+| My Word Galaxy (Sample) | Beta | `word-galaxy/sample-notes.json`: 400 of Magick Mica's own public 2026 notes | This repository | Static file |
 
 ## What the relay is (and isn't)
 

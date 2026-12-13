@@ -11,6 +11,8 @@ import { guardedFetch, guardedJSON, WonderFetchError, sleep } from '../shared/fe
 import { exportCapabilities, safeFilename, svgToString, svgToPngBlob, saveBlob, canvasToPngBlob, ExportError } from '../shared/export.js';
 import { buildShareUrl, readShareParams, copyText } from '../shared/share.js';
 import { PROJECTS, validateRegistry, projectHref, projectsByCategory } from '../shared/registry.js';
+import { readNotes, collectNotes, forgetNotes, RELAY, defaultYear, validYear } from '../word-galaxy/notes-source.js';
+import { analyse, findings, layout, renderSVG, drawCard, SIZE } from '../word-galaxy/galaxy.js';
 
 /* ── tiny harness ── */
 const groups = [];
@@ -318,10 +320,13 @@ group('Share links', () => {
 /* ── registry ── */
 group('Project registry', () => {
   test('the registry has no mistakes', () => eq(validateRegistry(), []));
-  test('My Word Galaxy is first and In Development', () => eq([PROJECTS[0].id, PROJECTS[0].status], ['word-galaxy', 'in-development']));
+  test('My Word Galaxy is first, in Beta, and links to its page', () => eq([PROJECTS[0].id, PROJECTS[0].status, projectHref(PROJECTS[0])], ['word-galaxy', 'beta', '/wonder-machine/word-galaxy/']));
   test('no card links to a page that does not exist yet', () => PROJECTS.forEach(p => {
     if (p.status === 'planned' || p.status === 'in-development') eq(projectHref(p), null, p.id);
   }));
+  test('every linked route has a page', async () => {
+    for (const p of PROJECTS) { const h = projectHref(p); if (h) { const r = await fetch('../' + h.slice('/wonder-machine/'.length)); eq(r.ok, true, h); } }
+  });
   test('a live project with a route becomes a link', () => eq(projectHref({ route: '/wonder-machine/x/', status: 'live' }), '/wonder-machine/x/'));
   test('the validator catches bad entries', () => {
     const bad = [{ id: 'a', slug: 'Bad Slug', name: 'A', tagline: 't', category: 'nope', status: 'live', route: null, image: null, listed: 'yes' }];
@@ -329,6 +334,140 @@ group('Project registry', () => {
     ok(problems.length >= 4, 'found ' + problems.length + ' problems: ' + problems.join('; '));
   });
   test('categories group listed projects', () => ok(projectsByCategory().every(c => c.projects.length > 0)));
+});
+
+
+/* ── My Word Galaxy: notes reader (pretend relay, no Substack) ── */
+group('Word Galaxy: reading notes', () => {
+  const PROFILE = { id: 77, handle: 'mica', name: 'Mica', photo_url: 'https://substackcdn.com/x.png', email: 'never-kept@example.com' };
+  const note = (id, date, body, user = 77, handle = 'mica') => ({ comment: { id, date, body, user_id: user, handle } });
+  // a pretend relay: answers by what the decoded Substack address asks for
+  function relay(pages, opts = {}) {
+    const calls = [];
+    const f = (url, init = {}) => {
+      calls.push(url);
+      return new Promise((resolve, reject) => {
+        if (init.signal && init.signal.aborted) { const e = new Error('a'); e.name = 'AbortError'; return reject(e); }
+        const target = decodeURIComponent((url.split('?url=')[1] || '').split('&')[0]);
+        let body, status = 200;
+        if (/public_profile/.test(target)) { if (opts.missing) status = 404; else body = PROFILE; }
+        else if (/reader\/feed/.test(target)) {
+          const m = target.match(/cursor=([^&]+)/), i = m ? +decodeURIComponent(m[1]) : 0;
+          if (opts.failAt === i) status = 503;
+          else if (opts.hangAt === i) { if (init.signal) init.signal.addEventListener('abort', () => { const e = new Error('a'); e.name = 'AbortError'; reject(e); }); return; }
+          else body = { items: pages[i] || [], nextCursor: i + 1 < pages.length ? String(i + 1) : null, pages: 8 };
+        } else status = 404;
+        setTimeout(() => resolve(new Response(body ? JSON.stringify(body) : 'x', { status })), 1);
+      });
+    };
+    f.calls = calls; return f;
+  }
+  const P = [
+    [note(1, '2026-11-02T10:00:00Z', 'Stardust and moons'), note(2, '2026-10-01T10:00:00Z', 'Moons again'), note(9, '2026-09-01T00:00:00Z', 'someone else', 5, 'other')],
+    [note(3, '2026-03-01T10:00:00Z', 'Spring stardust'), note(3, '2026-03-01T10:00:00Z', 'Spring stardust'), note(4, '2025-12-30T10:00:00Z', 'last year')]
+  ];
+  test('collects only the person\'s own notes inside the year, once each', () => {
+    const r = collectNotes(P[0].concat(P[1]), { id: 77, handle: 'mica' }, 2026);
+    eq(r.notes.map(n => n.id), ['1', '2', '3']); eq(r.oldest, '2025-12-30T10:00:00Z');
+  });
+  test('reads every page until the year begins, through the relay only', async () => {
+    forgetNotes();
+    const f = relay(P), seen = [];
+    const r = await readNotes({ ok: true, kind: 'handle', value: 'mica' }, { year: 2026, fetchImpl: f, onProgress: p => seen.push(p.notes) });
+    eq(r.notes.length, 3); eq([r.partial, r.reachedStart], [false, true]); eq(r.profile, { id: 77, handle: 'mica', name: 'Mica', photo: 'https://substackcdn.com/x.png' });
+    ok(f.calls.every(u => u.indexOf(RELAY + '/?url=') === 0), 'every request went to the relay');
+    ok(f.calls.some(u => /slim=1&batch=8&until=2026-01-01/.test(u)), 'asks for slim batches that stop at the year start');
+    ok(seen.length >= 2, 'reported progress');
+  });
+  test('only keeps what the galaxy needs (no extra profile fields)', async () => {
+    forgetNotes();
+    const r = await readNotes({ ok: true, kind: 'handle', value: 'mica' }, { year: 2026, fetchImpl: relay(P) });
+    ok(!('email' in r.profile)); eq(Object.keys(r.notes[0]).sort(), ['date', 'id', 'text']);
+  });
+  test('the same sky twice in one visit asks only once', async () => {
+    forgetNotes(); const f = relay(P);
+    await readNotes({ ok: true, kind: 'handle', value: 'mica' }, { year: 2026, fetchImpl: f });
+    const n = f.calls.length;
+    await readNotes({ ok: true, kind: 'handle', value: 'mica' }, { year: 2026, fetchImpl: f });
+    eq(f.calls.length, n);
+  });
+  test('a failure part-way keeps what was read and says it\'s partial', async () => {
+    forgetNotes();
+    const r = await readNotes({ ok: true, kind: 'handle', value: 'mica' }, { year: 2026, fetchImpl: relay(P, { failAt: 1 }) });
+    eq([r.notes.length, r.partial, r.reachedStart], [2, true, false]);
+  });
+  test('an unknown handle is "not-found"', async () => {
+    forgetNotes();
+    await rejects(readNotes({ ok: true, kind: 'handle', value: 'nobody' }, { year: 2026, fetchImpl: relay(P, { missing: true }) }), 'not-found');
+  });
+  test('Cancel stops a slow read', async () => {
+    forgetNotes(); const ctl = new AbortController();
+    const p = readNotes({ ok: true, kind: 'handle', value: 'mica' }, { year: 2026, signal: ctl.signal, fetchImpl: relay(P, { hangAt: 1 }) });
+    setTimeout(() => ctl.abort(), 60);
+    await rejects(p, 'cancelled');
+  });
+  test('year rules: early January means last year; odd years are refused', () => {
+    eq(defaultYear(new Date(2027, 0, 10)), 2026); eq(defaultYear(new Date(2027, 0, 20)), 2027);
+    eq(validYear('2019'), null); eq(validYear('abc'), null); eq(validYear(2024), 2024);
+  });
+});
+
+/* ── My Word Galaxy: analysis and artwork ── */
+group('Word Galaxy: galaxy artwork', () => {
+  let sample = null;
+  const texts = async () => sample || (sample = (await (await fetch('../word-galaxy/sample-notes.json')).json()).notes.map(n => n.text));
+  test('the sample notes make a full galaxy', async () => {
+    const A = analyse(await texts(), { top: 40 });
+    eq(A.words.length, 40); ok(A.count.docs >= 300, 'read the sample');
+  });
+  test('same words, same galaxy', async () => {
+    const A = analyse(await texts(), { top: 40 });
+    eq(layout(A.words, 'mica'), layout(A.words, 'mica'));
+    ok(JSON.stringify(layout(A.words, 'mica')) !== JSON.stringify(layout(A.words, 'someone')), 'a different seed changes the sky');
+  });
+  for (const top of [20, 40, 60]) test('no labels overlap and all stay in the sky (top ' + top + ')', async () => {
+    const L = layout(analyse(await texts(), { top }).words, 'check');
+    L.stars.forEach((a, i) => {
+      ok(a.box.x0 >= 0 && a.box.x1 <= SIZE && a.box.y0 >= 0 && a.box.y1 <= SIZE, a.word + ' is inside');
+      L.stars.slice(i + 1).forEach(b => ok(a.box.x1 < b.box.x0 || a.box.x0 > b.box.x1 || a.box.y1 < b.box.y0 || a.box.y0 > b.box.y1, a.word + ' overlaps ' + b.word));
+    });
+    ok(L.stars.length + L.hidden.length === top, 'every word is placed or listed as hidden');
+    ok(L.stars.length >= top * 0.8, 'most words fit (' + L.stars.length + ')');
+  });
+  test('phone mode: 20 big, readable words still fit without overlapping', async () => {
+    const L = layout(analyse(await texts(), { top: 20 }).words, 'phone', { fsMin: 26, fsMax: 60 });
+    ok(L.stars.length >= 17, 'fit ' + L.stars.length + ' of 20');
+    ok(L.stars.every(s => s.fs >= 26), 'every label at least 26 units (about 9px on a 360px screen)');
+    L.stars.forEach((a, i) => L.stars.slice(i + 1).forEach(b => ok(a.box.x1 < b.box.x0 || a.box.x0 > b.box.x1 || a.box.y1 < b.box.y0 || a.box.y0 > b.box.y1, a.word + ' overlaps ' + b.word)));
+  });
+  test('bigger counts make bigger stars', async () => {
+    const L = layout(analyse(await texts(), { top: 40 }).words, 'size');
+    ok(L.stars[0].r >= L.stars[L.stars.length - 1].r && L.stars[0].fs > L.stars[L.stars.length - 1].fs);
+  });
+  test('counting by notes vs by total uses', () => {
+    const A1 = analyse(['moon moon moon moon', 'star', 'star'], { countBy: 'docs' }), A2 = analyse(['moon moon moon moon', 'star', 'star'], { countBy: 'uses' });
+    eq(A1.words.map(w => w.word), ['star', 'moon']); eq(A2.words.map(w => w.word), ['moon', 'star']);
+  });
+  test('findings explain themselves and stay stable', () => {
+    const A = analyse(['crystalline stardust moon', 'crystalline moon', 'moon glitter', 'glitter stardust moon', 'moon wonderland'], { top: 10 });
+    const F = findings(A, 'x'); eq(F.signature.word, 'moon'); eq(findings(A, 'x'), F); ok(F.title.length > 3);
+  });
+  test('words are escaped in the artwork', () => {
+    const svg = renderSVG(layout([{ word: 'a<b>"c', value: 2, uses: 2, docs: 2 }, { word: 'moon', value: 1, uses: 1, docs: 1 }], 's'), 'aurora');
+    ok(!svg.includes('<b>') && svg.includes('a&lt;b&gt;&quot;c'));
+  });
+  test('the SVG is valid and every star can be reached by keyboard', async () => {
+    const L = layout(analyse(await texts(), { top: 40 }).words, 'k');
+    const doc = new DOMParser().parseFromString(renderSVG(L, 'rose'), 'image/svg+xml');
+    ok(!doc.querySelector('parsererror'), 'parses');
+    eq(doc.querySelectorAll('[tabindex="0"][role="button"][aria-label]').length, L.stars.length);
+  });
+  test('the PNG card is 1080 x 1350 and has the galaxy in it', async () => {
+    const L = layout(analyse(await texts(), { top: 40 }).words, 'card');
+    const c = drawCard(document.createElement('canvas'), L, 'deepsea', { title: 'Test', top: [{ word: 'moon' }], line: '@x', year: 2026 });
+    eq([c.width, c.height], [1080, 1350]);
+    const px = c.getContext('2d').getImageData(540, 120 + 540, 1, 1).data; ok(px[0] + px[1] + px[2] > 60, 'the bright core is drawn');
+  });
 });
 
 /* ── run ── */

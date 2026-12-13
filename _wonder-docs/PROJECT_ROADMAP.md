@@ -8,7 +8,7 @@ Status words match the registry: **Planned · In Development · Beta · Live**.
 |---|---|---|
 | 0 | Repository audit (`WONDER_MACHINE_AUDIT.md`) | ✅ Approved 13 Dec 2026 |
 | 1 | Shared foundation: portal, design system, registry, utilities, tests, docs | 🔍 In review (pull request) |
-| 2 | My Word Galaxy: Notes Edition | Waiting for Phase 1 approval |
+| 2 | My Word Galaxy: Notes Edition | 🔍 Built locally; needs a live-handle test in a browser |
 | 3 | Stabilize and launch; link from the main site | Not started |
 | 4 | Articles Galaxy prototype (paste / export first) | Not started |
 | 5 | Complete Universe | Not started |
@@ -18,7 +18,7 @@ Status words match the registry: **Planned · In Development · Beta · Live**.
 
 | Machine | Wing | Status | Next step |
 |---|---|---|---|
-| My Word Galaxy | Word Worlds | In Development | Phase 2 build |
+| My Word Galaxy | Word Worlds | Beta | Live-handle test, then launch decision |
 | My Vocabulary Garden | Word Worlds | Planned | Brief |
 | My Creator Arcade Card | Creator Machines | Planned | Brief |
 | Our Constellation | Social Magic | Planned | Brief (needs a permitted second-person data source) |

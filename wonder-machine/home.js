@@ -30,7 +30,9 @@ function statusLabel(status) {
 }
 
 function card(p, { feature = false } = {}) {
-  const href = projectHref(p);
+  // Routes are written from the site root; link relatively so the home works from any host.
+  const route = projectHref(p);
+  const href = route && route.indexOf('/wonder-machine/') === 0 ? route.slice('/wonder-machine/'.length) : route;
   const style = p.accent && SAFE_COLOR.test(p.accent) ? '--wm-card-accent:' + p.accent : null;
   const art = el('div', { class: 'wm-card__art', 'aria-hidden': 'true' },
     p.glyph ? el('span', { class: 'wm-card__glyph' }, p.glyph) : null);
@@ -55,6 +57,7 @@ function renderReadout() {
   const listed = listedProjects();
   const counts = { all: listed.length };
   listed.forEach(p => { counts[p.status] = (counts[p.status] || 0) + 1; });
+  counts.open = (counts.beta || 0) + (counts.live || 0);
   document.querySelectorAll('#hm-readout [data-count]').forEach(dd => {
     dd.textContent = String(counts[dd.getAttribute('data-count')] || 0);
   });

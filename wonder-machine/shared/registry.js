@@ -43,10 +43,10 @@ export const PROJECTS = Object.freeze([
   {
     id: 'word-galaxy', slug: 'word-galaxy', name: 'My Word Galaxy',
     tagline: 'Your words. Your universe. Written in the stars.',
-    category: 'word-worlds', route: null, status: 'in-development',
+    category: 'word-worlds', route: '/wonder-machine/word-galaxy/', status: 'beta',
     image: null, listed: true, accent: '#8fe9ff', glyph: '✦',
     featured: true,
-    note: 'The flagship. Notes Edition first, then Articles and the Complete Universe.'
+    note: 'The flagship. Notes Edition is open for testing; Articles and the Complete Universe come later.'
   },
   {
     id: 'vocabulary-garden', slug: 'vocabulary-garden', name: 'My Vocabulary Garden',
