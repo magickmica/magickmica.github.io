@@ -1,0 +1,38 @@
+# The Wonder Machine · Data Sources
+
+What each machine reads, where it comes from, what is kept, and the rules every new machine follows. Update this file before shipping any machine that reads data.
+
+## Approved rules (Phase 1 decisions, 13 Dec 2026)
+
+1. **Your relay only.** Live Substack data may only be read through Magick Mica's own Cloudflare relay, `https://wrapped-relay.magickmica.workers.dev`. Every request goes through `guardedFetch` with `allowedOrigins` set to that origin, so any other host is refused before anything is sent.
+2. **No public CORS proxies.** No allorigins, codetabs, corsproxy.io or similar, ever, including as a fallback.
+3. **No Yearbook Memory.** New machines do not read from or write to `yearbook-memory.magickmica.workers.dev`.
+4. **No hidden saving.** Source text (notes, pasted writing) is not stored, uploaded or put in share links. Share links carry settings only (`share.js` drops any key not on the project's allow-list).
+5. **No analytics, tracking, accounts, API keys or paid services.**
+6. **Honest copy.** Never call a source official, complete or permanent. Describe what was actually read (for example "312 notes from 2026, back to 3 March").
+7. **Nothing sensitive inferred.** Results are creative artworks, not judgments about a person.
+
+## Sources by machine
+
+| Machine | Status | Reads | From | Kept? |
+|---|---|---|---|---|
+| Wonder Machine home | Phase 1 | Nothing | – | Nothing |
+| Toolkit tests | Phase 1 | Made-up data only | – | Nothing |
+| My Word Galaxy (Notes) | Beta (Phase 2) | A person's public notes for one year (id, date, text up to 600 characters) and their name, handle, photo | Substack's public JSON (`/api/v1/user/{handle}/public_profile`, `/api/v1/reader/feed/profile/{id}`, and for newsletter addresses `/api/v1/archive`) through the relay only | Kept in memory for the open tab only, so the same sky isn't fetched twice. Nothing in localStorage, nothing uploaded. Share links hold only handle + settings. The relay's own 15-minute edge cache still applies |
+| My Word Galaxy (Paste) | Beta | Text the visitor pastes | The visitor | Never leaves the browser; gone when the tab closes |
+| My Word Galaxy (Sample) | Beta | `word-galaxy/sample-notes.json`: 400 of Magick Mica's own public 2026 notes | This repository | Static file |
+
+## What the relay is (and isn't)
+
+- It is Mica's own Cloudflare Worker (source: `tools/wrapped-proxy/worker.js`). It only fetches `substack.com` and `*.substack.com` under `/api/v1/` (plus newsletter sitemaps), only GET, only for pages on `magickmica.github.io` and `localhost:8000`.
+- It caches each answer for 15 minutes at Cloudflare's edge.
+- Substack's `/api/v1/` endpoints are **undocumented**. They can change or be blocked without notice. Machines must fail gracefully and, where it makes sense, offer "paste your writing" as a fallback.
+- Free-plan limits: about 100,000 relay requests a day.
+
+## Things that are still true elsewhere on the site (not changed by the Wonder Machine)
+
+- `constellation.html`, `senior.html` and `signatures.html` use the shared engine, which can fall back to public CORS proxies and saves notes text to Yearbook Memory for 24 hours. These pages were deliberately left untouched in Phase 1.
+
+## Fonts
+
+Wonder Machine pages load Google Fonts (Unbounded, Space Grotesk, Space Mono, Silkscreen), as the rest of the site does. That means the visitor's browser contacts Google's font servers. No other third-party requests are made by the home page or toolkit.
