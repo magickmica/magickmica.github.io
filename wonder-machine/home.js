@@ -65,7 +65,7 @@ function renderReadout() {
 
 function renderProjects() {
   const root = $('#hm-projects');
-  const groups = projectsByCategory();
+  const groups = projectsByCategory().filter(g => g.projects.length);
   const featured = listedProjects().filter(p => p.featured);
   const frag = document.createDocumentFragment();
 
@@ -82,7 +82,7 @@ function renderProjects() {
     el('b', { class: 'hm-wing__name' }, g.name), el('span', { class: 'hm-wing__blurb' }, g.blurb),
     el('span', { class: 'hm-wing__count' }, g.projects.length + (g.projects.length === 1 ? ' machine' : ' machines')))));
   frag.append(el('section', { class: 'hm-cat', 'aria-labelledby': 'hm-wings-title' },
-    el('div', { class: 'hm-cat__head' }, el('h3', { class: 'hm-cat__name', id: 'hm-wings-title' }, 'Six wings of the lab'),
+    el('div', { class: 'hm-cat__head' }, el('h3', { class: 'hm-cat__name', id: 'hm-wings-title' }, (['', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight'][groups.length] || groups.length) + ' wings of the lab'),
       el('p', { class: 'hm-cat__blurb' }, 'Every machine lives in one of these wings.')), wings));
 
   const rest = listedProjects().filter(p => !p.featured);
