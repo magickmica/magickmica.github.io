@@ -1,0 +1,656 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Save the Scoops · Magick Mica Arcade</title>
+<meta name="description" content="A snowy maze game: collect the ice cream scoops and get them home to the icebox before the sun melts them, while snow drifts pile up and block the paths. Made for the AI Advent Challenge with a beginner prompt by Alyssa Fu Ward.">
+<link rel="canonical" href="https://magickmica.github.io/save-the-scoops.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Magick Mica">
+<meta property="og:title" content="Save the Scoops · Magick Mica Arcade">
+<meta property="og:description" content="Get the scoops home to the icebox before the sun melts them.">
+<meta property="og:url" content="https://magickmica.github.io/save-the-scoops.html">
+<meta property="og:image" content="https://magickmica.github.io/og/save-the-scoops.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Save the Scoops · Magick Mica Arcade">
+<meta name="twitter:image" content="https://magickmica.github.io/og/save-the-scoops.png">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+  :root {
+    --sky: #eaf6ff;
+    --ink: #2b3a67;
+    --sun: #ffb703;
+    --pink: #ff8fb8;
+    --mint: #8ee3c8;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    background: linear-gradient(180deg, #dff1ff 0%, #f6fbff 100%);
+    color: var(--ink);
+    font-family: "Trebuchet MS", "Segoe UI", system-ui, sans-serif;
+    -webkit-tap-highlight-color: transparent;
+  }
+  #app, #pad, canvas { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+  #stage, #pad { touch-action: none; }
+  #app {
+    height: 100vh; height: 100dvh; min-height: 520px; display: flex; flex-direction: column; align-items: center;
+    padding: max(8px, env(safe-area-inset-top)) 8px max(8px, env(safe-area-inset-bottom));
+    gap: 6px;
+  }
+  .back { width: 100%; max-width: 560px; font-size: 14px; display: flex; justify-content: space-between; gap: 10px; }
+  .back a { color: var(--ink); font-weight: bold; text-decoration: none; }
+  .back a:hover { color: var(--pink); }
+  h1 { margin: 0; font-size: clamp(18px, 4.5vw, 28px); letter-spacing: 1px; }
+  h1 span { color: var(--pink); }
+  #hud {
+    width: 100%; max-width: 560px; display: flex; align-items: center; gap: 10px;
+    font-weight: bold; font-size: clamp(14px, 3.6vw, 18px);
+  }
+  #scoopCount { white-space: nowrap; }
+  #sunWrap { flex: 1; display: flex; align-items: center; gap: 6px; }
+  #sunBar {
+    flex: 1; height: 16px; border-radius: 10px; background: #d6e9f8;
+    border: 2px solid #b5d4ee; overflow: hidden;
+  }
+  #sunFill {
+    height: 100%; width: 100%; border-radius: 8px;
+    background: linear-gradient(90deg, #7cc8ff, #a8e0ff);
+    transition: background 0.4s;
+  }
+  #sunFill.warm { background: linear-gradient(90deg, #ffd166, #ffb703); }
+  #sunFill.hot { background: linear-gradient(90deg, #ff7b54, #ff4d4d); animation: blink 0.6s infinite; }
+  @keyframes blink { 50% { opacity: 0.5; } }
+  #stage { flex: 1; width: 100%; min-height: 0; display: flex; align-items: center; justify-content: center; position: relative; }
+  canvas { display: block; border-radius: 14px; box-shadow: 0 6px 24px rgba(43, 58, 103, 0.18); background: #f9fdff; }
+  #overlay {
+    position: absolute; inset: 0; display: none; align-items: center; justify-content: center;
+  }
+  #overlay.show { display: flex; }
+  #card {
+    background: rgba(255, 255, 255, 0.96); border-radius: 18px; padding: 18px 22px; text-align: center;
+    box-shadow: 0 8px 30px rgba(43, 58, 103, 0.25); max-width: 300px; margin: 0 12px;
+  }
+  #card .big { font-size: 44px; line-height: 1.1; }
+  #card h2 { margin: 6px 0 4px; font-size: 22px; }
+  #card p { margin: 0 0 12px; font-size: 15px; }
+  #card button {
+    font: inherit; font-weight: bold; font-size: 17px; color: white; background: var(--pink);
+    border: none; border-radius: 12px; padding: 10px 20px; cursor: pointer;
+    box-shadow: 0 3px 0 #d96490;
+  }
+  #card button:active { transform: translateY(2px); box-shadow: 0 1px 0 #d96490; }
+  #countdown {
+    position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+    font-size: clamp(40px, 12vw, 72px); font-weight: bold; color: var(--ink);
+    text-shadow: 0 3px 0 white, 0 0 18px white; pointer-events: none;
+  }
+  #help { font-size: 13px; opacity: 0.75; text-align: center; }
+  #pad {
+    display: none; grid-template-columns: repeat(3, 64px); grid-template-rows: repeat(2, 56px);
+    gap: 6px; margin-bottom: 4px;
+  }
+  body.touch #pad { display: grid; }
+  body.touch #help .keys { display: none; }
+  body:not(.touch) #help .tap { display: none; }
+  #pad button {
+    font-size: 26px; border: none; border-radius: 14px; background: white; color: var(--ink);
+    box-shadow: 0 4px 0 #b5d4ee; touch-action: none;
+    -webkit-user-select: none; user-select: none; -webkit-touch-callout: none;
+  }
+  #pad button.on { background: #ffe1ee; transform: translateY(3px); box-shadow: 0 1px 0 #b5d4ee; }
+  #pad .up { grid-column: 2; grid-row: 1; }
+  #pad .left { grid-column: 1; grid-row: 2; }
+  #pad .down { grid-column: 2; grid-row: 2; }
+  #pad .right { grid-column: 3; grid-row: 2; }
+  #post { max-width: 640px; margin: 0 auto; padding: 28px 20px 60px; font-size: 17px; line-height: 1.6; }
+  #post h2 { font-size: clamp(26px, 6vw, 36px); line-height: 1.1; margin: 0 0 6px; }
+  #post .sub { margin: 0 0 18px; color: #5b6b94; font-size: 16px; }
+  #post a { color: #d9497f; font-weight: bold; }
+  #post h3 { margin: 26px 0 6px; font-size: 20px; }
+  #post ul { padding-left: 1.2em; margin: 6px 0; }
+  #post li { margin: 4px 0; }
+  .credit { background: white; border-radius: 16px; padding: 16px 18px; margin: 20px 0; box-shadow: 0 4px 18px rgba(43, 58, 103, 0.1); border-left: 6px solid var(--pink); }
+  .credit p { margin: 0 0 8px; }
+  .credit p:last-child { margin: 0; }
+  .btns { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 22px; }
+  .btns a { display: inline-block; text-decoration: none; color: white !important; background: var(--pink); border-radius: 12px; padding: 11px 16px; box-shadow: 0 3px 0 #d96490; }
+  .btns a.alt { background: #5aa9e6; box-shadow: 0 3px 0 #3f86c0; }
+  .more { text-align: center; font-size: 14px; margin-top: 4px; }
+</style>
+</head>
+<body>
+<div id="app">
+  <div class="back"><a href="arcade.html">← Magick Mica Arcade</a><a href="#post">About this game ↓</a></div>
+  <h1>Save the <span>Scoops</span> 🍨</h1>
+  <div id="hud">
+    <div id="scoopCount">🍨 0/5</div>
+    <div id="sunWrap"><span>☀️</span><div id="sunBar"><div id="sunFill"></div></div></div>
+  </div>
+  <div id="stage">
+    <canvas id="game"></canvas>
+    <div id="countdown"></div>
+    <div id="overlay"><div id="card">
+      <div class="big" id="cardIcon">🎉</div>
+      <h2 id="cardTitle">Scoops saved!</h2>
+      <p id="cardText"></p>
+      <button id="cardBtn">Play Again</button>
+    </div></div>
+  </div>
+  <div id="help">
+    <span class="keys">Arrow keys or WASD to move.</span>
+    <span class="tap">Hold a button to glide.</span>
+    Grab every scoop, then reach the 🧊 before the sun melts them. Watch for ❄️ drifts!
+  </div>
+  <div id="pad">
+    <button class="up" data-dir="up" aria-label="Up">⬆️</button>
+    <button class="left" data-dir="left" aria-label="Left">⬅️</button>
+    <button class="down" data-dir="down" aria-label="Down">⬇️</button>
+    <button class="right" data-dir="right" aria-label="Right">➡️</button>
+  </div>
+</div>
+
+<article id="post">
+  <h2>Save the Scoops 🍨🐧</h2>
+  <p class="sub">A snowy maze game for the AI Advent Challenge</p>
+  <p>The sun is out, the scoops are melting, and one little penguin has to get them all home to the icebox. Waddle through the maze, grab every scoop, then race to the 🧊 before the sun meter runs out.</p>
+  <p>But it won't stop snowing. Every few seconds a snow drift piles up and blocks a walkway, so the route you planned might not be there when you get to it. (Don't worry, a drift will never trap you for good. They melt in the sun too.)</p>
+
+  <div class="credit">
+    <p>🎄 I made this for <a href="https://aiadventchallenge.com/day/2026/12?utm_source=host&amp;utm_medium=share&amp;utm_campaign=host-12a34042" target="_blank" rel="noopener">Day 12 of the AI Advent Challenge</a>.</p>
+    <p>💛 The maze was built from a beginner game prompt by my friend <a href="https://substack.com/@alyssafuward" target="_blank" rel="noopener">Alyssa Fu Ward</a>. Her prompt walks you through making your own arcade maze, one question at a time. I added my own twist: the melting scoops, the icebox and the snow drifts.</p>
+  </div>
+
+  <h3>How to play</h3>
+  <ul>
+    <li>Use the arrow keys or WASD on a computer, or hold the buttons under the maze on a phone. Hold a direction to keep gliding.</li>
+    <li>Collect all 5 scoops 🍨. Then the icebox 🧊 unlocks.</li>
+    <li>When a spot starts blinking with a falling ❄️, a drift is about to land there. Find another way around.</li>
+    <li>If the sun wins, you get to try the same maze again. Win, and Play Again gives you a brand new maze.</li>
+  </ul>
+
+  <div class="btns">
+    <a href="#app">🐧 Play now</a>
+    <a class="alt" href="https://aiadventchallenge.com/day/2026/12?utm_source=host&amp;utm_medium=share&amp;utm_campaign=host-12a34042" target="_blank" rel="noopener">Join the AI Advent Challenge ↗</a>
+  </div>
+  <p class="more" style="margin-top:28px"><a href="arcade.html">More games in the Magick Mica Arcade →</a></p>
+</article>
+
+<script>
+(() => {
+  // ---------- Settings (easy to tweak) ----------
+  const SCOOPS = 5;              // how many scoops to collect
+  const SUN_SECONDS = 75;        // time before the scoops melt
+  const SPEED = 5.5;             // cells per second
+  const DRIFT_EVERY = 5;         // seconds between snow drifts
+  const DRIFT_WARNING = 1.6;     // seconds of warning before a drift lands
+  const DRIFT_LIFETIME = 18;     // seconds before a drift melts away
+  const MAX_DRIFTS = 5;          // most drifts on the board at once
+  const STORE_KEY = "saveTheScoops.last";
+
+  // ---------- Maze layouts ----------
+  // Each layout is the left half of the maze (7 columns). It is mirrored to make 13 columns.
+  // # = wall, . = path
+  const HALVES = [
+    ["#######","#......","#.##.##","#.##...","#....#.","##.#.#.","#..#...","#.##.##","#......","#.#.##.","#.#....","#...#.#","#.#.#.#","#......","#######"],
+    ["#######","#...#..","#.#.#.#","#.#....","#...##.","###....","#...#.#","#.#.#.#","#.#....","#...##.","#.#....","#.#.#.#","#.#.#.#","#......","#######"],
+    ["#######","#......","#.#.###","#.#....","#...#.#","#.#.#.#","#.#....","#...##.","##.....","#..#.#.","#.##.#.","#......","#.##.##","#......","#######"],
+    ["#######","#....##","#.##...","#....#.","##.#.#.","#..#...","#.##.##","#......","#.#.#.#","#.#....","#...##.","#.#....","#.#.#.#","#......","#######"],
+    ["#######","#......","#.#.##.","#.#....","#...#.#","#.#.#..","#.#...#","#..#...","##.#.#.","#....#.","#.##...","#.....#","#.#.#.#","#......","#######"],
+  ];
+  const LAYOUTS = HALVES.map(h => h.map(r => r + r.slice(0, 6).split("").reverse().join("")));
+  const COLS = 13, ROWS = 15;
+  const START = { x: 6, y: 13 };
+  const DIRS = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] };
+  const OPP = { up: "down", down: "up", left: "right", right: "left" };
+
+  // ---------- Elements ----------
+  const canvas = document.getElementById("game");
+  const ctx = canvas.getContext("2d");
+  const stage = document.getElementById("stage");
+  const scoopCountEl = document.getElementById("scoopCount");
+  const sunFill = document.getElementById("sunFill");
+  const overlay = document.getElementById("overlay");
+  const cardIcon = document.getElementById("cardIcon");
+  const cardTitle = document.getElementById("cardTitle");
+  const cardText = document.getElementById("cardText");
+  const cardBtn = document.getElementById("cardBtn");
+  const countdownEl = document.getElementById("countdown");
+
+  // ---------- Game state ----------
+  let grid, layoutIndex, scoops, icebox, drifts, warnings, player, sunLeft, state, countdown, driftTimer, flakes, elapsed;
+  let tile = 32;
+
+  const isWall = (x, y) => x < 0 || y < 0 || x >= COLS || y >= ROWS || grid[y][x] === "#";
+  const hasDrift = (x, y) => drifts.some(d => d.x === x && d.y === y);
+  const blocked = (x, y) => isWall(x, y) || hasDrift(x, y);
+  const key = (x, y) => x + "," + y;
+
+  function pathCells() {
+    const out = [];
+    for (let y = 0; y < ROWS; y++) for (let x = 0; x < COLS; x++) if (!isWall(x, y)) out.push({ x, y });
+    return out;
+  }
+
+  // Distance from a cell to every reachable cell (extraBlock = one more cell to treat as blocked)
+  function distances(from, extraBlock) {
+    const dist = new Map([[key(from.x, from.y), 0]]);
+    const queue = [from];
+    while (queue.length) {
+      const c = queue.shift();
+      const d = dist.get(key(c.x, c.y));
+      for (const [dx, dy] of Object.values(DIRS)) {
+        const nx = c.x + dx, ny = c.y + dy, k = key(nx, ny);
+        if (dist.has(k) || blocked(nx, ny)) continue;
+        if (extraBlock && extraBlock.x === nx && extraBlock.y === ny) continue;
+        dist.set(k, d + 1);
+        queue.push({ x: nx, y: ny });
+      }
+    }
+    return dist;
+  }
+
+  function loadLast() {
+    try { return JSON.parse(localStorage.getItem(STORE_KEY)) || {}; } catch (e) { return {}; }
+  }
+  function saveLast(data) {
+    try { localStorage.setItem(STORE_KEY, JSON.stringify(data)); } catch (e) {}
+  }
+
+  const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+
+  // Start a brand new round: new layout, new icebox and scoop spots
+  function newRound() {
+    const last = loadLast();
+    const choices = LAYOUTS.map((_, i) => i).filter(i => i !== last.layout);
+    layoutIndex = choices[Math.floor(Math.random() * choices.length)];
+    grid = LAYOUTS[layoutIndex];
+    drifts = [];
+
+    const fromStart = distances(START);
+    const cells = pathCells();
+    // Icebox: far from the start, and not where it was last time
+    let far = cells.filter(c => fromStart.get(key(c.x, c.y)) >= 10 && key(c.x, c.y) !== last.goal);
+    icebox = shuffle(far)[0];
+
+    // Scoops: spread out, away from the start and the icebox
+    scoops = [];
+    for (const c of shuffle(cells.slice())) {
+      if (scoops.length >= SCOOPS) break;
+      if (fromStart.get(key(c.x, c.y)) < 4) continue;
+      if (c.x === icebox.x && c.y === icebox.y) continue;
+      const tooClose = [...scoops, icebox].some(s => Math.abs(s.x - c.x) + Math.abs(s.y - c.y) < 4);
+      if (!tooClose) scoops.push({ x: c.x, y: c.y, got: false });
+    }
+    saveLast({ layout: layoutIndex, goal: key(icebox.x, icebox.y) });
+    resetTry();
+  }
+
+  // Try again on the same layout with the same spots
+  function resetTry() {
+    scoops.forEach(s => (s.got = false));
+    drifts = [];
+    warnings = [];
+    player = { x: START.x, y: START.y, nx: START.x, ny: START.y, t: 0, dir: null, face: 1 };
+    sunLeft = SUN_SECONDS;
+    driftTimer = DRIFT_EVERY - 2;
+    elapsed = 0;
+    state = "countdown";
+    countdown = 3.2;
+    held.length = 0;
+    lastPress = null;
+    overlay.classList.remove("show");
+    updateHud();
+  }
+
+  // ---------- Input ----------
+  const held = [];               // directions being held, most recent last
+  let lastPress = null;          // { dir, time } for quick taps and early turns
+
+  function press(dir) {
+    if (!held.includes(dir)) held.push(dir);
+    lastPress = { dir, time: performance.now() };
+  }
+  function release(dir) {
+    const i = held.indexOf(dir);
+    if (i >= 0) held.splice(i, 1);
+  }
+
+  const KEYMAP = { ArrowUp: "up", ArrowDown: "down", ArrowLeft: "left", ArrowRight: "right", w: "up", s: "down", a: "left", d: "right", W: "up", S: "down", A: "left", D: "right" };
+  window.addEventListener("keydown", e => {
+    const dir = KEYMAP[e.key];
+    if (dir && document.getElementById("app").getBoundingClientRect().bottom < innerHeight * 0.5) return; // reading the post below
+    if (dir) { e.preventDefault(); if (!e.repeat) press(dir); }
+    else if ((e.key === "Enter" || e.key === " ") && overlay.classList.contains("show")) { e.preventDefault(); cardBtn.click(); }
+  });
+  window.addEventListener("keyup", e => { const dir = KEYMAP[e.key]; if (dir) release(dir); });
+  window.addEventListener("blur", () => { held.length = 0; });
+
+  // On-screen buttons
+  document.querySelectorAll("#pad button").forEach(btn => {
+    const dir = btn.dataset.dir;
+    const down = e => { e.preventDefault(); btn.setPointerCapture && btn.setPointerCapture(e.pointerId); btn.classList.add("on"); press(dir); };
+    const up = e => { e.preventDefault(); btn.classList.remove("on"); release(dir); };
+    btn.addEventListener("pointerdown", down);
+    btn.addEventListener("pointerup", up);
+    btn.addEventListener("pointercancel", up);
+    btn.addEventListener("lostpointercapture", up);
+  });
+  // Phones: no menus, no scrolling, no zoom while playing
+  const inGame = e => e.target.closest && e.target.closest("#stage, #pad");
+  document.addEventListener("contextmenu", e => { if (inGame(e)) e.preventDefault(); });
+  document.addEventListener("touchmove", e => { if (inGame(e)) e.preventDefault(); }, { passive: false });
+  document.addEventListener("dblclick", e => { if (inGame(e)) e.preventDefault(); });
+  if (window.matchMedia("(pointer: coarse)").matches || "ontouchstart" in window) document.body.classList.add("touch");
+  window.addEventListener("touchstart", () => { if (!document.body.classList.contains("touch")) { document.body.classList.add("touch"); resize(); } }, { once: true });
+
+  cardBtn.addEventListener("click", () => {
+    if (cardBtn.dataset.mode === "retry") resetTry(); else newRound();
+  });
+
+  // ---------- Movement ----------
+  const canGo = (x, y, dir) => !blocked(x + DIRS[dir][0], y + DIRS[dir][1]);
+
+  function chooseDir() {
+    const p = player, now = performance.now();
+    const top = held[held.length - 1];
+    if (top && canGo(p.x, p.y, top)) return top;
+    // A quick tap or a turn pressed a moment ago still counts
+    if (lastPress && now - lastPress.time < 350 && canGo(p.x, p.y, lastPress.dir)) return lastPress.dir;
+    // Still holding a turn that isn't open yet: keep gliding until the opening
+    if (top && p.dir && canGo(p.x, p.y, p.dir)) return p.dir;
+    return null;
+  }
+
+  function stepPlayer(dt) {
+    const p = player;
+    let move = SPEED * dt;
+    while (move > 0) {
+      if (p.dir === null) {
+        const d = chooseDir();
+        if (!d) return;
+        startMove(d);
+      }
+      // Reverse straight away if the opposite way is held
+      const top = held[held.length - 1];
+      if (top && top === OPP[p.dir]) {
+        [p.x, p.y, p.nx, p.ny] = [p.nx, p.ny, p.x, p.y];
+        p.t = 1 - p.t;
+        p.dir = top;
+        if (DIRS[top][0]) p.face = DIRS[top][0];
+      }
+      const need = 1 - p.t;
+      if (move < need) { p.t += move; return; }
+      move -= need;
+      p.x = p.nx; p.y = p.ny; p.t = 0;
+      arrive();
+      if (state !== "play") return;
+      const d = chooseDir();
+      if (d) startMove(d); else { p.dir = null; return; }
+    }
+  }
+
+  function startMove(d) {
+    const p = player;
+    p.dir = d;
+    p.nx = p.x + DIRS[d][0];
+    p.ny = p.y + DIRS[d][1];
+    p.t = 0;
+    if (DIRS[d][0]) p.face = DIRS[d][0];
+    if (lastPress && lastPress.dir === d) lastPress = null;
+  }
+
+  function arrive() {
+    const p = player;
+    for (const s of scoops) if (!s.got && s.x === p.x && s.y === p.y) { s.got = true; pops.push({ x: s.x, y: s.y, t: 0 }); }
+    updateHud();
+    if (scoops.every(s => s.got) && p.x === icebox.x && p.y === icebox.y) win();
+  }
+
+  // ---------- Snow drifts ----------
+  function isCorridor(x, y) {
+    const open = Object.keys(DIRS).filter(d => canGo(x, y, d));
+    return open.length === 2 && OPP[open[0]] === open[1];
+  }
+
+  function driftIsSafe(c) {
+    const p = player;
+    const nearPlayer = [{ x: p.x, y: p.y }, { x: p.nx, y: p.ny }].some(q => Math.abs(q.x - c.x) + Math.abs(q.y - c.y) < 2);
+    if (nearPlayer || hasDrift(c.x, c.y)) return false;
+    if (c.x === icebox.x && c.y === icebox.y) return false;
+    if (scoops.some(s => !s.got && s.x === c.x && s.y === c.y)) return false;
+    // Every scoop left and the icebox must still be reachable from where the player is heading
+    const reach = distances({ x: p.nx, y: p.ny }, c);
+    const targets = [...scoops.filter(s => !s.got), icebox];
+    if (!targets.every(t => reach.has(key(t.x, t.y)))) return false;
+    // ...and from the cell they are leaving
+    const reach2 = distances({ x: p.x, y: p.y }, c);
+    return targets.every(t => reach2.has(key(t.x, t.y)));
+  }
+
+  function planDrift() {
+    if (drifts.length + warnings.length >= MAX_DRIFTS) return;
+    const options = shuffle(pathCells().filter(c => !(c.x === START.x && c.y === START.y)));
+    // Prefer straight walkways, so a drift blocks a stretch of path
+    options.sort((a, b) => isCorridor(b.x, b.y) - isCorridor(a.x, a.y));
+    for (const c of options) {
+      if (warnings.some(w => w.x === c.x && w.y === c.y)) continue;
+      if (driftIsSafe(c)) { warnings.push({ x: c.x, y: c.y, t: DRIFT_WARNING }); return; }
+    }
+  }
+
+  function updateDrifts(dt) {
+    driftTimer -= dt;
+    if (driftTimer <= 0) { driftTimer = DRIFT_EVERY; planDrift(); }
+    for (const w of warnings) w.t -= dt;
+    for (const w of warnings.filter(w => w.t <= 0)) {
+      // Check again when it lands, since the player has moved
+      if (driftIsSafe(w)) drifts.push({ x: w.x, y: w.y, life: DRIFT_LIFETIME, age: 0 });
+    }
+    warnings = warnings.filter(w => w.t > 0);
+    for (const d of drifts) { d.life -= dt; d.age += dt; }
+    drifts = drifts.filter(d => d.life > 0);
+  }
+
+  // ---------- Win / lose ----------
+  function win() {
+    state = "won";
+    held.length = 0;
+    const left = Math.ceil(sunLeft);
+    showCard("🧊🍨🎉", "Scoops saved!", `You got all ${SCOOPS} scoops home with ${left} second${left === 1 ? "" : "s"} of sun to spare.`, "Play Again", "new");
+  }
+  function lose() {
+    state = "lost";
+    held.length = 0;
+    const got = scoops.filter(s => s.got).length;
+    showCard("☀️💧", "Oh no, they melted!", `You had ${got} of ${SCOOPS} scoops. Try this maze again!`, "Try Again", "retry");
+  }
+  function showCard(icon, title, text, btn, mode) {
+    cardIcon.textContent = icon; cardTitle.textContent = title; cardText.textContent = text;
+    cardBtn.textContent = btn; cardBtn.dataset.mode = mode;
+    overlay.classList.add("show");
+  }
+
+  function updateHud() {
+    const got = scoops.filter(s => s.got).length;
+    scoopCountEl.textContent = (got === SCOOPS ? "🧊 Go! " : "🍨 ") + got + "/" + SCOOPS;
+    const frac = Math.max(0, sunLeft / SUN_SECONDS);
+    sunFill.style.width = (frac * 100) + "%";
+    sunFill.className = frac < 0.2 ? "hot" : frac < 0.5 ? "warm" : "";
+  }
+
+  // ---------- Drawing ----------
+  const pops = [];
+  flakes = Array.from({ length: 40 }, () => ({ x: Math.random(), y: Math.random(), s: 0.5 + Math.random(), v: 0.03 + Math.random() * 0.05, w: Math.random() * 6 }));
+
+  function resize() {
+    const r = stage.getBoundingClientRect();
+    tile = Math.max(12, Math.floor(Math.min(r.width / COLS, r.height / ROWS)));
+    const dpr = window.devicePixelRatio || 1;
+    canvas.style.width = tile * COLS + "px";
+    canvas.style.height = tile * ROWS + "px";
+    canvas.width = tile * COLS * dpr;
+    canvas.height = tile * ROWS * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  new ResizeObserver(resize).observe(stage);
+
+  function emoji(ch, cx, cy, size, alpha = 1) {
+    ctx.globalAlpha = alpha;
+    ctx.font = `${size}px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif`;
+    ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    ctx.fillText(ch, cx, cy + size * 0.06);
+    ctx.globalAlpha = 1;
+  }
+  function roundRect(x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath();
+  }
+
+  function drawWalls() {
+    const T = tile, inset = T * 0.12, r = T * 0.3;
+    for (const [fill, grow] of [["#9fd0f5", 0], ["#ffffff", -T * 0.09]]) {
+      ctx.fillStyle = fill;
+      for (let y = 0; y < ROWS; y++) for (let x = 0; x < COLS; x++) {
+        if (!isWall(x, y)) continue;
+        const i = inset - grow;
+        roundRect(x * T + i, y * T + i, T - 2 * i, T - 2 * i, r); ctx.fill();
+        if (x + 1 < COLS && isWall(x + 1, y)) ctx.fillRect(x * T + T / 2, y * T + i, T, T - 2 * i);
+        if (y + 1 < ROWS && isWall(x, y + 1)) ctx.fillRect(x * T + i, y * T + T / 2, T - 2 * i, T);
+      }
+    }
+  }
+
+  function draw(time) {
+    const T = tile;
+    ctx.clearRect(0, 0, COLS * T, ROWS * T);
+    ctx.fillStyle = "#f3faff";
+    ctx.fillRect(0, 0, COLS * T, ROWS * T);
+    // path dots
+    ctx.fillStyle = "#dcecf8";
+    for (const c of pathCells()) { ctx.beginPath(); ctx.arc(c.x * T + T / 2, c.y * T + T / 2, T * 0.05, 0, 7); ctx.fill(); }
+    drawWalls();
+
+    // Start mat
+    ctx.fillStyle = "rgba(142,227,200,0.35)";
+    roundRect(START.x * T + T * 0.1, START.y * T + T * 0.1, T * 0.8, T * 0.8, T * 0.2); ctx.fill();
+
+    // Icebox
+    const ready = scoops.every(s => s.got);
+    const ix = icebox.x * T + T / 2, iy = icebox.y * T + T / 2;
+    if (ready) {
+      const g = 0.5 + 0.5 * Math.sin(time / 180);
+      ctx.fillStyle = `rgba(120,200,255,${0.25 + 0.3 * g})`;
+      ctx.beginPath(); ctx.arc(ix, iy, T * (0.55 + 0.08 * g), 0, 7); ctx.fill();
+    }
+    emoji("🧊", ix, iy, T * 0.8, ready ? 1 : 0.55);
+    if (!ready) emoji("🔒", ix + T * 0.25, iy + T * 0.25, T * 0.38);
+
+    // Scoops (bob gently, droop as the sun gets low)
+    const melt = 1 - sunLeft / SUN_SECONDS;
+    scoops.forEach((s, i) => {
+      if (s.got) return;
+      const bob = Math.sin(time / 300 + i) * T * 0.05;
+      emoji("🍨", s.x * T + T / 2, s.y * T + T / 2 + bob, T * (0.72 - melt * 0.18));
+      if (melt > 0.5) { // little drip
+        ctx.fillStyle = "rgba(255,143,184,0.6)";
+        ctx.beginPath(); ctx.ellipse(s.x * T + T / 2, s.y * T + T * 0.88, T * 0.22 * melt, T * 0.06, 0, 0, 7); ctx.fill();
+      }
+    });
+
+    // Drift warnings: a blinking spot with a falling snowflake
+    for (const w of warnings) {
+      const k = 1 - w.t / DRIFT_WARNING;
+      const on = Math.floor(time / 150) % 2 === 0;
+      ctx.strokeStyle = on ? "#5aa9e6" : "#b5d4ee";
+      ctx.lineWidth = Math.max(2, T * 0.07);
+      ctx.setLineDash([T * 0.12, T * 0.1]);
+      roundRect(w.x * T + T * 0.12, w.y * T + T * 0.12, T * 0.76, T * 0.76, T * 0.2); ctx.stroke();
+      ctx.setLineDash([]);
+      emoji("❄️", w.x * T + T / 2, w.y * T + T / 2 - (1 - k) * T * 0.8, T * 0.45, 0.4 + 0.6 * k);
+    }
+
+    // Drifts: snow mounds that melt away
+    for (const d of drifts) {
+      const grow = Math.min(1, d.age / 0.25);
+      const fade = Math.min(1, d.life / 1.5);
+      const cx = d.x * T + T / 2, cy = d.y * T + T / 2;
+      ctx.globalAlpha = fade;
+      ctx.fillStyle = "#ffffff";
+      ctx.strokeStyle = "#9fd0f5"; ctx.lineWidth = Math.max(1.5, T * 0.05);
+      ctx.beginPath();
+      ctx.ellipse(cx, cy + T * 0.08, T * 0.46 * grow, T * 0.36 * grow, 0, 0, 7);
+      ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.ellipse(cx - T * 0.12, cy - T * 0.08, T * 0.24 * grow, T * 0.2 * grow, 0, 0, 7); ctx.fill();
+      ctx.globalAlpha = 1;
+      emoji("❄️", cx, cy + T * 0.05, T * 0.4 * grow, fade);
+    }
+
+    // Player (penguin)
+    const p = player;
+    const px = (p.x + (p.nx - p.x) * p.t) * T + T / 2;
+    const py = (p.y + (p.ny - p.y) * p.t) * T + T / 2;
+    const waddle = p.dir ? Math.sin(time / 70) * 0.12 : 0;
+    ctx.save();
+    ctx.translate(px, py);
+    ctx.rotate(waddle);
+    ctx.scale(-p.face, 1); // emoji faces left by default on most systems
+    emoji("🐧", 0, 0, T * 0.82);
+    ctx.restore();
+    const carried = scoops.filter(s => s.got).length;
+    if (carried) emoji("🍨", px + T * 0.3, py - T * 0.34, T * 0.36);
+    if (carried > 1) { ctx.fillStyle = "#2b3a67"; ctx.font = `bold ${T * 0.26}px sans-serif`; ctx.fillText("×" + carried, px + T * 0.54, py - T * 0.3); }
+
+    // Sparkle pops when a scoop is grabbed
+    for (const s of pops) emoji("✨", s.x * T + T / 2, s.y * T + T / 2 - s.t * T * 0.6, T * 0.6, 1 - s.t);
+
+    // Falling snow
+    ctx.fillStyle = "rgba(255,255,255,0.9)";
+    ctx.strokeStyle = "rgba(150,190,230,0.5)"; ctx.lineWidth = 1;
+    for (const f of flakes) {
+      const x = (f.x + Math.sin(time / 1000 + f.w) * 0.01) * COLS * T, y = f.y * ROWS * T;
+      ctx.beginPath(); ctx.arc(x, y, f.s * T * 0.06 + 1, 0, 7); ctx.fill(); ctx.stroke();
+    }
+  }
+
+  // ---------- Main loop ----------
+  let lastTime = performance.now();
+  function loop(time) {
+    const dt = Math.min(0.1, (time - lastTime) / 1000);
+    lastTime = time;
+
+    for (const f of flakes) { f.y += f.v * dt; if (f.y > 1) { f.y = -0.02; f.x = Math.random(); } }
+    for (const s of pops) s.t += dt * 1.6;
+    while (pops.length && pops[0].t >= 1) pops.shift();
+
+    if (state === "countdown") {
+      countdown -= dt;
+      countdownEl.textContent = countdown > 2.2 ? "3" : countdown > 1.2 ? "2" : countdown > 0.2 ? "1" : "Go!";
+      if (countdown <= 0) { state = "play"; countdownEl.textContent = ""; }
+    } else if (state === "play") {
+      elapsed += dt;
+      sunLeft -= dt;
+      stepPlayer(dt);
+      if (state === "play") updateDrifts(dt);
+      if (state === "play" && sunLeft <= 0) { sunLeft = 0; lose(); }
+      updateHud();
+    } else {
+      countdownEl.textContent = "";
+    }
+    draw(time);
+    requestAnimationFrame(loop);
+  }
+
+  // A tiny window for testing: window.__scoops gives the current game state
+  window.__scoops = () => ({ state, layoutIndex, player, scoops, icebox, drifts, warnings, sunLeft });
+
+  newRound();
+  resize();
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
