@@ -1,5 +1,6 @@
 /* MY VOCABULARY GARDEN · page wiring. Nothing is saved or sent. */
 import { mountNotesInput } from '../shared/notes-input.js';
+import { showTip, hideTip, bindTipDismiss } from '../shared/tip.js';
 import { defaultYear, validYear } from '../word-galaxy/notes-source.js';
 import { svgToPngBlob, svgToBlob, saveBlob, safeFilename, EXPORT_MESSAGES } from '../shared/export.js';
 import { buildShareUrl, readShareParams, copyText } from '../shared/share.js';
@@ -30,10 +31,16 @@ function draw(fresh) {
   const unit = src.kind === 'paste' ? 'pieces' : 'notes';
   $('vg-r-who').textContent = src.kind === 'paste' ? 'A garden from your pasted writing' : (src.kind === 'sample' ? 'Sample garden · ' : 'The ' + src.year + ' garden of ') + src.label + (src.handle ? ' · @' + src.handle : '');
   $('vg-r-title').textContent = G.finds.title;
+  hideTip($('vg-art'));
   $('vg-art').innerHTML = renderGarden(L, state.time, { title: G.finds.title, rareWord: G.finds.rare && G.finds.rare.word });
   $('vg-art').querySelectorAll('.vg-plant').forEach(g => {
-    const show = () => { $('vg-art').querySelectorAll('.vg-plant').forEach(x => x.classList.toggle('is-on', x === g)); $('vg-detail').textContent = '❀ ' + describePlant(L.plants[+g.dataset.i], state.by, unit); };
-    g.addEventListener('focus', show); g.addEventListener('mouseenter', show); g.addEventListener('click', show);
+    const show = () => {
+      $('vg-art').querySelectorAll('.vg-plant').forEach(x => x.classList.toggle('is-on', x === g));
+      const p = L.plants[+g.dataset.i], d = describePlant(p, state.by, unit);
+      $('vg-detail').textContent = '❀ ' + d;
+      showTip($('vg-art'), g, p.word, d.slice(p.word.length + 2));
+    };
+    g.addEventListener('focus', show); g.addEventListener('click', show);
     g.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); show(); } });
   });
 
@@ -106,6 +113,7 @@ try {
   box = mountNotesInput($('vg-input'), { id: 'vg', label: 'Whose garden are we growing?', cta: 'Grow my garden ❀', pasteCta: 'Grow from this writing ❀',
     sampleLabel: 'Try a sample garden', sampleUrl: '../shared/sample-year.json?v=1', year: state.year,
     onSource: src => { state.src = src; draw(true); } });
+  bindTipDismiss($('vg-art'), '.vg-plant');
   $('vg-custom').addEventListener('change', e => { const i = e.target; if (!i.name) return; state[i.name] = i.name === 'top' ? +i.value : i.value; draw(false); });
   $('vg-png').addEventListener('click', savePNG);
   $('vg-svg').addEventListener('click', saveSVG);

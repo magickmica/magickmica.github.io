@@ -4,6 +4,7 @@
    Nothing here stores anything: results live in this tab only.
    ============================================================ */
 import { parseHandle } from '../shared/handle.js';
+import { showTip, hideTip, bindTipDismiss } from '../shared/tip.js';
 import { FETCH_MESSAGES } from '../shared/fetch-guard.js';
 import { saveBlob, svgToBlob, canvasToPngBlob, safeFilename, EXPORT_MESSAGES } from '../shared/export.js';
 import { buildShareUrl, readShareParams, copyText } from '../shared/share.js';
@@ -157,6 +158,7 @@ function draw(fresh) {
 
   const desc = 'A spiral galaxy of ' + L.stars.length + ' words. The brightest star is "' + F.signature.word + '". ' +
     'Bigger, brighter stars are words used ' + (state.by === 'docs' ? 'in more notes' : 'more often') + '.';
+  hideTip($('wg-art'));
   $('wg-art').innerHTML = renderSVG(L, state.palette, { title: F.title, desc, countBy: state.by });
   bindStars();
 
@@ -218,7 +220,7 @@ function bindStars() {
   const show = g => {
     stars.forEach(s => s.classList.toggle('is-on', s === g));
     const s = L.stars[+g.dataset.i];
-    if (s) detail.textContent = '✦ ' + describeStar(s, state.by);
+    if (s) { const d = describeStar(s, state.by); detail.textContent = '✦ ' + d; showTip($('wg-art'), g, s.word, d.slice(s.word.length + 2)); }
   };
   stars.forEach(g => {
     g.addEventListener('focus', () => show(g));
@@ -295,6 +297,7 @@ function init() {
     state[i.name] = i.name === 'top' ? +i.value : i.value;
     draw(false);
   });
+  bindTipDismiss($('wg-art'), '.wg-star');
   $('wg-png').addEventListener('click', savePNG);
   $('wg-svgbtn').addEventListener('click', saveSVG);
   $('wg-link').addEventListener('click', copyLink);
