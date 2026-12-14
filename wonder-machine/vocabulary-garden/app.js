@@ -4,7 +4,7 @@ import { showTip, hideTip, bindTipDismiss } from '../shared/tip.js';
 import { defaultYear, validYear } from '../word-galaxy/notes-source.js';
 import { svgToPngBlob, svgToBlob, saveBlob, safeFilename, EXPORT_MESSAGES } from '../shared/export.js';
 import { buildShareUrl, readShareParams, copyText } from '../shared/share.js';
-import { growGarden, plant, renderGarden, renderGardenCard, describePlant, TOP_CHOICES, TIMES } from './garden.js';
+import { growGarden, plant, renderGarden, renderGardenCard, describePlant, TOP_CHOICES, TIMES, FLOWERS, FLOWER_NAMES, FLOWER_NOTES, flowerIcon, flowerFor } from './garden.js?v=2';
 
 const $ = id => document.getElementById(id);
 const ROUTE = '/wonder-machine/vocabulary-garden/';
@@ -13,6 +13,15 @@ const fmt = n => Number(n || 0).toLocaleString('en-US');
 const day = d => d ? new Date(d).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : '';
 const node = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
 const isCompact = () => Math.min(window.innerWidth, document.documentElement.clientWidth || 9999) < 640;
+const COLORS = { daisy: '#ffa6e1', tulip: '#ff9cc8', sunflower: '#ffd38f', lupine: '#8fe9ff', rosette: '#c4a3e6', starlily: '#9fb4ff' };
+const escH = t => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+function renderKey(words) {
+  const box = $('vg-key'); if (!box) return;
+  const by = Object.fromEntries(FLOWERS.map(k => [k, []]));
+  words.forEach(w => by[flowerFor(w.word).kind].push(w.word));
+  box.innerHTML = FLOWERS.map(k => `<li class="vg-key__item">${flowerIcon(k, COLORS[k])}<div><b>${FLOWER_NAMES[k]}</b><p>${FLOWER_NOTES[k]}</p>` +
+    `<p class="vg-key__words">${by[k].length ? 'In your garden: ' + by[k].slice(0, 6).map(escH).join(', ') + (by[k].length > 6 ? ' and ' + (by[k].length - 6) + ' more' : '') : 'None in this garden.'}</p></div></li>`).join('');
+}
 const state = { src: null, top: 24, by: 'docs', time: 'night', year: defaultYear(), cur: null };
 let box;
 
@@ -44,6 +53,7 @@ function draw(fresh) {
     g.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); show(); } });
   });
 
+  renderKey(G.words);
   const fx = $('vg-finds'); fx.replaceChildren();
   const find = (h, w, p) => { const d = node('div', 'vg-find'); d.append(node('h3', null, h), node('b', null, w), node('p', null, p)); fx.append(d); };
   const F = G.finds;
