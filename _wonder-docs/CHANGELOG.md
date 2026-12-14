@@ -1,5 +1,10 @@
 # The Wonder Machine · Changelog
 
+## Taken offline (14 Dec 2026)
+
+- Mica asked to remove the Wonder Machine. Every page under `/wonder-machine/` is now a `noindex` stub that sends visitors to the homepage, the same way the retired betas work. All the code, styles, data and tests were removed from the live site.
+- The full working version is saved on the branch `wonder-machine/archive-2026-12-13` (and in the private preview). Bringing it back means restoring `wonder-machine/` from that branch.
+
 ## Removed My Imagination Park (13 Dec 2026)
 
 - Mica tried it and didn't like it. Removed `wonder-machine/imagination-park/` (now a redirect stub that sends visitors to the homepage, like the retired betas), its registry entry and tests, and the now-empty Imagination Lab wing. The portal now hides empty wings and counts the wings it shows.
