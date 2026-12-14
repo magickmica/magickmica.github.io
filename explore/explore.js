@@ -22,19 +22,22 @@
 
   /* the Explore pages, in menu order. `here` marks the current one */
   var PAGES = [
-    { href: 'index.html',   name: 'Explore',            short: 'Explore' },
-    { href: 'book.html',    name: 'The Transmission Book', short: 'Book' },
-    { href: 'gallery.html', name: 'The Gallery Wing',   short: 'Gallery' },
-    { href: 'tapes.html',   name: 'The Tape Library',   short: 'Tapes' },
-    { href: 'player.html',  name: 'The Tape Player',    short: 'Tape Player' },
-    { href: 'sky.html',     name: 'The Sky Map',        short: 'Sky Map' },
-    { href: 'stars.html',   name: 'The Daily Constellation', short: 'Constellation' },
-    { href: 'themes.html',  name: 'Theme Rooms',        short: 'Themes' },
-    { href: 'hall.html',    name: 'The Hall of Fame',   short: 'Hall of Fame' },
-    /* rooms 7 and 8 live in their own folders */
-    { href: '../almanac/',  name: 'The Y3K Almanac',    short: 'Almanac' },
-    { href: '../reader/',   name: 'Transmission Reader 98', short: 'Reader 98' }
+    { href: 'index.html',   name: 'Explore',            short: 'Explore',       group: 'read' },
+    { href: 'book.html',    name: 'The Transmission Book', short: 'Book',       group: 'read' },
+    { href: '../reader/',   name: 'Transmission Reader 98', short: 'Reader 98', group: 'read' },
+    { href: '../almanac/',  name: 'The Y3K Almanac',    short: 'Almanac',       group: 'read' },
+    { href: 'gallery.html', name: 'The Gallery Wing',   short: 'Gallery',       group: 'see' },
+    { href: 'sky.html',     name: 'The Sky Map',        short: 'Sky Map',       group: 'see' },
+    { href: 'stars.html',   name: 'The Daily Constellation', short: 'Constellation', group: 'see' },
+    { href: 'themes.html',  name: 'Theme Rooms',        short: 'Themes',        group: 'see' },
+    { href: 'hall.html',    name: 'The Hall of Fame',   short: 'Hall of Fame',  group: 'see' },
+    { href: 'tapes.html',   name: 'The Tape Library',   short: 'Tapes',         group: 'listen' },
+    { href: 'player.html',  name: 'The Tape Player',    short: 'Tape Player',   group: 'listen' },
+    /* the word machines live in their own folder */
+    { href: '../wonder-machine/word-galaxy/', name: 'Word Machines', short: 'Word Machines', group: 'play' }
   ];
+  /* the nav groups, in order */
+  var GROUPS = [['read', 'Read'], ['see', 'See'], ['listen', 'Listen'], ['play', 'Play']];
 
   /* ── data ─────────────────────────────────────────────────── */
   var notes = [], byId = {};
@@ -131,10 +134,16 @@
         (here === 'index.html' ? '<li><span aria-current="page">Explore</span></li>'
           : '<li><a href="index.html">Explore</a></li><li><span aria-current="page">' + esc(cur.name) + '</span></li>') +
         '</ol>';
-      var nav = '<nav class="mmx-nav" aria-label="Explore the notes"><ul class="ar-nav">' +
-        PAGES.map(function (p) {
-          return '<li><a href="' + p.href + '"' + (p.href === here ? ' aria-current="page"' : '') + '>' + esc(p.short) + '</a></li>';
-        }).join('') + '</ul></nav>';
+      var nav = '<nav class="mmx-nav" aria-label="Explore the notes">' +
+        GROUPS.map(function (g) {
+          var items = PAGES.filter(function (p) { return p.group === g[0]; });
+          var on = items.some(function (p) { return p.href === here; });
+          return '<div class="mmx-nav__group mmx-nav__group--' + g[0] + (on ? ' is-here' : '') + '">' +
+            '<p class="mmx-nav__label" id="mmx-g-' + g[0] + '">' + g[1] + '</p>' +
+            '<ul class="mmx-nav__list" aria-labelledby="mmx-g-' + g[0] + '">' + items.map(function (p) {
+              return '<li><a href="' + p.href + '"' + (p.href === here ? ' aria-current="page"' : '') + '>' + esc(p.short) + '</a></li>';
+            }).join('') + '</ul></div>';
+        }).join('') + '</nav>';
       head.innerHTML = crumbs +
         '<p class="ar-kicker">' + esc(o.kicker || 'Magick Mica TV · Explore') + '</p>' +
         '<h1 class="ar-title ar-title--chrome">' + esc(o.title || cur.name) + '</h1>' +
