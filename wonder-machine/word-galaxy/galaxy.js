@@ -213,7 +213,7 @@ export function drawCard(canvas, L, palette, info) {
   g.font = "400 22px 'Space Mono', monospace"; g.fillStyle = P.dim;
   g.fillText(info.line, W / 2, 1256);
   g.font = "400 18px 'Space Mono', monospace"; g.fillStyle = hexA(P.dim, 0.8);
-  g.fillText('Made with Magick Mica TV · The Wonder Machine', W / 2, 1310);
+  g.fillText('Made with Magick Mica TV', W / 2, 1310);
   return canvas;
 }
 function fitText(g, text, maxW, size, family, weight) {
