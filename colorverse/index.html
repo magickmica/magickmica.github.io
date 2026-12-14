@@ -13,7 +13,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&family=Space+Grotesk:wght@400;500&family=Space+Mono:wght@400;700&family=Silkscreen&display=swap">
 <link rel="stylesheet" href="../wonder-machine/shared/tokens.css?v=1">
 <link rel="stylesheet" href="../wonder-machine/shared/components.css?v=1">
-<link rel="stylesheet" href="colorverse.css?v=1">
+<link rel="stylesheet" href="colorverse.css?v=2">
 </head>
 <body class="wm-body cv">
 <a class="wm-skip" href="#main">Skip to the studio</a>
@@ -27,7 +27,8 @@
     </a>
     <div class="cv-top__actions">
       <button type="button" class="wm-btn wm-btn--ghost wm-btn--small" id="cv-new">New exploration</button>
-      <button type="button" class="wm-btn wm-btn--small" id="cv-surprise">Surprise me</button>
+      <button type="button" class="wm-btn wm-btn--ghost wm-btn--small" data-open-library>Profiles</button>
+      <button type="button" class="wm-btn wm-btn--small cv-basket-btn" data-open-basket data-basket-label>Basket <span class="cv-count" data-basket-count>0</span></button>
     </div>
   </div>
 </header>
@@ -52,7 +53,9 @@
         <div class="cv-preview" id="cv-preview" role="img" aria-label="Current color"></div>
         <p class="cv-preview__name"><span id="cv-name">—</span> <span class="cv-suggest">suggested name</span></p>
         <div class="wm-inline cv-preview__actions">
-          <button type="button" class="wm-btn wm-btn--small" id="cv-copy-hex">Copy HEX</button>
+          <button type="button" class="wm-btn wm-btn--small" id="cv-add-base">Add to basket</button>
+          <button type="button" class="wm-btn wm-btn--ghost wm-btn--small" id="cv-copy-hex">Copy HEX</button>
+          <button type="button" class="wm-btn wm-btn--ghost wm-btn--small" id="cv-surprise">Surprise me</button>
           <button type="button" class="wm-btn wm-btn--ghost wm-btn--small" id="cv-copy-link">Copy link to this color</button>
         </div>
       </div>
@@ -133,7 +136,7 @@
     <div class="cv-section-head">
       <div>
         <h2 id="cv-uni-title" class="wm-panel__title">Palette Universe</h2>
-        <p class="cv-sub">Twelve families built from your color on the OKLCH wheel. Remix any palette; the original stays.</p>
+        <p class="cv-sub">Twelve families built from your color on the OKLCH wheel. Add a whole palette or single colors to your basket. Remix any palette; the original stays.</p>
       </div>
       <button type="button" class="wm-btn wm-btn--ghost wm-btn--small" id="cv-more">More palettes</button>
     </div>
@@ -141,11 +144,45 @@
   </section>
 
   <aside class="wm-privacy cv-privacy">
-    <p><b>Your colors stay with you.</b> Colorverse does all its math in this browser. Nothing you type is sent anywhere. Names are descriptive suggestions, not official color names, and CMYK is a screen approximation, not a print proof.</p>
+    <p><b>Your colors stay with you.</b> Colorverse does all its math in this browser, and your basket and profiles are saved in this browser on this device only (not synced). Nothing you type is sent anywhere. Names are descriptive suggestions, not official color names, and CMYK is a screen approximation, not a print proof.</p>
   </aside>
 </main>
 
-<div class="cv-toast" id="cv-live" role="status" aria-live="polite"></div>
+<!-- floating basket summary, always in reach (shown on phones and while scrolling) -->
+<button type="button" class="cv-pill" data-open-basket data-basket-label>Basket · <span data-basket-count>0</span></button>
+
+<!-- Palette Basket drawer -->
+<dialog class="cv-drawer" id="cv-basket" aria-labelledby="cv-basket-title">
+  <div class="cv-drawer__head">
+    <div>
+      <h2 id="cv-basket-title" class="wm-panel__title">Palette Basket</h2>
+      <p class="cv-range" id="cv-basket-count"></p>
+    </div>
+    <button type="button" class="wm-btn wm-btn--ghost wm-btn--small" id="cv-basket-close">Close</button>
+  </div>
+  <div class="cv-drawer__body" id="cv-basket-body"></div>
+</dialog>
+
+<!-- Saved profiles -->
+<dialog class="cv-drawer cv-drawer--wide" id="cv-library" aria-labelledby="cv-library-title">
+  <div class="cv-drawer__head">
+    <h2 id="cv-library-title" class="wm-panel__title">Saved profiles</h2>
+    <button type="button" class="wm-btn wm-btn--ghost wm-btn--small" id="cv-library-close">Close</button>
+  </div>
+  <div class="cv-drawer__body" id="cv-library-body"></div>
+</dialog>
+
+<!-- confirmation for anything that can't be undone -->
+<dialog class="cv-confirm" id="cv-confirm" aria-labelledby="cv-confirm-title" aria-describedby="cv-confirm-text">
+  <h2 id="cv-confirm-title" class="cv-confirm__title" data-title></h2>
+  <p id="cv-confirm-text" data-text></p>
+  <div class="cv-confirm__btns">
+    <button type="button" class="wm-btn wm-btn--ghost wm-btn--small" data-no>Cancel</button>
+    <button type="button" class="wm-btn wm-btn--small" data-yes>Yes</button>
+  </div>
+</dialog>
+
+<div class="cv-toast" id="cv-toast"><span id="cv-live" role="status" aria-live="polite"></span><button type="button" class="cv-mini" id="cv-toast-action" hidden></button></div>
 
 <footer class="wm-footer">
   <div class="wm-wrap">
@@ -153,7 +190,7 @@
   </div>
 </footer>
 
-<script type="module" src="app.js?v=1"></script>
+<script type="module" src="app.js?v=2"></script>
 <script src="../mm-nav.js?v=3" defer></script>
 </body>
 </html>
