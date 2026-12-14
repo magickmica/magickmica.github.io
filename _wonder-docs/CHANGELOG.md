@@ -1,5 +1,9 @@
 # The Wonder Machine · Changelog
 
+## My Word Galaxy back on its own (14 Dec 2026)
+
+- Mica wanted the galaxy back (they called it Universe Drift, the name it gave their galaxy). Restored `wonder-machine/word-galaxy/` at its old URL, standalone like the other two: logo and footer go to the homepage, title and poster say Magick Mica. It stays `noindex` and unlinked.
+
 ## My Vocabulary Garden back on its own (14 Dec 2026)
 
 - Mica wanted to try the Garden with the flower-tap fix. Restored `wonder-machine/vocabulary-garden/` at its old URL, standalone like Our Constellation: logo and footer go to the homepage, title and poster say Magick Mica. It stays `noindex` and unlinked. It reuses the shared files already restored for Our Constellation.
