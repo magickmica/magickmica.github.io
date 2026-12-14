@@ -1,0 +1,273 @@
+/* ============================================================
+   MAGICK MICA COLORVERSE · ENGINE TESTS           tests/tests.js
+   Runs in the browser (tests/index.html) and in Node:
+       node colorverse/tests/run-node.mjs
+   Only the pure engine is tested here; it has no DOM.
+   ============================================================ */
+
+import * as U from '../engine/color-utils.js';
+import { relativeLuminance, contrastRatio, wcagResults, checkPair, suggestAccessible, bestTextOn, WCAG } from '../engine/contrast.js';
+import { describeName, hueFamily } from '../engine/color-names.js';
+import { generateVariations, MIN_DISTANCE } from '../engine/variation-engine.js';
+import { generatePalettes, generatePalette, remixPalette, morePalettes, FAMILY_IDS, PALETTE_VERSION } from '../engine/palette-engine.js';
+import { createRandom } from '../../wonder-machine/shared/seeded-random.js';
+
+export const tests = [];
+const test = (name, fn) => tests.push({ name, fn });
+
+function eq(a, b, msg) {
+  const A = JSON.stringify(a), B = JSON.stringify(b);
+  if (A !== B) throw new Error(`${msg || 'not equal'}: got ${A}, expected ${B}`);
+}
+function ok(v, msg) { if (!v) throw new Error(msg || 'expected true'); }
+function near(a, b, tol, msg) { if (!(Math.abs(a - b) <= tol)) throw new Error(`${msg || 'not near'}: got ${a}, expected ${b} ±${tol}`); }
+
+/* a fixed spread of test colors: corners, grays, brand, and 300 seeded randoms */
+const rand = createRandom('colorverse-tests');
+const SAMPLE = ['#000000', '#FFFFFF', '#808080', '#FF0000', '#00FF00', '#0000FF', '#FFFF00', '#00FFFF', '#FF00FF',
+  '#040509', '#131C3F', '#2F2F70', '#5146A2', '#9667BA', '#D5C2DC', '#010101', '#FEFEFE', '#7F7F80'];
+for (let i = 0; i < 300; i++) SAMPLE.push(U.rgbToHex({ r: rand.int(0, 255), g: rand.int(0, 255), b: rand.int(0, 255) }));
+
+/* ── HEX ─────────────────────────────────────────────── */
+test('normalizeHex accepts #RGB, #RRGGBB, no #, spaces, any case', () => {
+  eq(U.normalizeHex('#abc'), '#AABBCC');
+  eq(U.normalizeHex('abc'), '#AABBCC');
+  eq(U.normalizeHex(' #5146a2 '), '#5146A2');
+  eq(U.normalizeHex('5146A2'), '#5146A2');
+});
+test('normalizeHex refuses everything else', () => {
+  ['', '#', '#12', '#1234', '#12345', '#1234567', '#GGGGGG', 'red', 'rgb(1,2,3)', null, undefined, 42].forEach(v => eq(U.normalizeHex(v), null, String(v)));
+});
+test('hexError explains each mistake', () => {
+  ok(/Type a HEX/.test(U.hexError('')));
+  ok(/0–9 and A–F/.test(U.hexError('#12345G')));
+  ok(/3 or 6/.test(U.hexError('#1234')));
+  eq(U.hexError('#5AF'), null);
+});
+test('hexToRgb and rgbToHex round-trip', () => {
+  eq(U.hexToRgb('#5146A2'), { r: 81, g: 70, b: 162 });
+  SAMPLE.forEach(h => eq(U.rgbToHex(U.hexToRgb(h)), h, h));
+});
+test('rgbToHex clamps and rounds', () => {
+  eq(U.rgbToHex({ r: -5, g: 255.6, b: 127.5 }), '#00FF80');
+});
+
+/* ── HSL / HSV / CMYK ─────────────────────────────────── */
+test('rgbToHsl known values', () => {
+  eq(U.roundHsl(U.rgbToHsl({ r: 255, g: 0, b: 0 })), { h: 0, s: 100, l: 50 });
+  eq(U.roundHsl(U.rgbToHsl({ r: 81, g: 70, b: 162 })), { h: 247, s: 40, l: 45 });
+  eq(U.roundHsl(U.rgbToHsl({ r: 128, g: 128, b: 128 })), { h: 0, s: 0, l: 50 });
+  eq(U.roundHsl(U.rgbToHsl({ r: 0, g: 255, b: 255 })), { h: 180, s: 100, l: 50 });
+});
+test('HSL round-trips exactly at full precision', () => {
+  SAMPLE.forEach(h => eq(U.rgbToHex(U.hslToRgb(U.rgbToHsl(U.hexToRgb(h)))), h, h));
+});
+test('hslToRgb wraps hue and clamps s/l', () => {
+  eq(U.hslToRgb({ h: 360, s: 100, l: 50 }), { r: 255, g: 0, b: 0 });
+  eq(U.hslToRgb({ h: -120, s: 100, l: 50 }), { r: 0, g: 0, b: 255 });
+  eq(U.hslToRgb({ h: 0, s: 150, l: 120 }), { r: 255, g: 255, b: 255 });
+});
+test('rgbToHsv known values', () => {
+  const v = U.rgbToHsv({ r: 255, g: 0, b: 0 });
+  eq([Math.round(v.h), Math.round(v.s), Math.round(v.v)], [0, 100, 100]);
+  const k = U.rgbToHsv({ r: 0, g: 0, b: 0 });
+  eq([k.s, k.v], [0, 0]);
+});
+test('CMYK approximation known values', () => {
+  eq(U.rgbToCmyk({ r: 255, g: 0, b: 0 }), { c: 0, m: 100, y: 100, k: 0 });
+  eq(U.rgbToCmyk({ r: 0, g: 0, b: 0 }), { c: 0, m: 0, y: 0, k: 100 });
+  eq(U.rgbToCmyk({ r: 255, g: 255, b: 255 }), { c: 0, m: 0, y: 0, k: 0 });
+});
+test('formatters round sensibly and never show hue 360', () => {
+  eq(U.formatHsl({ h: 359.7, s: 50.4, l: 49.6 }), 'hsl(0, 50%, 50%)');
+  eq(U.formatRgb({ r: 1, g: 2, b: 3 }), 'rgb(1, 2, 3)');
+  eq(U.describeColor('#5146a2').text.hsl, 'hsl(247, 40%, 45%)');
+});
+
+/* ── parsing ──────────────────────────────────────────── */
+test('parseRgb', () => {
+  eq(U.parseRgb('rgb(81, 70, 162)'), { r: 81, g: 70, b: 162 });
+  eq(U.parseRgb('81 70 162'), { r: 81, g: 70, b: 162 });
+  eq(U.parseRgb('81,70,162'), { r: 81, g: 70, b: 162 });
+  eq(U.parseRgb('256,0,0'), null);
+  eq(U.parseRgb('1,2'), null);
+});
+test('parseHsl', () => {
+  eq(U.parseHsl('hsl(247, 40%, 45%)'), { h: 247, s: 40, l: 45 });
+  eq(U.parseHsl('247 40 45'), { h: 247, s: 40, l: 45 });
+  eq(U.parseHsl('hsl(400, 40%, 45%)').h, 40);
+  eq(U.parseHsl('10, 120%, 4%'), null);
+});
+
+/* ── OKLab / OKLCH ────────────────────────────────────── */
+test('OKLCH reference values (Ottosson)', () => {
+  const w = U.hexToOklch('#FFFFFF'); near(w.L, 1, 1e-4); near(w.C, 0, 1e-4);
+  const k = U.hexToOklch('#000000'); near(k.L, 0, 1e-6);
+  const r = U.hexToOklch('#FF0000'); near(r.L, 0.62796, 1e-3); near(r.C, 0.25768, 1e-3); near(r.h, 29.23, 0.1);
+  const b = U.hexToOklch('#0000FF'); near(b.L, 0.45201, 1e-3); near(b.C, 0.31321, 1e-3); near(b.h, 264.05, 0.1);
+});
+test('OKLCH round-trips every sample exactly', () => {
+  SAMPLE.forEach(h => eq(U.oklchToHex(U.hexToOklch(h)), h, h));
+});
+test('gamut mapping keeps hue and lightness, lowers chroma', () => {
+  const want = { L: 0.7, C: 0.4, h: 150 };
+  ok(!U.oklchInGamut(want), 'start out of gamut');
+  const m = U.gamutMapOklch(want);
+  ok(U.oklchInGamut(m), 'mapped in gamut');
+  near(m.L, 0.7, 1e-9); near(m.h, 150, 1e-9); ok(m.C < 0.4 && m.C > 0.1);
+  const back = U.hexToOklch(U.oklchToHex(want));
+  near(back.L, 0.7, 0.01, 'lightness after 8-bit'); near(back.h, 150, 2, 'hue after 8-bit');
+});
+test('extreme lightness maps to black and white', () => {
+  eq(U.oklchToHex({ L: 0, C: 0.3, h: 30 }), '#000000');
+  eq(U.oklchToHex({ L: 1, C: 0.3, h: 30 }), '#FFFFFF');
+  eq(U.oklchToHex({ L: 1.4, C: 0, h: 0 }), '#FFFFFF');
+});
+test('deltaE: identical 0, black/white ≈ 1', () => {
+  eq(U.deltaE('#5146A2', '#5146A2'), 0);
+  near(U.deltaE('#000000', '#FFFFFF'), 1, 1e-3);
+});
+
+/* ── contrast ─────────────────────────────────────────── */
+test('relative luminance known values', () => {
+  eq(relativeLuminance('#000000'), 0);
+  near(relativeLuminance('#FFFFFF'), 1, 1e-12);
+  near(relativeLuminance('#808080'), 0.2158605, 1e-6);
+});
+test('contrast ratio known values and symmetry', () => {
+  near(contrastRatio('#000000', '#FFFFFF'), 21, 1e-9);
+  eq(contrastRatio('#5146A2', '#5146A2'), 1);
+  near(contrastRatio('#777777', '#FFFFFF'), 4.478, 1e-3);
+  near(contrastRatio('#767676', '#FFFFFF'), 4.542, 1e-3);
+  eq(contrastRatio('#123456', '#ABCDEF'), contrastRatio('#ABCDEF', '#123456'));
+});
+test('WCAG levels at the thresholds', () => {
+  const r = checkPair('#777777', '#FFFFFF');
+  eq([r.aaNormal, r.aaLarge, r.aaaNormal, r.aaaLarge], [false, true, false, false]);
+  const s = checkPair('#767676', '#FFFFFF');
+  eq([s.aaNormal, s.aaLarge, s.aaaLarge], [true, true, true]);
+  eq(wcagResults(7).aaaNormal, true);
+  eq(wcagResults(6.999).aaaNormal, false);
+  eq(wcagResults(4.4999).ratioText, '4.49:1');
+});
+test('bestTextOn picks the higher-contrast ink', () => {
+  eq(bestTextOn('#040509').hex, '#FFFFFF');
+  eq(bestTextOn('#D5C2DC').hex, '#000000');
+});
+test('suggestAccessible always reaches the target when it can', () => {
+  for (const fg of SAMPLE.slice(0, 80)) for (const bg of ['#FFFFFF', '#040509', '#808080']) {
+    for (const t of [WCAG.AA_NORMAL, WCAG.AAA_NORMAL]) {
+      const s = suggestAccessible(fg, bg, t);
+      if (s) ok(contrastRatio(s.hex, bg) >= t, `${fg} on ${bg} @${t} -> ${s.hex}`);
+      else ok(contrastRatio('#FFFFFF', bg) < t && contrastRatio('#000000', bg) < t, `${fg} on ${bg} @${t} said impossible`);
+    }
+  }
+});
+test('suggestAccessible returns the color itself when it already passes', () => {
+  eq(suggestAccessible('#000000', '#FFFFFF').direction, 'none');
+});
+
+/* ── names ────────────────────────────────────────────── */
+test('descriptive names for familiar colors', () => {
+  const n = h => describeName(h).name;
+  eq(n('#000000'), 'Black'); eq(n('#FFFFFF'), 'White'); eq(n('#808080'), 'Gray');
+  ok(/Red/.test(n('#FF0000'))); ok(/Green/.test(n('#228B22'))); ok(/Brown/.test(n('#8B4513')));
+  ok(/Navy/.test(n('#0A1F44'))); ok(/Indigo|Violet/.test(n('#5146A2'))); ok(/Lavender/.test(n('#D5C2DC')));
+});
+test('every color gets a non-empty name, and hue families cover the wheel', () => {
+  SAMPLE.forEach(h => ok(describeName(h).name.length > 2, h));
+  for (let d = 0; d < 360; d += 7) ok(typeof hueFamily(d) === 'string');
+});
+
+/* ── Alternate Realities ──────────────────────────────── */
+test('variations are labeled, valid, deterministic', () => {
+  const a = generateVariations('#5146A2'), b = generateVariations('#5146a2');
+  eq(a, b);
+  ok(a.length >= 12, 'at least 12 for a mid color, got ' + a.length);
+  a.forEach(v => { ok(U.normalizeHex(v.hex) === v.hex); ok(v.label && v.note && v.group); });
+});
+test('variations never repeat the base or each other', () => {
+  for (const h of SAMPLE.slice(0, 120)) {
+    const list = generateVariations(h);
+    list.forEach((v, i) => {
+      ok(U.deltaE(v.hex, h) >= MIN_DISTANCE, `${h} ${v.kind} too close to base`);
+      for (let j = 0; j < i; j++) ok(U.deltaE(v.hex, list[j].hex) >= MIN_DISTANCE, `${h} ${v.kind} ~ ${list[j].kind}`);
+    });
+  }
+});
+test('lighter is lighter, darker is darker', () => {
+  const L = h => U.hexToOklch(h).L;
+  const v = Object.fromEntries(generateVariations('#5146A2').map(x => [x.kind, x.hex]));
+  ok(L(v['lighter-1']) > L('#5146A2') && L(v['lighter-2']) > L(v['lighter-1']));
+  ok(L(v['darker-1']) < L('#5146A2') && L(v['darker-2']) < L(v['darker-1']));
+});
+test('intensity changes how far variations travel', () => {
+  const L = h => U.hexToOklch(h).L;
+  const lo = generateVariations('#5146A2', { intensity: 0 }).find(v => v.kind === 'lighter-1');
+  const hi = generateVariations('#5146A2', { intensity: 1 }).find(v => v.kind === 'lighter-1');
+  ok(L(hi.hex) > L(lo.hex));
+});
+test('"Explore more" seeds give different but repeatable results', () => {
+  const s0 = generateVariations('#5146A2', { seed: 0 }), s1 = generateVariations('#5146A2', { seed: 1 });
+  ok(JSON.stringify(s0) !== JSON.stringify(s1));
+  eq(s1, generateVariations('#5146A2', { seed: 1 }));
+});
+test('variations survive black, white and gray', () => {
+  ['#000000', '#FFFFFF', '#808080'].forEach(h => ok(generateVariations(h).length >= 5, h));
+});
+
+/* ── Palette Universe ─────────────────────────────────── */
+test('twelve families, 4–6 colors each, base included exactly', () => {
+  const p = generatePalettes('#5146A2');
+  eq(p.length, 12);
+  eq(p.map(x => x.family), FAMILY_IDS);
+  p.forEach(x => {
+    ok(x.colors.length >= 4 && x.colors.length <= 6, x.family);
+    ok(x.title && x.familyLabel && x.about, x.family + ' labels');
+    eq(x.version, PALETTE_VERSION);
+    if (x.family !== 'pastel') ok(x.colors.some(c => c.hex === '#5146A2'), x.family + ' has base');
+  });
+});
+test('palettes are deterministic', () => {
+  eq(generatePalettes('#5146A2'), generatePalettes('#5146a2'));
+});
+test('swatches within a palette can be told apart', () => {
+  for (const h of SAMPLE.slice(0, 150)) for (const p of generatePalettes(h)) {
+    p.colors.forEach((c, i) => { for (let j = 0; j < i; j++) ok(U.deltaE(c.hex, p.colors[j].hex) >= 0.02, `${h} ${p.family} ${c.hex}~${p.colors[j].hex}`); });
+  }
+});
+test('hue relationships land where they should', () => {
+  const hueOf = hex => U.hexToOklch(hex).h;
+  const diff = (a, b) => Math.abs(((a - b + 540) % 360) - 180);
+  const comp = generatePalette('#5146A2', 'complementary').colors.find(c => c.role === 'Complement');
+  ok(diff(hueOf(comp.hex), hueOf('#5146A2')) > 170, 'complement opposite');
+  const tri = generatePalette('#5146A2', 'triadic').colors;
+  ok(Math.abs(diff(hueOf(tri[1].hex), hueOf('#5146A2')) - 120) < 10, 'triad +120');
+});
+test('remix keeps the original and is repeatable', () => {
+  const orig = generatePalette('#5146A2', 'analogous');
+  const r1 = remixPalette('#5146A2', 'analogous', 1);
+  ok(JSON.stringify(orig.colors) !== JSON.stringify(r1.colors));
+  eq(generatePalette('#5146A2', 'analogous'), orig);
+  eq(remixPalette('#5146A2', 'analogous', 1), r1);
+  ok(r1.colors.some(c => c.hex === '#5146A2'), 'remix keeps the base');
+});
+test('more palettes: four new, repeatable, unique ids', () => {
+  const a = morePalettes('#5146A2', 1), b = morePalettes('#5146A2', 2);
+  eq(a.length, 4); eq(a, morePalettes('#5146A2', 1));
+  const ids = new Set([...a, ...b, ...generatePalettes('#5146A2')].map(p => p.id));
+  eq(ids.size, 20);
+});
+test('palettes survive black, white and gray', () => {
+  ['#000000', '#FFFFFF', '#808080'].forEach(h => eq(generatePalettes(h).length, 12));
+});
+
+/** Run every test; returns { passed, failed, results }. */
+export async function runAll() {
+  const results = [];
+  for (const t of tests) {
+    try { await t.fn(); results.push({ name: t.name, ok: true }); }
+    catch (e) { results.push({ name: t.name, ok: false, error: e.message }); }
+  }
+  return { passed: results.filter(r => r.ok).length, failed: results.filter(r => !r.ok).length, results };
+}

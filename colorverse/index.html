@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Magick Mica Colorverse · Every color has another universe</title>
+<meta name="description" content="A color discovery studio: start with one color, explore its alternate realities and twelve palette families, and copy exact values.">
+<!-- Not launched yet. Keep search engines out until Mica approves launch. -->
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#f6f2fb">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&family=Space+Grotesk:wght@400;500&family=Space+Mono:wght@400;700&family=Silkscreen&display=swap">
+<link rel="stylesheet" href="../wonder-machine/shared/tokens.css?v=1">
+<link rel="stylesheet" href="../wonder-machine/shared/components.css?v=1">
+<link rel="stylesheet" href="colorverse.css?v=1">
+</head>
+<body class="wm-body cv">
+<a class="wm-skip" href="#main">Skip to the studio</a>
+<div class="wm-stars" aria-hidden="true"></div>
+
+<header class="wm-header cv-top">
+  <div class="wm-wrap wm-header__in">
+    <a class="wm-brand" href="/" aria-label="Magick Mica, home">
+      <span class="wm-lens" aria-hidden="true"></span>
+      <span class="wm-brand__name">Magick Mica</span>
+    </a>
+    <div class="cv-top__actions">
+      <button type="button" class="wm-btn wm-btn--ghost wm-btn--small" id="cv-new">New exploration</button>
+      <button type="button" class="wm-btn wm-btn--small" id="cv-surprise">Surprise me</button>
+    </div>
+  </div>
+</header>
+
+<main id="main" class="wm-wrap cv-main">
+  <section class="cv-intro" aria-labelledby="cv-title">
+    <p class="wm-kicker">Magick Mica TV · Color Lab</p>
+    <h1 id="cv-title" class="cv-h1"><span class="wm-holo-text">Colorverse</span></h1>
+    <p class="cv-tagline">Every color has another universe.</p>
+    <p class="cv-lede">Start with one color. See its exact values, step into its alternate realities, and open twelve palette families built from it. Everything is calculated here in your browser: no account, no upload.</p>
+  </section>
+
+  <!-- ── COLOR PORTAL ── -->
+  <section class="wm-panel wm-panel--strong cv-portal" aria-labelledby="cv-portal-title">
+    <div class="cv-section-head">
+      <h2 id="cv-portal-title" class="wm-panel__title">Color Portal</h2>
+      <p class="cv-sample" id="cv-sample-note" hidden>Starting example: Synthwave Purple from the Magick Mica palette. Type or pick your own.</p>
+    </div>
+
+    <div class="cv-portal__grid">
+      <div class="cv-preview-wrap">
+        <div class="cv-preview" id="cv-preview" role="img" aria-label="Current color"></div>
+        <p class="cv-preview__name"><span id="cv-name">—</span> <span class="cv-suggest">suggested name</span></p>
+        <div class="wm-inline cv-preview__actions">
+          <button type="button" class="wm-btn wm-btn--small" id="cv-copy-hex">Copy HEX</button>
+          <button type="button" class="wm-btn wm-btn--ghost wm-btn--small" id="cv-copy-link">Copy link to this color</button>
+        </div>
+      </div>
+
+      <form class="cv-inputs" id="cv-form" novalidate autocomplete="off">
+        <div class="wm-field" id="cv-hex-field">
+          <label class="wm-label" for="cv-hex">HEX</label>
+          <div class="wm-inline">
+            <input class="wm-input cv-hex-input" id="cv-hex" name="hex" inputmode="text" spellcheck="false" maxlength="9" aria-describedby="cv-hex-hint">
+            <label class="cv-native" title="Open the color picker">
+              <span class="wm-sr-only">Pick a color visually</span>
+              <input type="color" id="cv-native" value="#5146a2">
+            </label>
+          </div>
+          <p class="wm-hint" id="cv-hex-hint">#RRGGBB or short #RGB. Paste works too.</p>
+        </div>
+
+        <fieldset class="cv-triplet" id="cv-rgb-field">
+          <legend class="wm-label">RGB <span class="cv-range">0–255</span></legend>
+          <div class="cv-triplet__row">
+            <label><span>R</span><input class="wm-input" id="cv-r" type="number" min="0" max="255" step="1" inputmode="numeric"></label>
+            <label><span>G</span><input class="wm-input" id="cv-g" type="number" min="0" max="255" step="1" inputmode="numeric"></label>
+            <label><span>B</span><input class="wm-input" id="cv-b" type="number" min="0" max="255" step="1" inputmode="numeric"></label>
+          </div>
+          <p class="wm-hint" id="cv-rgb-hint" aria-live="polite"></p>
+        </fieldset>
+
+        <fieldset class="cv-triplet" id="cv-hsl-field">
+          <legend class="wm-label">HSL <span class="cv-range">H 0–360 · S, L 0–100</span></legend>
+          <div class="cv-triplet__row">
+            <label><span>H</span><input class="wm-input" id="cv-h" type="number" min="0" max="360" step="1" inputmode="numeric"></label>
+            <label><span>S</span><input class="wm-input" id="cv-s" type="number" min="0" max="100" step="1" inputmode="numeric"></label>
+            <label><span>L</span><input class="wm-input" id="cv-l" type="number" min="0" max="100" step="1" inputmode="numeric"></label>
+          </div>
+          <p class="wm-hint" id="cv-hsl-hint" aria-live="polite">HSL is rounded to whole numbers, so it can land one step away from the exact HEX.</p>
+        </fieldset>
+      </form>
+
+      <div class="cv-readout" aria-labelledby="cv-readout-title">
+        <h3 id="cv-readout-title" class="wm-label">Values</h3>
+        <dl class="cv-values" id="cv-values"></dl>
+        <h3 class="wm-label cv-readout__sub">Readability</h3>
+        <div class="cv-contrast" id="cv-contrast"></div>
+      </div>
+    </div>
+
+    <div class="cv-recent" aria-labelledby="cv-recent-title">
+      <h3 id="cv-recent-title" class="wm-label">Recent colors <span class="cv-range">this visit</span></h3>
+      <div class="cv-recent__list" id="cv-recent"></div>
+    </div>
+  </section>
+
+  <!-- ── ALTERNATE REALITIES ── -->
+  <section class="wm-panel cv-realities" aria-labelledby="cv-real-title">
+    <div class="cv-section-head">
+      <div>
+        <h2 id="cv-real-title" class="wm-panel__title">Alternate Realities</h2>
+        <p class="cv-sub">The same color, shifted on purpose. Each one is labeled with what changed.</p>
+      </div>
+      <div class="cv-controls">
+        <label class="cv-intensity">
+          <span class="wm-label">Shift</span>
+          <input type="range" id="cv-intensity" min="0" max="1" step="0.25" value="0.5" aria-valuetext="Medium">
+          <output id="cv-intensity-out" for="cv-intensity">Medium</output>
+        </label>
+        <button type="button" class="wm-btn wm-btn--ghost wm-btn--small" id="cv-explore">Explore more</button>
+      </div>
+    </div>
+    <div class="cv-pins" id="cv-pins" hidden>
+      <h3 class="wm-label">Pinned <span class="cv-range">this visit</span></h3>
+      <div class="cv-pins__list" id="cv-pins-list"></div>
+    </div>
+    <div class="cv-real-grid" id="cv-real-grid"></div>
+  </section>
+
+  <!-- ── PALETTE UNIVERSE ── -->
+  <section class="wm-panel cv-universe" aria-labelledby="cv-uni-title">
+    <div class="cv-section-head">
+      <div>
+        <h2 id="cv-uni-title" class="wm-panel__title">Palette Universe</h2>
+        <p class="cv-sub">Twelve families built from your color on the OKLCH wheel. Remix any palette; the original stays.</p>
+      </div>
+      <button type="button" class="wm-btn wm-btn--ghost wm-btn--small" id="cv-more">More palettes</button>
+    </div>
+    <div class="cv-uni-grid" id="cv-uni-grid"></div>
+  </section>
+
+  <aside class="wm-privacy cv-privacy">
+    <p><b>Your colors stay with you.</b> Colorverse does all its math in this browser. Nothing you type is sent anywhere. Names are descriptive suggestions, not official color names, and CMYK is a screen approximation, not a print proof.</p>
+  </aside>
+</main>
+
+<div class="cv-toast" id="cv-live" role="status" aria-live="polite"></div>
+
+<footer class="wm-footer">
+  <div class="wm-wrap">
+    <p>Colorverse is a <a href="/">Magick Mica TV</a> lab. Every color has another universe.</p>
+  </div>
+</footer>
+
+<script type="module" src="app.js?v=1"></script>
+<script src="../mm-nav.js?v=3" defer></script>
+</body>
+</html>
