@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>Colorverse engine tests</title>
+<link rel="stylesheet" href="../../wonder-machine/shared/tokens.css?v=1">
+<link rel="stylesheet" href="../../wonder-machine/shared/components.css?v=1">
+<style>
+  main{padding:32px 0}
+  #summary{font:700 1.2rem/1.4 var(--wm-f-mono);margin:16px 0}
+  ol{font:400 .9rem/1.6 var(--wm-f-mono);padding-left:2.4em}
+  .ok{color:var(--wm-ok)} .fail{color:var(--wm-error)}
+  .ok::before{content:"✓ PASS  "} .fail::before{content:"✕ FAIL  "}
+  small{display:block;color:var(--wm-text-muted)}
+</style>
+</head>
+<body class="wm-body">
+<main class="wm-wrap">
+  <p class="wm-kicker">Magick Mica Colorverse</p>
+  <h1>Engine tests</h1>
+  <p id="summary" role="status">Running…</p>
+  <ol id="list"></ol>
+</main>
+<script type="module">
+  import { runAll } from './tests.js';
+  const { passed, failed, results } = await runAll();
+  document.getElementById('summary').textContent = `${passed} passed, ${failed} failed`;
+  document.getElementById('summary').className = failed ? 'fail' : 'ok';
+  document.getElementById('list').append(...results.map(r => {
+    const li = document.createElement('li'); li.className = r.ok ? 'ok' : 'fail'; li.textContent = r.name;
+    if (!r.ok) { const s = document.createElement('small'); s.textContent = r.error; li.append(s); }
+    return li;
+  }));
+</script>
+</body>
+</html>
