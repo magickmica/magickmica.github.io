@@ -1,0 +1,181 @@
+/* ============================================================
+   MAGICKOS 98 SKIN                              shared/retro.css
+   ------------------------------------------------------------
+   The retro desktop look from the AI Academy, laid over the
+   machines' own styles. Load it LAST. Built-in fonts only.
+   Pearl windows with bevels and a gradient title bar, a
+   taskbar header and footer, and the dark monitor kept for
+   the artwork itself.
+   ============================================================ */
+
+.wm-body{
+  --r-deep:#120418; --r-night:#21143d; --r-violet:#3b2585; --r-purple:#8c54e8; --r-pink:#d7609f; --r-cyan:#66e8f2; --r-gold:#ffce5c;
+  --r-pearl:#e8e3f1; --r-pearl-hi:#fff; --r-pearl-lo:#8a819f; --r-pearl-dk:#4a4360; --r-paper:#fbfaff; --r-ink:#1a1530; --r-quiet:#5d5675; --r-select:#2b1f72;
+  --r-title:linear-gradient(90deg,#3b2585,#8c54e8 40%,#d7609f 75%,#66e8f2);
+  --r-raised:inset -1px -1px 0 var(--r-pearl-dk),inset 1px 1px 0 var(--r-pearl-hi),inset -2px -2px 0 var(--r-pearl-lo),inset 2px 2px 0 #f6f3fb;
+  --r-sunken:inset 1px 1px 0 var(--r-pearl-lo),inset -1px -1px 0 #fff,inset 2px 2px 0 var(--r-pearl-dk),inset -2px -2px 0 #f6f3fb;
+
+  --wm-f-display:ui-monospace,"SF Mono",Menlo,Consolas,"Courier New",monospace;
+  --wm-f-body:Tahoma,Verdana,"Segoe UI","DejaVu Sans",sans-serif;
+  --wm-f-mono:ui-monospace,"SF Mono",Menlo,Consolas,"Courier New",monospace;
+  --wm-f-pixel:"Silkscreen",ui-monospace,Menlo,Consolas,monospace;
+  --wm-text:#efe8fb; --wm-text-muted:#d3c8ea; --wm-text-faint:#b3a8cc;
+  --wm-accent:#f0a6cf; --wm-link:var(--r-cyan); --wm-focus:var(--r-gold);
+  background:var(--r-deep);
+  color:var(--wm-text);
+  font-family:var(--wm-f-body);
+}
+/* the Academy's opening sky, with the faintest scanlines */
+.wm-body::before{background:
+  radial-gradient(900px 600px at 85% 0%,rgba(140,84,232,.42),transparent 70%),
+  radial-gradient(800px 600px at 0% 75%,rgba(215,96,159,.24),transparent 70%),
+  linear-gradient(rgba(102,232,242,.07) 1px,transparent 1px) 0 0/100% 44px,
+  linear-gradient(180deg,#120418,#170824 60%,#1b1150)}
+.wm-body::after{background:repeating-linear-gradient(0deg,rgba(255,255,255,.025) 0 1px,transparent 1px 4px);mix-blend-mode:normal}
+.wm-body .wm-stars{opacity:.55}
+.wm-body :focus-visible{outline:3px solid var(--r-gold);outline-offset:3px;border-radius:0}
+
+/* inside a pearl window, text goes dark */
+.wm-body .wm-panel,.wm-body .r-light{
+  --wm-text:var(--r-ink); --wm-text-muted:var(--r-quiet); --wm-text-faint:#6f6888; --wm-accent:#8c54e8;
+  --wm-link:#3b2585; --wm-pearl:var(--r-select); --wm-cyan:#3b2585; --wm-ok:#1f7a4d; --wm-error:#b3184a; --wm-aqua:#2b1f72;
+  color:var(--r-ink)}
+
+/* ── taskbar header ── */
+.wm-body .wm-header{position:relative;z-index:2;border:0;background:var(--r-pearl);backdrop-filter:none;-webkit-backdrop-filter:none;
+  box-shadow:inset 0 1px 0 #fff,inset 0 -1px 0 var(--r-pearl-dk),0 2px 0 rgba(0,0,0,.25)}
+.wm-body .wm-header__in{min-height:46px}
+.wm-body .wm-brand{gap:8px;padding:5px 12px 5px 8px;color:var(--r-ink)!important;box-shadow:var(--r-raised);background:var(--r-pearl)}
+.wm-body .wm-brand:active{box-shadow:var(--r-sunken)}
+.wm-body .wm-brand__name{font:700 14px/1 var(--wm-f-body);letter-spacing:0;text-transform:none}
+.wm-body .wm-lens{width:16px;height:16px;border-radius:3px;box-shadow:0 0 0 1px var(--r-pearl-dk)}
+.wm-body .wm-header__meta{padding:6px 12px;font:12px/1 var(--wm-f-body);letter-spacing:0;color:var(--r-ink);box-shadow:var(--r-sunken)}
+
+/* ── type ── */
+.wm-body .wm-kicker{display:inline-flex;align-items:center;gap:10px;font:700 12px/1.2 var(--wm-f-mono);letter-spacing:.2em;color:var(--wm-accent)}
+.wm-body .wm-kicker:not(:empty)::before{content:"";width:28px;height:2px;background:currentColor;box-shadow:0 0 10px currentColor}
+.wm-body .wg-h1,.wm-body .vg-h1,.wm-body .oc-h1{font:800 clamp(2.3rem,6.4vw,4.8rem)/1.02 var(--wm-f-mono);letter-spacing:-.01em}
+.wm-body .wm-holo-text{background:linear-gradient(90deg,#d7a8ff,#66e8f2 35%,#ffce5c 60%,#f597c6 85%);-webkit-background-clip:text;background-clip:text;color:transparent;animation:none;filter:none}
+.wm-body .wg-tagline{font:700 var(--wm-t-xl)/1.3 var(--wm-f-mono);color:var(--r-gold)}
+.wm-body .wg-lede,.wm-body .vg-lede,.wm-body .oc-lede{font-size:1.1rem;color:#e6dcf6}
+.wm-body .wg-h2,.wm-body .vg-h2,.wm-body .oc-h2{font:800 clamp(1.7rem,4.6vw,3rem)/1.08 var(--wm-f-mono);color:#fff}
+.wm-body .wg-creative,.wm-body .vg-creative,.wm-body .oc-creative{color:#b3a8cc}
+
+/* ── pearl windows: panels get a title bar from their label ── */
+.wm-body .wm-panel{border-radius:0;background:var(--r-paper);padding:calc(var(--wm-s5) + 30px) var(--wm-s5) var(--wm-s5);
+  box-shadow:inset 0 0 0 3px var(--r-pearl),var(--r-raised),0 30px 60px -24px rgba(0,0,0,.75),0 0 80px -24px rgba(140,84,232,.9)}
+.wm-body .wm-panel::before{content:attr(aria-label);inset:3px 3px auto 3px;height:26px;padding:0 70px 0 9px;display:flex;align-items:center;
+  border-radius:0;background:var(--r-title);-webkit-mask:none;mask:none;z-index:1;color:#fff;font:700 13px/1 var(--wm-f-mono);white-space:nowrap;overflow:hidden}
+.wm-body .wm-panel::after{content:"";position:absolute;top:8px;right:8px;width:60px;height:16px;pointer-events:none;z-index:2;
+  background:
+    linear-gradient(var(--r-pearl),var(--r-pearl)) 0 0/18px 16px no-repeat,
+    linear-gradient(var(--r-pearl),var(--r-pearl)) 21px 0/18px 16px no-repeat,
+    linear-gradient(var(--r-pearl),var(--r-pearl)) 42px 0/18px 16px no-repeat;
+  filter:drop-shadow(1px 1px 0 var(--r-pearl-dk))}
+/* a details window: its summary is the title bar */
+.wm-body details.wm-panel{padding-top:var(--wm-s5)}
+.wm-body details.wm-panel::before{content:none}
+.wm-body details.wm-panel::after{top:8px}
+.wm-body details.wm-panel>summary{margin:calc(-1 * var(--wm-s5) + 3px) calc(-1 * var(--wm-s5) + 3px) 0;min-height:26px;padding:0 70px 0 9px;
+  background:var(--r-title);color:#fff;font:700 13px/26px var(--wm-f-mono);list-style:none}
+.wm-body details.wm-panel>summary::-webkit-details-marker{display:none}
+.wm-body details.wm-panel>summary::before{content:"▸ ";color:var(--r-gold)}
+.wm-body details.wm-panel:not([open]){padding-bottom:3px}
+.wm-body details[open].wm-panel>summary{margin-bottom:var(--wm-s4)}
+.wm-body details[open].wm-panel>summary::before{content:"▾ "}
+.wm-body .wm-panel legend,.wm-body .wm-panel .wm-label{color:var(--r-select)}
+
+/* the side-by-side writers in Our Constellation */
+.wm-body .oc-tag{display:none}
+.wm-body .oc-ready{border-radius:0;border:0;box-shadow:var(--r-sunken);background:#effaf3;color:var(--r-ink)}
+
+/* ── buttons: bevelled, gold for the main action ── */
+.wm-body .wm-btn{border-radius:0;letter-spacing:.02em;text-transform:none;font:700 14px/1 var(--wm-f-body);
+  color:#2a1a05!important;background:linear-gradient(180deg,#ffe08a,#ffc94a);
+  box-shadow:inset -1px -1px 0 #8a5e12,inset 1px 1px 0 #fff3c4,inset -2px -2px 0 #b8862a,inset 2px 2px 0 #ffe9a8,0 0 24px rgba(255,206,92,.35);
+  transition:none}
+.wm-body .wm-btn:hover{transform:none;background:linear-gradient(180deg,#ffe9a8,#ffd166)}
+.wm-body .wm-btn:active{box-shadow:inset 1px 1px 0 #8a5e12,inset -1px -1px 0 #fff3c4,inset 2px 2px 0 #b8862a;padding-top:2px}
+.wm-body .wm-btn--ghost{background:var(--r-pearl);color:var(--r-ink)!important;box-shadow:var(--r-raised)}
+.wm-body .wm-btn--ghost:hover{background:#f1edf8;box-shadow:var(--r-raised)}
+.wm-body .wm-btn--ghost:active{box-shadow:var(--r-sunken)}
+.wm-body .wm-btn--small{min-height:34px;font-size:13px}
+
+/* ── inputs: white, sunken ── */
+.wm-body .wm-input{border-radius:0;border:0;background:#fff;color:var(--r-ink);box-shadow:var(--r-sunken);font-family:var(--wm-f-mono)}
+.wm-body .wm-input::placeholder{color:#8a819f}
+.wm-body .wm-input:focus-visible{box-shadow:var(--r-sunken),0 0 0 3px var(--r-gold);outline:none}
+.wm-body .wg-at,.wm-body .wm-ni__at{border-radius:0;border:0;background:#fff;box-shadow:var(--r-sunken)}
+.wm-body .wg-at span,.wm-body .wm-ni__at span{color:var(--r-purple)}
+.wm-body .wg-at:focus-within,.wm-body .wm-ni__at:focus-within{box-shadow:var(--r-sunken),0 0 0 3px var(--r-gold)}
+.wm-body .wg-at .wm-input,.wm-body .wm-ni__at .wm-input{box-shadow:none;background:transparent}
+.wm-body .wm-field--error .wg-at,.wm-body .wm-field--error .wm-ni__at{box-shadow:var(--r-sunken),0 0 0 2px #b3184a}
+
+/* ── notices ── */
+.wm-body .wm-privacy{border-radius:0;border:0;border-left:3px solid var(--r-gold);background:rgba(255,206,92,.08);color:#f3ead2}
+.wm-body .wm-panel .wm-privacy{background:#fff8e1;color:var(--r-ink)}
+.wm-body .wm-privacy::before{display:none}
+.wm-body .wm-privacy b{color:inherit}
+.wm-body .wm-loading{border-radius:0;border:0;background:var(--r-paper);box-shadow:var(--r-sunken);color:var(--r-ink)}
+.wm-body .wm-loading__text{color:var(--r-select)}
+.wm-body .wm-loading__bar{height:18px;border-radius:0;background:#fff;box-shadow:var(--r-sunken)}
+.wm-body .wm-loading__bar i{border-radius:0;margin:3px;inset:0 auto 0 0;
+  background:repeating-linear-gradient(90deg,var(--r-select) 0 10px,transparent 10px 13px)}
+.wm-body .wm-error{border-radius:0;border:0;background:#fff;box-shadow:var(--r-raised),inset 0 0 0 3px var(--r-pearl);color:var(--r-ink)}
+.wm-body .wm-error__title{color:#b3184a;font-family:var(--wm-f-mono)}
+.wm-body .wm-error__text{color:var(--r-ink)}
+
+/* ── the artwork lives in a window with a dark screen ── */
+.wm-body .wm-screen{border-radius:0;border:0;padding:3px;background:var(--r-pearl);
+  box-shadow:var(--r-raised),0 40px 80px -24px rgba(0,0,0,.75),0 0 90px -20px rgba(140,84,232,.9)}
+.wm-body .wm-screen::after{inset:32px 5px 5px;border-radius:0;
+  background:repeating-linear-gradient(180deg,rgba(255,255,255,.03) 0 1px,transparent 1px 3px),radial-gradient(120% 90% at 50% 50%,transparent 65%,rgba(0,0,0,.45))}
+.wm-body .wm-screen__bar{height:26px;padding:0 6px 0 9px;margin-bottom:3px;border:0;background:var(--r-title);color:#fff;font:700 13px/1 var(--wm-f-mono);letter-spacing:0;text-transform:none}
+.wm-body .wm-screen__bar span{order:-1;margin-right:auto}
+.wm-body .wm-screen__bar span::after{content:".exe"}
+.wm-body .wm-screen__bar i,.wm-body .wm-screen__bar i:first-child{width:18px;height:16px;border-radius:0;background:var(--r-pearl);box-shadow:inset -1px -1px 0 var(--r-pearl-dk),inset 1px 1px 0 #fff}
+.wm-body .wm-screen__bar i{margin-left:-5px}
+.wm-body .wg-art,.wm-body .vg-art,.wm-body .oc-art{box-shadow:inset 1px 1px 0 var(--r-pearl-lo),inset -1px -1px 0 #fff}
+.wm-body .wg-detail,.wm-body .vg-detail,.wm-body .oc-detail{margin-top:3px;border:0;background:var(--r-pearl);color:var(--r-ink);font:12px/1.5 var(--wm-f-body);
+  box-shadow:inset 1px 1px 0 var(--r-pearl-lo),inset -1px -1px 0 #fff;min-height:2.6em;padding:6px 10px}
+
+/* ── little result cards: mini windows ── */
+.wm-body .wg-stats div,.wm-body .wg-find,.wm-body .vg-find,.wm-body .oc-list{border-radius:0;border:0;background:var(--r-paper);color:var(--r-ink);
+  box-shadow:inset 0 0 0 3px var(--r-pearl),var(--r-raised),0 18px 40px -20px rgba(0,0,0,.7);padding:var(--wm-s4)}
+.wm-body .wg-stats dt{color:var(--r-quiet)}
+.wm-body .wg-stats dd,.wm-body .wg-find b,.wm-body .vg-find b,.wm-body .oc-list b{font-family:var(--wm-f-mono);font-weight:800;color:var(--r-select)}
+.wm-body .wg-find p,.wm-body .vg-find p,.wm-body .oc-list p{color:var(--r-quiet)}
+.wm-body .wg-find h3,.wm-body .vg-find h3,.wm-body .oc-list h3{margin:calc(-1 * var(--wm-s4) + 3px) calc(-1 * var(--wm-s4) + 3px) 10px;padding:6px 9px;
+  background:var(--r-title);color:#fff;font:700 11px/1.2 var(--wm-f-mono);letter-spacing:.08em}
+.wm-body .oc-list{box-shadow:inset 0 0 0 3px var(--r-pearl),var(--r-raised),0 18px 40px -20px rgba(0,0,0,.7)}
+
+/* ── the keep-it bar is a taskbar ── */
+.wm-body .wm-export{border-radius:0;border:0;padding:4px 6px;gap:4px;background:var(--r-pearl);box-shadow:inset 0 1px 0 #fff,inset 0 -1px 0 var(--r-pearl-dk),0 18px 40px -20px rgba(0,0,0,.7)}
+.wm-body .wm-export__label{padding:9px 10px;color:var(--r-ink);font:700 12px/1 var(--wm-f-body);letter-spacing:0;text-transform:none;box-shadow:var(--r-sunken)}
+.wm-body .wm-export__status{color:#1f7a4d;padding:0 8px}
+
+/* ── method notes and tables ── */
+.wm-body .wg-method,.wm-body .vg-method,.wm-body .oc-method{color:#d3c8ea}
+.wm-body .wg-method b,.wm-body .vg-method b,.wm-body .oc-method b{color:#fff}
+.wm-body .wg-table th{color:var(--r-select);border-bottom:2px solid var(--r-pearl-lo)}
+.wm-body .wg-table td{border-bottom:1px solid #e3ddef;color:var(--r-ink)}
+.wm-body .wg-table-wrap{background:#fff;box-shadow:var(--r-sunken);padding:4px}
+.wm-body .wg-custom input,.wm-body .vg-opts input{accent-color:var(--r-select)}
+.wm-body .wg-custom label,.wm-body .vg-opts label{color:var(--r-ink)}
+
+/* ── footer: a closing taskbar ── */
+.wm-body .wm-footer{border:0;padding:var(--wm-s4) 0;background:var(--r-pearl);color:var(--r-ink);font:13px/1.6 var(--wm-f-body);
+  box-shadow:inset 0 1px 0 #fff,inset 0 2px 0 var(--r-pearl-lo)}
+.wm-body .wm-footer a{color:var(--r-select)}
+
+/* ── tap bubbles: a 98 tooltip ── */
+.wm-body .wm-tip{border-radius:0!important;background:#ffffe1!important;color:var(--r-ink)!important;border:1px solid #000!important;
+  box-shadow:2px 2px 0 rgba(0,0,0,.35)!important;backdrop-filter:none!important;font-family:var(--wm-f-body)!important}
+.wm-body .wm-tip b{font-family:var(--wm-f-mono)!important;color:var(--r-select)!important}
+
+@media (max-width:560px){
+  .wm-body .wm-panel{padding:calc(var(--wm-s4) + 30px) var(--wm-s4) var(--wm-s4)}
+  .wm-body details.wm-panel{padding-top:var(--wm-s4)}
+  .wm-body details.wm-panel>summary{margin:calc(-1 * var(--wm-s4) + 3px) calc(-1 * var(--wm-s4) + 3px) 0}
+  .wm-body .wm-header__meta{display:none}
+}
