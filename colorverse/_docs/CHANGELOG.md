@@ -1,5 +1,18 @@
 # Magick Mica Colorverse · Changelog
 
+## Phase 3: Markdown and JSON export and import (14 Dec 2026)
+
+**Added** (all inside `colorverse/`; no other file on the site changed, and the shared export file is used as is)
+- `export/profile-export.js`: a Colorverse Markdown file (project, palette overview, color system by role, colors, collected palettes, contrast and accessibility, creative usage, constraints, instructions for AI tools) and a versioned JSON file. The Markdown carries a hidden copy of the JSON so it can be imported back without loss.
+- `export/profile-import.js`: imports Colorverse JSON (one profile or many), Colorverse Markdown, or any text with HEX codes. Files are checked and repaired; problems give a plain-language message instead of a crash. 2 MB limit.
+- `ui/transfer.js`: Export dialog (Markdown or JSON, preview, Copy, Download) and Import dialog (pick a file or paste, preview, then save as a new profile, open in the basket, or add to the current basket). Imports never overwrite saved profiles.
+- Export buttons in the top bar, the basket, and on every saved profile; "Import a profile" in the library.
+- Messages now show above open dialogs.
+- 9 new tests (62 total).
+
+**Fixed**
+- The sample profile note now gives the real contrast (12:1, not 11:1).
+
 ## Phase 2: Palette Basket and color profiles (14 Dec 2026)
 
 **Added** (all inside `colorverse/`; no other file on the site changed)

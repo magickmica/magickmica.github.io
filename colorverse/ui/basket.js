@@ -6,13 +6,13 @@
    ============================================================ */
 
 import { ROLES, countColors } from '../model/profile-model.js';
-import { h, announce, confirmAction, iconButton, copyValue } from './dom.js';
+import { h, fill, announce, confirmAction, iconButton, copyValue } from './dom.js';
 import { bestTextOn } from '../engine/contrast.js';
 
 const $ = id => document.getElementById(id);
 const fmtDate = iso => { try { return new Date(iso).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' }); } catch (e) { return iso; } };
 
-export function createBasket({ store, onSetBase, onOpenLibrary }) {
+export function createBasket({ store, onSetBase, onOpenLibrary, onExport }) {
   const dlg = $('cv-basket'), body = $('cv-basket-body');
   let restore = null;                       // focus target after a re-render: "colorId:action"
 
@@ -125,6 +125,7 @@ export function createBasket({ store, onSetBase, onOpenLibrary }) {
           const r = store.saveProfile();
           if (r.saved) { announce(`Saved “${r.profile.name}” to your profiles`); render(); }
         } }, 'Save profile'),
+        h('button', { type: 'button', class: 'wm-btn wm-btn--ghost wm-btn--small', onclick: () => onExport(store.draft) }, 'Export'),
         h('button', { type: 'button', class: 'wm-btn wm-btn--ghost wm-btn--small', onclick: () => { close(); onOpenLibrary(); } }, 'Saved profiles'),
         h('p', { class: 'cv-save-state', id: 'cv-save-state', role: 'status' })));
   }
@@ -141,7 +142,7 @@ export function createBasket({ store, onSetBase, onOpenLibrary }) {
       h('p', { class: 'cv-empty__title' }, 'Your basket is empty'),
       h('p', {}, 'Press Add on any color or palette in the studio to collect it here. Then give each color a role, add notes, and save the set as a named profile.'));
 
-    body.replaceChildren(
+    fill(body,
       ...notices,
       h('section', { class: 'cv-bsec', 'aria-labelledby': 'cv-bcol-title' },
         h('h3', { id: 'cv-bcol-title', class: 'cv-bsec__title' }, 'Single colors ', h('span', { class: 'cv-range' }, String(d.colors.length))),

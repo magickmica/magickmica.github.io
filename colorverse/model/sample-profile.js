@@ -20,7 +20,7 @@ export const SAMPLE_PROFILE = Object.freeze({
     { hex: '#131C3F', name: 'Midnight Indigo', role: 'Surface', notes: 'Panels and cards.' },
     { hex: '#5146A2', name: 'Synthwave Purple', role: 'Primary' },
     { hex: '#9667BA', name: 'Holographic Lavender', role: 'Secondary' },
-    { hex: '#D5C2DC', name: 'Iridescent Mist', role: 'Text', notes: '11:1 on Cosmic Black.' },
+    { hex: '#D5C2DC', name: 'Iridescent Mist', role: 'Text', notes: '12:1 on Cosmic Black.' },
     { hex: '#8FE9FF', name: 'Signal Cyan', role: 'Accent' }
   ],
   palettes: [

@@ -14,6 +14,8 @@ import { createRandom } from '../../wonder-machine/shared/seeded-random.js';
 import { makeColorRecord, makeProfile, migrateProfile, duplicateProfile, countColors, ROLES, SCHEMA_VERSION } from '../model/profile-model.js';
 import { createStore, DRAFT_KEY, PROFILES_KEY } from '../model/collection-store.js';
 import { SAMPLE_PROFILE } from '../model/sample-profile.js';
+import { toMarkdown, toJSON, toJSONObject, testedPairs, EXPORT_FORMAT } from '../export/profile-export.js';
+import { parseImport } from '../export/profile-import.js';
 
 export const tests = [];
 const test = (name, fn) => tests.push({ name, fn });
@@ -388,6 +390,75 @@ test('works with no storage at all (private mode)', () => {
   const throwing = { getItem: () => null, setItem: () => { throw new Error('QuotaExceeded'); } };
   const t = createStore({ storage: throwing, clock });
   ok(t.addColor('#abcdef').added); ok(t.status.error && t.status.persisted === false);
+});
+
+/* ── Phase 3: export / import ─────────────────────────── */
+function richProfile() {
+  const s = createStore({ storage: fakeStorage(), clock });
+  s.addColor('#040509', { role: 'Background', notes: 'page ground' });
+  s.addColor('#D5C2DC', { role: 'Text', notes: 'body copy' });
+  s.addColor('#5146A2', { role: 'Primary', name: 'Synth | Purple' });
+  s.addPalette(generatePalette('#5146A2', 'triadic'));
+  s.updatePalette(s.draft.palettes[0].id, { notes: 'for posters' });
+  s.updateMeta({ name: 'Night `Lab`', projectName: 'Magick Mica', description: 'Test', creativeDirection: 'Cosmic',
+    moodKeywords: ['cosmic', 'bold'], constraints: ['No pure black'], usageGuidance: ['Accent sparingly'] });
+  return JSON.parse(JSON.stringify(s.draft));
+}
+test('Markdown export includes every color, palette, role, note and constraint', () => {
+  const p = richProfile(), md = toMarkdown(p, { exportedAt: '2026-12-14T00:00:00.000Z' });
+  for (const c of allColorsOf(p)) ok(md.includes(c.hex), 'hex ' + c.hex);
+  for (const t of ['Background', 'Text', 'Primary', 'page ground', 'body copy', 'for posters', 'No pure black', 'Accent sparingly',
+    'Magick Mica', 'cosmic, bold', 'Cosmic', 'Instructions for AI Tools', 'Preserve the supplied HEX values exactly', 'Exported: 2026-12-14T00:00:00.000Z',
+    'Colorverse schema 1', p.palettes[0].name]) ok(md.includes(t), 'missing: ' + t);
+  ok(md.includes('Synth \\| Purple'), 'pipes escaped in tables');
+  ok(/\| Text: .*#D5C2DC \| Background: .*#040509 \| 12\.\d\d:1 \| Pass/.test(md), 'tested pair row');
+});
+function allColorsOf(p) { return [...p.colors, ...p.palettes.flatMap(x => x.colors)]; }
+test('contrast pairs pair text roles with ground roles only', () => {
+  const pairs = testedPairs(richProfile());
+  ok(pairs.length >= 2); ok(pairs.every(r => ['Background', 'Surface'].includes(r.bg.role)));
+});
+test('JSON export is versioned and round-trips exactly', () => {
+  const p = richProfile(), obj = toJSONObject(p, { exportedAt: 'x' });
+  eq([obj.format, obj.schemaVersion, obj.profiles.length], [EXPORT_FORMAT, SCHEMA_VERSION, 1]);
+  const r = parseImport(toJSON(p), { filename: 'a.json' });
+  ok(r.ok); eq(r.profiles[0], migrateProfile(p));
+});
+test('Markdown export round-trips through its embedded data, backticks included', () => {
+  const p = richProfile(), r = parseImport(toMarkdown(p), { filename: 'a.md' });
+  ok(r.ok, r.error); eq(r.kind, 'Colorverse Markdown export'); eq(r.profiles[0], migrateProfile(p));
+});
+test('import accepts a bare profile and a list, and skips bad entries with a warning', () => {
+  const p = richProfile();
+  ok(parseImport(JSON.stringify(p)).ok);
+  const r = parseImport(JSON.stringify([p, { schemaVersion: 42 }, 7]));
+  ok(r.ok); eq(r.profiles.length, 1); eq(r.warnings.length, 2);
+});
+test('import refuses junk with a friendly reason', () => {
+  ok(/valid JSON/.test(parseImport('{oops', { filename: 'x.json' }).error));
+  ok(/empty/.test(parseImport('   ').error));
+  ok(/No Colorverse data or HEX/.test(parseImport('hello world').error));
+  ok(/isn’t a Colorverse export/.test(parseImport(JSON.stringify({ format: 'other', profiles: [] })).error));
+  ok(/newer Colorverse/.test(parseImport(JSON.stringify({ schemaVersion: 9, colors: [] })).error));
+  ok(/2 MB/.test(parseImport('#fff' + ' '.repeat(2 * 1024 * 1024)).error));
+});
+test('plain text import gathers HEX codes once each and says what it skipped', () => {
+  const r = parseImport('# My Palette\nUse #fff, #5146a2 and #FFFFFF.', { filename: 'notes.md' });
+  ok(r.ok); eq(r.profiles[0].name, 'My Palette'); eq(r.profiles[0].colors.map(c => c.hex), ['#FFFFFF', '#5146A2']); eq(r.warnings.length, 1);
+});
+test('importing never overwrites: new ids, "(imported)" on a name clash', () => {
+  const s = createStore({ storage: fakeStorage(), clock });
+  s.addColor('#123456'); s.updateMeta({ name: 'Same' }); s.saveProfile();
+  const before = JSON.stringify(s.profiles[0]);
+  const [added] = s.importAsNew([JSON.parse(before)]);
+  eq(s.profiles.length, 2); ok(added.id !== JSON.parse(before).id); eq(added.name, 'Same (imported)');
+  eq(JSON.stringify(s.profiles[1]), before, 'original untouched');
+});
+test('merging an import into the basket skips colors already there', () => {
+  const s = createStore({ storage: fakeStorage(), clock });
+  s.addColor('#5146A2');
+  const m = s.mergeIntoDraft(richProfile());
+  eq(m.skipped, 1); eq(m.colors, 2); eq(m.palettes, 1); eq(s.draft.colors.length, 3);
 });
 
 /** Run every test; returns { passed, failed, results }. */

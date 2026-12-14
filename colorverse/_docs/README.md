@@ -8,7 +8,7 @@ A standalone color lab at `https://magickmica.github.io/colorverse/`. This folde
 
 - **Everything lives in `colorverse/`.** Colorverse never edits, renames or restructures any other file on the site.
 - It **reads** (never changes) the shared Magick Mica design system and helpers in `/wonder-machine/shared/`:
-  `tokens.css`, `components.css`, `seeded-random.js`, `share.js` (copy to clipboard, settings-only links), and later `export.js` (`saveBlob`, `safeFilename`) for file downloads.
+  `tokens.css`, `components.css`, `seeded-random.js`, `share.js` (copy to clipboard, settings-only links), and `export.js` (`saveBlob`, `safeFilename`) for file downloads, used unchanged.
   If `/wonder-machine/shared/` is ever removed, Colorverse breaks. Keep it.
 - No frameworks, bundlers, npm packages, analytics, API keys or network calls for core features.
 - `noindex, nofollow` until Mica approves launch. Not in the menu or sitemap yet.
@@ -26,7 +26,8 @@ colorverse/
     variation-engine.js Alternate Realities
     palette-engine.js   12 palette families, deterministic, versioned (PALETTE_VERSION)
   model/                                 profile shapes, the basket/profiles store, the sample profile
-  ui/                                    page pieces (portal, realities, universe, basket, library, helpers)
+  export/                                Markdown/JSON export (profile-export.js) and import (profile-import.js)
+  ui/                                    page pieces (portal, realities, universe, basket, library, transfer, helpers)
   tests/index.html                       open in a browser to run the engine tests
   tests/run-node.mjs                     or: node colorverse/tests/run-node.mjs
   _docs/                                 these notes and the master spec (not published)
@@ -45,6 +46,12 @@ python3 -m http.server 8000
 - `sessionStorage` `mm_colorverse_session_v1`: recent colors for this visit.
 - The current color is in the address (`?c=5146A2`), so refresh and shared links keep it.
 - `localStorage` `mm_colorverse_v1`: the basket (working profile). `mm_colorverse_profiles_v1`: saved profiles. Both `{ v: 1, … }`, re-validated on every load; unreadable data is copied to `<key>.recovered` instead of being deleted.
+
+## Export format
+
+- JSON: `{ format: "magick-mica-colorverse", formatVersion: 1, exportedAt, profiles: [ … ] }`. A single bare profile or an array of profiles also imports.
+- Markdown: human and AI readable, with the same JSON in a hidden ```` ```colorverse-profile ```` block at the end so the file can be imported back exactly.
+- Imports are validated through `migrateProfile`, get new ids, and never overwrite a saved profile.
 
 ## Determinism
 
