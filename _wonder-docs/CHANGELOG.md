@@ -1,5 +1,9 @@
 # The Wonder Machine · Changelog
 
+## My Vocabulary Garden back on its own (14 Dec 2026)
+
+- Mica wanted to try the Garden with the flower-tap fix. Restored `wonder-machine/vocabulary-garden/` at its old URL, standalone like Our Constellation: logo and footer go to the homepage, title and poster say Magick Mica. It stays `noindex` and unlinked. It reuses the shared files already restored for Our Constellation.
+
 ## Our Constellation back on its own (14 Dec 2026)
 
 - Mica wanted Our Constellation up again. Restored `wonder-machine/our-constellation/` at its old URL, with only the shared files and the Word Galaxy scripts it needs (`word-galaxy/index.html` stays a redirect). It still reads notes through the existing relay only.
