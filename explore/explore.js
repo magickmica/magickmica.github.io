@@ -21,6 +21,11 @@
   var NOTE_URL = 'https://substack.com/@magickmica/note/c-';
 
   /* the Explore pages, in menu order. `here` marks the current one */
+  /* the tape rooms stay online but are left out of the menu */
+  var HIDDEN = [
+    { href: 'tapes.html',   name: 'The Tape Library',   short: 'Tapes' },
+    { href: 'player.html',  name: 'The Tape Player',    short: 'Tape Player' }
+  ];
   var PAGES = [
     { href: 'index.html',   name: 'Explore',            short: 'Explore',       group: 'read' },
     { href: 'book.html',    name: 'The Transmission Book', short: 'Book',       group: 'read' },
@@ -31,13 +36,11 @@
     { href: 'stars.html',   name: 'The Daily Constellation', short: 'Constellation', group: 'see' },
     { href: 'themes.html',  name: 'Theme Rooms',        short: 'Themes',        group: 'see' },
     { href: 'hall.html',    name: 'The Hall of Fame',   short: 'Hall of Fame',  group: 'see' },
-    { href: 'tapes.html',   name: 'The Tape Library',   short: 'Tapes',         group: 'listen' },
-    { href: 'player.html',  name: 'The Tape Player',    short: 'Tape Player',   group: 'listen' },
     /* the word machines live in their own folder */
     { href: '../wonder-machine/word-galaxy/', name: 'Word Machines', short: 'Word Machines', group: 'play' }
   ];
   /* the nav groups, in order */
-  var GROUPS = [['read', 'Read'], ['see', 'See'], ['listen', 'Listen'], ['play', 'Play']];
+  var GROUPS = [['read', 'Read'], ['see', 'See'], ['play', 'Play']];
 
   /* ── data ─────────────────────────────────────────────────── */
   var notes = [], byId = {};
@@ -126,7 +129,7 @@
   /* ── page chrome ──────────────────────────────────────────── */
   function chrome(o) {
     var here = o.here;
-    var cur = PAGES.filter(function (p) { return p.href === here; })[0] || PAGES[0];
+    var cur = PAGES.concat(HIDDEN).filter(function (p) { return p.href === here; })[0] || PAGES[0];
     var head = document.getElementById('mmx-head');
     if (head) {
       var crumbs = '<ol class="ar-crumbs"><li><a href="' + SITE + 'index.html">Home</a></li>' +
