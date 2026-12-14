@@ -419,6 +419,16 @@ group('Word Galaxy: reading notes', () => {
     ok(!f.calls.some(u => /public_profile/.test(decodeURIComponent(u))), 'did not look the profile up again');
     ok(f.calls.every(u => /cursor%3D1/.test(u)), 'started from the saved cursor');
   });
+  test('Magick Mica\'s own archive fills in the rest of a partial year', async () => {
+    forgetNotes();
+    const arch = { notes: [[3, '2026-03-01', 'Spring stardust'], [50, '2026-02-02', 'February moons'], [51, '2025-12-01', 'old'], [52, '2026-12-01', 'newer than the stop']] };
+    const archiveFetch = () => Promise.resolve(new Response('window.MM_NOTES = ' + JSON.stringify(arch) + ';'));
+    const P2 = P.map(pg => pg.map(n => n.comment.handle === 'mica' ? ({ comment: { ...n.comment, handle: 'magickmica' } }) : n));
+    const f = relay(P2, { failAt: 1 }); const orig = f; 
+    const r = await readNotes({ ok: true, kind: 'handle', value: 'magickmica' }, { year: 2026, pause: 0, recoverWait: 0, fetchImpl: (u, i) => /public_profile/.test(decodeURIComponent(u)) ? Promise.resolve(new Response(JSON.stringify({ id: 77, handle: 'magickmica', name: 'Mica' }))) : orig(u, i), archiveFetch });
+    eq([r.partial, r.reachedStart, r.fromArchive], [false, true, 2]);
+    eq(r.notes.map(n => n.id).sort(), ['1', '2', '3', '50']);
+  });
   test('an unknown handle is "not-found"', async () => {
     forgetNotes();
     await rejects(readNotes({ ok: true, kind: 'handle', value: 'nobody' }, { year: 2026, pause: 0, recoverWait: 0, fetchImpl: relay(P, { missing: true }) }), 'not-found');

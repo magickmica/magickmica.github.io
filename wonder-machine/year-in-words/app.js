@@ -54,7 +54,7 @@ function show(src) {
 
   const m = $('yw-method'); m.replaceChildren();
   const p1 = node('p'); p1.append(node('b', null, 'What was read. '));
-  if (src.kind === 'notes') { const r = src.meta; p1.append(fmt(Y.notes) + ' public notes by @' + src.handle + ' from ' + src.year + (r.notes.length ? ', dated ' + day(r.oldest) + ' to ' + day(r.newest) : '') + '. ' + (r.partial ? 'The feed stopped answering part-way, so early months may be missing notes. ' : '') + 'Restacks aren’t counted, and a few notes may be missed.'); }
+  if (src.kind === 'notes') { const r = src.meta; p1.append(fmt(Y.notes) + ' public notes by @' + src.handle + ' from ' + src.year + (r.notes.length ? ', dated ' + day(r.oldest) + ' to ' + day(r.newest) : '') + '. ' + (r.partial ? 'The feed stopped answering part-way, so early months may be missing notes. ' : '') + (r.fromArchive ? fmt(r.fromArchive) + ' older notes came from the notes archive kept on this site, because Substack stopped answering part-way. ' : '') + 'Restacks aren’t counted, and a few notes may be missed.'); }
   else p1.append('A fixed sample: up to 35 of Magick Mica’s public notes from each month of ' + src.year + '.');
   const p2 = node('p'); p2.append(node('b', null, 'How a month gets its word. '), 'Common words, links, @mentions and numbers are left out. A month’s word is the one used much more that month than across the whole year, and in at least 2 or 3 of that month’s notes. Each word can only be one month’s word. It’s a playful keepsake of word habits, not a summary of your life.');
   m.append(p1, p2);

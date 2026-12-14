@@ -29,7 +29,9 @@ export const MAX_PAGES = 300;             // the same ceiling Constellation uses
 const BATCH = 8;
 const NOTE_TEXT_MAX = 600;                // the relay's slim notes are cut to 600 characters
 
-const memory = new Map();                 // this visit only
+const memory = new Map();
+// After a hiccup: wait 1, 2, 3, 4, then 7 and 14 times recoverWait (3 s → about 1.5 minutes in all) before calling a read partial.
+const WAITS = [1, 2, 3, 4, 7, 14];                 // this visit only
 
 /** The year to read: this year, except before 15 January it means last year. */
 export function defaultYear(now = new Date()) {
@@ -105,7 +107,21 @@ export function collectNotes(items, profile, year, seen = new Set()) {
   return { notes: out, oldest };
 }
 
-export async function readNotes(parsed, { year = defaultYear(), signal, onProgress, fetchImpl, resume = false, pause = 250, recoverWait = 3000 } = {}) {
+/** Sites that keep their own copy of a creator's public notes. */
+const OWN_ARCHIVE = { magickmica: '/explore/notes-data.js' };
+
+/** Read a creator's own notes archive (window.MM_NOTES = { notes: [[id, 'YYYY-MM-DD', text, …], …] }) for one year, before `before`. */
+export async function archiveNotes(path, year, before, { signal, fetchImpl } = {}) {
+  const res = await (fetchImpl || fetch)(path, { signal });
+  if (!res.ok) return [];
+  const text = await res.text(), a = text.indexOf('{'), b = text.lastIndexOf('}');
+  const data = JSON.parse(text.slice(a, b + 1));
+  const start = year + '-01-01', end = (year + 1) + '-01-01', cut = before ? String(before).slice(0, 10) : end;
+  return (data.notes || []).filter(n => Array.isArray(n) && typeof n[1] === 'string' && n[1] >= start && n[1] < end && n[1] <= cut && n[2])
+    .map(n => ({ id: String(n[0]), date: n[1] + 'T12:00:00Z', text: String(n[2]).slice(0, NOTE_TEXT_MAX) }));
+}
+
+export async function readNotes(parsed, { year = defaultYear(), signal, onProgress, fetchImpl, archiveFetch, resume = false, pause = 250, recoverWait = 3000 } = {}) {
   const key = (parsed && parsed.kind + ':' + parsed.value) + ':' + year;
   const kept = memory.get(key);
   if (kept && !(resume && kept.partial)) return kept;
@@ -129,10 +145,11 @@ export async function readNotes(parsed, { year = defaultYear(), signal, onProgre
       if (!batchOff && pages === 0 && e.kind === 'http') { batchOff = true; continue; }   // an older relay without batch: one page at a time
       if (!notes.length && pages === 0) throw e;      // nothing at all: a real failure
       // Substack sometimes slows down busy accounts part-way. Wait, ask for less, and try again before giving up.
-      if (misses < 4) {
-        misses++;
+      if (misses < WAITS.length) {
+        const wait = recoverWait * WAITS[misses++];
         if (batch > 1) batch = Math.max(1, batch >> 1);
-        await sleep(recoverWait * misses, signal);
+        if (onProgress && wait >= 15000) { try { onProgress({ notes: notes.length, oldest, pct: null, profile, waiting: Math.round(wait / 1000) }); } catch (e) {} }
+        await sleep(wait, signal);
         continue;
       }
       partial = true; break;                          // some notes read: keep what we have, and allow "keep reading"
@@ -153,10 +170,21 @@ export async function readNotes(parsed, { year = defaultYear(), signal, onProgre
   }
   if (pages >= MAX_PAGES && !reachedStart) partial = true;
 
+  // Magick Mica's own notes are also kept on this site (explore/notes-data.js). If Substack stopped
+  // part-way through her year, the rest is filled in from there: no extra Substack requests at all.
+  let fromArchive = 0;
+  if (partial && OWN_ARCHIVE[profile.handle]) {
+    try {
+      const older = await archiveNotes(OWN_ARCHIVE[profile.handle], year, oldest, { signal, fetchImpl: archiveFetch });
+      older.forEach(n => { if (!seen.has(n.id)) { seen.add(n.id); notes.push(n); fromArchive++; } });
+      if (older.length) { partial = false; reachedStart = true; }
+    } catch (e) { if (e && e.kind === 'cancelled') throw e; }
+  }
+
   notes.sort((a, b) => (a.date < b.date ? 1 : -1));
   const result = { profile, notes, partial, reachedStart, year, pagesRead: pages,
     oldest: notes.length ? notes[notes.length - 1].date : null, newest: notes.length ? notes[0].date : null,
-    readBackTo: oldest };
+    readBackTo: oldest, fromArchive };
   if (partial && pages < MAX_PAGES) Object.defineProperty(result, '_state', { value: { cursor, seen, notes: notes.slice(), pages, oldest, batchOff }, enumerable: false });
   memory.set(key, result);
   return result;
