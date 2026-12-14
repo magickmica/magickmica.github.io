@@ -5,6 +5,7 @@
 import { generatePalettes, remixPalette, morePalettes } from '../engine/palette-engine.js';
 import { describeColor } from '../engine/color-utils.js';
 import { bestTextOn } from '../engine/contrast.js';
+import { explainPalette } from '../engine/color-insight.js';
 import { h, copyValue, iconButton } from './dom.js';
 import { collectColor, collectPalette } from './collect.js';
 
@@ -41,9 +42,10 @@ export function createUniverse({ onSetBase }) {
         )));
   }
 
-  function inspectTable(pal) {
+  function inspectTable(pal, insight) {
     return h('details', { class: 'cv-inspect' },
       h('summary', {}, 'Inspect values and relationships'),
+      h('ul', { class: 'cv-insight', 'aria-label': `What the numbers say about ${pal.title}` }, insight.lines.map(t => h('li', {}, t))),
       h('div', { class: 'cv-table-scroll' },
         h('table', { class: 'cv-table' },
           h('caption', { class: 'wm-sr-only' }, `Values for ${pal.title}`),
@@ -58,17 +60,22 @@ export function createUniverse({ onSetBase }) {
 
   function paletteCard(pal, { isRemix = false } = {}) {
     const hexes = pal.colors.map(c => c.hex).join(' ');
+    const insight = explainPalette(pal.colors);
+    const b = insight.best;
     return h('article', { class: 'cv-pal' + (isRemix ? ' cv-pal--remix' : ''), id: 'pal-' + pal.id, 'aria-labelledby': 'pal-t-' + pal.id },
       h('header', { class: 'cv-pal__head' },
         h('p', { class: 'cv-pal__family' }, pal.familyLabel + (isRemix ? ' · remix' : '')),
         h('h3', { class: 'cv-pal__title', id: 'pal-t-' + pal.id, tabindex: '-1' }, pal.title),
-        h('p', { class: 'cv-pal__about' }, pal.about)),
+        h('p', { class: 'cv-pal__about' }, pal.about),
+        b ? h('p', { class: 'cv-pal__fact' }, 'Strongest text pair ',
+          h('span', { class: 'cv-sample-text cv-sample-text--sm', style: { backgroundColor: b.bg, color: b.fg }, 'aria-hidden': 'true' }, 'Aa'),
+          ` ${(Math.floor(b.ratio * 100) / 100).toFixed(2)}:1 · ${insight.passingAA} of ${insight.pairCount} pairs pass AA`) : null),
       h('ul', { class: 'cv-pal__strip', role: 'list' }, pal.colors.map(c => swatch(c, pal))),
       h('div', { class: 'cv-pal__actions' },
         h('button', { type: 'button', class: 'wm-btn wm-btn--small', 'aria-label': `Add the whole ${pal.title} palette to the basket`, onclick: () => collectPalette(pal) }, 'Add palette'),
         iconButton('Copy all HEX', { 'aria-label': `Copy all colors of ${pal.title}`, onclick: () => copyValue(hexes, 'palette') }),
         isRemix ? null : iconButton('Remix', { 'aria-label': `Remix ${pal.title}; the original stays`, onclick: () => addRemix(pal) })),
-      inspectTable(pal));
+      inspectTable(pal, insight));
   }
 
   function addRemix(pal) {

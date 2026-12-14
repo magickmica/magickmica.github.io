@@ -1,5 +1,19 @@
 # Magick Mica Colorverse · Changelog
 
+## Phase 4: Contrast Checker, color insight and polish (14 Dec 2026)
+
+**Added** (all inside `colorverse/`; no other file on the site changed)
+- Contrast Checker panel (`ui/contrast-lab.js`): pick a text color and a background from the base color, the basket, white or black, or any HEX. Live sample (large, body and small text, an outline), the WCAG ratio, and AA/AAA for body text, large text and icons/outlines (3:1). Results are written as Pass/Fail, never shown by color alone.
+- Accessible alternatives when a pair falls short: the nearest text color and background (same hue, smallest lightness change) for AA and AAA. Each can be used right away or added to the basket with a note.
+- Basket pairs grid: every basket color as text on every other one (first 12 colors), labeled AAA, AA, Large or fail. Tap a cell to load it into the checker.
+- `engine/color-insight.js`: plain-language facts built only from the numbers. Each color gets a sentence about its lightness, hue temperature, chroma and best text color. Each palette gets its value range, temperature mix, chroma, how many of its pairs pass AA, and its strongest text pair (shown on the card and under "Inspect").
+- 7 new tests (69 total), including WCAG edge pairs (#767676 passes on white, #777777 does not), suggestion checks, and a 300-color speed check.
+
+**Polish**
+- Jump links and "scroll to" now stop below the site menu bar.
+- Visible focus ring on every control; buttons no longer lift on hover when reduced motion is on.
+- "Open the full contrast checker" link under Readability.
+
 ## Phase 3: Markdown and JSON export and import (14 Dec 2026)
 
 **Added** (all inside `colorverse/`; no other file on the site changed, and the shared export file is used as is)

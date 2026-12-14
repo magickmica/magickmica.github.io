@@ -25,9 +25,10 @@ colorverse/
     color-names.js      descriptive names (suggestions, not standards)
     variation-engine.js Alternate Realities
     palette-engine.js   12 palette families, deterministic, versioned (PALETTE_VERSION)
+    color-insight.js    plain-language color and palette facts, pair matrix (numbers only, no invented meaning)
   model/                                 profile shapes, the basket/profiles store, the sample profile
   export/                                Markdown/JSON export (profile-export.js) and import (profile-import.js)
-  ui/                                    page pieces (portal, realities, universe, basket, library, transfer, helpers)
+  ui/                                    page pieces (portal, realities, universe, contrast-lab, basket, library, transfer, helpers)
   tests/index.html                       open in a browser to run the engine tests
   tests/run-node.mjs                     or: node colorverse/tests/run-node.mjs
   _docs/                                 these notes and the master spec (not published)
