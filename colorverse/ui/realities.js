@@ -5,6 +5,7 @@
 import { generateVariations } from '../engine/variation-engine.js';
 import { colorName } from '../engine/color-names.js';
 import { h, swatchBlock, copyValue, iconButton } from './dom.js';
+import { collectColor } from './collect.js';
 
 const $ = id => document.getElementById(id);
 const LEVELS = ['Gentle', 'Soft', 'Medium', 'Strong', 'Bold'];
@@ -35,6 +36,7 @@ export function createRealities({ onSetBase }) {
         h('p', { class: 'cv-card__hex' }, h('code', {}, v.hex), ' ', h('span', { class: 'cv-card__name' }, colorName(v.hex))),
         v.note ? h('p', { class: 'cv-card__note' }, v.note) : null,
         anchor ? null : h('div', { class: 'cv-card__actions' },
+          iconButton('Add', { class: 'cv-mini cv-mini--add', 'aria-label': `Add ${v.label} ${v.hex} to the basket`, onclick: () => collectColor(v.hex, { notes: `Alternate reality of ${base}: ${v.label.toLowerCase()}.` }) }),
           iconButton('Set as base', { 'aria-label': `Set ${v.label} ${v.hex} as the base color`, onclick: () => onSetBase(v.hex) }),
           iconButton('Copy', { 'aria-label': `Copy ${v.hex}`, onclick: () => copyValue(v.hex) }),
           iconButton(pinned ? 'Pinned' : 'Pin', {
@@ -51,6 +53,7 @@ export function createRealities({ onSetBase }) {
     $('cv-pins-list').replaceChildren(...[...pins.values()].map(p => h('div', { class: 'cv-pin' },
       swatchBlock(p.hex, { size: 'sm' }),
       h('span', {}, h('code', {}, p.hex), ' ', h('span', { class: 'cv-card__name' }, p.label)),
+      iconButton('Add', { class: 'cv-mini cv-mini--add', 'aria-label': `Add ${p.hex} to the basket`, onclick: () => collectColor(p.hex) }),
       iconButton('Use', { 'aria-label': `Set ${p.hex} as the base color`, onclick: () => onSetBase(p.hex) }),
       iconButton('Unpin', { 'aria-label': `Unpin ${p.hex}`, onclick: () => { pins.delete(p.hex); renderPins(); render(); } })
     )));

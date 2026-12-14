@@ -11,6 +11,9 @@ import { describeName, hueFamily } from '../engine/color-names.js';
 import { generateVariations, MIN_DISTANCE } from '../engine/variation-engine.js';
 import { generatePalettes, generatePalette, remixPalette, morePalettes, FAMILY_IDS, PALETTE_VERSION } from '../engine/palette-engine.js';
 import { createRandom } from '../../wonder-machine/shared/seeded-random.js';
+import { makeColorRecord, makeProfile, migrateProfile, duplicateProfile, countColors, ROLES, SCHEMA_VERSION } from '../model/profile-model.js';
+import { createStore, DRAFT_KEY, PROFILES_KEY } from '../model/collection-store.js';
+import { SAMPLE_PROFILE } from '../model/sample-profile.js';
 
 export const tests = [];
 const test = (name, fn) => tests.push({ name, fn });
@@ -260,6 +263,131 @@ test('more palettes: four new, repeatable, unique ids', () => {
 });
 test('palettes survive black, white and gray', () => {
   ['#000000', '#FFFFFF', '#808080'].forEach(h => eq(generatePalettes(h).length, 12));
+});
+
+/* ── Phase 2: profile model ───────────────────────────── */
+function fakeStorage(init = {}) {
+  const m = new Map(Object.entries(init));
+  return { map: m, getItem: k => (m.has(k) ? m.get(k) : null), setItem: (k, v) => m.set(k, String(v)), removeItem: k => m.delete(k) };
+}
+let tick = 0;
+const clock = () => new Date(Date.UTC(2026, 11, 14, 12, 0, tick++)).toISOString();
+
+test('color records recalculate rgb/hsl from hex and keep valid roles only', () => {
+  const c = makeColorRecord('#5146a2', { rgb: { r: 1, g: 2, b: 3 }, role: 'Primary', notes: ' hi ' });
+  eq([c.hex, c.rgb, c.hsl, c.role, c.notes], ['#5146A2', { r: 81, g: 70, b: 162 }, { h: 247, s: 40, l: 45 }, 'Primary', 'hi']);
+  ok(makeColorRecord('#000', { role: 'Boss' }).role === undefined);
+  ok(c.name && c.id);
+});
+test('profiles drop invalid colors and cap lengths', () => {
+  const p = makeProfile({ name: 'x'.repeat(500), colors: [{ hex: '#fff' }, { hex: 'nope' }], palettes: [{ name: 'P', colors: [{ hex: 'xyz' }] }], moodKeywords: ['a', '', 'b'] });
+  eq(p.name.length, 120); eq(p.colors.length, 1); eq(p.palettes.length, 0); eq(p.moodKeywords, ['a', 'b']);
+  eq(p.schemaVersion, SCHEMA_VERSION);
+});
+test('migrateProfile accepts v1 and missing version, refuses newer and junk', () => {
+  ok(migrateProfile({ name: 'A', colors: [{ hex: '#123456' }] }).colors.length === 1);
+  let threw = false; try { migrateProfile({ schemaVersion: 99 }); } catch (e) { threw = /newer/.test(e.message); } ok(threw, 'newer refused');
+  threw = false; try { migrateProfile('hello'); } catch (e) { threw = true; } ok(threw, 'junk refused');
+});
+test('duplicateProfile gives new ids everywhere and a new name', () => {
+  const p = makeProfile(SAMPLE_PROFILE), d = duplicateProfile(p);
+  ok(d.id !== p.id); eq(d.name, p.name + ' copy');
+  ok(d.colors.every((c, i) => c.id !== p.colors[i].id));
+  ok(d.palettes[0].colors.every(c => c.sourcePaletteId === d.palettes[0].id));
+  eq(countColors(d), countColors(p));
+});
+test('sample profile is valid and uses only known roles', () => {
+  const p = migrateProfile(SAMPLE_PROFILE);
+  eq(p.colors.length, 6); ok(p.colors.every(c => ROLES.includes(c.role)));
+});
+
+/* ── Phase 2: collection store ────────────────────────── */
+test('basket refuses duplicates by default, allows them on request', () => {
+  const s = createStore({ storage: fakeStorage(), clock });
+  ok(s.addColor('#5146A2').added);
+  eq(s.addColor('#5146a2').reason, 'duplicate');
+  ok(s.addColor('#5146A2', {}, { allowDuplicate: true }).added);
+  eq(s.draft.colors.length, 2);
+  eq(s.addColor('zzz').reason, 'invalid');
+});
+test('whole palettes keep their colors, source and harmony', () => {
+  const s = createStore({ storage: fakeStorage(), clock });
+  const pal = generatePalette('#5146A2', 'triadic');
+  ok(s.addPalette(pal).added); eq(s.addPalette(pal).reason, 'duplicate');
+  const rec = s.draft.palettes[0];
+  eq(rec.colors.map(c => c.hex), pal.colors.map(c => c.hex));
+  ok(rec.colors.every(c => c.sourcePaletteId === rec.id && c.sourceHarmony === 'triadic'));
+  ok(s.addPalette(pal, { allowDuplicate: true }).added);
+  ok(s.draft.palettes[0].id !== s.draft.palettes[1].id, 'duplicate palette gets a new id');
+});
+test('roles, notes, rename, reorder and remove', () => {
+  const s = createStore({ storage: fakeStorage(), clock });
+  ['#111111', '#222222', '#333333'].forEach(h => s.addColor(h));
+  const [a, b, c] = s.draft.colors.map(x => x.id);
+  s.updateColor(b, { role: 'Accent', notes: 'pop' });
+  eq([s.draft.colors[1].role, s.draft.colors[1].notes], ['Accent', 'pop']);
+  s.updateColor(b, { role: '', notes: '  ' });
+  ok(!('role' in s.draft.colors[1]) && !('notes' in s.draft.colors[1]));
+  ok(s.moveColor(c, -1)); eq(s.draft.colors.map(x => x.id), [a, c, b]);
+  ok(!s.moveColor(a, -1), 'cannot move first up');
+  ok(s.moveColor(b, 'first')); eq(s.draft.colors[0].id, b);
+  s.addPalette(generatePalette('#5146A2', 'analogous'));
+  const p = s.draft.palettes[0];
+  s.updatePalette(p.id, { name: 'Dusk' }); eq(p.name, 'Dusk'); ok(p.colors.every(x => x.sourcePaletteName === 'Dusk'));
+  const pc = p.colors[2].id; ok(s.moveColor(pc, 1)); eq(p.colors[3].id, pc);
+  ok(s.removeColor(a)); eq(s.draft.colors.length, 2);
+  ok(s.removePalette(p.id)); eq(s.draft.palettes.length, 0);
+});
+test('removing the last color of a palette removes the palette', () => {
+  const s = createStore({ storage: fakeStorage(), clock });
+  s.addPalette(generatePalette('#5146A2', 'monochromatic'));
+  s.draft.palettes[0].colors.slice().forEach(c => s.removeColor(c.id));
+  eq(s.draft.palettes.length, 0);
+});
+test('basket and profile details survive a reload', () => {
+  const st = fakeStorage();
+  const s = createStore({ storage: st, clock });
+  s.addColor('#5146A2', { role: 'Primary', notes: 'brand' });
+  s.addPalette(generatePalette('#5146A2', 'triadic'));
+  s.updateMeta({ name: 'Night', moodKeywords: ['cosmic'], constraints: ['no pure black'] });
+  const again = createStore({ storage: st, clock });
+  eq(again.draft, s.draft);
+  eq(again.draft.colors[0].notes, 'brand');
+});
+test('save, open, duplicate and delete profiles', () => {
+  const st = fakeStorage();
+  const s = createStore({ storage: st, clock });
+  s.addColor('#123456'); s.updateMeta({ name: 'One' });
+  ok(s.isDirty()); ok(s.saveProfile().saved); ok(!s.isDirty()); eq(s.profiles.length, 1);
+  s.addColor('#654321'); ok(s.isDirty());
+  ok(s.saveProfile().saved); eq(s.profiles.length, 1, 'saving again updates in place');
+  const id = s.draft.id;
+  s.newDraft(); eq(s.draft.colors.length, 0); ok(s.draft.id !== id);
+  ok(s.openProfile(id)); eq(s.draft.colors.length, 2);
+  const copy = s.duplicateProfile(id); eq(s.profiles.length, 2); ok(copy.id !== id);
+  ok(s.deleteProfile(copy.id)); eq(s.profiles.length, 1);
+  eq(createStore({ storage: st, clock }).profiles.length, 1, 'library persisted');
+});
+test('opening the sample marks it; saving makes it the visitor’s own', () => {
+  const s = createStore({ storage: fakeStorage(), clock });
+  s.openSample(SAMPLE_PROFILE);
+  ok(s.draft.sample === true); ok(s.draft.id !== SAMPLE_PROFILE.id);
+  ok(s.saveProfile().saved); ok(!s.draft.sample); ok(!s.profiles[0].sample);
+});
+test('unreadable storage is set aside, never thrown away', () => {
+  const st = fakeStorage({ [DRAFT_KEY]: '{not json', [PROFILES_KEY]: JSON.stringify({ v: 1, profiles: [{ name: 'ok', colors: [{ hex: '#abc' }] }, 'junk', { schemaVersion: 99 }] }) });
+  const s = createStore({ storage: st, clock });
+  eq(st.map.get(DRAFT_KEY + '.recovered'), '{not json');
+  eq(s.status.recovered, [DRAFT_KEY]);
+  eq(s.profiles.length, 1, 'good profile kept, bad ones skipped');
+  eq(s.draft.colors.length, 0);
+});
+test('works with no storage at all (private mode)', () => {
+  const s = createStore({ storage: null, clock });
+  ok(s.addColor('#abcdef').added); eq(s.status.persisted, false);
+  const throwing = { getItem: () => null, setItem: () => { throw new Error('QuotaExceeded'); } };
+  const t = createStore({ storage: throwing, clock });
+  ok(t.addColor('#abcdef').added); ok(t.status.error && t.status.persisted === false);
 });
 
 /** Run every test; returns { passed, failed, results }. */

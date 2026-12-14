@@ -25,7 +25,8 @@ colorverse/
     color-names.js      descriptive names (suggestions, not standards)
     variation-engine.js Alternate Realities
     palette-engine.js   12 palette families, deterministic, versioned (PALETTE_VERSION)
-  ui/                                    page pieces (portal, realities, universe, dom helpers)
+  model/                                 profile shapes, the basket/profiles store, the sample profile
+  ui/                                    page pieces (portal, realities, universe, basket, library, helpers)
   tests/index.html                       open in a browser to run the engine tests
   tests/run-node.mjs                     or: node colorverse/tests/run-node.mjs
   _docs/                                 these notes and the master spec (not published)
@@ -43,7 +44,7 @@ python3 -m http.server 8000
 
 - `sessionStorage` `mm_colorverse_session_v1`: recent colors for this visit.
 - The current color is in the address (`?c=5146A2`), so refresh and shared links keep it.
-- Phase 2 adds `localStorage` keys `mm_colorverse_v1` (basket) and `mm_colorverse_profiles_v1` (saved profiles), versioned with safe parsing.
+- `localStorage` `mm_colorverse_v1`: the basket (working profile). `mm_colorverse_profiles_v1`: saved profiles. Both `{ v: 1, … }`, re-validated on every load; unreadable data is copied to `<key>.recovered` instead of being deleted.
 
 ## Determinism
 

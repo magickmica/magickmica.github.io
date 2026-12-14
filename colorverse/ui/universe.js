@@ -6,6 +6,7 @@ import { generatePalettes, remixPalette, morePalettes } from '../engine/palette-
 import { describeColor } from '../engine/color-utils.js';
 import { bestTextOn } from '../engine/contrast.js';
 import { h, copyValue, iconButton } from './dom.js';
+import { collectColor, collectPalette } from './collect.js';
 
 const $ = id => document.getElementById(id);
 
@@ -33,6 +34,8 @@ export function createUniverse({ onSetBase }) {
         h('code', {}, c.hex),
         h('span', { class: 'cv-pal__name' }, c.name),
         h('span', { class: 'cv-pal__btns' },
+          iconButton('Add', { class: 'cv-mini cv-mini--add', 'aria-label': `Add ${c.hex} from ${pal.title} to the basket`,
+            onclick: () => collectColor(c.hex, { sourcePaletteId: pal.id, sourcePaletteName: pal.title, sourceHarmony: pal.familyLabel, notes: c.role ? `Palette position: ${c.role}` : undefined }) }),
           iconButton('Copy', { 'aria-label': `Copy ${c.hex} from ${pal.title}`, onclick: () => copyValue(c.hex) }),
           c.hex === base ? null : iconButton('Base', { 'aria-label': `Set ${c.hex} as the base color`, onclick: () => onSetBase(c.hex) })
         )));
@@ -62,6 +65,7 @@ export function createUniverse({ onSetBase }) {
         h('p', { class: 'cv-pal__about' }, pal.about)),
       h('ul', { class: 'cv-pal__strip', role: 'list' }, pal.colors.map(c => swatch(c, pal))),
       h('div', { class: 'cv-pal__actions' },
+        h('button', { type: 'button', class: 'wm-btn wm-btn--small', 'aria-label': `Add the whole ${pal.title} palette to the basket`, onclick: () => collectPalette(pal) }, 'Add palette'),
         iconButton('Copy all HEX', { 'aria-label': `Copy all colors of ${pal.title}`, onclick: () => copyValue(hexes, 'palette') }),
         isRemix ? null : iconButton('Remix', { 'aria-label': `Remix ${pal.title}; the original stays`, onclick: () => addRemix(pal) })),
       inspectTable(pal));

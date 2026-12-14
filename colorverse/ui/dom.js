@@ -23,17 +23,48 @@ export function h(tag, attrs = {}, ...kids) {
   return el;
 }
 
-let liveEl = null;
-/** Announce a short status to screen readers and show it in the toast. */
-export function announce(msg, kind = 'ok') {
-  if (!liveEl) liveEl = document.getElementById('cv-live');
-  if (!liveEl) return;
-  liveEl.textContent = '';
-  liveEl.dataset.kind = kind;
-  // a fresh text node each time, so repeating the same message is still read out
-  requestAnimationFrame(() => { liveEl.textContent = msg; liveEl.classList.add('is-on'); });
+/**
+ * Announce a short status to screen readers and show it in the toast.
+ * Optional action: { label, run } adds one button (e.g. "Add anyway").
+ */
+export function announce(msg, kind = 'ok', action = null) {
+  const toast = document.getElementById('cv-toast'), live = document.getElementById('cv-live'), btn = document.getElementById('cv-toast-action');
+  if (!toast || !live) return;
+  live.textContent = '';
+  toast.dataset.kind = kind;
+  if (btn) {
+    btn.hidden = !action;
+    btn.onclick = action ? () => { hide(); action.run(); } : null;
+    if (action) btn.textContent = action.label;
+  }
+  // set the text on the next frame so repeating the same message is still read out
+  requestAnimationFrame(() => { live.textContent = msg; toast.classList.add('is-on'); });
+  function hide() { toast.classList.remove('is-on'); if (btn) btn.hidden = true; }
   clearTimeout(announce.t);
-  announce.t = setTimeout(() => liveEl.classList.remove('is-on'), 3200);
+  announce.t = setTimeout(() => { if (!toast.contains(document.activeElement)) hide(); else announce.t = setTimeout(hide, 4000); }, action ? 7000 : 3200);
+}
+
+/**
+ * An in-page confirmation (the browser's confirm() is blocked in some frames
+ * and can't be styled). Resolves true only if the visitor confirms.
+ */
+export function confirmAction({ title, text, confirm = 'Yes', cancel = 'Cancel', danger = true }) {
+  const dlg = document.getElementById('cv-confirm');
+  if (!dlg || typeof dlg.showModal !== 'function') return Promise.resolve(false);
+  dlg.querySelector('[data-title]').textContent = title;
+  dlg.querySelector('[data-text]').textContent = text || '';
+  const yes = dlg.querySelector('[data-yes]'), no = dlg.querySelector('[data-no]');
+  yes.textContent = confirm; no.textContent = cancel;
+  yes.classList.toggle('cv-danger', danger);
+  return new Promise(resolve => {
+    const done = v => { dlg.removeEventListener('close', onClose); yes.onclick = no.onclick = null; if (dlg.open) dlg.close(); resolve(v); };
+    const onClose = () => done(false);
+    yes.onclick = () => done(true);
+    no.onclick = () => done(false);
+    dlg.addEventListener('close', onClose);
+    dlg.showModal();
+    no.focus();
+  });
 }
 
 /** Copy, and always say what happened (never fails silently). */

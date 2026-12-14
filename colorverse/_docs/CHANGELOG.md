@@ -1,5 +1,22 @@
 # Magick Mica Colorverse · Changelog
 
+## Phase 2: Palette Basket and color profiles (14 Dec 2026)
+
+**Added** (all inside `colorverse/`; no other file on the site changed)
+- `model/profile-model.js`: versioned ColorRecord / PaletteRecord / ColorProfile shapes with validation, migration and duplication. Roles: Primary, Secondary, Accent, Background, Surface, Text, Highlight, Other.
+- `model/collection-store.js`: the basket and saved profiles in `localStorage` (`mm_colorverse_v1`, `mm_colorverse_profiles_v1`). Unreadable data is set aside under `<key>.recovered`, never deleted; works in memory when storage is off or full.
+- `model/sample-profile.js`: "Synthwave Night (sample)", always labeled as a sample.
+- Add buttons on the portal, every Alternate Reality, every palette swatch, and "Add palette" for whole palettes. Duplicates are refused with an "Add anyway" choice.
+- Palette Basket drawer: roles, notes, rename colors and palettes, move up/down, remove, clear with confirmation, new profile.
+- Color Profile form: name, project, description, creative direction, tags, constraints, usage guidance; save to the library.
+- Saved profiles: preview swatches, last changed, open, duplicate, delete with confirmation, try the sample.
+- A floating basket button so the basket is always one tap away.
+- 14 new tests (53 total).
+
+## Light design (14 Dec 2026)
+
+- The studio is now bright and luminous (pearl and lavender light, white glass, ink text), by re-pointing the shared tokens on this page only.
+
 ## Phase 1: color engine and Color Portal (14 Dec 2026)
 
 **Added** (all inside `colorverse/`; no other file on the site changed)
