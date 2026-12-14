@@ -1,5 +1,6 @@
 /* OUR CONSTELLATION · page wiring. Nothing is saved or sent. */
 import { mountNotesInput } from '../shared/notes-input.js';
+import { showTip, hideTip, bindTipDismiss } from '../shared/tip.js';
 import { defaultYear, validYear } from '../word-galaxy/notes-source.js';
 import { svgToPngBlob, saveBlob, safeFilename, EXPORT_MESSAGES } from '../shared/export.js';
 import { buildShareUrl, readShareParams, copyText } from '../shared/share.js';
@@ -35,14 +36,17 @@ function draw(fresh) {
   state.cur = { C, S, names, compact };
   $('oc-r-who').textContent = names.a + ' + ' + names.b;
   $('oc-r-title').textContent = C.title;
+  hideTip($('oc-art'));
   $('oc-art').innerHTML = renderSky(S, names, C.title);
   $('oc-art').querySelectorAll('.oc-star').forEach(g => {
     const show = () => {
       $('oc-art').querySelectorAll('.oc-star').forEach(x => x.classList.toggle('is-on', x === g));
       const s = S.stars[+g.dataset.i], d = s.detail;
-      $('oc-detail').textContent = '✧ ' + (s.who === 'both' ? s.word + ': ' + names.a + ' used it in ' + d.a.docs + ', ' + names.b + ' in ' + d.b.docs + '.' : s.word + ': in ' + d.docs + ' of ' + names[s.who] + '’s, not in the other’s top words.');
+      const t = s.who === 'both' ? names.a + ' used it in ' + d.a.docs + ' notes, ' + names.b + ' in ' + d.b.docs + '.' : 'In ' + d.docs + ' of ' + names[s.who] + '’s notes, not in the other’s top words.';
+      $('oc-detail').textContent = '✧ ' + s.word + ': ' + t;
+      showTip($('oc-art'), g, s.word, t);
     };
-    g.addEventListener('focus', show); g.addEventListener('mouseenter', show); g.addEventListener('click', show);
+    g.addEventListener('focus', show); g.addEventListener('click', show);
     g.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); show(); } });
   });
 
@@ -106,6 +110,7 @@ try {
     boxes[side] = mountNotesInput($('oc-' + side), { id: 'oc' + side, label: side === 'a' ? 'First handle' : 'Second handle', cta: side === 'a' ? 'Add ✦' : 'Add ✦',
       pasteCta: 'Use this writing ✦', year: state.year, privacy: false, onSource: src => ready(side, src) });
   });
+  bindTipDismiss($('oc-art'), '.oc-star');
   $('oc-sample').addEventListener('click', samplePair);
   $('oc-png').addEventListener('click', savePNG);
   $('oc-link').addEventListener('click', copyLink);

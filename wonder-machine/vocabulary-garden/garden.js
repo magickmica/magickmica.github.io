@@ -116,6 +116,7 @@ function sceneBody(L, time, { rareWord = null, interactive = true } = {}) {
     const special = rareWord && p.word === rareWord;
     const attrs = interactive ? ` class="vg-plant" data-i="${i}" tabindex="0" role="button" aria-label="${esc(p.word)}, rank ${p.rank}"` : '';
     out += `<g${attrs}>`;
+    if (interactive) { const hw = Math.max(p.head * 1.4, p.word.length * p.fs * 0.32), top = hy - p.head * 2.6; out += `<rect x="${(p.x - hw).toFixed(1)}" y="${top.toFixed(1)}" width="${(hw * 2).toFixed(1)}" height="${(p.groundY + 30 * k - top).toFixed(1)}" fill="transparent"/>`; }
     out += `<path d="M${p.x} ${p.groundY} Q${p.x} ${(p.groundY + hy) / 2} ${hx} ${hy}" stroke="${T.grass}" stroke-width="${L.compact ? 4 : 3}" fill="none"/>`;
     out += `<path d="M${p.x} ${p.groundY - p.stem * 0.35} q${-14 * k} ${-6 * k} ${-18 * k} ${-18 * k} q${12 * k} ${2 * k} ${18 * k} ${18 * k}Z" fill="${T.grass}"/>`;
     out += `<g transform="translate(${hx} ${hy})">${flower(p.kind, p.head, p.color, special)}</g>`;
