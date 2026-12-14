@@ -147,3 +147,18 @@ export function renderGardenCard(L, time, { title, line, rareWord, top = [] }) {
 export function describePlant(p, countBy, unit = 'notes') {
   return `${p.word}: a ${p.kind === 'starlily' ? 'star lily' : p.kind}, in ${p.docs} ${p.docs === 1 ? unit.replace(/s$/, '') : unit}, used ${p.uses} ${p.uses === 1 ? 'time' : 'times'}. Rank ${p.rank} ${countBy === 'docs' ? 'by ' + unit : 'by total uses'}.`;
 }
+
+/** The six flowers, each drawn small, for the flower key. */
+export const FLOWER_NAMES = { daisy: 'Daisy', tulip: 'Tulip', sunflower: 'Sunflower', lupine: 'Lupine', rosette: 'Rosette', starlily: 'Star lily' };
+export const FLOWER_NOTES = {
+  daisy: 'Ten soft petals around a golden middle.',
+  tulip: 'A cup-shaped bloom with pointed tips.',
+  sunflower: 'Spiky petals around a big dark seed face.',
+  lupine: 'A tall spike of little blooms stacked up the stem.',
+  rosette: 'Rings of petals folded inside each other.',
+  starlily: 'Six slim petals that open like a star.'
+};
+export function flowerIcon(kind, color = '#c4a3e6') {
+  const y = kind === 'lupine' ? 16 : kind === 'tulip' ? 4 : 0, s = kind === 'tulip' ? 20 : 14;
+  return `<svg viewBox="-24 -26 48 52" width="56" height="60" aria-hidden="true" focusable="false"><g transform="translate(0 ${y})">${flower(kind, s, color, false)}</g></svg>`;
+}
