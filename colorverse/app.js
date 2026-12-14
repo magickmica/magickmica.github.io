@@ -2,7 +2,7 @@
    MAGICK MICA COLORVERSE · STUDIO                        app.js
    Wires the engine to the page: Color Portal, Alternate
    Realities, Palette Universe (Phase 1), Palette Basket, Color
-   Profile and saved profiles (Phase 2).
+   Profile and saved profiles (Phase 2), export and import (Phase 3).
 
    Session memory (recent colors) lives in sessionStorage under
    mm_colorverse_session_v1 and ends when the tab closes. The
@@ -20,6 +20,7 @@ import { createStore } from './model/collection-store.js';
 import { bindCollector, collectColor } from './ui/collect.js';
 import { createBasket } from './ui/basket.js';
 import { createLibrary } from './ui/library.js';
+import { createTransfer } from './ui/transfer.js';
 
 export const SAMPLE_HEX = '#5146A2';           // Synthwave Purple, from the Magick Mica palette
 const SESSION_KEY = 'mm_colorverse_session_v1';
@@ -45,8 +46,9 @@ const portal = createPortal({ onPick: (hex, source) => setBase(hex, { source }) 
 const realities = createRealities({ onSetBase: hex => setBase(hex, { scroll: true }) });
 const universe = createUniverse({ onSetBase: hex => setBase(hex, { scroll: true }) });
 let basket = null;
-const library = createLibrary({ store, onOpened: () => basket.open() });
-basket = createBasket({ store, onSetBase: hex => setBase(hex, { scroll: true }), onOpenLibrary: () => library.open() });
+const transfer = createTransfer({ store, onOpenBasket: () => basket.open() });
+const library = createLibrary({ store, onOpened: () => basket.open(), onExport: p => transfer.openExport(p), onImport: () => transfer.openImport() });
+basket = createBasket({ store, onSetBase: hex => setBase(hex, { scroll: true }), onOpenLibrary: () => library.open(), onExport: p => transfer.openExport(p) });
 document.getElementById('cv-add-base').addEventListener('click', () => base && collectColor(base));
 
 function remember(hex) {

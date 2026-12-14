@@ -189,6 +189,40 @@ export function createStore({ storage = defaultStorage(), clock = () => new Date
     },
     /** Start an empty basket. The old draft stays in the library only if it was saved. */
     newDraft() { draft = makeProfile({}, clock()); changed('open'); },
+    /* ── import (profiles arrive already validated by profile-import.js) ── */
+    /** Save imported profiles as new library entries. Never overwrites: every one gets fresh ids. */
+    importAsNew(list) {
+      const added = [];
+      for (const p of list) {
+        const copy = duplicateProfile(makeProfile(p), clock());
+        copy.name = profiles.some(x => x.name === p.name) ? `${p.name} (imported)`.slice(0, LIMITS.name) : p.name;
+        copy.createdAt = p.createdAt || copy.createdAt;
+        profiles.unshift(copy); added.push(copy);
+      }
+      libraryChanged();
+      return added;
+    },
+    /** Replace the basket with an imported profile (the page asks first if there are unsaved changes). */
+    openImported(p) {
+      const copy = duplicateProfile(makeProfile(p), clock());
+      copy.name = p.name; draft = copy; changed('open');
+    },
+    /** Add an imported profile's colors and palettes to the basket, skipping colors already there. */
+    mergeIntoDraft(p) {
+      const src = duplicateProfile(makeProfile(p), clock());
+      let colors = 0, skipped = 0;
+      for (const c of src.colors) {
+        if (api.hasColor(c.hex)) { skipped++; continue; }
+        if (draft.colors.length >= LIMITS.colors) break;
+        draft.colors.push(c); colors++;
+      }
+      const room = Math.max(0, LIMITS.palettes - draft.palettes.length);
+      const pals = src.palettes.slice(0, room);
+      draft.palettes.push(...pals);
+      changed('basket');
+      return { colors, palettes: pals.length, skipped };
+    },
+
     /** Open sample data as a working copy, clearly flagged; saving makes it the visitor's own. */
     openSample(sample) {
       const copy = duplicateProfile(makeProfile(sample), clock());

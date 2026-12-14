@@ -23,6 +23,12 @@ export function h(tag, attrs = {}, ...kids) {
   return el;
 }
 
+/** replaceChildren that skips null/false and flattens arrays (replaceChildren would print "null"). */
+export function fill(el, ...kids) {
+  el.replaceChildren(...kids.flat(Infinity).filter(k => k != null && k !== false));
+  return el;
+}
+
 /**
  * Announce a short status to screen readers and show it in the toast.
  * Optional action: { label, run } adds one button (e.g. "Add anyway").
@@ -30,6 +36,9 @@ export function h(tag, attrs = {}, ...kids) {
 export function announce(msg, kind = 'ok', action = null) {
   const toast = document.getElementById('cv-toast'), live = document.getElementById('cv-live'), btn = document.getElementById('cv-toast-action');
   if (!toast || !live) return;
+  // an open modal dialog sits in the top layer above everything; the toast must live inside it to be seen
+  const host = [...document.querySelectorAll('dialog[open]')].pop() || document.body;
+  if (toast.parentNode !== host) host.append(toast);
   live.textContent = '';
   toast.dataset.kind = kind;
   if (btn) {

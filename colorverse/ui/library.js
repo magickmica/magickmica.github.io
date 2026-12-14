@@ -4,12 +4,12 @@
 
 import { allColors, countColors } from '../model/profile-model.js';
 import { SAMPLE_PROFILE } from '../model/sample-profile.js';
-import { h, announce, confirmAction } from './dom.js';
+import { h, fill, announce, confirmAction } from './dom.js';
 
 const $ = id => document.getElementById(id);
 const fmtDate = iso => { try { return new Date(iso).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' }); } catch (e) { return iso; } };
 
-export function createLibrary({ store, onOpened }) {
+export function createLibrary({ store, onOpened, onExport, onImport }) {
   const dlg = $('cv-library'), body = $('cv-library-body');
   function open() { render(); if (!dlg.open) dlg.showModal(); $('cv-library-close').focus(); }
   function close() { if (dlg.open) dlg.close(); }
@@ -47,6 +47,7 @@ export function createLibrary({ store, onOpened }) {
                 if (!current && !(await guardUnsaved())) return;
                 store.openProfile(p.id); close(); announce(`Opened “${p.name}”`); onOpened();
               } }, current ? 'Edit' : 'Open'),
+              h('button', { type: 'button', class: 'cv-mini', 'aria-label': `Export ${p.name}`, onclick: () => onExport(p) }, 'Export'),
               h('button', { type: 'button', class: 'cv-mini', 'aria-label': `Duplicate ${p.name}`, onclick: () => {
                 const c = store.duplicateProfile(p.id); if (c) { announce(`Made “${c.name}”`); render(); }
               } }, 'Duplicate'),
@@ -60,14 +61,17 @@ export function createLibrary({ store, onOpened }) {
 
   function render() {
     const list = store.profiles;
-    body.replaceChildren(
+    fill(body,
+      h('div', { class: 'cv-lib__tools' },
+        h('button', { type: 'button', class: 'wm-btn wm-btn--small', onclick: () => { close(); onImport(); } }, 'Import a profile'),
+        h('p', { class: 'wm-hint' }, 'From a Colorverse .json or .md export, or any text with HEX codes.')),
       list.length
         ? h('ul', { class: 'cv-lib__list' }, list.map(p => card(p)))
         : h('div', { class: 'cv-empty' }, h('p', { class: 'cv-empty__title' }, 'No saved profiles yet'),
             h('p', {}, 'Collect colors in the basket, name the profile, and press Save profile. It will appear here.')),
       h('h3', { class: 'cv-bsec__title cv-lib__samplehead' }, 'Start from an example'),
       h('ul', { class: 'cv-lib__list' }, card(SAMPLE_PROFILE, { sample: true })),
-      h('p', { class: 'cv-storage-note' }, 'Profiles are saved in this browser on this device only, not in the cloud. Export arrives in the next update.'));
+      h('p', { class: 'cv-storage-note' }, 'Profiles are saved in this browser on this device only, not in the cloud. Export a profile to keep a copy anywhere else.'));
   }
 
   store.subscribe(what => { if (what === 'library' && dlg.open) render(); });
