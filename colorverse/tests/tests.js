@@ -16,6 +16,7 @@ import { createStore, DRAFT_KEY, PROFILES_KEY } from '../model/collection-store.
 import { SAMPLE_PROFILE } from '../model/sample-profile.js';
 import { toMarkdown, toJSON, toJSONObject, testedPairs, EXPORT_FORMAT } from '../export/profile-export.js';
 import { parseImport } from '../export/profile-import.js';
+import { describeCharacter, explainPalette, pairMatrix, temperature } from '../engine/color-insight.js';
 
 export const tests = [];
 const test = (name, fn) => tests.push({ name, fn });
@@ -461,6 +462,55 @@ test('merging an import into the basket skips colors already there', () => {
   eq(m.skipped, 1); eq(m.colors, 2); eq(m.palettes, 1); eq(s.draft.colors.length, 3);
 });
 
+/* ── Phase 4: contrast checker and color insight ── */
+test('WCAG edge pairs: #767676 passes AA on white, #777777 does not', () => {
+  ok(checkPair('#767676', '#FFFFFF').aaNormal, '#767676 should pass');
+  ok(!checkPair('#777777', '#FFFFFF').aaNormal, '#777777 should fail (4.48:1)');
+  eq(checkPair('#777777', '#FFFFFF').ratioText, '4.47:1', 'ratio text is floored, never rounded up into a pass');
+  near(contrastRatio('#FFFFFF', '#000000'), 21, 1e-9);
+});
+test('accessible suggestions pass, keep the hue, and beat both directions', () => {
+  for (const [fg, bg] of [['#9667BA', '#FFFFFF'], ['#5146A2', '#131C3F'], ['#D5C2DC', '#F6F2FB'], ['#FF7AC6', '#FFFFFF']]) {
+    for (const t of [WCAG.AA_NORMAL, WCAG.AAA_NORMAL]) {
+      const s = suggestAccessible(fg, bg, t);
+      if (!s) continue;
+      ok(contrastRatio(s.hex, bg) >= t, `${fg} on ${bg} → ${s.hex} reaches ${t}`);
+      const a = U.hexToOklch(fg), b = U.hexToOklch(s.hex);
+      if (a.C > 0.04 && b.C > 0.04) { const d = Math.abs(((a.h - b.h + 540) % 360) - 180); ok(d < 8, `hue kept for ${fg} → ${s.hex} (moved ${d.toFixed(1)}°)`); }
+    }
+  }
+});
+test('character description matches the numbers', () => {
+  const p = describeCharacter('#5146A2');
+  eq(p.temperature, 'cool'); eq(p.lightness, 'mid-tone'); eq(describeCharacter('#2F2F70').lightness, 'dark'); eq(p.text.label, 'white'); ok(/White text reads best/.test(p.sentence));
+  eq(describeCharacter('#FFFFFF').temperature, 'none'); ok(/no visible hue/.test(describeCharacter('#808080').sentence));
+  eq(describeCharacter('#F2C14E').temperature, 'warm'); eq(describeCharacter('#F2C14E').text.label, 'black');
+  eq(describeCharacter('not a color'), null);
+  eq(temperature(30), 'warm'); eq(temperature(250), 'cool'); eq(temperature(340), 'between');
+});
+test('palette explanation counts pairs correctly', () => {
+  const e = explainPalette(['#000000', '#FFFFFF', '#777777', '#000000']);
+  eq(e.hexes.length, 3, 'duplicates removed'); eq(e.pairCount, 3);
+  eq(e.passingAA, 2, 'black/white and black/#777 pass; white/#777 is 4.48'); eq(e.best.fg, '#000000'); eq(e.best.bg, '#FFFFFF');
+  ok(e.lines.some(l => /2 of 3 pass AA/.test(l)));
+  ok(explainPalette(['#D5C2DC', '#E0D0E8']).lines.some(l => /No pair here is safe/.test(l)), 'warns when nothing is readable');
+  eq(explainPalette([]).lines.length, 0);
+});
+test('every engine palette gets an explanation', () => {
+  for (const pal of generatePalettes('#5146A2')) { const e = explainPalette(pal.colors); ok(e.lines.length >= 4, pal.family); ok(e.best && e.best.ratio >= 1, pal.family); }
+});
+test('pair matrix is complete and symmetric in ratio', () => {
+  const m = pairMatrix(['#040509', '#5146A2', '#D5C2DC', '#5146a2']);
+  eq(m.hexes.length, 3);
+  m.rows.forEach((row, i) => row.forEach((c, j) => {
+    if (i === j) eq(c, null); else near(c.ratio, m.rows[j][i].ratio, 1e-12);
+  }));
+});
+test('insight on a large collection stays fast', () => {
+  const r = createRandom('perf'), hexes = Array.from({ length: 300 }, () => U.rgbToHex({ r: r.int(0, 255), g: r.int(0, 255), b: r.int(0, 255) }));
+  const t0 = Date.now(); const e = explainPalette(hexes); const ms = Date.now() - t0;
+  ok(e.pairCount > 40000, 'all pairs counted'); ok(ms < 1500, `took ${ms}ms`);
+});
 /** Run every test; returns { passed, failed, results }. */
 export async function runAll() {
   const results = [];

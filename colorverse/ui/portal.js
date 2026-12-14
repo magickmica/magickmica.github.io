@@ -7,6 +7,7 @@
 import { normalizeHex, hexError, describeColor, rgbToHex, hslToRgb } from '../engine/color-utils.js';
 import { colorName } from '../engine/color-names.js';
 import { relativeLuminance, checkPair } from '../engine/contrast.js';
+import { describeCharacter } from '../engine/color-insight.js';
 import { h, copyValue, iconButton } from './dom.js';
 
 const $ = id => document.getElementById(id);
@@ -81,6 +82,8 @@ export function createPortal({ onPick }) {
     $('cv-preview').style.backgroundColor = hex;
     $('cv-preview').setAttribute('aria-label', `Current color ${hex}, ${name}`);
     $('cv-name').textContent = name;
+    const ch = describeCharacter(hex);
+    $('cv-character').textContent = ch ? ch.sentence : '';
     if (source !== 'hex') { hexIn.value = hex; setHexError(null); }
     if (source !== 'native') native.value = hex.toLowerCase();
     if (source !== 'rgb') { [d.rgb.r, d.rgb.g, d.rgb.b].forEach((v, i) => { rgbIns[i].value = v; }); $('cv-rgb-field').classList.remove('wm-field--error'); $('cv-rgb-hint').textContent = ''; }
@@ -111,7 +114,7 @@ export function createPortal({ onPick }) {
         h('caption', { class: 'wm-sr-only' }, 'WCAG contrast of white and black text on this color'),
         h('thead', {}, h('tr', {}, h('th', { scope: 'col' }, 'On this color'), h('th', { scope: 'col' }, 'Ratio'), h('th', { scope: 'col' }, 'AA'), h('th', { scope: 'col' }, 'AA large'), h('th', { scope: 'col' }, 'AAA'))),
         h('tbody', {}, rows)),
-      h('p', { class: 'wm-hint' }, 'Checks solid colors only. Gradients, images, transparency and thin type need their own check.')
+      h('p', { class: 'wm-hint' }, 'Checks solid colors only. Gradients, images, transparency and thin type need their own check. ', h('a', { href: '#cv-cl-title' }, 'Open the full contrast checker'), '.')
     );
   }
 
