@@ -1,5 +1,10 @@
 # The Wonder Machine · Changelog
 
+## Our Constellation back on its own (14 Dec 2026)
+
+- Mica wanted Our Constellation up again. Restored `wonder-machine/our-constellation/` at its old URL, with only the shared files and the Word Galaxy scripts it needs (`word-galaxy/index.html` stays a redirect). It still reads notes through the existing relay only.
+- It now stands alone: the logo and footer link to the homepage, and the title and poster say Magick Mica instead of the Wonder Machine. It stays `noindex`, unlinked from the site, and out of search. Every other Wonder Machine page still redirects to the homepage.
+
 ## Taken offline (14 Dec 2026)
 
 - Mica asked to remove the Wonder Machine. Every page under `/wonder-machine/` is now a `noindex` stub that sends visitors to the homepage, the same way the retired betas work. All the code, styles, data and tests were removed from the live site.
