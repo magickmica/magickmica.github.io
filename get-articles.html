@@ -465,8 +465,17 @@ async function getArticlesCollector(CFG) {
     c.href = '#'; c.onclick = function (e) { e.preventDefault(); box.remove(); };
     return c;
   }
+  /* Every request gets a time limit. Without one, a request Substack never
+     answers (seen on the sitemap in Dec 2026) left the box stuck forever. */
+  async function fetchT(u, ms) {
+    var ac = typeof AbortController === 'function' ? new AbortController() : null;
+    var t = ac ? setTimeout(function () { ac.abort(); }, ms || 20000) : null;
+    try { return await fetch(u, ac ? { credentials: 'include', signal: ac.signal } : { credentials: 'include' }); }
+    catch (e) { throw new Error(e && e.name === 'AbortError' ? 'no answer from ' + u.split('?')[0] + ' after ' + Math.round((ms || 20000) / 1000) + 's' : (e && e.message || String(e))); }
+    finally { if (t) clearTimeout(t); }
+  }
   async function getJSON(u) {
-    var r = await fetch(u, { credentials: 'include' });
+    var r = await fetchT(u, 20000);
     if (!r.ok) {
       var why = ''; try { why = (await r.text()).replace(/\s+/g, ' ').slice(0, 160); } catch (x) {}
       throw new Error('HTTP ' + r.status + (why ? ': ' + why : ''));
@@ -538,8 +547,13 @@ async function getArticlesCollector(CFG) {
       say(pagingFailed ? 'Asking the sitemap for the full list…' : 'Checking the sitemap for pages…');
       var slugs = [], seenSlug = {};
       for (var k2 = 0; k2 < posts.length; k2++) seenSlug[posts[k2].slug] = 1;
+      var maps = 0, mapStart = Date.now(), MAP_BUDGET = 90000;
       async function readMap(u, depth) {
-        var r = await fetch(u, { credentials: 'include' }); if (!r.ok) throw new Error('sitemap HTTP ' + r.status);
+        if (Date.now() - mapStart > MAP_BUDGET) throw new Error('sitemap took too long');
+        maps++;
+        say((pagingFailed ? 'Asking the sitemap for the full list…' : 'Checking the sitemap for pages…') +
+            '\nsitemap part ' + maps + (slugs.length ? ', ' + slugs.length + ' posts found' : ''));
+        var r = await fetchT(u, 25000); if (!r.ok) throw new Error('sitemap HTTP ' + r.status);
         var xml = await r.text(), locs = xml.match(/<loc>[^<]+<\/loc>/g) || [], mods = xml.match(/<url>[\s\S]*?<\/url>/g) || [];
         if (/<sitemapindex/i.test(xml) && depth < 2) {
           for (var q = 0; q < locs.length; q++) { var lu = locs[q].slice(5, -6); try { await readMap(new URL(lu).pathname + new URL(lu).search, depth + 1); } catch (e) {} }
@@ -553,13 +567,25 @@ async function getArticlesCollector(CFG) {
         }
       }
       try { await readMap('/sitemap.xml', 0); } catch (e) { errs.push(e.message); }
+      /* Last resort when the list and the sitemap both failed: the RSS feed.
+         It only holds the newest posts, so the file is marked partial. */
+      if (!posts.length && !slugs.length) {
+        say('The sitemap didn\'t answer.\nTrying the RSS feed…');
+        try {
+          var fr = await fetchT('/feed', 25000); if (!fr.ok) throw new Error('feed HTTP ' + fr.status);
+          var fl = (await fr.text()).match(/<link>[^<]*\/p\/[^<]+<\/link>/g) || [];
+          for (var f = 0; f < fl.length; f++) { var fm = fl[f].match(/\/p\/([^\/?#<]+)/); if (fm && !seenSlug[fm[1]]) { seenSlug[fm[1]] = 1; slugs.push(fm[1]); } }
+          if (slugs.length) { pagingFailed = true; viaSitemap = false; var viaFeed = true; }
+        } catch (e) { errs.push(e.message); }
+      }
       for (var s2 = 0; s2 < slugs.length; s2++) {
         say('Reading posts from the sitemap\n' + (s2 + 1) + ' of ' + slugs.length + '\n' + posts.length + ' collected');
         try { var one = await getJSON('/api/v1/posts/' + encodeURIComponent(slugs[s2])); stop = false; add(one); viaSitemap = true; }
         catch (e) { if (errs.length < 6) errs.push(e.message); }
         await wait(PAUSE);
       }
-      if (pagingFailed && !viaSitemap && posts.length) note = 'Substack stopped the list early (' + errs[errs.length - 1] + '), so this file may be partial.';
+      if (viaFeed && posts.length) note = 'Substack\'s post list and sitemap didn\'t answer, so this file only has the newest posts from your RSS feed.';
+      else if (pagingFailed && !viaSitemap && posts.length) note = 'Substack stopped the list early (' + errs[errs.length - 1] + '), so this file may be partial.';
     }
     if (!posts.length) {
       var row0 = el('div', null, 'margin-top:10px'); row0.appendChild(closeLink());
