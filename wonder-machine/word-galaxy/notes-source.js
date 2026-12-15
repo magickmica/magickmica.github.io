@@ -121,10 +121,30 @@ export async function archiveNotes(path, year, before, { signal, fetchImpl } = {
     .map(n => ({ id: String(n[0]), date: n[1] + 'T12:00:00Z', text: String(n[2]).slice(0, NOTE_TEXT_MAX) }));
 }
 
+// Word Constellation (and the other Yearbook tools) keep the last year they read in this
+// browser under mmWrapped.v2. If that's the same handle and year, read recently and complete,
+// reuse it: the galaxy opens instantly with no Substack requests at all.
+const SHARED_KEY = 'mmWrapped.v2', SHARED_MAX_AGE = 6 * 36e5;
+export function sharedNotes(parsed, year, now = Date.now(), store = globalThis.localStorage) {
+  try {
+    if (!parsed || parsed.kind !== 'handle' || !store) return null;
+    const c = JSON.parse(store.getItem(SHARED_KEY) || 'null');
+    if (!c || String(c.h || '').toLowerCase() !== parsed.value || +c.y !== +year || !(now - c.t < SHARED_MAX_AGE)) return null;
+    if (!c.N || c.N.partial || !Array.isArray(c.N.notes) || !c.profile || !c.profile.handle) return null;
+    const notes = c.N.notes.filter(n => n && n.id != null && typeof n.date === 'string' && n.date.slice(0, 4) === String(year))
+      .map(n => ({ id: n.id, date: n.date, text: String(n.text || ''), likes: +n.likes || 0, restacks: +n.restacks || 0, replies: +n.replies || 0, image: n.image || null }))
+      .sort((a, b) => (a.date < b.date ? 1 : -1));
+    if (!notes.length) return null;
+    return { profile: slimProfile(c.profile), notes, partial: false, reachedStart: true, year,
+      pagesRead: 0, oldest: notes[notes.length - 1].date, newest: notes[0].date, readBackTo: null, fromArchive: 0, fromShared: true };
+  } catch (e) { return null; }
+}
+
 export async function readNotes(parsed, { year = defaultYear(), signal, onProgress, fetchImpl, archiveFetch, resume = false, pause = 250, recoverWait = 3000 } = {}) {
   const key = (parsed && parsed.kind + ':' + parsed.value) + ':' + year;
   const kept = memory.get(key);
   if (kept && !(resume && kept.partial)) return kept;
+  if (!kept && !resume) { const shared = sharedNotes(parsed, year); if (shared) { memory.set(key, shared); return shared; } }
 
   // Resuming picks up where a partial read stopped: same cursor, same notes.
   const st = kept && kept._state ? kept._state : null;

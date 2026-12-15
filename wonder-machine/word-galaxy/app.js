@@ -188,6 +188,7 @@ function draw(fresh) {
     p1.append(fmt(r.notes.length) + ' public notes by @' + src.handle + ' from ' + state.year +
       (r.notes.length ? ', dated ' + day(r.oldest) + ' to ' + day(r.newest) : '') + '. ' +
       (r.partial ? 'The feed stopped answering part-way, so this galaxy may be missing older notes from the year. ' : '') +
+      (r.fromShared ? 'They were already read on this device by Word Constellation in the last few hours, so the galaxy reused them. ' : '') +
       (r.fromArchive ? fmt(r.fromArchive) + ' of them came from the notes archive kept on this site, so only the newest notes were asked of Substack. ' : '') +
       'Restacks of other people\'s notes aren\'t counted. Substack has no official way to read notes, so a few may be missed.');
   } else if (src.kind === 'sample') {
