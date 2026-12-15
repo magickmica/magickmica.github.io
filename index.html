@@ -1120,6 +1120,45 @@ body{overflow-x:hidden}
   animation:xev-fall var(--d) linear var(--dl) infinite,xev-hue 14s linear var(--dl) infinite}
 @keyframes xev-fall{0%{transform:translate3d(0,0,0)}25%{transform:translate3d(var(--sw),calc(var(--fall,1400px)*.25),0)}50%{transform:translate3d(0,calc(var(--fall,1400px)*.5),0)}75%{transform:translate3d(calc(var(--sw)*-1),calc(var(--fall,1400px)*.75),0)}100%{transform:translate3d(0,var(--fall,1400px),0)}}
 @keyframes xev-hue{to{filter:hue-rotate(360deg)}}
+.xev-flake.w{background:radial-gradient(circle at 40% 40%,#fff 0 45%,rgba(255,255,255,0) 72%);box-shadow:0 0 calc(var(--s)*.9) rgba(255,255,255,.45);animation:xev-fall var(--d) linear var(--dl) infinite}
+.xev.off .xev-flake,.xev.off .xev-sm *{animation-play-state:paused!important}
+/* self-building snowman (Dec 2026) */
+.xev-sm{position:absolute;left:0;top:clamp(4px,1vw,14px);width:172px;aspect-ratio:160/200;padding:0;border:0;background:none;cursor:pointer;z-index:2;-webkit-tap-highlight-color:transparent}
+.xev-sm svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.xev-sm g{transform-box:fill-box;transform-origin:50% 50%}
+.xev-sm:focus-visible{outline:2px dashed #ffce5c;outline-offset:6px;border-radius:12px}
+.xev-sm-tip{position:absolute;left:50%;bottom:-20px;transform:translateX(-50%);white-space:nowrap;font:400 9px/1 Silkscreen,monospace;letter-spacing:.1em;color:rgba(255,255,255,.55);opacity:0;transition:opacity .4s}
+.xev-sm.sm-done .xev-sm-tip{opacity:1}
+.xev-sm:hover .xev-sm-tip{color:#ffce5c}
+.xev-sm .p{opacity:0}
+.xev-sm.sm-go .p{opacity:1}
+.xev-sm.sm-go .sm-b1{animation:sm-roll 1.1s cubic-bezier(.3,.7,.4,1) both}
+.xev-sm.sm-go .sm-b2{animation:sm-drop .75s cubic-bezier(.5,0,.5,1) 1.05s both}
+.xev-sm.sm-go .sm-b3{animation:sm-drop .7s cubic-bezier(.5,0,.5,1) 1.7s both}
+.xev-sm.sm-go .sm-face{animation:sm-pop .45s cubic-bezier(.3,1.6,.5,1) 2.35s both}
+.xev-sm.sm-go .sm-btn{animation:sm-pop .45s cubic-bezier(.3,1.6,.5,1) 2.5s both}
+.xev-sm.sm-go .sm-arm1{transform-origin:100% 100%;animation:sm-arm .5s cubic-bezier(.3,1.6,.5,1) 2.7s both}
+.xev-sm.sm-go .sm-arm2{transform-origin:0 100%;animation:sm-arm .5s cubic-bezier(.3,1.6,.5,1) 2.8s both}
+.xev-sm.sm-go .sm-scarf{transform-origin:50% 0;animation:sm-wrap .55s cubic-bezier(.3,1.5,.5,1) 3.05s both}
+.xev-sm.sm-go .sm-hat{animation:sm-hat .8s cubic-bezier(.4,0,.5,1) 3.4s both}
+.xev-sm.sm-go .sm-spark{animation:sm-spark 1.1s ease-out 4.15s both}
+.xev-sm .sm-holo{opacity:0;transition:opacity 1.2s ease}
+.xev-sm.sm-done .sm-holo{opacity:1}
+.xev-sm.sm-done .sm-bodyl{animation:sm-hue 9s linear infinite}
+.xev-sm.sm-done .sm-scarfl{animation:sm-hue 6s linear infinite reverse}
+.xev-sm.sm-done .sm-glint{animation:sm-tw 2.4s ease-in-out infinite}
+.xev-sm.sm-done .sm-glint:nth-child(2){animation-delay:.8s}.xev-sm.sm-done .sm-glint:nth-child(3){animation-delay:1.6s}
+@keyframes sm-roll{0%{transform:translateX(-150px) rotate(-420deg) scale(.35)}80%{transform:translateX(6px) rotate(10deg) scale(1)}100%{transform:none}}
+@keyframes sm-drop{0%{transform:translateY(-190px)}70%{transform:translateY(0) scale(1.08,.88)}85%{transform:translateY(-6px) scale(.97,1.03)}100%{transform:none}}
+@keyframes sm-pop{0%{transform:scale(0)}100%{transform:none}}
+@keyframes sm-arm{0%{transform:scale(0) rotate(-30deg)}100%{transform:none}}
+@keyframes sm-wrap{0%{transform:scaleX(0)}100%{transform:none}}
+@keyframes sm-hat{0%{transform:translateY(-230px) rotate(-200deg)}70%{transform:translateY(0) rotate(8deg)}85%{transform:translateY(-5px) rotate(-4deg)}100%{transform:none}}
+@keyframes sm-spark{0%{opacity:0;transform:scale(.3)}30%{opacity:1}100%{opacity:0;transform:scale(1.5)}}
+@keyframes sm-hue{0%{filter:hue-rotate(0deg) drop-shadow(0 0 10px rgba(201,162,255,.55))}50%{filter:hue-rotate(180deg) drop-shadow(0 0 14px rgba(126,232,208,.55))}100%{filter:hue-rotate(360deg) drop-shadow(0 0 10px rgba(201,162,255,.55))}}
+@keyframes sm-tw{0%,100%{opacity:.15}50%{opacity:1}}
+@media(max-width:1099px){.xev-sm{position:relative;display:block;left:auto;top:auto;width:92px;margin:0 auto 34px}}
+@media(prefers-reduced-motion:reduce){.xev-flake.w{animation:none}.xev-sm *{animation:none!important}.xev-sm .p{opacity:1}.xev-sm .sm-spark{opacity:0}}
 .sr-only{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 @media(max-width:760px){.xev-doors{grid-template-columns:1fr;max-width:560px;margin-left:auto;margin-right:auto;gap:12px}
   .xev-door{flex-direction:row;border-radius:14px}
@@ -1176,6 +1215,27 @@ a.xg-card:hover,a.xg-card:focus-visible{transform:translateY(-4px) rotate(-.3deg
 <section class="xev" id="advent-event" data-hide-after="2027-01-07T00:00:00" aria-labelledby="xev-h">
 <div class="xev-snow" aria-hidden="true"></div>
 <div class="xev-in">
+<button class="xev-sm" type="button" aria-label="Snowman: tap to build him again">
+<svg class="sm-bodyl" viewBox="0 0 160 200" aria-hidden="true"><defs>
+<radialGradient id="smW" cx="38%" cy="32%" r="70%"><stop offset="0" stop-color="#fff"/><stop offset=".6" stop-color="#eef6ff"/><stop offset="1" stop-color="#b9cdf0"/></radialGradient>
+<radialGradient id="smH" cx="36%" cy="30%" r="75%"><stop offset="0" stop-color="#fff"/><stop offset=".3" stop-color="#ffb3e6"/><stop offset=".65" stop-color="#6fdcff"/><stop offset="1" stop-color="#9a63ff"/></radialGradient></defs>
+<g class="p sm-b1"><circle cx="80" cy="150" r="38" fill="url(#smW)"/><circle class="sm-holo" cx="80" cy="150" r="38" fill="url(#smH)"/><circle cx="66" cy="138" r="2" fill="#fff" opacity=".9"/><circle cx="96" cy="164" r="1.6" fill="#fff" opacity=".7"/></g>
+<g class="p sm-b2"><circle cx="80" cy="96" r="28" fill="url(#smW)"/><circle class="sm-holo" cx="80" cy="96" r="28" fill="url(#smH)"/></g>
+<g class="p sm-b3"><circle cx="80" cy="54" r="21" fill="url(#smW)"/><circle class="sm-holo" cx="80" cy="54" r="21" fill="url(#smH)"/></g>
+</svg>
+<svg class="sm-scarfl" viewBox="0 0 160 200" aria-hidden="true"><g class="p sm-scarf"><rect x="58" y="68" width="44" height="10" rx="5" fill="#ff4f9a"/><path d="M86 74 h10 l4 26 h-11 z" fill="#ff4f9a"/><path d="M62 71 h36 M88 84 h10 M89 92 h10" stroke="#ffce5c" stroke-width="2.4" stroke-linecap="round"/></g></svg>
+<svg viewBox="0 0 160 200" aria-hidden="true">
+<ellipse cx="80" cy="188" rx="66" ry="9" fill="#eaf4ff" opacity=".92"/><ellipse cx="80" cy="186" rx="44" ry="5" fill="#fff"/>
+<g class="p sm-arm1"><path d="M54 92 L24 70 M34 77 L26 64 M34 77 L20 78" stroke="#7a4a2c" stroke-width="3" stroke-linecap="round" fill="none"/></g>
+<g class="p sm-arm2"><path d="M106 92 L136 68 M126 76 L134 62 M126 76 L141 77" stroke="#7a4a2c" stroke-width="3" stroke-linecap="round" fill="none"/></g>
+<g class="p sm-btn"><circle cx="80" cy="88" r="3" fill="#2a1638"/><circle cx="80" cy="100" r="3" fill="#2a1638"/><circle cx="80" cy="112" r="3" fill="#2a1638"/></g>
+<g class="p sm-face"><circle cx="73" cy="49" r="2.8" fill="#2a1638"/><circle cx="87" cy="49" r="2.8" fill="#2a1638"/><circle cx="74" cy="48" r=".9" fill="#fff"/><circle cx="88" cy="48" r=".9" fill="#fff"/><path d="M80 54 L99 58 L80 60 Z" fill="#ff8a2a"/><g fill="#2a1638"><circle cx="71" cy="62" r="1.4"/><circle cx="75.5" cy="64.6" r="1.4"/><circle cx="80.5" cy="65.4" r="1.4"/><circle cx="85.5" cy="64.4" r="1.4"/></g></g>
+<g class="p sm-hat"><rect x="55" y="31" width="50" height="6" rx="3" fill="#1b0f2e"/><rect x="63" y="5" width="34" height="28" rx="3" fill="#1b0f2e"/><rect x="63" y="23" width="34" height="6" fill="#d61f3c"/><path d="M91 22 l3-6 3 6z" fill="#1f8a4c"/><circle cx="94" cy="23" r="2" fill="#ffce5c"/></g>
+<g class="p sm-spark"><g fill="#ffce5c"><path d="M30 30 l2 6 6 2-6 2-2 6-2-6-6-2 6-2z"/><path d="M132 40 l1.6 5 5 1.6-5 1.6-1.6 5-1.6-5-5-1.6 5-1.6z"/><path d="M140 120 l1.4 4 4 1.4-4 1.4-1.4 4-1.4-4-4-1.4 4-1.4z"/><path d="M20 130 l1.4 4 4 1.4-4 1.4-1.4 4-1.4-4-4-1.4 4-1.4z"/></g></g>
+<g fill="#fff"><path class="sm-glint" opacity="0" d="M64 128 l1.2 3.5 3.5 1.2-3.5 1.2-1.2 3.5-1.2-3.5-3.5-1.2 3.5-1.2z"/><path class="sm-glint" opacity="0" d="M96 84 l1 3 3 1-3 1-1 3-1-3-3-1 3-1z"/><path class="sm-glint" opacity="0" d="M70 42 l.9 2.6 2.6.9-2.6.9-.9 2.6-.9-2.6-2.6-.9 2.6-.9z"/></g>
+</svg>
+<span class="xev-sm-tip" aria-hidden="true">build again ✦</span>
+</button>
 <p class="xev-k">🎄 Special event · Christmas 2026</p>
 <h2 class="xev-h" id="xev-h">Three Advent Calendars.<br>One new door every night.</h2>
 <p class="xev-sub">Chocolate art, tiny AI spells and circus prizes. Pick a calendar and open today's door, then come back tomorrow for the next one.</p>
@@ -1224,10 +1284,14 @@ a.xg-card:hover,a.xg-card:focus-visible{transform:translateY(-4px) rotate(-.3deg
 <script>(function(){var s=document.getElementById('advent-event');if(!s)return;
 var n=new Date(),y=n.getFullYear(),m=n.getMonth(),d=n.getDate();
 if(s.hasAttribute('data-hide-after')&&n>new Date(s.getAttribute('data-hide-after'))){s.hidden=true;return}
-var sn=s.querySelector('.xev-snow');if(sn){var N=window.innerWidth<700?16:28,f=document.createDocumentFragment();
- for(var k=0;k<N;k++){var e=document.createElement('i');e.className='xev-flake';var sz=3+Math.random()*5;
-  e.style.cssText='--x:'+(Math.random()*100).toFixed(1)+'%;--y:'+(Math.random()*100).toFixed(1)+'%;--s:'+sz.toFixed(1)+'px;--h:'+Math.floor(Math.random()*360)+';--o:'+(.55+Math.random()*.4).toFixed(2)+';--d:'+(26+Math.random()*24).toFixed(1)+'s;--dl:-'+(Math.random()*50).toFixed(1)+'s;--sw:'+(14+Math.random()*26).toFixed(0)+'px';f.appendChild(e)}
+var sn=s.querySelector('.xev-snow');if(sn){var N=window.innerWidth<700?55:120,f=document.createDocumentFragment();
+ for(var k=0;k<N;k++){var e=document.createElement('i');var wh=Math.random()<.6;e.className=wh?'xev-flake w':'xev-flake';var sz=2.5+Math.random()*(wh?5.5:6);
+  e.style.cssText='--x:'+(Math.random()*100).toFixed(1)+'%;--y:'+(Math.random()*100).toFixed(1)+'%;--s:'+sz.toFixed(1)+'px;--h:'+Math.floor(Math.random()*360)+';--o:'+(.55+Math.random()*.4).toFixed(2)+';--d:'+(11+Math.random()*14).toFixed(1)+'s;--dl:-'+(Math.random()*25).toFixed(1)+'s;--sw:'+(14+Math.random()*26).toFixed(0)+'px';f.appendChild(e)}
  sn.appendChild(f);var fit=function(){sn.style.setProperty('--fall',(s.offsetHeight+24)+'px')};fit();window.addEventListener('resize',fit)}
+var sm=s.querySelector('.xev-sm');if(sm){var rm=window.matchMedia('(prefers-reduced-motion: reduce)').matches,smT;
+ var build=function(){clearTimeout(smT);sm.classList.remove('sm-go','sm-done');void sm.offsetWidth;sm.classList.add('sm-go');smT=setTimeout(function(){sm.classList.add('sm-done')},rm?0:4100)};
+ build();sm.addEventListener('click',build)}
+if('IntersectionObserver' in window){new IntersectionObserver(function(es){s.classList.toggle('off',!es[0].isIntersecting)}).observe(s)}
 var live=document.getElementById('xev-live');
 s.querySelectorAll('.xev-door').forEach(function(a){var mx=+a.getAttribute('data-max'),i=a.querySelector('.xev-num i'),go=a.querySelector('.xev-go');
  if(m===11){i.textContent=Math.min(d,mx);if(d>mx)go.textContent=go.textContent.replace("today's door","the calendar")}
@@ -1673,7 +1737,7 @@ function navH(){var b=document.querySelector('.mm-bar');if(b)body.style.setPrope
 navH();window.addEventListener('load',navH);window.addEventListener('resize',navH);setTimeout(navH,600);
 /* snow in the winter chapter */
 var s=document.querySelector('.snow');
-if(s&&!reduce){var h='';for(var i=0;i<40;i++){var z=(2+Math.random()*5).toFixed(1);
+if(s&&!reduce){var h='';for(var i=0;i<(window.innerWidth<700?55:90);i++){var z=(2+Math.random()*5).toFixed(1);
 h+='<i style="left:'+(Math.random()*100).toFixed(1)+'%;width:'+z+'px;height:'+z+'px;animation-duration:'+(9+Math.random()*10).toFixed(1)+'s;animation-delay:-'+(Math.random()*18).toFixed(1)+'s;opacity:'+(.35+Math.random()*.55).toFixed(2)+'"></i>'}s.innerHTML=h}
 if(!('IntersectionObserver' in window)){root.classList.add('no-io');return}
 /* fade chapters in as they arrive */
