@@ -188,7 +188,7 @@ function draw(fresh) {
     p1.append(fmt(r.notes.length) + ' public notes by @' + src.handle + ' from ' + state.year +
       (r.notes.length ? ', dated ' + day(r.oldest) + ' to ' + day(r.newest) : '') + '. ' +
       (r.partial ? 'The feed stopped answering part-way, so this galaxy may be missing older notes from the year. ' : '') +
-      (r.fromArchive ? fmt(r.fromArchive) + ' of the older notes came from the notes archive kept on this site, because Substack stopped answering part-way. ' : '') +
+      (r.fromArchive ? fmt(r.fromArchive) + ' of them came from the notes archive kept on this site, so only the newest notes were asked of Substack. ' : '') +
       'Restacks of other people\'s notes aren\'t counted. Substack has no official way to read notes, so a few may be missed.');
   } else if (src.kind === 'sample') {
     p1.append('A fixed sample: Magick Mica\'s newest ' + fmt(src.meta.sampleSize) + ' public notes from ' + src.meta.year + ', bundled with this page.');
