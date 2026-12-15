@@ -308,6 +308,25 @@ function init() {
     window.scrollTo({ top: 0 }); $('wg-handle').focus();
   });
 
+  // the page's own look tiles drive the header's Cosmic / Retro switch, so the choice stays in one place
+  const looks = document.querySelectorAll('[data-look].wg-look, [data-look].wg-look-chip');
+  const syncLooks = () => { const retro = document.body.classList.contains('retro');
+    looks.forEach(b => b.setAttribute('aria-pressed', String((b.dataset.look === 'retro') === retro))); };
+  looks.forEach(b => b.addEventListener('click', () => {
+    const h = document.querySelector('.wm-look [data-look="' + b.dataset.look + '"]');
+    if (h) h.click(); else document.body.classList.toggle('retro', b.dataset.look === 'retro');
+  }));
+  new MutationObserver(syncLooks).observe(document.body, { attributes: true, attributeFilter: ['class'] });
+  syncLooks();
+
+  // the Customize button on the viewer brings the options into view
+  $('wg-edit').addEventListener('click', () => {
+    const c = $('wg-custom'), reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    c.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'nearest' });
+    c.classList.remove('is-flash'); void c.offsetWidth; c.classList.add('is-flash');
+    const first = c.querySelector('input:checked'); if (first) first.focus({ preventScroll: true });
+  });
+
   let rt = null;
   window.addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => { if (state.current && isCompact() !== state.compact) draw(false); }, 250); });
 
