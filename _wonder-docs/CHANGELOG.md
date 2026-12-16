@@ -1,5 +1,9 @@
 # The Wonder Machine · Changelog
 
+## My Word Butterfly: Substack notes (16 Dec 2026)
+
+- Third input mode, "Your Substack notes": type a handle, pick a year, and that year's public notes become the wings. Reads through the existing relay only (reuses `word-galaxy/notes-source.js`), with progress, Cancel and friendly errors. Each note counts as one piece. The handle and year go in the address and link so the butterfly can be shared; pasted words still never do. 2 new tests (46 total).
+
 ## My Word Butterfly, beta (16 Dec 2026)
 
 - New machine at `wonder-machine/my-word-butterfly/`: paste writing or type a handful of words, pick one of five wing styles (Prismatic Garden, Midnight Monarch, Chrome Mothership, Dream Nectar, Cosmic Ink), and the most used words become a symmetrical SVG butterfly. Cosmic / Retro look switch like the other machines.
