@@ -57,17 +57,20 @@ test('Analysis', 'accented and non-English letters', () => {
   eq(A.words.find(w => w.word === 'бабочка').uses, 2);
   eq(A.words.find(w => w.word === 'café').display, 'Café');
 });
-test('Analysis', 'common-words toggle', () => {
+test('Analysis', 'everyday words are left out (handful mode keeps them)', () => {
   const t = 'The moon and the stars and the sea';
   const off = analyzeText(t), on = analyzeText(t, { includeCommon: true });
   ok(!off.words.some(w => w.word === 'the'), 'the left out by default');
   eq(off.commonLeftOut, 5);
+  eq(off.words.map(w => w.word).join(), 'moon,stars,sea');
+  const filler = analyzeText('you and I just really like the thing that is on it, she said. Cosmic tea is a vibe');
+  eq(filler.words.map(w => w.word).join(), 'cosmic,tea,vibe');
   eq(on.words[0].word, 'the'); eq(on.words[0].uses, 3); eq(on.commonLeftOut, 0);
   eq(off.totalWords, on.totalWords, 'totals count every word either way');
 });
 test('Analysis', 'only common words: nothing to draw, but counted', () => {
   const A = analyzeText('the and it is');
-  eq(A.words.length, 0); eq(A.totalWords, 4); eq(A.commonLeftOut, 4);
+  eq(A.words.length, 0); eq(A.totalWords, 4); eq(A.commonLeftOut + A.shortLeftOut, 4);
 });
 test('Analysis', 'frequency vs paragraph presence', () => {
   const A = analyzeText('moon moon moon\n\nmoon star\n\nstar');
@@ -272,7 +275,6 @@ test('Page', 'full flow with network and storage watched: words never leave the 
   ok(d.querySelector('#mwb-art svg').innerHTML.toLowerCase().includes(MARK), 'the word is on the wings');
   d.getElementById('mwb-surprise').click();
   d.querySelector('#mwb-moods2 input[value="dream-nectar"]').click();
-  d.getElementById('mwb-common').click();
   d.getElementById('mwb-link').click();
   await wait(300);
   const after = w.performance.getEntriesByType('resource').slice(before).map(e => e.name);
@@ -300,7 +302,8 @@ test('Page', 'empty, common-only and over-limit input get kind messages', async 
   const go = () => d.getElementById('mwb-go').click();
   d.querySelector('input[name="mode"][value="paste"]').click();
   go(); ok(!d.getElementById('mwb-error').hidden); ok(/Add a few words/.test(d.getElementById('mwb-error-title').textContent));
-  d.getElementById('mwb-text').value = 'the and it'; go(); ok(/everyday/.test(d.getElementById('mwb-error-title').textContent));
+  d.getElementById('mwb-text').value = 'the and it is a'; go(); ok(/everyday/.test(d.getElementById('mwb-error-title').textContent));
+  ok(!d.getElementById('mwb-common'), 'no common-words box');
   d.getElementById('mwb-text').value = 'x'.repeat(MAX_CHARS + 1); d.getElementById('mwb-text').dispatchEvent(new w.Event('input')); go();
   ok(/Nothing was cut off/.test(d.getElementById('mwb-error-text').textContent));
   ok(/over the limit/.test(d.getElementById('mwb-count').textContent));
@@ -356,7 +359,7 @@ test('Page', 'the style link and address hold settings only (pasted words)', asy
   d.getElementById('mwb-sample').click();
   await until(() => d.querySelector('#mwb-art svg'));
   const q = new URL(w.location.href).searchParams;
-  ok([...q.keys()].every(k => ['style', 'common', 'look'].includes(k)), [...q.keys()].join());
+  ok([...q.keys()].every(k => ['style', 'look'].includes(k)), [...q.keys()].join());
   ok(!q.has('u'), 'no handle for pasted words');
   f.remove();
 });

@@ -5,7 +5,8 @@
    touches the network or any kind of storage.
 
    analyzeText(text, opts) -> Analysis
-     opts.includeCommon  keep everyday words like "the" (default false)
+     opts.includeCommon  keep everyday and very short words (default false;
+                         only "a handful of words" mode turns it on)
      opts.mode           'paste' (default) or 'handful'
      opts.pieces         an array of separate pieces (one per note) instead of text
 
@@ -20,8 +21,11 @@ import { makeStopSet, COMMON_WORDS, WEB_WORDS } from '../shared/stopwords.js';
 import { createRandom, hashString } from '../shared/seeded-random.js';
 
 export const MAX_CHARS = 40000;
-export const MIN_LENGTH = 2;
-const STOP = makeStopSet([COMMON_WORDS, WEB_WORDS]);
+export const MIN_LENGTH = 3;          // "a", "is", "to", "of" and other 1–2 letter words are left out
+/* The filler list Word Constellation uses (wrapped-readings.js), copied so
+   the butterfly leaves out the same words. Added to the shared lists. */
+export const CONSTELLATION_WORDS = Object.freeze(('the,and,for,are,but,not,you,your,yours,all,any,can,had,her,was,one,our,out,day,get,has,him,his,how,its,may,new,now,old,see,two,way,who,did,let,put,say,she,too,use,that,with,have,this,will,from,they,know,want,been,good,much,some,time,very,when,come,here,just,like,long,make,many,more,only,over,such,take,than,them,then,were,what,also,into,year,your,about,after,again,could,every,first,other,their,there,these,thing,things,think,those,would,which,while,where,being,because,really,still,doesn,isn,don,didn,can,won,it\'s,i\'m,i\'ve,you\'re,that\'s,there\'s,what\'s,https,http,www,com,substack,amp,yes,got,going,need,even,well,back,most,made,via,today,always,never,every,something,someone,nothing,everything,little,just,should,might,must,shall,does,doing,done,said,says,thank,thanks,love,loved,lol,omg,really,https,html,github,vercel,app,link,comments,comment,info,below,above,post,posts,note,notes,check,try,open,now,new,join,via,here,there,make,made,using,used,use,way,ways,yet,own,off,why,who,whom,whose,ever,each,both,few,same,another,through,between,before,during,without,within,around,under,again,once,i\'ll,it\'ll,we\'re,they\'re,let\'s,can\'t,won\'t,don\'t,didn\'t,isn\'t,aren\'t,wasn\'t').split(','));
+const STOP = makeStopSet([COMMON_WORDS, WEB_WORDS, CONSTELLATION_WORDS]);
 
 /* The same cleaning as shared cleanText, minus the lowercasing,
    so "Moon" and "NASA" keep the shape they were written in. */
@@ -64,14 +68,15 @@ export function analyzeText(text, opts = {}) {
   const given = Array.isArray(opts.pieces) ? opts.pieces.map(p => String(p == null ? '' : p).trim()).filter(Boolean) : null;
   const source = given ? given.join('\n\n') : mode === 'handful' ? handfulToText(text) : String(text == null ? '' : text);
   const pieces = given || splitPieces(source, mode);
-  const count = countWords(pieces, { stopWords: includeCommon ? new Set() : STOP, minLength: MIN_LENGTH });
+  const minLength = includeCommon ? 1 : MIN_LENGTH;
+  const count = countWords(pieces, { stopWords: includeCommon ? new Set() : STOP, minLength });
 
   // every word read, common or not, for honest totals
   const all = tokenize(source);
   const allUnique = new Set(all).size;
   let commonLeftOut = 0, shortLeftOut = 0;
   for (const w of all) {
-    if (w.length < MIN_LENGTH) shortLeftOut++;
+    if (w.length < minLength) shortLeftOut++;
     else if (!includeCommon && STOP.has(w)) commonLeftOut++;
   }
 
@@ -172,12 +177,13 @@ export function tinyDiscovery(A, seed = 0) {
   const W = A.words, out = [];
   if (!W.length) return null;
   const q = s => '“' + s + '”';
-  if (W[0].uses >= 2) out.push({ word: W[0].display, text: q(W[0].display) + ' came up ' + W[0].uses + ' times, more than any other word here, so it sits largest on both upper wings.' });
+  if (W[0].uses >= 2) out.push({ word: W[0].display, text: q(W[0].display) + ' came up ' + W[0].uses.toLocaleString('en-US') + ' times, more than any other word here, so it sits largest on both upper wings.' });
   const longest = W.slice().sort((a, b) => b.letters - a.letters || a.first - b.first)[0];
   if (longest.letters >= 6) out.push({ word: longest.display, text: 'The longest word you used is ' + q(longest.display) + ', at ' + longest.letters + ' letters.' });
   if (A.phrases.length) { const p = A.phrases[0]; out.push({ word: p.phrase, text: 'The phrase ' + q(p.phrase) + ' came back ' + p.uses + ' times.' }); }
   const once = W.filter(w => w.uses === 1).length;
-  if (W.length >= 8 && once) out.push({ word: once + ' of ' + W.length, text: once + ' of your ' + W.length + ' different words appear just once.' });
+  const n0 = x => x.toLocaleString('en-US');
+  if (W.length >= 8 && once) out.push({ word: n0(once) + ' of ' + n0(W.length), text: n0(once) + ' of your ' + n0(W.length) + ' different words appear just once.' });
   const letters = new Map();
   W.forEach(w => { const L = [...w.word][0]; letters.set(L, (letters.get(L) || 0) + 1); });
   const [L, n] = [...letters].sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1))[0];

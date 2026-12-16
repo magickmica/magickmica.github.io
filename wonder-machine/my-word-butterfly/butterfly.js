@@ -211,7 +211,8 @@ export function layoutButterfly(A, opts = {}) {
   // first slot: the most used word on BOTH upper wings
   const slots = [];
   if (queue.length) slots.push([queue[0], queue[0]]);
-  for (let i = 1; i < queue.length; i += 2) slots.push([queue[i], queue[i + 1] || null]);
+  // an odd word out is mirrored onto both sides, so the butterfly always stays symmetrical
+  for (let i = 1; i < queue.length; i += 2) slots.push([queue[i], queue[i + 1] || queue[i]]);
 
   slots.forEach(([right, left], slotIndex) => {
     const role = right.role, st = style(role);
@@ -233,7 +234,7 @@ export function layoutButterfly(A, opts = {}) {
         break;
       }
     }
-    if (!done) { skipped.push(right.w.word); if (left && left !== right) skipped.push(left.w.word); return; }
+    if (!done) { skipped.push(right.w.word); if (left !== right) skipped.push(left.w.word); return; }
     placed.push(done.box, done.twin);
     words.push({ word: right.w.word, display: right.w.display, role, side: 'right', size: done.size, wing: done.which, ...pick(done.box) });
     if (left) {

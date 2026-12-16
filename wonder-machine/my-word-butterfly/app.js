@@ -3,20 +3,20 @@
    Nothing is sent, stored, or put in the address bar.
    Substack mode reads a person's PUBLIC notes through Magick Mica's own relay
    (word-galaxy/notes-source.js), the same way Word Galaxy and the Garden do. */
-import { analyzeText, checkLength, MAX_CHARS, pickTitle, tinyDiscovery } from './analysis.js?v=3';
-import { layoutButterfly, renderButterfly, canvasMeasure } from './butterfly.js?v=3';
-import { PALETTES, PALETTE_IDS, DEFAULT_PALETTE, getPalette } from './palette.js?v=3';
+import { analyzeText, checkLength, MAX_CHARS, pickTitle, tinyDiscovery } from './analysis.js?v=4';
+import { layoutButterfly, renderButterfly, canvasMeasure } from './butterfly.js?v=4';
+import { PALETTES, PALETTE_IDS, DEFAULT_PALETTE, getPalette } from './palette.js?v=4';
 import { svgToPngBlob, svgToBlob, saveBlob, safeFilename, EXPORT_MESSAGES } from '../shared/export.js';
 import { buildShareUrl, readShareParams, copyText } from '../shared/share.js';
 import { createRandom } from '../shared/seeded-random.js';
-import { SAMPLE } from './sample.js?v=3';
+import { SAMPLE } from './sample.js?v=4';
 import { parseHandle } from '../shared/handle.js';
 import { FETCH_MESSAGES } from '../shared/fetch-guard.js';
 import { readNotes, defaultYear, validYear } from '../word-galaxy/notes-source.js';
 
 const $ = id => document.getElementById(id);
 const ROUTE = '/wonder-machine/my-word-butterfly/';
-const KEYS = ['style', 'common', 'look', 'u', 'year'];
+const KEYS = ['style', 'look', 'u', 'year'];
 const SURPRISE = 'surprise';
 const fmt = n => Number(n || 0).toLocaleString('en-US');
 const plural = (n, one, many) => fmt(n) + ' ' + (n === 1 ? one : many);
@@ -27,7 +27,7 @@ const node = (tag, cls, text) => { const n = document.createElement(tag); if (cl
 const ROLE_LABEL = { primary: 'Main wing word', secondary: 'Wing word', accent: 'Accent marking' };
 const LIST_STEP = 60;
 
-const state = { mode: 'notes', text: '', pieces: null, source: null, year: defaultYear(), palette: DEFAULT_PALETTE, surprise: false, common: false, arrangement: 0, A: null, L: null, compact: false, shown: LIST_STEP, sample: false };
+const state = { mode: 'notes', text: '', pieces: null, source: null, year: defaultYear(), palette: DEFAULT_PALETTE, surprise: false, arrangement: 0, A: null, L: null, compact: false, shown: LIST_STEP, sample: false };
 let measure = null;
 
 /* ── moods (two synced swatch groups: in the form and beside the art) ── */
@@ -83,9 +83,9 @@ function submit(fromSample, keep) {
     showError('That’s a lot of beautiful words', 'The machine can hold up to ' + fmt(MAX_CHARS) + ' characters at a time, and this is ' + fmt(len.over) + ' over. Try a favourite section, or split it into two butterflies. Nothing was cut off.');
     inputEl().focus(); return;
   }
-  const A = analyzeText(raw, { mode: state.mode, includeCommon: state.common || state.mode === 'handful' });
+  const A = analyzeText(raw, { mode: state.mode, includeCommon: state.mode === 'handful' });
   if (!A.words.length) {
-    if (A.commonLeftOut && !state.common) showError('Only everyday words so far', 'Everything here is a common word like “the” or “and”, which are left out by default. Tick “Include common words” to use them, or add a few more words.');
+    if (A.commonLeftOut || A.shortLeftOut) showError('Only everyday words so far', 'Everything here is a common word like “the” or “and”, which the butterfly leaves out. Add a few more words, or use “A handful of words” to keep every word you type.');
     else showError('No words found yet', 'The machine looks for letters. Links, @mentions, numbers and emoji on their own don’t make wings. Try adding a few words.');
     return;
   }
@@ -100,8 +100,8 @@ function show(keep) {
   draw(!keep);
 }
 const analyze = () => state.pieces
-  ? analyzeText('', { pieces: state.pieces, includeCommon: state.common })
-  : analyzeText(state.text, { mode: state.A ? state.A.mode : state.mode, includeCommon: state.common || state.mode === 'handful' });
+  ? analyzeText('', { pieces: state.pieces })
+  : analyzeText(state.text, { mode: state.A ? state.A.mode : state.mode, includeCommon: (state.A ? state.A.mode : state.mode) === 'handful' });
 
 /* ── Substack notes ── */
 const day = d => d ? new Date(d).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : '';
@@ -136,7 +136,7 @@ async function readHandle(keep) {
     state.source = { handle: r.profile.handle, name: r.profile.name, year, notes: texts.length, partial: r.partial, oldest: r.oldest, newest: r.newest };
     state.A = analyze();
     if (!state.A.words.length) {
-      if (state.A.commonLeftOut && !state.common) showError('Only everyday words so far', 'These notes only use common words like “the” and “and”. Tick “Include common words” to use them.');
+      if (state.A.commonLeftOut) showError('Only everyday words so far', 'These notes only use common words like “the” and “and”, which the butterfly leaves out.');
       else showError('No words found in these notes', 'The notes were read, but no words could be counted. Please refresh the page and try again.');
       return;
     }
@@ -232,8 +232,8 @@ function renderMethod(L, on) {
   p('How your words became wings.', 'The most used word sits on both upper wings, largest and boldest. The next words go in mirrored pairs, one on each side, with bigger letters for words used more often. Long words you used just once (seven letters or more) become small italic accent markings near the wing edges.');
   p('What shaped the wings themselves.', 'Wider, rounder lower wings mean more of your words were different from each other (' + Math.round(L.wings.variety * 100) + '% here). Longer tails mean longer words on average. There is one vein for roughly every doubling of your vocabulary, one edge dot per long once-only word, and an extra eye-spot ring for each two-word phrase you repeated' + (A.phrases.length ? ' (“' + A.phrases[0].phrase + '”)' : '') + '. More words means more pixel dust.');
   const left = [];
-  if (A.commonLeftOut) left.push(plural(A.commonLeftOut, 'common word', 'common words') + ' (like “the” and “and”) are left out of the picture; tick “Include common words” to bring them in');
-  if (A.shortLeftOut) left.push(plural(A.shortLeftOut, 'single letter', 'single letters'));
+  if (A.commonLeftOut) left.push(plural(A.commonLeftOut, 'everyday word', 'everyday words') + ' (like “the”, “and”, “you” and “just”, the same list Word Constellation uses) are left out');
+  if (A.shortLeftOut) left.push(plural(A.shortLeftOut, 'one- or two-letter word', 'one- or two-letter words') + ' are left out too');
   const S = state.source;
   p('What was counted.', (S ? fmt(S.notes) + ' public notes by @' + S.handle + ' from ' + S.year + (S.oldest ? ', dated ' + day(S.oldest) + ' to ' + day(S.newest) : '') + '. Restacks aren’t counted, and a few notes may be missed.' : 'Only the text you supplied in this visit.') + ' Links, @mentions, #tags and numbers are skipped' + (left.length ? '; ' + left.join(', and ') : '') + '. Capital letters don’t make a different word, but the list shows each word the way you wrote it most.');
   p('What it isn’t.', 'Word counts are just counts. The butterfly doesn’t detect personality, feelings or anything about who you are.');
@@ -273,7 +273,7 @@ async function saveSVG() {
 }
 function shareUrl() {
   const S = state.source && state.A ? state.source : null;   // a public handle only; never pasted words
-  return buildShareUrl(ROUTE, { style: state.surprise ? SURPRISE : state.palette, common: state.common ? '1' : null,
+  return buildShareUrl(ROUTE, { style: state.surprise ? SURPRISE : state.palette,
     look: document.body.classList.contains('retro') ? 'retro' : null,
     u: S ? S.handle : null, year: S && S.year !== defaultYear() ? S.year : null }, { allow: KEYS });
 }
@@ -306,8 +306,6 @@ try {
   const q = readShareParams(location.search, { allow: KEYS });
   if (q.style === SURPRISE) state.surprise = true;
   else if (PALETTE_IDS.includes(q.style)) state.palette = q.style;
-  state.common = q.common === '1';
-  $('mwb-common').checked = state.common;
   buildMoods($('mwb-moods'), 'mood', true);
   buildMoods($('mwb-moods2'), 'mood2', false);
   syncMoods();
@@ -323,14 +321,6 @@ try {
   $('mwb-text').addEventListener('input', updateCount);
   $('mwb-handful').addEventListener('input', updateCount);
   $('mwb-sample').addEventListener('click', () => { setMode('paste'); $('mwb-text').value = SAMPLE; updateCount(); submit(true); });
-  $('mwb-common').addEventListener('change', e => {
-    state.common = e.target.checked;
-    if (state.A) {
-      const A = analyze();
-      if (!A.words.length) { e.target.checked = state.common = !state.common; showError('Only everyday words', 'Without common words there would be nothing left to draw, so they stay in.'); return; }
-      clearError(); state.A = A; state.shown = LIST_STEP; draw(false);
-    } else syncUrl();
-  });
   $('mwb-moods').addEventListener('change', e => {
     const v = e.target.value; state.surprise = v === SURPRISE;
     if (!state.surprise) state.palette = v;
