@@ -20,8 +20,8 @@
 import { guardedJSON, WonderFetchError, sleep } from '../shared/fetch-guard.js';
 
 export const RELAY = 'https://wrapped-relay.magickmica.workers.dev';
-const PAGE = 50;            // Substack may send fewer; we page by what actually came back
-const MAX_PAGES = 60;       // per newsletter: up to about 3,000 posts back
+const PAGE = 12;            // Substack answers HTTP 400 to some page sizes; 12 is what its own site asks for
+const MAX_PAGES = 150;      // per newsletter: up to about 1,800 posts back
 const MAX_PUBS = 4;         // newsletters per writer
 const memory = new Map();
 
@@ -74,7 +74,7 @@ export async function findWriter(parsed, { signal, fetchImpl } = {}) {
       const w = await profileFor(parsed.value);
       if (w.publications.length) return w;
       // A handle with no newsletter of its own: maybe it's also a newsletter address.
-      try { const page = await relayGet(archiveUrl(parsed.value, 0), signal, fetchImpl); if (listOf(page).length) return { profile: w.profile, publications: [{ sub: parsed.value, name: parsed.value, primary: true }] }; }
+      try { const page = (await firstPage(parsed.value, signal, fetchImpl)).list; if (page.length) return { profile: w.profile, publications: [{ sub: parsed.value, name: parsed.value, primary: true }] }; }
       catch (e) { if (e.kind === 'cancelled') throw e; }
       throw new WonderFetchError('no-newsletter', 'No newsletter');
     } catch (e) { if (e.kind !== 'not-found') throw e; }
@@ -83,7 +83,7 @@ export async function findWriter(parsed, { signal, fetchImpl } = {}) {
     // A newsletter address: read its newest posts and ask who writes it.
     const sub = parsed.value;
     if (!SUB_OK.test(sub)) throw new WonderFetchError('not-found', 'Not found');
-    const list = listOf(await relayGet(archiveUrl(sub, 0), signal, fetchImpl));
+    const list = (await firstPage(sub, signal, fetchImpl)).list;
     const by = list[0] && list[0].publishedBylines && list[0].publishedBylines[0];
     let profile = { id: null, handle: sub, name: sub, photo: null };
     if (by && by.handle) { try { profile = (await profileFor(by.handle)).profile; } catch (e) { if (e.kind === 'cancelled') throw e; } }
@@ -92,8 +92,33 @@ export async function findWriter(parsed, { signal, fetchImpl } = {}) {
   throw new WonderFetchError('not-found', 'Not found');
 }
 
-export function archiveUrl(sub, offset) {
-  return 'https://' + sub + '.substack.com/api/v1/archive?sort=new' + (offset ? '&offset=' + offset : '') + '&limit=' + PAGE;
+/* Substack's post list isn't documented and its rules keep shifting (in 2026 it
+   began answering HTTP 400 to some page sizes, then to "offset=0"). Like
+   get-articles.html: the first page never sends an offset, and several request
+   shapes are tried until one answers. */
+export const LIST_SHAPES = [
+  (o) => '/api/v1/archive?sort=new&search=' + (o ? '&offset=' + o : '') + '&limit=' + PAGE,
+  (o) => '/api/v1/archive?sort=new' + (o ? '&offset=' + o : '') + '&limit=' + PAGE,
+  (o) => '/api/v1/archive?sort=new' + (o ? '&offset=' + o : ''),
+  (o) => '/api/v1/posts?limit=' + PAGE + (o ? '&offset=' + o : '')
+];
+export function archiveUrl(sub, offset, shape = 0) {
+  return 'https://' + sub + '.substack.com' + LIST_SHAPES[shape](offset);
+}
+/** The first page of a newsletter's list, trying each shape. Returns { list, shape }. */
+async function firstPage(sub, signal, fetchImpl) {
+  let last;
+  for (let i = 0; i < LIST_SHAPES.length; i++) {
+    try {
+      const j = await relayGet(archiveUrl(sub, 0, i), signal, fetchImpl);
+      if (Array.isArray(j) || (j && Array.isArray(j.posts))) return { list: listOf(j), shape: i };
+      last = new WonderFetchError('bad-data', 'Not a post list');
+    } catch (e) {
+      if (e.kind === 'cancelled' || e.kind === 'not-found' || e.kind === 'rate-limited') throw e;
+      last = e;
+    }
+  }
+  throw last;
 }
 const listOf = (j) => Array.isArray(j) ? j : j && Array.isArray(j.posts) ? j.posts : [];
 
@@ -123,10 +148,13 @@ export async function readArticles(parsed, { year = defaultYear(), signal, onPro
   let partial = false, pages = 0;
   for (let i = 0; i < w.publications.length; i++) {
     const pub = w.publications[i];
-    let offset = 0;
+    let offset = 0, shape = 0;
     for (let n = 0; n < MAX_PAGES; n++) {
       let list;
-      try { list = listOf(await relayGet(archiveUrl(pub.sub, offset), signal, fetchImpl)); }
+      try {
+        if (n === 0) ({ list, shape } = await firstPage(pub.sub, signal, fetchImpl));
+        else list = listOf(await relayGet(archiveUrl(pub.sub, offset, shape), signal, fetchImpl));
+      }
       catch (e) {
         if (e.kind === 'cancelled') throw e;
         if (e.kind === 'not-found' && n === 0) break;        // a newsletter that's gone: skip it
