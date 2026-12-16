@@ -3,13 +3,13 @@
    Nothing is sent, stored, or put in the address bar.
    Substack mode reads a person's PUBLIC notes through Magick Mica's own relay
    (word-galaxy/notes-source.js), the same way Word Galaxy and the Garden do. */
-import { analyzeText, checkLength, MAX_CHARS, pickTitle, tinyDiscovery } from './analysis.js?v=1';
-import { layoutButterfly, renderButterfly, canvasMeasure } from './butterfly.js?v=1';
-import { PALETTES, PALETTE_IDS, DEFAULT_PALETTE, getPalette } from './palette.js?v=1';
+import { analyzeText, checkLength, MAX_CHARS, pickTitle, tinyDiscovery } from './analysis.js?v=3';
+import { layoutButterfly, renderButterfly, canvasMeasure } from './butterfly.js?v=3';
+import { PALETTES, PALETTE_IDS, DEFAULT_PALETTE, getPalette } from './palette.js?v=3';
 import { svgToPngBlob, svgToBlob, saveBlob, safeFilename, EXPORT_MESSAGES } from '../shared/export.js';
 import { buildShareUrl, readShareParams, copyText } from '../shared/share.js';
 import { createRandom } from '../shared/seeded-random.js';
-import { SAMPLE } from './sample.js?v=1';
+import { SAMPLE } from './sample.js?v=3';
 import { parseHandle } from '../shared/handle.js';
 import { FETCH_MESSAGES } from '../shared/fetch-guard.js';
 import { readNotes, defaultYear, validYear } from '../word-galaxy/notes-source.js';
@@ -27,7 +27,7 @@ const node = (tag, cls, text) => { const n = document.createElement(tag); if (cl
 const ROLE_LABEL = { primary: 'Main wing word', secondary: 'Wing word', accent: 'Accent marking' };
 const LIST_STEP = 60;
 
-const state = { mode: 'paste', text: '', pieces: null, source: null, year: defaultYear(), palette: DEFAULT_PALETTE, surprise: false, common: false, arrangement: 0, A: null, L: null, compact: false, shown: LIST_STEP, sample: false };
+const state = { mode: 'notes', text: '', pieces: null, source: null, year: defaultYear(), palette: DEFAULT_PALETTE, surprise: false, common: false, arrangement: 0, A: null, L: null, compact: false, shown: LIST_STEP, sample: false };
 let measure = null;
 
 /* ── moods (two synced swatch groups: in the form and beside the art) ── */
@@ -135,7 +135,11 @@ async function readHandle(keep) {
     state.pieces = texts; state.text = ''; state.sample = false;
     state.source = { handle: r.profile.handle, name: r.profile.name, year, notes: texts.length, partial: r.partial, oldest: r.oldest, newest: r.newest };
     state.A = analyze();
-    if (!state.A.words.length) { showError('Only everyday words so far', 'Tick “Include common words” to use them.'); return; }
+    if (!state.A.words.length) {
+      if (state.A.commonLeftOut && !state.common) showError('Only everyday words so far', 'These notes only use common words like “the” and “and”. Tick “Include common words” to use them.');
+      else showError('No words found in these notes', 'The notes were read, but no words could be counted. Please refresh the page and try again.');
+      return;
+    }
     if (!keep) { state.arrangement = 0; state.shown = LIST_STEP; }
     show(keep);
   } catch (e) {
@@ -311,7 +315,7 @@ try {
   state.year = validYear(q.year) || defaultYear();
   for (let y = now; y >= now - 3; y--) { const o = document.createElement('option'); o.value = y; o.textContent = y; $('mwb-year').append(o); }
   $('mwb-year').value = state.year;
-  setMode(q.u ? 'notes' : 'paste');
+  setMode('notes');
   if (q.u) { $('mwb-handle').value = q.u; submit(false); }
 
   $('mwb-form').addEventListener('submit', e => { e.preventDefault(); submit(false); });
@@ -321,7 +325,11 @@ try {
   $('mwb-sample').addEventListener('click', () => { setMode('paste'); $('mwb-text').value = SAMPLE; updateCount(); submit(true); });
   $('mwb-common').addEventListener('change', e => {
     state.common = e.target.checked;
-    if (state.A) { state.A = analyze(); state.shown = LIST_STEP; draw(false); } else syncUrl();
+    if (state.A) {
+      const A = analyze();
+      if (!A.words.length) { e.target.checked = state.common = !state.common; showError('Only everyday words', 'Without common words there would be nothing left to draw, so they stay in.'); return; }
+      clearError(); state.A = A; state.shown = LIST_STEP; draw(false);
+    } else syncUrl();
   });
   $('mwb-moods').addEventListener('change', e => {
     const v = e.target.value; state.surprise = v === SURPRISE;
