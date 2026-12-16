@@ -26,6 +26,8 @@ What each machine reads, where it comes from, what is kept, and the rules every 
 | My Creator Arcade Card | Beta | Public notes (or pasted writing, or the sample). Stats use only counts: question marks, “!”/emoji, distinct words, number of notes, longest daily streak | Same relay-only reader | Same as Word Galaxy |
 | Our Constellation | Beta | Two people's public notes (either side can be pasted instead). The page asks visitors to compare only with people who'd enjoy it | Same relay-only reader, once per handle | Same as Word Galaxy. Share link holds only the two handles |
 | Year sample | – | `shared/sample-year.json`: up to 35 of Magick Mica's own public 2026 notes per month (420), cut to 500 characters, from `explore/notes-data.js` | This repository | Static file |
+| My Articles Recap | Beta | The public post LIST of a writer's newsletter(s) for one year: title, subtitle, date, word count, likes, comments, restacks, free/paid, link. Never the text of a post | Substack's public JSON (`/api/v1/user/{handle}/public_profile`, then `https://{sub}.substack.com/api/v1/archive?sort=new&offset=N&limit=50` for up to 4 newsletters the person runs) through the relay only | Kept in memory for the open tab only. Nothing in localStorage, nothing uploaded. Share link holds only handle, year and card color |
+| My Articles Recap (Sample) | Beta | `articles-recap/sample-articles.json`: public post details (no text) of Magick Mica's own 87 posts from 2026, from `_data/magazine_articles.json` | This repository | Static file |
 | The Cosmic Question Machine | Beta | Nothing | – | Nothing. The question history lives only on the open page |
 
 ## What the relay is (and isn't)
