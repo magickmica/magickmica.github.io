@@ -1,5 +1,11 @@
 # The Wonder Machine · Changelog
 
+## My Word Butterfly, beta (16 Dec 2026)
+
+- New machine at `wonder-machine/my-word-butterfly/`: paste writing or type a handful of words, pick one of five wing styles (Prismatic Garden, Midnight Monarch, Chrome Mothership, Dream Nectar, Cosmic Ink), and the most used words become a symmetrical SVG butterfly. Cosmic / Retro look switch like the other machines.
+- Surprise me (new arrangement, same words), Regenerate, Start over, Save picture (PNG), Save SVG, Copy style link (settings only, never the words). Full word table with uses and paragraphs, tap a word to find it on the wings, a tiny discovery, and a plain method note.
+- Text never leaves the tab and is never stored. 44 browser tests in `my-word-butterfly/tests.html`, including a watched run of the real page. `noindex` and not linked from anywhere yet. No shared files changed.
+
 ## My Articles Recap, beta (16 Dec 2026)
 
 - New machine at `wonder-machine/articles-recap/` for Substack writers' long posts (the other machines read notes). Enter a handle, profile link or `name.substack.com`; pick this year or last.
