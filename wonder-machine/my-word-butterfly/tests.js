@@ -264,6 +264,7 @@ test('Page', 'full flow with network and storage watched: words never leave the 
   const rs = w.history.replaceState.bind(w.history); w.history.replaceState = (s, t, u) => { urls.push(String(u)); return rs(s, t, u); };
   const before = w.performance.getEntriesByType('resource').length;
 
+  d.querySelector('input[name="mode"][value="paste"]').click();
   const ta = d.getElementById('mwb-text');
   ta.value = 'my private ' + MARK + ' ' + MARK + ' moonlight story with glitter glitter and coffee'; ta.dispatchEvent(new w.Event('input'));
   d.getElementById('mwb-go').click();
@@ -297,6 +298,7 @@ test('Page', 'empty, common-only and over-limit input get kind messages', async 
   const f = await loadFrame(); const w = f.contentWindow, d = w.document;
   await until(() => d.querySelector('#mwb-moods input'));
   const go = () => d.getElementById('mwb-go').click();
+  d.querySelector('input[name="mode"][value="paste"]').click();
   go(); ok(!d.getElementById('mwb-error').hidden); ok(/Add a few words/.test(d.getElementById('mwb-error-title').textContent));
   d.getElementById('mwb-text').value = 'the and it'; go(); ok(/everyday/.test(d.getElementById('mwb-error-title').textContent));
   d.getElementById('mwb-text').value = 'x'.repeat(MAX_CHARS + 1); d.getElementById('mwb-text').dispatchEvent(new w.Event('input')); go();
@@ -359,6 +361,18 @@ test('Page', 'the style link and address hold settings only (pasted words)', asy
   f.remove();
 });
 
+test('Page', 'Substack notes is the first and default way in', async () => {
+  const f = await loadFrame(); const d = f.contentWindow.document;
+  await until(() => d.querySelector('#mwb-moods input'));
+  const first = d.querySelector('input[name="mode"]');
+  eq(first.value, 'notes'); ok(first.checked); ok(!d.getElementById('mwb-notes-field').hidden); ok(d.getElementById('mwb-paste-field').hidden);
+  f.remove();
+});
+test('Page', 'every module import is cache-busted to the same version', async () => {
+  const src = await (await fetch('app.js', { cache: 'no-store' })).text();
+  const v = [...src.matchAll(/from '\.\/[\w-]+\.js\?v=(\d+)'/g)].map(m => m[1]);
+  ok(v.length >= 4); ok(v.every(x => x === v[0]), 'versions: ' + v.join());
+});
 test('Page', 'Substack notes: a handle becomes a butterfly, one piece per note', async () => {
   const f = await loadFrame(); const w = f.contentWindow, d = w.document;
   await until(() => d.querySelector('#mwb-moods input'));
