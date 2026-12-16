@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>My Word Butterfly · Magick Mica</title>
+<meta name="description" content="Your words have wings. Paste a note, a poem or a handful of words and get a one-of-a-kind butterfly made from them. Everything happens in your browser.">
+<!-- Not launched yet. Keep search engines out until Mica approves launch. -->
+<meta name="robots" content="noindex, nofollow">
+<link rel="canonical" href="https://magickmica.github.io/wonder-machine/my-word-butterfly/">
+<meta name="theme-color" content="#040509">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&family=Space+Grotesk:wght@400;500;700&family=Space+Mono:wght@400;700&family=Silkscreen&display=swap">
+<link rel="stylesheet" href="../shared/tokens.css?v=1">
+<link rel="stylesheet" href="../shared/components.css?v=1">
+<link rel="stylesheet" href="butterfly.css?v=1">
+<link rel="stylesheet" href="../shared/retro.css?v=2">
+</head>
+<body class="wm-body mwb">
+<a class="wm-skip" href="#main">Skip to the butterfly maker</a>
+<div class="wm-stars" aria-hidden="true"></div>
+
+<header class="wm-header">
+  <div class="wm-wrap wm-header__in">
+    <a class="wm-brand" href="/" aria-label="Magick Mica, home">
+      <span class="wm-lens" aria-hidden="true"></span>
+      <span class="wm-brand__name">Magick Mica</span>
+    </a>
+    <p class="wm-header__meta"><span class="wm-status" data-status="beta">Beta</span></p>
+  </div>
+</header>
+
+<main id="main" class="wm-wrap mwb-main">
+  <section class="mwb-intro" aria-labelledby="mwb-title">
+    <p class="wm-kicker">Magick Mica TV · Word Worlds</p>
+    <h1 id="mwb-title" class="mwb-h1"><span class="wm-holo-text">My Word Butterfly</span></h1>
+    <p class="mwb-tagline">Your words have wings.</p>
+    <p class="mwb-lede">A little language magic. A butterfly made from the things you say. Paste some writing or a handful of words, pick a mood, and the words you use most become the wings.</p>
+  </section>
+
+  <form class="wm-panel mwb-make" id="mwb-form" aria-label="Give your words wings" novalidate>
+    <fieldset class="mwb-modes">
+      <legend class="wm-label">How would you like to add words?</legend>
+      <div class="mwb-chips">
+        <label class="mwb-chip"><input type="radio" name="mode" value="paste" checked> Paste your words</label>
+        <label class="mwb-chip"><input type="radio" name="mode" value="handful"> A handful of words</label>
+      </div>
+    </fieldset>
+
+    <div class="wm-field mwb-field" id="mwb-paste-field">
+      <label class="wm-label" for="mwb-text">Your words</label>
+      <textarea class="wm-input mwb-text" id="mwb-text" rows="8" autocomplete="off" autocapitalize="sentences" spellcheck="false"
+        aria-describedby="mwb-count mwb-private"
+        placeholder="Paste a note, a journal excerpt, a poem, a letter, a little rant, a collection of thoughts — whatever words you want to turn into wings."></textarea>
+    </div>
+    <div class="wm-field mwb-field" id="mwb-handful-field" hidden>
+      <label class="wm-label" for="mwb-handful">A handful of words</label>
+      <textarea class="wm-input mwb-handful" id="mwb-handful" rows="3" autocomplete="off" spellcheck="false"
+        aria-describedby="mwb-handful-hint mwb-count mwb-private"
+        placeholder="moon, glitter, coffee, portal, kindness…"></textarea>
+      <p class="wm-hint" id="mwb-handful-hint">Separate words with spaces, commas or new lines. Every word you type counts, even little ones.</p>
+    </div>
+    <p class="wm-hint mwb-count" id="mwb-count" aria-live="polite">0 of 40,000 characters</p>
+
+    <fieldset class="mwb-moods">
+      <legend class="wm-label">Choose a mood</legend>
+      <div class="mwb-swatches" id="mwb-moods"></div>
+    </fieldset>
+
+    <label class="mwb-check"><input type="checkbox" id="mwb-common"> Include common words like “the”, “and” and “it” in the artwork</label>
+
+    <div class="mwb-actions">
+      <button class="wm-btn" type="submit" id="mwb-go">Give my words wings ✦</button>
+      <button class="wm-btn wm-btn--ghost" type="button" id="mwb-sample">Try the sample text</button>
+    </div>
+    <div class="wm-error mwb-error" id="mwb-error" role="alert" hidden><p class="wm-error__title" id="mwb-error-title"></p><p class="wm-error__text" id="mwb-error-text"></p></div>
+    <p class="wm-privacy" id="mwb-private"><span><b>Your words stay with you.</b> They are read inside this browser tab and are not sent to a server or saved anywhere. Close the tab or press Start over and they’re gone.</span></p>
+  </form>
+
+  <section id="mwb-result" class="mwb-result" hidden aria-labelledby="mwb-r-title" tabindex="-1">
+    <p class="wm-kicker">Your butterfly</p>
+    <h2 id="mwb-r-title" class="mwb-h2"></h2>
+    <p class="mwb-caption" id="mwb-caption"></p>
+
+    <div class="mwb-stage">
+      <figure class="wm-screen mwb-screen">
+        <div class="wm-screen__bar" aria-hidden="true"><i></i><i></i><i></i><span>butterfly</span></div>
+        <div id="mwb-art" class="mwb-art"></div>
+        <figcaption class="mwb-detail" id="mwb-detail" aria-live="polite">Pick a word in the list to find it on the wings.</figcaption>
+      </figure>
+
+      <div class="mwb-side">
+        <fieldset class="mwb-restyle">
+          <legend class="wm-label">Wing style</legend>
+          <div class="mwb-swatches mwb-swatches--small" id="mwb-moods2"></div>
+        </fieldset>
+        <div class="mwb-tweak" role="group" aria-label="Change the butterfly">
+          <button class="wm-btn wm-btn--small" type="button" id="mwb-surprise">Surprise me ✦</button>
+          <button class="wm-btn wm-btn--ghost wm-btn--small" type="button" id="mwb-regen">Regenerate</button>
+        </div>
+        <p class="wm-hint mwb-arr" id="mwb-arr" aria-live="polite"></p>
+        <dl class="mwb-stats" id="mwb-stats"></dl>
+        <div class="mwb-find" id="mwb-find"></div>
+      </div>
+    </div>
+
+    <div class="wm-export mwb-export" role="group" aria-label="Keep your butterfly">
+      <span class="wm-export__label">Keep it</span>
+      <button class="wm-btn wm-btn--small" id="mwb-png" type="button">Save picture</button>
+      <button class="wm-btn wm-btn--ghost wm-btn--small" id="mwb-svg" type="button">Save SVG</button>
+      <button class="wm-btn wm-btn--ghost wm-btn--small" id="mwb-link" type="button">Copy style link</button>
+      <button class="wm-btn wm-btn--ghost wm-btn--small" id="mwb-reset" type="button">Start over</button>
+      <span class="wm-export__status" id="mwb-status" role="status"></span>
+    </div>
+    <p class="wm-hint mwb-manual" id="mwb-manual" hidden></p>
+
+    <section class="wm-panel mwb-words" aria-label="Words that shaped your wings">
+      <h3 class="mwb-h3">Words that shaped your wings</h3>
+      <p class="wm-hint" id="mwb-words-hint"></p>
+      <div class="mwb-table-wrap"><table class="mwb-table">
+        <caption class="wm-sr-only">Every word counted, most used first</caption>
+        <thead><tr><th scope="col">Word</th><th scope="col">Uses</th><th scope="col" id="mwb-th-docs">Paragraphs</th><th scope="col">On the wings</th></tr></thead>
+        <tbody id="mwb-rows"></tbody>
+      </table></div>
+      <button class="wm-btn wm-btn--ghost wm-btn--small mwb-more" type="button" id="mwb-more" hidden></button>
+    </section>
+
+    <div class="mwb-method wm-hint" id="mwb-method"></div>
+  </section>
+</main>
+
+<footer class="wm-footer">
+  <div class="wm-wrap">
+    <p>My Word Butterfly is by <a href="/">Magick Mica TV</a>. It counts words; it doesn’t read minds. Nothing is saved or sent.</p>
+  </div>
+</footer>
+<script src="../shared/look.js?v=2"></script>
+<script type="module" src="app.js?v=1"></script>
+<script src="../../mm-nav.js?v=3" defer></script>
+</body>
+</html>
