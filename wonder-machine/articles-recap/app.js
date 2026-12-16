@@ -5,7 +5,7 @@ import { parseHandle } from '../shared/handle.js';
 import { FETCH_MESSAGES } from '../shared/fetch-guard.js';
 import { saveBlob, canvasToPngBlob, safeFilename, EXPORT_MESSAGES } from '../shared/export.js';
 import { buildShareUrl, readShareParams, copyText } from '../shared/share.js';
-import { readArticles, defaultYear, validYear } from './articles-source.js';
+import { readArticles, defaultYear, validYear } from './articles-source.js?v=3';
 import { analyze, titleIdeas, fmtHours, MONTHS, MONTHS_LONG, DAYS, BOOKS, READ_WPM } from './recap.js';
 import { drawCard, fontsReady } from './card.js';
 
@@ -79,7 +79,8 @@ async function run(input) {
   try {
     const r = await readArticles(parsed, {
       year, signal: ctl.signal,
-      onProgress: ({ posts, newsletter, index, of }) => showLoading('Reading ' + newsletter + (of > 1 ? ' (' + (index + 1) + ' of ' + of + ')' : '') + '… ' + plural(posts, 'post') + ' from ' + year + ' so far')
+      onProgress: ({ posts, newsletter, index, of, sitemap }) => showLoading('Reading ' + newsletter + (of > 1 ? ' (' + (index + 1) + ' of ' + of + ')' : '') + '… ' + plural(posts, 'post') + ' from ' + year + ' so far' +
+        (sitemap ? '\nSubstack’s list stopped early, so the rest are read one by one: ' + sitemap.done + ' of ' + sitemap.of : ''))
     });
     if (ctl !== state.ctl) return;
     state.sample = false;

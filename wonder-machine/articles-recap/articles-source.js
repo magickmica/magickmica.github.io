@@ -17,12 +17,13 @@
      const r = await readArticles(parsedHandle, { year, signal, onProgress });
      r = { profile, publications: [{ sub, name }], posts: [...], partial, year }
    ============================================================ */
-import { guardedJSON, WonderFetchError, sleep } from '../shared/fetch-guard.js';
+import { guardedJSON, guardedFetch, WonderFetchError, sleep } from '../shared/fetch-guard.js';
 
 export const RELAY = 'https://wrapped-relay.magickmica.workers.dev';
 const PAGE = 12;            // Substack answers HTTP 400 to some page sizes; 12 is what its own site asks for
 const MAX_PAGES = 150;      // per newsletter: up to about 1,800 posts back
 const MAX_PUBS = 4;         // newsletters per writer
+const MAX_SITEMAP_POSTS = 400;   // plan B reads posts one at a time: keep it bounded
 const memory = new Map();
 
 export function defaultYear(now = new Date()) {
@@ -139,51 +140,107 @@ export function slimPost(p, pubName) {
   };
 }
 
+/** Plan B, like get-articles.html: the newsletter's sitemap lists every post as /p/<slug>. */
+export function sitemapEntries(xml, start) {
+  const out = [], seen = new Set();
+  for (const u of String(xml).match(/<url>[\s\S]*?<\/url>/g) || []) {
+    const loc = (u.match(/<loc>([^<]+)<\/loc>/) || [])[1] || '', lm = (u.match(/<lastmod>([^<]+)<\/lastmod>/) || [])[1] || '';
+    const m = loc.match(/\/p\/([^\/?#<]+)/);
+    if (!m || seen.has(m[1])) continue;
+    if (start && lm && lm.slice(0, 10) < start) continue;     // not touched since before the year began
+    seen.add(m[1]); out.push(m[1]);
+  }
+  return out;
+}
+async function relayText(target, signal, fetchImpl) {
+  const res = await guardedFetch(relayUrl(target), { timeout: 25000, retries: 1, backoff: 1200, signal, allowedOrigins: [RELAY], fetchImpl });
+  return res.text();
+}
+async function sitemapSlugs(sub, start, signal, fetchImpl) {
+  const xml = await relayText('https://' + sub + '.substack.com/sitemap.xml', signal, fetchImpl);
+  let slugs = sitemapEntries(xml, start);
+  if (/<sitemapindex/i.test(xml)) {
+    for (const loc of (xml.match(/<loc>([^<]+)<\/loc>/g) || []).map(l => l.slice(5, -6))) {
+      let path; try { path = new URL(loc).pathname; } catch (e) { continue; }
+      if (!/^\/sitemap[\w-]*\.xml$/.test(path)) continue;     // the relay only reads sitemap*.xml
+      try { slugs = slugs.concat(sitemapEntries(await relayText('https://' + sub + '.substack.com' + path, signal, fetchImpl), start)); }
+      catch (e) { if (e.kind === 'cancelled') throw e; }
+    }
+  }
+  return [...new Set(slugs)];
+}
+
 export async function readArticles(parsed, { year = defaultYear(), signal, onProgress, fetchImpl, pause = 250 } = {}) {
   const key = parsed.kind + ':' + parsed.value + ':' + year;
   if (memory.has(key)) return memory.get(key);
   const start = year + '-01-01', end = (year + 1) + '-01-01';
   const w = await findWriter(parsed, { signal, fetchImpl });
   const posts = [], seen = new Set();
-  let partial = false, pages = 0;
+  let partial = false, pages = 0, viaSitemap = false;
+  const mine = (p) => w.profile.id == null || !p.bylines || !p.bylines.length || p.bylines.some(b => String(b) === String(w.profile.id));
+
   for (let i = 0; i < w.publications.length; i++) {
     const pub = w.publications[i];
-    let offset = 0, shape = 0;
+    const progress = (extra) => onProgress && onProgress({ posts: posts.length, newsletter: pub.name, index: i, of: w.publications.length, pages, ...extra });
+    const seenSlugs = new Set(), seenRaw = new Set();
+    const take = (raw) => {
+      const p = slimPost(raw, pub.name);
+      if (!p) return 'skip';
+      if (p.slug) seenSlugs.add(p.slug);
+      if (p.date < start) return 'older';
+      if (p.date >= end || seen.has(pub.sub + p.id) || !mine(p)) return 'skip';
+      seen.add(pub.sub + p.id); delete p.bylines; posts.push(p);
+      return 'kept';
+    };
+    let offset = 0, shape = 0, reachedStart = false, gone = false;
     for (let n = 0; n < MAX_PAGES; n++) {
-      let list;
+      let list = null;
       try {
         if (n === 0) ({ list, shape } = await firstPage(pub.sub, signal, fetchImpl));
         else list = listOf(await relayGet(archiveUrl(pub.sub, offset, shape), signal, fetchImpl));
-      }
-      catch (e) {
+      } catch (e) {
         if (e.kind === 'cancelled') throw e;
-        if (e.kind === 'not-found' && n === 0) break;        // a newsletter that's gone: skip it
-        if (!posts.length && i === 0 && n === 0) throw e;
-        partial = true; break;
+        if (n === 0) { if (e.kind === 'not-found') { gone = true; break; } if (!posts.length && i === 0) throw e; break; }
+        // A later page refused: try the other request shapes for the same page.
+        for (let k = 0; k < LIST_SHAPES.length && !list; k++) {
+          if (k === shape) continue;
+          try { list = listOf(await relayGet(archiveUrl(pub.sub, offset, k), signal, fetchImpl)); shape = k; }
+          catch (e2) { if (e2.kind === 'cancelled') throw e2; }
+        }
+        if (!list) break;
       }
       pages++;
-      if (!list.length) break;
-      let older = false;
+      if (!list.length) { reachedStart = true; break; }       // the end of the archive
+      let fresh = 0, older = false;
       for (const raw of list) {
-        const p = slimPost(raw, pub.name);
-        if (!p) continue;
-        if (p.date < start) { older = true; continue; }
-        if (p.date >= end || seen.has(pub.sub + p.id)) continue;
-        // In a shared newsletter, keep only this writer's posts.
-        if (w.profile.id != null && p.bylines && p.bylines.length && !p.bylines.some(b => String(b) === String(w.profile.id))) continue;
-        seen.add(pub.sub + p.id);
-        delete p.bylines;
-        posts.push(p);
+        const id = raw && (raw.id != null ? raw.id : raw.slug);
+        if (seenRaw.has(id)) continue;
+        seenRaw.add(id); fresh++;
+        if (take(raw) === 'older') older = true;
       }
-      onProgress && onProgress({ posts: posts.length, newsletter: pub.name, index: i, of: w.publications.length, pages });
-      if (older) break;
+      progress();
+      if (older) { reachedStart = true; break; }
+      if (!fresh) break;                                       // the same page again: Substack ignored the offset
       offset += list.length;
-      if (n === MAX_PAGES - 1) partial = true;
       await sleep(pause, signal);
+    }
+    if (reachedStart || gone) continue;
+
+    // Plan B: the list stopped before reaching January, so read the rest from the sitemap.
+    let slugs = [];
+    try { slugs = (await sitemapSlugs(pub.sub, start, signal, fetchImpl)).filter(sl => !seenSlugs.has(sl)); }
+    catch (e) { if (e.kind === 'cancelled') throw e; partial = true; continue; }
+    if (slugs.length > MAX_SITEMAP_POSTS) { slugs = slugs.slice(0, MAX_SITEMAP_POSTS); partial = true; }
+    let misses = 0;
+    for (let j = 0; j < slugs.length; j++) {
+      progress({ sitemap: { done: j, of: slugs.length } });
+      try { take(await relayGet('https://' + pub.sub + '.substack.com/api/v1/posts/' + encodeURIComponent(slugs[j]), signal, fetchImpl)); viaSitemap = true; }
+      catch (e) { if (e.kind === 'cancelled') throw e; if (++misses > 8) { partial = true; break; } }
+      await sleep(Math.min(pause, 150), signal);
     }
   }
   posts.sort((a, b) => (a.date < b.date ? 1 : -1));
-  const r = { profile: w.profile, publications: w.publications, posts, partial, year };
+  const r = { profile: w.profile, publications: w.publications, posts, partial, viaSitemap, year };
   memory.set(key, r);
   return r;
 }
