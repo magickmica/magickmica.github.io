@@ -1,5 +1,10 @@
 # The Wonder Machine · Changelog
 
+## My Word Butterfly: everyday words left out (16 Dec 2026)
+
+- Common words like "the", "you", "and" and "just" are always left out now, using the shared lists plus the filler list Word Constellation uses, and words under 3 letters are skipped. The "Include common words" box is gone. "A handful of words" still keeps every word typed.
+- An odd word out at the end is mirrored on both sides, so the wings always match.
+
 ## My Word Butterfly: Substack notes (16 Dec 2026)
 
 - Third input mode, "Your Substack notes": type a handle, pick a year, and that year's public notes become the wings. Reads through the existing relay only (reuses `word-galaxy/notes-source.js`), with progress, Cancel and friendly errors. Each note counts as one piece. The handle and year go in the address and link so the butterfly can be shared; pasted words still never do. 2 new tests (46 total).
