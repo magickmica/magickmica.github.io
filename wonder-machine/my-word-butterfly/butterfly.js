@@ -17,7 +17,8 @@
    that is drawn to a canvas).
    ============================================================ */
 import { createRandom, hashString } from '../shared/seeded-random.js';
-import { assignRoles } from './analysis.js';
+import { assignRoles } from './analysis.js?v=5';
+import { safeFilename } from '../shared/export.js';
 
 export const W = 1000, H = 900, CX = 500;
 export const FONT = 'Georgia, Cambria, "Times New Roman", Times, serif';
@@ -208,17 +209,18 @@ export function layoutButterfly(A, opts = {}) {
   const words = [];           // what gets drawn
   const skipped = [];
   const queue = listed.map((w, i) => ({ w, i, role: roles.get(w.word) }));
-  // first slot: the most used word on BOTH upper wings
+  // words go in mirrored pairs, each word once: the top two share the upper wings.
+  // An odd word out stays in the list, so the wings always match.
   const slots = [];
-  if (queue.length) slots.push([queue[0], queue[0]]);
-  // an odd word out is mirrored onto both sides, so the butterfly always stays symmetrical
-  for (let i = 1; i < queue.length; i += 2) slots.push([queue[i], queue[i + 1] || queue[i]]);
+  for (let i = 0; i + 1 < queue.length; i += 2) slots.push([queue[i], queue[i + 1]]);
+  if (queue.length === 1) slots.push([queue[0], queue[0]]);   // a single word still gets both wings
+  else if (queue.length % 2) skipped.push(queue[queue.length - 1].w.word);
 
   slots.forEach(([right, left], slotIndex) => {
     const role = right.role, st = style(role);
     const size = sizeFor(right.w, right.i);   // the pair shares the larger (right, higher-ranked) size
     const width = s => Math.max(measure(right.w.display, s, st.weight, st.italic), left ? measure(left.w.display, s, style(left.role).weight, style(left.role).italic) : 0);
-    // the most used word always lands on the upper wings
+    // the two most used words always land on the upper wings
     const list = slotIndex === 0 ? order.primary.filter(c => c.which === 'fore') : (order[role] || order.secondary);
     let done = null;
     for (let s = size; s >= (role === 'accent' ? P.accent * 0.8 : P.min) && !done; s = Math.floor(s * 0.9)) {
@@ -274,7 +276,8 @@ export function describeLayout(L, palette) {
   const right = L.words.filter(w => w.side === 'right');
   const top = L.words[0];
   let s = 'A symmetrical butterfly in the ' + palette.name + ' style, made from ' + L.A.totalWords + ' words. ';
-  if (top) s += 'The most used word, “' + top.display + '”, sits on both upper wings. ';
+  if (top && L.words[1]) s += 'The most used words, “' + top.display + '” and “' + L.words[1].display + '”, face each other on the upper wings. ';
+  else if (top) s += '“' + top.display + '” sits on both upper wings. ';
   const others = L.words.slice(2).map(w => w.display);
   if (others.length) s += 'Also on the wings: ' + others.join(', ') + '. ';
   if (L.skipped.length) s += L.skipped.length + ' more words are in the list below the picture.';
@@ -397,4 +400,16 @@ export function renderButterfly(L, palette, o = {}) {
     '<g class="mwb-body">' + body.join('') + '</g>' +
     '<g class="mwb-words">' + words + '</g>' +
     '</svg>';
+}
+
+/**
+ * The saved file's name. Notes butterflies carry the handle and year so a
+ * folder of them sorts by person:  word-butterfly-magickmica-2026-dream-nectar.png
+ * Pasted words never go in a file name.
+ */
+export function downloadName(source, paletteName, ext) {
+  const parts = ['word-butterfly'];
+  if (source && source.handle) parts.push(source.handle, source.year);
+  parts.push(paletteName);
+  return safeFilename(parts.filter(Boolean).join(' '), ext);
 }

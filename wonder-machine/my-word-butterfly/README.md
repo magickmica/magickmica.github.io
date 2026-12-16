@@ -22,8 +22,7 @@ Shared modules used as they are: `text-analysis.js`, `stopwords.js`, `seeded-ran
 ## How text becomes wings
 
 - Words are counted locally. Everyday words are always left out: the shared lists plus the filler list Word Constellation uses (`CONSTELLATION_WORDS` in `analysis.js`), and words under 3 letters. Links, @mentions, #tags, numbers and single letters are skipped and the method note says so. In "a handful of words" mode every word counts.
-- The most used word sits on **both upper wings**, biggest and bold.
-- The next words go in **mirrored pairs**: word 2 on the right, word 3 in the mirrored spot on the left, and so on. Size follows frequency and rank.
+- Words go in **mirrored pairs**, each word once: word 1 on the right upper wing, word 2 in the mirrored spot on the left, and so on. Size follows frequency and rank. An odd word out stays in the list.
 - Long words (7+ letters) used only once become small *italic* **accent markings** near the wing edges.
 - Words follow the wing's flow (tilted out from the wing root, max 34°), stay inside the wing clear of the dark edge band, never overlap, and leave the eye spots visible. A word that can't fit at a readable size stays in the list instead of being squeezed.
 - The wings themselves: more variety (different ÷ all words) → rounder lower wings; longer average words → longer tails; bigger vocabulary → more veins; one edge dot per distinctive word; an extra eye-spot ring per repeated two-word phrase; more words → more pixel dust.
