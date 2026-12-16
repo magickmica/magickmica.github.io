@@ -378,6 +378,7 @@ footer a{color:var(--mint); text-decoration:none; border-bottom:1px solid rgba(9
     </div>
     <div class="open-link"><a class="btn pink" id="openSite" href="https://substack.com" target="_blank" rel="noopener">↗ open your newsletter</a></div>
     <p class="hint" style="margin-top:.9rem">Works on a computer in Chrome, Edge, Firefox or Safari. Phones can't run it.</p>
+    <p class="hint">Clicked it on a profile page like <code>substack.com/@you</code>? That's fine: the box finds the newsletter and gives you a button to go there. Click GET ARTICLES! again once it opens.</p>
   </section>
 
   <!-- 3 ─ drop -->
@@ -483,7 +484,82 @@ async function getArticlesCollector(CFG) {
     return r.json();
   }
   function wait(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+
+  /* Run on substack.com itself (a profile like substack.com/@you, the
+     app, open.substack.com) there is no post list here: every API call
+     answers 404. Instead, find the person's newsletter(s) and send them
+     there with one click, where the collector works. */
+  async function findNewsletters() {
+    var pubs = [], seenPub = {};
+    function addPub(p, why) {
+      if (!p) return;
+      var sub = String(p.subdomain || '').toLowerCase();
+      var dom = String(p.custom_domain || '').toLowerCase().replace(/^https?:\/\//, '').replace(/\/.*$/, '');
+      if (!sub && !dom) return;
+      var url = 'https://' + (sub ? sub + '.substack.com' : dom);
+      if (seenPub[url]) return; seenPub[url] = 1;
+      pubs.push({ name: p.name || dom || sub, url: url, show: dom || (sub + '.substack.com'), why: why || '' });
+    }
+    function fromProfile(pr) {
+      if (!pr || typeof pr !== 'object') return;
+      if (pr.primaryPublication) addPub(pr.primaryPublication);
+      var pu = pr.publicationUsers || pr.publication_users || [];
+      pu = pu.slice().sort(function (a, b) { return (b && b.is_primary ? 1 : 0) - (a && a.is_primary ? 1 : 0); });
+      for (var i = 0; i < pu.length; i++) if (pu[i] && /admin|owner|contributor|editor/.test(pu[i].role || 'admin')) addPub(pu[i].publication);
+    }
+    var path = location.pathname, m;
+    if ((m = path.match(/^\/pub\/([\w-]+)/))) addPub({ subdomain: m[1] });
+    var handle = ((path.match(/^\/@([\w.-]+)/) || [])[1] || '').toLowerCase();
+    if (handle) {
+      try { var pre = window._preloads; if (pre && pre.profile && String(pre.profile.handle || '').toLowerCase() === handle) fromProfile(pre.profile); } catch (e) {}
+      if (!pubs.length) {
+        try { fromProfile(await getJSON('/api/v1/user/' + encodeURIComponent(handle) + '/public_profile')); } catch (e) {}
+      }
+    }
+    /* Whatever the GET ARTICLES! page was told, when nothing else turned up. */
+    if (!pubs.length && CFG.site) addPub(/\.substack\.com$/.test(CFG.site) ? { subdomain: CFG.site.replace(/\.substack\.com$/, '') } : { custom_domain: CFG.site });
+    return { handle: handle, pubs: pubs };
+  }
+  function onSubstackApp() {
+    var h = location.hostname.toLowerCase().replace(/^www\./, '');
+    return h === 'substack.com' || h === 'open.substack.com';
+  }
+  function goButton(p, big) {
+    var a = el('a', (big ? '↗ go to ' : '↗ ') + p.show,
+      'display:block;margin-top:8px;color:#fff;background:#F0572A;padding:8px 12px;border-radius:99px;text-decoration:none;font-weight:800;text-align:center;word-break:break-all');
+    a.href = p.url + '/archive';
+    if (p.name && p.name !== p.show) a.title = p.name;
+    return a;
+  }
+
   try {
+    if (onSubstackApp()) {
+      say('This is a Substack profile page.\nLooking for the newsletter…');
+      var found = await findNewsletters();
+      var wrap = el('div', null, 'margin-top:4px');
+      if (found.pubs.length === 1) {
+        wrap.appendChild(goButton(found.pubs[0], true));
+        wrap.appendChild(el('div', 'When it opens, click GET ARTICLES! again.', 'margin-top:8px;opacity:.85'));
+        wrap.appendChild(closeLink());
+        say('Posts live on the newsletter\'s own site, not here on substack.com' +
+            (found.pubs[0].name ? ':\n' + found.pubs[0].name : '.'), wrap);
+      } else if (found.pubs.length > 1) {
+        for (var pi = 0; pi < found.pubs.length; pi++) {
+          var b = goButton(found.pubs[pi], false);
+          b.textContent = '↗ ' + found.pubs[pi].name + '  (' + found.pubs[pi].show + ')';
+          wrap.appendChild(b);
+        }
+        wrap.appendChild(el('div', 'When it opens, click GET ARTICLES! again.', 'margin-top:8px;opacity:.85'));
+        wrap.appendChild(closeLink());
+        say((found.handle ? '@' + found.handle : 'This person') + ' writes more than one newsletter.\nPick the one to collect:', wrap);
+      } else {
+        wrap.appendChild(closeLink());
+        say('This is ' + (found.handle ? '@' + found.handle + '\'s profile' : 'the Substack app') + ', and posts aren\'t collected from here.\n\n' +
+            (found.handle ? 'This profile doesn\'t show a newsletter of its own. ' : '') +
+            'Open the newsletter itself (it looks like yourname.substack.com), then click GET ARTICLES! there.', wrap);
+      }
+      return;
+    }
     say('Checking this is a newsletter…');
     /* Substack's post list isn't documented and its rules keep shifting:
        in 2026 it began answering HTTP 400 to some page sizes, and then to
