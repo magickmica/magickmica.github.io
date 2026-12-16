@@ -203,7 +203,7 @@ function syncUrl() {
   // settings only, so a refresh keeps the style. Never the words.
   const u = new URL(shareUrl());
   if (u.searchParams.get('style') === DEFAULT_PALETTE) u.searchParams.delete('style');
-  history.replaceState(null, '', u.pathname + u.search);
+  try { history.replaceState(null, '', u.pathname + u.search); } catch (e) { /* some embedded viewers refuse; the page works without it */ }
 }
 async function copyLink() {
   const url = shareUrl(), r = await copyText(url);
