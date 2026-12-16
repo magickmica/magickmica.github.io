@@ -98,7 +98,7 @@ async function run(input) {
       fieldError('We couldn’t find “' + input.trim() + '”.'); return;
     }
     const msg = e && FETCH_MESSAGES[e.kind] || 'Something unexpected happened. Please try again in a minute.';
-    showError(e && e.kind === 'rate-limited' ? 'The machine is very busy' : 'The signal is fuzzy right now', msg, () => run(input));
+    showError(e && e.kind === 'rate-limited' ? 'The machine is very busy' : 'The signal is fuzzy right now', msg + (e && e.status ? ' (Substack said ' + e.status + '.)' : ''), () => run(input));
     if (window.console) console.warn('Articles Recap:', e);
   } finally { if (ctl === state.ctl) $('ar-go').disabled = false; }
 }
