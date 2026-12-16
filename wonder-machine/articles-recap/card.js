@@ -12,7 +12,9 @@ export const THEMES = {
 };
 
 const W = 1080, H = 1350, PAD = 72;
-const F = { display: '"Unbounded", system-ui, sans-serif', body: '"Space Grotesk", system-ui, sans-serif', mono: '"Space Mono", ui-monospace, monospace', pixel: '"Silkscreen", "Space Mono", monospace' };
+const F_COSMIC = { display: '"Unbounded", system-ui, sans-serif', body: '"Space Grotesk", system-ui, sans-serif', mono: '"Space Mono", ui-monospace, monospace', pixel: '"Silkscreen", "Space Mono", monospace' };
+const F_RETRO = { display: '"Space Mono", ui-monospace, monospace', body: 'Tahoma, Verdana, "DejaVu Sans", sans-serif', mono: '"Space Mono", ui-monospace, monospace', pixel: '"Silkscreen", "Space Mono", monospace' };
+let F = F_COSMIC;
 
 export async function fontsReady(doc = document) {
   if (!doc.fonts || !doc.fonts.load) return;
@@ -61,10 +63,36 @@ function wrapLines(ctx, text, maxW, maxLines) {
 const num = (n) => Math.round(n).toLocaleString('en-US');
 const compact = (n) => n >= 100000 ? Math.round(n / 1000) + 'k' : n >= 10000 ? (Math.round(n / 100) / 10) + 'k' : num(n);
 
-export function drawCard(canvas, data, { theme = 'aurora', name = '', handle = '', site = 'magickmica.github.io/wonder-machine/articles-recap' } = {}) {
+/* MagickOS 98 window: pearl bevel, gradient title bar, dark monitor inside */
+function retroFrame(ctx, year) {
+  ctx.fillStyle = '#e8e3f1'; ctx.fillRect(0, 0, W, H);
+  const bevel = (x, y, w, h, up) => {
+    ctx.fillStyle = up ? '#ffffff' : '#4a4360'; ctx.fillRect(x, y, w, 3); ctx.fillRect(x, y, 3, h);
+    ctx.fillStyle = up ? '#4a4360' : '#ffffff'; ctx.fillRect(x, y + h - 3, w, 3); ctx.fillRect(x + w - 3, y, 3, h);
+  };
+  bevel(0, 0, W, H, true);
+  ctx.fillStyle = grad(ctx, 14, 0, W - 14, 0, ['#3b2585', '#8c54e8', '#d7609f', '#66e8f2']);
+  ctx.fillRect(14, 14, W - 28, 58);
+  ctx.font = '700 28px ' + F.mono; ctx.fillStyle = '#fff'; ctx.textBaseline = 'middle';
+  ctx.fillText('My_' + year + '_in_Articles.exe', 32, 44);
+  ['_', '□', '×'].forEach((c, i) => {
+    const x = W - 14 - 12 - (3 - i) * 50 + 6;
+    ctx.fillStyle = '#e8e3f1'; ctx.fillRect(x, 24, 42, 38); bevel(x, 24, 42, 38, true);
+    ctx.fillStyle = '#1a1530'; ctx.font = '700 24px ' + F.mono; ctx.textAlign = 'center'; ctx.fillText(c, x + 21, 44); ctx.textAlign = 'left';
+  });
+  ctx.textBaseline = 'alphabetic';
+  bevel(14, 84, W - 28, H - 98, false);
+}
+
+export function drawCard(canvas, data, { theme = 'aurora', name = '', handle = '', retro = false, site = 'magickmica.github.io/wonder-machine/articles-recap' } = {}) {
   const T = THEMES[theme] || THEMES.aurora;
+  F = retro ? F_RETRO : F_COSMIC;
   const ctx = canvas.getContext('2d');
   canvas.width = W; canvas.height = H;
+  if (retro) {
+    retroFrame(ctx, data.year);
+    ctx.save(); ctx.beginPath(); ctx.rect(17, 87, W - 34, H - 104); ctx.clip();
+  }
 
   // background
   ctx.fillStyle = grad(ctx, 0, 0, W * 0.4, H, T.bg); ctx.fillRect(0, 0, W, H);
@@ -79,14 +107,16 @@ export function drawCard(canvas, data, { theme = 'aurora', name = '', handle = '
   // scanlines
   ctx.fillStyle = 'rgba(255,255,255,.025)';
   for (let y = 0; y < H; y += 4) ctx.fillRect(0, y, W, 1);
-  // holographic frame
+  // holographic frame (the retro window has its own)
+  if (!retro) {
   ctx.lineWidth = 6; ctx.strokeStyle = grad(ctx, 0, 0, W, H, T.holo);
   rr(ctx, 22, 22, W - 44, H - 44, 38); ctx.stroke();
   ctx.lineWidth = 1.5; ctx.strokeStyle = 'rgba(255,255,255,.18)';
   rr(ctx, 36, 36, W - 72, H - 72, 30); ctx.stroke();
+  }
 
   const holo = grad(ctx, PAD, 0, W - PAD, 0, T.holo);
-  let y = PAD + 40;
+  let y = PAD + 40 + (retro ? 46 : 0);
 
   // kicker
   ctx.textBaseline = 'alphabetic'; ctx.textAlign = 'left';
@@ -204,5 +234,6 @@ export function drawCard(canvas, data, { theme = 'aurora', name = '', handle = '
   ctx.font = '400 21px ' + F.mono; ctx.fillStyle = 'rgba(255,255,255,.55)'; ctx.textAlign = 'center';
   ctx.fillText('Make yours ✦ ' + site, W / 2, H - 62);
   ctx.textAlign = 'left';
+  if (retro) ctx.restore();
   return canvas;
 }

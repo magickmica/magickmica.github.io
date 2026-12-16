@@ -137,7 +137,7 @@ async function redrawCard() {
   if (!state.data) return;
   await fontsReady();
   const p = state.who.profile;
-  drawCard($('ar-card'), state.data, { theme: state.theme, name: p.name || p.handle, handle: p.handle });
+  drawCard($('ar-card'), state.data, { theme: state.theme, name: p.name || p.handle, handle: p.handle, retro: document.body.classList.contains('retro') });
   const d = state.data;
   $('ar-card').setAttribute('aria-label', 'Recap card: ' + plural(d.count, 'post') + ', ' + num(d.words) + ' words, ' + fmtHours(d.readMinutes) + ' of reading in ' + d.year + '.');
 }
@@ -318,6 +318,8 @@ function init() {
     state.theme = i.value; redrawCard();
     if (!state.sample && new URLSearchParams(location.search).get('u')) setUrl({ u: new URLSearchParams(location.search).get('u'), y: state.data.year });
   }));
+  // the header's Cosmic / Retro switch (shared/look.js) also restyles the card
+  new MutationObserver(() => redrawCard()).observe(document.body, { attributes: true, attributeFilter: ['class'] });
   if (params.u) { $('ar-handle').value = params.u; run(params.u); }
   else if (/[?&]sample\b/.test(location.search)) runSample();
 }
