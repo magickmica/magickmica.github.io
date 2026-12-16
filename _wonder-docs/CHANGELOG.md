@@ -1,5 +1,12 @@
 # The Wonder Machine · Changelog
 
+## My Articles Recap, beta (16 Dec 2026)
+
+- New machine at `wonder-machine/articles-recap/` for Substack writers' long posts (the other machines read notes). Enter a handle, profile link or `name.substack.com`; pick this year or last.
+- Reads only the newsletter's public post list through the relay (`articles-source.js`), up to 4 newsletters the person runs, keeping only posts with their byline. Threads are skipped. Same archive endpoint as `get-articles.html` and the Word Galaxy newsletter lookup.
+- Shows: a 1080×1350 share card (canvas, three color themes, Save PNG), headline numbers, a reading-time trophy against public-domain classics, twelve little month calendars plus words per month, four awards (most loved, most talked about, longest read, most restacked), and Headline DNA (a playful style name, title habits, most-used title words, shuffleable title ideas).
+- `noindex` and not linked from anywhere yet. Sample button uses Magick Mica's own 2026 post details.
+
 ## My Word Galaxy back on its own (14 Dec 2026)
 
 - Mica wanted the galaxy back (they called it Universe Drift, the name it gave their galaxy). Restored `wonder-machine/word-galaxy/` at its old URL, standalone like the other two: logo and footer go to the homepage, title and poster say Magick Mica. It stays `noindex` and unlinked.

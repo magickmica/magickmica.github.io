@@ -1,0 +1,161 @@
+/* ============================================================
+   MY ARTICLES RECAP · ARTICLES SOURCE   articles-recap/articles-source.js
+   ------------------------------------------------------------
+   Reads the public post LIST of a writer's newsletter(s) for one
+   year, ONLY through Magick Mica's own Cloudflare relay. It never
+   reads the text of a post: only what Substack shows in a
+   newsletter's public archive (title, subtitle, date, word count,
+   likes, comments, restacks, free or paid).
+
+     profile   https://substack.com/api/v1/user/{handle}/public_profile
+     archive   https://{sub}.substack.com/api/v1/archive?sort=new&offset=N&limit=50
+
+   Same request shapes as get-articles.html and the Word Galaxy
+   newsletter lookup. Nothing is stored on the device. Results are
+   kept in memory for this visit only.
+
+     const r = await readArticles(parsedHandle, { year, signal, onProgress });
+     r = { profile, publications: [{ sub, name }], posts: [...], partial, year }
+   ============================================================ */
+import { guardedJSON, WonderFetchError, sleep } from '../shared/fetch-guard.js';
+
+export const RELAY = 'https://wrapped-relay.magickmica.workers.dev';
+const PAGE = 50;            // Substack may send fewer; we page by what actually came back
+const MAX_PAGES = 60;       // per newsletter: up to about 3,000 posts back
+const MAX_PUBS = 4;         // newsletters per writer
+const memory = new Map();
+
+export function defaultYear(now = new Date()) {
+  return now.getMonth() === 0 && now.getDate() < 15 ? now.getFullYear() - 1 : now.getFullYear();
+}
+export function validYear(y, now = new Date()) {
+  y = Number(y);
+  return Number.isInteger(y) && y >= 2019 && y <= now.getFullYear() ? y : null;
+}
+
+const relayUrl = (target) => RELAY + '/?url=' + encodeURIComponent(target);
+function relayGet(target, signal, fetchImpl) {
+  return guardedJSON(relayUrl(target), { timeout: 20000, retries: 2, backoff: 1200, signal, allowedOrigins: [RELAY], fetchImpl });
+}
+
+const SUB_OK = /^[a-z0-9-]{1,63}$/;
+const safePhoto = (u) => typeof u === 'string' && /^https:\/\/([\w-]+\.)*(substack\.com|substackcdn\.com|s3\.amazonaws\.com)\//.test(u) ? u : null;
+
+/** The newsletters a profile writes, primary first (pure, for tests). */
+export function publicationsOf(p) {
+  const out = [], seen = new Set();
+  const add = (pub, primary) => {
+    if (!pub || !SUB_OK.test(String(pub.subdomain || ''))) return;
+    const sub = String(pub.subdomain).toLowerCase();
+    if (seen.has(sub)) return;
+    seen.add(sub);
+    out.push({ sub, name: String(pub.name || sub).slice(0, 80), primary: !!primary });
+  };
+  add(p && p.primaryPublication, true);
+  for (const pu of (p && p.publicationUsers) || []) {
+    if (pu && (pu.role === 'admin' || pu.is_primary) && pu.public !== false) add(pu.publication, pu.is_primary);
+  }
+  return out.slice(0, MAX_PUBS);
+}
+
+function slimProfile(p) {
+  return { id: p.id, handle: String(p.handle || '').toLowerCase(), name: String(p.name || p.handle || '').slice(0, 120), photo: safePhoto(p.photo_url) };
+}
+
+/** Find who writes, and which newsletters to read. */
+export async function findWriter(parsed, { signal, fetchImpl } = {}) {
+  if (!parsed || !parsed.ok) throw new WonderFetchError('not-found', 'No handle');
+  const profileFor = async (handle) => {
+    const p = await relayGet('https://substack.com/api/v1/user/' + encodeURIComponent(handle) + '/public_profile', signal, fetchImpl);
+    return { profile: slimProfile(p), publications: publicationsOf(p) };
+  };
+  if (parsed.kind === 'handle') {
+    try {
+      const w = await profileFor(parsed.value);
+      if (w.publications.length) return w;
+      // A handle with no newsletter of its own: maybe it's also a newsletter address.
+      try { const page = await relayGet(archiveUrl(parsed.value, 0), signal, fetchImpl); if (listOf(page).length) return { profile: w.profile, publications: [{ sub: parsed.value, name: parsed.value, primary: true }] }; }
+      catch (e) { if (e.kind === 'cancelled') throw e; }
+      throw new WonderFetchError('no-newsletter', 'No newsletter');
+    } catch (e) { if (e.kind !== 'not-found') throw e; }
+  }
+  if (parsed.kind === 'handle' || parsed.kind === 'publication') {
+    // A newsletter address: read its newest posts and ask who writes it.
+    const sub = parsed.value;
+    if (!SUB_OK.test(sub)) throw new WonderFetchError('not-found', 'Not found');
+    const list = listOf(await relayGet(archiveUrl(sub, 0), signal, fetchImpl));
+    const by = list[0] && list[0].publishedBylines && list[0].publishedBylines[0];
+    let profile = { id: null, handle: sub, name: sub, photo: null };
+    if (by && by.handle) { try { profile = (await profileFor(by.handle)).profile; } catch (e) { if (e.kind === 'cancelled') throw e; } }
+    return { profile, publications: [{ sub, name: (list[0] && list[0].publication && list[0].publication.name) || sub, primary: true }], onlyThis: true };
+  }
+  throw new WonderFetchError('not-found', 'Not found');
+}
+
+export function archiveUrl(sub, offset) {
+  return 'https://' + sub + '.substack.com/api/v1/archive?sort=new' + (offset ? '&offset=' + offset : '') + '&limit=' + PAGE;
+}
+const listOf = (j) => Array.isArray(j) ? j : j && Array.isArray(j.posts) ? j.posts : [];
+
+/** One archive item → the few public fields the recap uses (pure, for tests). */
+export function slimPost(p, pubName) {
+  if (!p || typeof p.post_date !== 'string' || !p.title) return null;
+  if (p.type && p.type !== 'newsletter' && p.type !== 'podcast') return null;   // skip threads and chats
+  let likes = p.reaction_count;
+  if (likes == null && p.reactions) { likes = 0; for (const k in p.reactions) likes += +p.reactions[k] || 0; }
+  const url = typeof p.canonical_url === 'string' && /^https:\/\//.test(p.canonical_url) ? p.canonical_url : null;
+  return {
+    id: String(p.id || p.slug || p.title),
+    title: String(p.title).slice(0, 300), subtitle: String(p.subtitle || '').slice(0, 300),
+    date: p.post_date, words: Math.max(0, +p.wordcount || 0), likes: Math.max(0, +likes || 0),
+    comments: Math.max(0, +(p.comment_count || 0)), restacks: Math.max(0, +(p.restacks || 0)),
+    audience: p.audience || 'everyone', podcast: p.type === 'podcast', url, newsletter: pubName,
+    bylines: Array.isArray(p.publishedBylines) ? p.publishedBylines.map(b => b && b.id).filter(x => x != null) : null
+  };
+}
+
+export async function readArticles(parsed, { year = defaultYear(), signal, onProgress, fetchImpl, pause = 250 } = {}) {
+  const key = parsed.kind + ':' + parsed.value + ':' + year;
+  if (memory.has(key)) return memory.get(key);
+  const start = year + '-01-01', end = (year + 1) + '-01-01';
+  const w = await findWriter(parsed, { signal, fetchImpl });
+  const posts = [], seen = new Set();
+  let partial = false, pages = 0;
+  for (let i = 0; i < w.publications.length; i++) {
+    const pub = w.publications[i];
+    let offset = 0;
+    for (let n = 0; n < MAX_PAGES; n++) {
+      let list;
+      try { list = listOf(await relayGet(archiveUrl(pub.sub, offset), signal, fetchImpl)); }
+      catch (e) {
+        if (e.kind === 'cancelled') throw e;
+        if (e.kind === 'not-found' && n === 0) break;        // a newsletter that's gone: skip it
+        if (!posts.length && i === 0 && n === 0) throw e;
+        partial = true; break;
+      }
+      pages++;
+      if (!list.length) break;
+      let older = false;
+      for (const raw of list) {
+        const p = slimPost(raw, pub.name);
+        if (!p) continue;
+        if (p.date < start) { older = true; continue; }
+        if (p.date >= end || seen.has(pub.sub + p.id)) continue;
+        // In a shared newsletter, keep only this writer's posts.
+        if (w.profile.id != null && p.bylines && p.bylines.length && !p.bylines.some(b => String(b) === String(w.profile.id))) continue;
+        seen.add(pub.sub + p.id);
+        delete p.bylines;
+        posts.push(p);
+      }
+      onProgress && onProgress({ posts: posts.length, newsletter: pub.name, index: i, of: w.publications.length, pages });
+      if (older) break;
+      offset += list.length;
+      if (n === MAX_PAGES - 1) partial = true;
+      await sleep(pause, signal);
+    }
+  }
+  posts.sort((a, b) => (a.date < b.date ? 1 : -1));
+  const r = { profile: w.profile, publications: w.publications, posts, partial, year };
+  memory.set(key, r);
+  return r;
+}
