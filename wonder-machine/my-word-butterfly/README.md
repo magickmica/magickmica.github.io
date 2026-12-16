@@ -2,7 +2,7 @@
 
 `/wonder-machine/my-word-butterfly/` · Word Worlds · Beta, `noindex`, not linked from the site yet.
 
-Paste some writing (or type a handful of words), pick a mood, and the words you use most become a symmetrical SVG butterfly. Everything happens in the browser.
+Paste some writing, type a handful of words, or enter a Substack handle; pick a mood, and the words you use most become a symmetrical SVG butterfly. Everything happens in the browser.
 
 ## Files
 
@@ -29,9 +29,13 @@ Shared modules used as they are: `text-analysis.js`, `stopwords.js`, `seeded-ran
 - The wings themselves: more variety (different ÷ all words) → rounder lower wings; longer average words → longer tails; bigger vocabulary → more veins; one edge dot per distinctive word; an extra eye-spot ring per repeated two-word phrase; more words → more pixel dust.
 - Same text + same settings + same arrangement number = the same butterfly. **Surprise me** only bumps the arrangement number. Phones (< 640px) get a compact layout with fewer, bigger words.
 
+## Substack notes
+
+The third mode reads a person's **public** notes for one year through `word-galaxy/notes-source.js` (Magick Mica's own relay only, same as Word Galaxy and the Garden; Magick Mica's own notes come from `explore/notes-data.js`). Each note is one piece, so the table shows how many notes use each word. The public handle and year go in the address and the link so a butterfly can be shared; pasted words never do.
+
 ## Privacy
 
-Text lives only in memory (`state` in `app.js`). No fetch, XHR, beacon, storage, cookies or IndexedDB. The address bar and the "Copy style link" link carry only `style`, `common` and `look`. Start over clears the boxes, the art and the analysis. `tests.html` checks all of this against the real page in a frame. The page still loads Google Fonts and the site nav like every other Wonder Machine page; those requests never contain the visitor's words.
+Pasted and typed text lives only in memory (`state` in `app.js`). No fetch, XHR, beacon, storage, cookies or IndexedDB. The address bar and the link carry only `style`, `common` and `look`, plus `u` and `year` in Substack mode. Start over clears the boxes, the art and the analysis. `tests.html` checks all of this against the real page in a frame. The page still loads Google Fonts and the site nav like every other Wonder Machine page; those requests never contain the visitor's words.
 
 ## Export
 

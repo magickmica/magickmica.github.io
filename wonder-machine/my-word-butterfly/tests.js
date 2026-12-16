@@ -347,7 +347,7 @@ test('Page', 'reduced motion: no animations run', async () => {
   ok(!d.getElementById('mwb-result').classList.contains('is-new'), 'no opening animation');
   f.remove();
 });
-test('Page', 'the style link and address hold settings only', async () => {
+test('Page', 'the style link and address hold settings only (pasted words)', async () => {
   const f = await loadFrame('?style=cosmic-ink'); const w = f.contentWindow, d = w.document;
   await until(() => d.querySelector('#mwb-moods input'));
   ok(d.querySelector('#mwb-moods input[value="cosmic-ink"]').checked, 'style read from link');
@@ -355,6 +355,55 @@ test('Page', 'the style link and address hold settings only', async () => {
   await until(() => d.querySelector('#mwb-art svg'));
   const q = new URL(w.location.href).searchParams;
   ok([...q.keys()].every(k => ['style', 'common', 'look'].includes(k)), [...q.keys()].join());
+  ok(!q.has('u'), 'no handle for pasted words');
+  f.remove();
+});
+
+test('Page', 'Substack notes: a handle becomes a butterfly, one piece per note', async () => {
+  const f = await loadFrame(); const w = f.contentWindow, d = w.document;
+  await until(() => d.querySelector('#mwb-moods input'));
+  const asked = [];
+  const json = o => new w.Response(JSON.stringify(o), { status: 200, headers: { 'Content-Type': 'application/json' } });
+  const Y = new Date().getFullYear();
+  w.fetch = async (u) => {
+    u = String(u); asked.push(u);
+    if (u.includes('public_profile')) return json({ id: 77, handle: 'testwriter', name: 'Test Writer' });
+    if (u.includes('reader%2Ffeed')) return json({ items: [
+      { comment: { id: 1, date: Y + '-03-01T10:00:00Z', user_id: 77, body: 'Moonlight on the glitter.\n\nMoonlight again.' } },
+      { comment: { id: 2, date: Y + '-02-01T10:00:00Z', user_id: 77, body: 'Coffee and moonlight and stardust' } },
+      { comment: { id: 3, date: Y + '-01-05T10:00:00Z', user_id: 9, body: 'someone else entirely' } }
+    ], nextCursor: null });
+    return new w.Response('', { status: 404 });
+  };
+  d.querySelector('input[name="mode"][value="notes"]').click();
+  ok(!d.getElementById('mwb-notes-field').hidden && d.getElementById('mwb-paste-field').hidden);
+  ok(/public notes/.test(d.getElementById('mwb-private-text').textContent), 'privacy note explains the relay');
+  d.getElementById('mwb-handle').value = '@testwriter';
+  d.getElementById('mwb-go').click();
+  await until(() => !d.getElementById('mwb-result').hidden && d.querySelector('#mwb-art svg'));
+  ok(asked.every(u => u.startsWith('https://wrapped-relay.magickmica.workers.dev/')), 'relay only: ' + asked.join(' '));
+  const A = w.__mwb.state.A;
+  eq(A.pieces, 2, 'one piece per note, even with a blank line inside');
+  eq(A.words[0].word, 'moonlight'); eq(A.words[0].uses, 3); eq(A.words[0].docs, 2);
+  ok(!A.words.some(x => x.word === 'someone'), 'other people\'s notes skipped');
+  ok(/@testwriter/.test(d.getElementById('mwb-caption').textContent));
+  eq(d.getElementById('mwb-th-docs').textContent, 'Notes');
+  eq(new URL(w.location.href).searchParams.get('u'), 'testwriter', 'the public handle is in the address');
+  d.getElementById('mwb-reset').click();
+  eq(d.getElementById('mwb-handle').value, ''); ok(!new URL(w.location.href).searchParams.get('u'), 'reset clears the handle');
+  f.remove();
+});
+test('Page', 'Substack notes: a bad handle gets a kind message, no request', async () => {
+  const f = await loadFrame(); const w = f.contentWindow, d = w.document;
+  await until(() => d.querySelector('#mwb-moods input'));
+  let calls = 0; w.fetch = async () => { calls++; return new w.Response('', { status: 404 }); };
+  d.querySelector('input[name="mode"][value="notes"]').click();
+  d.getElementById('mwb-handle').value = 'not a handle!!'; d.getElementById('mwb-go').click();
+  await wait(50);
+  eq(calls, 0); eq(d.getElementById('mwb-handle').getAttribute('aria-invalid'), 'true');
+  d.getElementById('mwb-handle').value = 'nobodyhere'; d.getElementById('mwb-go').click();
+  await until(() => !d.getElementById('mwb-error').hidden);
+  ok(/couldn’t find/.test(d.getElementById('mwb-error-title').textContent));
   f.remove();
 });
 

@@ -7,6 +7,7 @@
    analyzeText(text, opts) -> Analysis
      opts.includeCommon  keep everyday words like "the" (default false)
      opts.mode           'paste' (default) or 'handful'
+     opts.pieces         an array of separate pieces (one per note) instead of text
 
    Built on the shared counter (shared/text-analysis.js) so the
    butterfly counts words the same way as the other machines.
@@ -59,8 +60,10 @@ export function checkLength(text) {
 export function analyzeText(text, opts = {}) {
   const mode = opts.mode === 'handful' ? 'handful' : 'paste';
   const includeCommon = !!opts.includeCommon;
-  const source = mode === 'handful' ? handfulToText(text) : String(text == null ? '' : text);
-  const pieces = splitPieces(source, mode);
+  // opts.pieces: already-split writing, e.g. one entry per Substack note
+  const given = Array.isArray(opts.pieces) ? opts.pieces.map(p => String(p == null ? '' : p).trim()).filter(Boolean) : null;
+  const source = given ? given.join('\n\n') : mode === 'handful' ? handfulToText(text) : String(text == null ? '' : text);
+  const pieces = given || splitPieces(source, mode);
   const count = countWords(pieces, { stopWords: includeCommon ? new Set() : STOP, minLength: MIN_LENGTH });
 
   // every word read, common or not, for honest totals

@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>My Word Butterfly · Magick Mica</title>
-<meta name="description" content="Your words have wings. Paste a note, a poem or a handful of words and get a one-of-a-kind butterfly made from them. Everything happens in your browser.">
+<meta name="description" content="Your words have wings. Paste a note, a poem or a handful of words, or bring your Substack notes, and get a one-of-a-kind butterfly made from them. Everything happens in your browser.">
 <!-- Not launched yet. Keep search engines out until Mica approves launch. -->
 <meta name="robots" content="noindex, nofollow">
 <link rel="canonical" href="https://magickmica.github.io/wonder-machine/my-word-butterfly/">
@@ -14,7 +14,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&family=Space+Grotesk:wght@400;500;700&family=Space+Mono:wght@400;700&family=Silkscreen&display=swap">
 <link rel="stylesheet" href="../shared/tokens.css?v=1">
 <link rel="stylesheet" href="../shared/components.css?v=1">
-<link rel="stylesheet" href="butterfly.css?v=1">
+<link rel="stylesheet" href="butterfly.css?v=2">
 <link rel="stylesheet" href="../shared/retro.css?v=2">
 </head>
 <body class="wm-body mwb">
@@ -36,7 +36,7 @@
     <p class="wm-kicker">Magick Mica TV · Word Worlds</p>
     <h1 id="mwb-title" class="mwb-h1"><span class="wm-holo-text">My Word Butterfly</span></h1>
     <p class="mwb-tagline">Your words have wings.</p>
-    <p class="mwb-lede">A little language magic. A butterfly made from the things you say. Paste some writing or a handful of words, pick a mood, and the words you use most become the wings.</p>
+    <p class="mwb-lede">A little language magic. A butterfly made from the things you say. Paste some writing, type a handful of words or bring your Substack notes, pick a mood, and the words you use most become the wings.</p>
   </section>
 
   <form class="wm-panel mwb-make" id="mwb-form" aria-label="Give your words wings" novalidate>
@@ -45,6 +45,7 @@
       <div class="mwb-chips">
         <label class="mwb-chip"><input type="radio" name="mode" value="paste" checked> Paste your words</label>
         <label class="mwb-chip"><input type="radio" name="mode" value="handful"> A handful of words</label>
+        <label class="mwb-chip"><input type="radio" name="mode" value="notes"> Your Substack notes</label>
       </div>
     </fieldset>
 
@@ -61,6 +62,19 @@
         placeholder="moon, glitter, coffee, portal, kindness…"></textarea>
       <p class="wm-hint" id="mwb-handful-hint">Separate words with spaces, commas or new lines. Every word you type counts, even little ones.</p>
     </div>
+    <div class="wm-field mwb-field" id="mwb-notes-field" hidden>
+      <label class="wm-label" for="mwb-handle">Substack handle</label>
+      <div class="mwb-handle-row">
+        <div class="mwb-at"><span aria-hidden="true">@</span><input class="wm-input" id="mwb-handle" type="text" placeholder="yourhandle" autocapitalize="off" autocomplete="off" spellcheck="false" aria-describedby="mwb-handle-hint"></div>
+        <label class="wm-sr-only" for="mwb-year">Year of notes</label>
+        <select class="wm-input mwb-year" id="mwb-year"></select>
+      </div>
+      <p class="wm-hint" id="mwb-handle-hint">Your handle, or a link like substack.com/@you. Reads that year’s public notes. Busy accounts can take a minute.</p>
+      <div class="mwb-loading" id="mwb-loading" hidden>
+        <div class="wm-loading" role="status"><p class="wm-loading__text" id="mwb-loading-text"></p><div class="wm-loading__bar"><i></i></div>
+          <div><button class="wm-btn wm-btn--ghost wm-btn--small" type="button" id="mwb-cancel">Cancel</button></div></div>
+      </div>
+    </div>
     <p class="wm-hint mwb-count" id="mwb-count" aria-live="polite">0 of 40,000 characters</p>
 
     <fieldset class="mwb-moods">
@@ -75,7 +89,7 @@
       <button class="wm-btn wm-btn--ghost" type="button" id="mwb-sample">Try the sample text</button>
     </div>
     <div class="wm-error mwb-error" id="mwb-error" role="alert" hidden><p class="wm-error__title" id="mwb-error-title"></p><p class="wm-error__text" id="mwb-error-text"></p></div>
-    <p class="wm-privacy" id="mwb-private"><span><b>Your words stay with you.</b> They are read inside this browser tab and are not sent to a server or saved anywhere. Close the tab or press Start over and they’re gone.</span></p>
+    <p class="wm-privacy" id="mwb-private"><span id="mwb-private-text"><b>Your words stay with you.</b> They are read inside this browser tab and are not sent to a server or saved anywhere. Close the tab or press Start over and they’re gone.</span></p>
   </form>
 
   <section id="mwb-result" class="mwb-result" hidden aria-labelledby="mwb-r-title" tabindex="-1">
@@ -136,7 +150,7 @@
   </div>
 </footer>
 <script src="../shared/look.js?v=2"></script>
-<script type="module" src="app.js?v=1"></script>
+<script type="module" src="app.js?v=2"></script>
 <script src="../../mm-nav.js?v=3" defer></script>
 </body>
 </html>
