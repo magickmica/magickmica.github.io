@@ -1,5 +1,10 @@
 # The Wonder Machine · Changelog
 
+## My Word Butterfly: one of each word, handle in file names (16 Dec 2026)
+
+- Each word appears once on the wings. The two most used words face each other on the upper wings (before, the top word was repeated on both). An odd word out stays in the list so the wings still match.
+- Saved pictures and SVGs from Substack notes are named with the handle and year, like `word-butterfly-magickmica-2026-dream-nectar.png`. Pasted words never go in a file name.
+
 ## My Word Butterfly: everyday words left out (16 Dec 2026)
 
 - Common words like "the", "you", "and" and "just" are always left out now, using the shared lists plus the filler list Word Constellation uses, and words under 3 letters are skipped. The "Include common words" box is gone. "A handful of words" still keeps every word typed.

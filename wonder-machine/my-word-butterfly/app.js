@@ -3,13 +3,13 @@
    Nothing is sent, stored, or put in the address bar.
    Substack mode reads a person's PUBLIC notes through Magick Mica's own relay
    (word-galaxy/notes-source.js), the same way Word Galaxy and the Garden do. */
-import { analyzeText, checkLength, MAX_CHARS, pickTitle, tinyDiscovery } from './analysis.js?v=4';
-import { layoutButterfly, renderButterfly, canvasMeasure } from './butterfly.js?v=4';
-import { PALETTES, PALETTE_IDS, DEFAULT_PALETTE, getPalette } from './palette.js?v=4';
+import { analyzeText, checkLength, MAX_CHARS, pickTitle, tinyDiscovery } from './analysis.js?v=5';
+import { layoutButterfly, renderButterfly, canvasMeasure, downloadName } from './butterfly.js?v=5';
+import { PALETTES, PALETTE_IDS, DEFAULT_PALETTE, getPalette } from './palette.js?v=5';
 import { svgToPngBlob, svgToBlob, saveBlob, safeFilename, EXPORT_MESSAGES } from '../shared/export.js';
 import { buildShareUrl, readShareParams, copyText } from '../shared/share.js';
 import { createRandom } from '../shared/seeded-random.js';
-import { SAMPLE } from './sample.js?v=4';
+import { SAMPLE } from './sample.js?v=5';
 import { parseHandle } from '../shared/handle.js';
 import { FETCH_MESSAGES } from '../shared/fetch-guard.js';
 import { readNotes, defaultYear, validYear } from '../word-galaxy/notes-source.js';
@@ -229,7 +229,7 @@ function renderList(on) {
 function renderMethod(L, on) {
   const A = state.A, m = $('mwb-method'); m.replaceChildren();
   const p = (h, t) => { const x = node('p'); x.append(node('b', null, h + ' '), t); m.append(x); };
-  p('How your words became wings.', 'The most used word sits on both upper wings, largest and boldest. The next words go in mirrored pairs, one on each side, with bigger letters for words used more often. Long words you used just once (seven letters or more) become small italic accent markings near the wing edges.');
+  p('How your words became wings.', 'Your two most used words face each other on the upper wings, largest and boldest. The next words go in mirrored pairs, one on each side, each word once, with bigger letters for words used more often. Long words you used just once (seven letters or more) become small italic accent markings near the wing edges.');
   p('What shaped the wings themselves.', 'Wider, rounder lower wings mean more of your words were different from each other (' + Math.round(L.wings.variety * 100) + '% here). Longer tails mean longer words on average. There is one vein for roughly every doubling of your vocabulary, one edge dot per long once-only word, and an extra eye-spot ring for each two-word phrase you repeated' + (A.phrases.length ? ' (“' + A.phrases[0].phrase + '”)' : '') + '. More words means more pixel dust.');
   const left = [];
   if (A.commonLeftOut) left.push(plural(A.commonLeftOut, 'everyday word', 'everyday words') + ' (like “the”, “and”, “you” and “just”, the same list Word Constellation uses) are left out');
@@ -253,7 +253,6 @@ function highlight(word) {
 
 /* ── keep it ── */
 const say = t => { $('mwb-status').textContent = t; };
-const fileBase = () => 'my-word-butterfly-' + getPalette(state.palette).name;
 async function savePNG() {
   const svg = $('mwb-art').querySelector('svg'); if (!svg) return say(EXPORT_MESSAGES['no-artwork']);
   say('Drawing your picture…');
@@ -261,13 +260,13 @@ async function savePNG() {
     const copy = svg.cloneNode(true);
     copy.querySelectorAll('.is-on').forEach(n => n.classList.remove('is-on'));
     const blob = await svgToPngBlob(copy, { scale: 2, background: getPalette(state.palette).bg[0] });
-    const r = await saveBlob(blob, safeFilename(fileBase(), 'png'), { title: 'My Word Butterfly' });
+    const r = await saveBlob(blob, downloadName(state.source, getPalette(state.palette).name, 'png'), { title: 'My Word Butterfly' });
     say(r.ok ? 'Saved ✓' : 'Not saved.');
   } catch (e) { say(EXPORT_MESSAGES[e.kind] || EXPORT_MESSAGES.failed); }
 }
 async function saveSVG() {
   try {
-    const r = await saveBlob(svgToBlob($('mwb-art').querySelector('svg')), safeFilename(fileBase(), 'svg'), { preferShare: false });
+    const r = await saveBlob(svgToBlob($('mwb-art').querySelector('svg')), downloadName(state.source, getPalette(state.palette).name, 'svg'), { preferShare: false });
     say(r.ok ? 'Saved ✓' : 'Not saved.');
   } catch (e) { say(EXPORT_MESSAGES[e.kind] || EXPORT_MESSAGES.failed); }
 }

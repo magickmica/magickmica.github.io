@@ -177,7 +177,7 @@ export function tinyDiscovery(A, seed = 0) {
   const W = A.words, out = [];
   if (!W.length) return null;
   const q = s => '“' + s + '”';
-  if (W[0].uses >= 2) out.push({ word: W[0].display, text: q(W[0].display) + ' came up ' + W[0].uses.toLocaleString('en-US') + ' times, more than any other word here, so it sits largest on both upper wings.' });
+  if (W[0].uses >= 2) out.push({ word: W[0].display, text: q(W[0].display) + ' came up ' + W[0].uses.toLocaleString('en-US') + ' times, more than any other word here, so it sits largest on the upper wings.' });
   const longest = W.slice().sort((a, b) => b.letters - a.letters || a.first - b.first)[0];
   if (longest.letters >= 6) out.push({ word: longest.display, text: 'The longest word you used is ' + q(longest.display) + ', at ' + longest.letters + ' letters.' });
   if (A.phrases.length) { const p = A.phrases[0]; out.push({ word: p.phrase, text: 'The phrase ' + q(p.phrase) + ' came back ' + p.uses + ' times.' }); }

@@ -1,6 +1,6 @@
 /* MY WORD BUTTERFLY · browser tests. Open tests.html; nothing is sent anywhere. */
 import { analyzeText, handfulToText, checkLength, MAX_CHARS, assignRoles, tinyDiscovery, pickTitle, repeatedPhrases } from './analysis.js';
-import { layoutButterfly, renderButterfly, canvasMeasure, corners, overlaps, inside, edgeDist, CX, shapeWings } from './butterfly.js';
+import { downloadName, layoutButterfly, renderButterfly, canvasMeasure, corners, overlaps, inside, edgeDist, CX, shapeWings } from './butterfly.js';
 import { PALETTES, contrast, getPalette } from './palette.js';
 import { svgToPngBlob, saveBlob, ExportError } from '../shared/export.js';
 import { buildShareUrl } from '../shared/share.js';
@@ -129,10 +129,16 @@ test('Butterfly', 'a different seed changes the arrangement', () => {
   ok(JSON.stringify(a.words) !== JSON.stringify(b.words));
   eq(a.words[0].word, b.words[0].word, 'the top word stays the main character');
 });
-test('Butterfly', 'the most used word is on both upper wings', () => {
+test('Butterfly', 'the two most used words face each other on the upper wings', () => {
   const L = layoutButterfly(sample(), { measure });
-  const top = L.words.filter(w => w.word === L.A.words[0].word);
-  eq(top.length, 2); ok(top.every(w => w.wing === 'fore')); eq(top[0].x + top[1].x, 2 * CX);
+  eq(L.words[0].word, L.A.words[0].word); eq(L.words[1].word, L.A.words[1].word);
+  ok(L.words[0].wing === 'fore' && L.words[1].wing === 'fore'); eq(L.words[0].x + L.words[1].x, 2 * CX);
+});
+test('Butterfly', 'no word appears twice on the wings', () => {
+  for (const A of [sample(), analyzeText(LONG), analyzeText('moon glow star', { mode: 'handful' })]) {
+    const L = layoutButterfly(A, { measure });
+    eq(new Set(L.words.map(w => w.word)).size, L.words.length, L.words.map(w => w.word).join());
+  }
 });
 test('Butterfly', 'symmetry: every right word has a mirrored twin', () => {
   for (const seed of [0, 1, 2, 3]) {
@@ -181,7 +187,7 @@ test('Butterfly', 'phone layout uses fewer, bigger words', () => {
 });
 test('Butterfly', 'one word still makes a butterfly', () => {
   const L = layoutButterfly(analyzeText('wings'), { measure });
-  eq(L.words.length, 2); eq(L.words[0].display, 'wings');
+  eq(L.words.length, 2); eq(L.words[0].display, 'wings'); eq(L.words[1].display, 'wings');
 });
 test('Butterfly', 'SVG has a title and description', () => {
   const svg = renderButterfly(layoutButterfly(sample(), { measure }), getPalette('dream-nectar'), { title: 'My test butterfly' });
@@ -234,6 +240,11 @@ test('Export', 'missing canvas or download fails gracefully', async () => {
   kind = null;
   try { await saveBlob(new Blob(['x']), 'x.png', { preferShare: false }, { document: fakeDoc, URL: {} }); } catch (e) { kind = e instanceof ExportError && e.kind; }
   eq(kind, 'unsupported');
+});
+test('Export', 'file names carry the handle and year for notes, never pasted words', () => {
+  eq(downloadName({ handle: 'magickmica', year: 2026 }, 'Dream Nectar', 'png'), 'word-butterfly-magickmica-2026-dream-nectar.png');
+  eq(downloadName({ handle: 'some.writer_1', year: 2025 }, 'Cosmic Ink', 'svg'), 'word-butterfly-some-writer-1-2025-cosmic-ink.svg');
+  eq(downloadName(null, 'Midnight Monarch', 'png'), 'word-butterfly-midnight-monarch.png');
 });
 test('Export', 'share links carry settings only', () => {
   const url = buildShareUrl('/wonder-machine/my-word-butterfly/', { style: 'cosmic-ink', common: '1', text: MARK, words: MARK }, { allow: ['style', 'common', 'look'] });
