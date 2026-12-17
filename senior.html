@@ -181,6 +181,17 @@ a{color:inherit}
 .savednote:empty{display:none}
 .savednote .k{display:block;font:700 12px/1 var(--f-mono);font-style:normal;letter-spacing:.2em;text-transform:uppercase;color:var(--mint);margin-bottom:8px}
 .savednote .btn{margin-top:10px;width:auto}
+/* after a polaroid save: a ready-to-post note pinned to the bottom of the screen */
+.polnote{position:fixed;z-index:50;left:50%;bottom:16px;width:min(560px,calc(100% - 24px));transform:translateX(-50%);padding:16px 18px 14px;border-radius:18px;border:1.5px dashed var(--mint);background:#160A2B;box-shadow:0 12px 40px rgba(0,0,0,.5);color:var(--cream);animation:rise .35s both}
+.polnote[hidden]{display:none}
+.polnote .k{display:block;font:700 12px/1 var(--f-mono);letter-spacing:.2em;text-transform:uppercase;color:var(--mint);margin:0 30px 10px 0}
+.polnote .x{position:absolute;top:8px;right:10px;border:0;background:none;color:var(--cream);font:400 22px/1 var(--f-mono);cursor:pointer;padding:4px 8px;opacity:.75}
+.polnote .x:hover{opacity:1}
+.polnote .txt{white-space:pre-wrap;word-break:break-word;background:rgba(255,246,251,.07);border-radius:12px;padding:12px 14px;font:400 16px/1.5 var(--f-body);color:var(--cream)}
+.polnote .txt .lnk{color:#7cc4ff}
+.polnote .row{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+.polnote .row .btn{width:auto;flex:1 1 auto;text-align:center}
+.polnote .tip{font:400 11px/1.5 var(--f-mono);color:var(--ink-dim);margin-top:10px}
 .note-small{font:400 12px/1.6 var(--f-mono);color:var(--ink-dim);text-align:center;margin:12px auto 0;max-width:720px}
 footer{text-align:center;padding:40px 20px 60px;font:400 13px/1.8 var(--f-mono);color:var(--ink-dim)}
 footer a{color:var(--gold)}
@@ -543,11 +554,12 @@ footer .tools{font:700 13px/1.8 var(--f-mono);letter-spacing:.04em;color:var(--c
       var name = 'my-polaroid-' + YEAR + '-' + String(current.profile.handle || 'me') + '-' + n.id + '.png';
       var file = new File([blob], name, { type: 'image/png' });
       if (/Android|iPhone|iPad|iPod/i.test(navigator.userAgent) && navigator.canShare && navigator.canShare({ files: [file] })) {
-        try { await navigator.share({ files: [file], title: 'A polaroid from my ' + YEAR + ' senior page' }); old = 'Saved ✓'; return; } catch (e) { if (e.name === 'AbortError') return; }
+        try { await navigator.share({ files: [file], title: 'A polaroid from my ' + YEAR + ' senior page' }); old = 'Saved ✓'; polNote(n); return; } catch (e) { if (e.name === 'AbortError') return; }
       }
       var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click();
       setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 2000);
       old = 'Saved ✓';
+      polNote(n);
     } catch (e) { alert('The polaroid didn\'t save (' + (e.message || e) + '). A screenshot works too ✦'); }
     finally { btn.disabled = false; btn.textContent = old; }
   }
@@ -768,6 +780,60 @@ footer .tools{font:700 13px/1.8 var(--f-mono);letter-spacing:.04em;color:var(--c
     cb.onclick = function () {
       (navigator.clipboard ? navigator.clipboard.writeText(cap) : Promise.reject()).then(function () { cb.textContent = 'Caption copied ✓'; }, function () { prompt('Copy this caption', cap); });
     };
+  }
+
+  /* after a polaroid save: a ready-to-post Substack note in Mica's format —
+     a comment, "✨Found on <Name> Photo Pages⬇️", then the senior page link */
+  var POL_SAYS = [
+    [/\b(fox|foxes|kit)\b/i, ['Awwww!!! 🦊 I want to remember this forever.', 'This little fox stole my whole heart 🦊']],
+    [/\b(cats?|kitt(y|en|ens)|meow)\b/i, ['Awwww!!! 🐈 I want to remember this forever.', 'This cat is the main character and I agree 🐈']],
+    [/\b(dogs?|pupp(y|ies)|pup|doggo)\b/i, ['Awwww!!! 🐶 I want to remember this forever.', 'Best good dog of the year, no contest 🐶']],
+    [/\b(birds?|owls?|bunn(y|ies)|rabbits?|deer|squirrels?|frogs?|duck(s|ling)?|horses?|animals?)\b/i, ['Awwww!!! 🐾 I want to remember this forever.', 'This little creature made my whole day 🐾']],
+    [/\b(sunset|sunrise|sky|clouds?|golden hour)\b/i, ['That sky!!! 🌅 I want to remember this forever.', 'Saving this sky for the rest of my life 🌅']],
+    [/\b(moon|stars?|night|cosmic|galaxy)\b/i, ['This one feels like magic 🌙 I want to remember it forever.', 'Pure moonlight energy ✨🌙']],
+    [/\b(flowers?|garden\w*|roses?|bloom\w*|plants?|tulips?|daisy|daisies)\b/i, ['So pretty!!! 🌸 I want to remember this forever.', 'This bloomed right into my heart 🌸']],
+    [/\b(snow\w*|winter|christmas|holiday|cozy|tree)\b/i, ['The coziest!!! ❄️ I want to remember this forever.', 'Peak cozy season energy ❄️✨']],
+    [/\b(beach|ocean|sea|waves?|lake|river)\b/i, ['Take me there!!! 🌊 I want to remember this forever.', 'I can hear the waves from here 🌊']],
+    [/\b(coffee|latte|espresso|tea|matcha|cocoa)\b/i, ['Cozy cup moment ☕ I want to remember this forever.', 'This is the energy I need today ☕✨']],
+    [/\b(cake|cookies?|bak\w+|food|soup|bread|pie|dinner|breakfast|dessert)\b/i, ['Okay this looks SO good 🍪 I want to remember this forever.', 'Saving this so my future self gets hungry too 🍪']],
+    [/\b(art|draw\w*|paint\w*|sketch\w*|doodle\w*|illustrat\w*|made this)\b/i, ['Obsessed with this art!!! 🎨 I want to remember it forever.', 'This deserves a frame on my wall 🎨✨']],
+    [/\b(baby|kids?|family|mom|dad|sister|brother|friends?|wedding|birthday)\b/i, ['My heart!!! 💖 I want to remember this forever.', 'This one made me so happy 💖']]
+  ];
+  var POL_ANY = ['Awwww!!! 💖 I want to remember this forever.', 'This one stopped my scroll ✨ Saving it forever.', 'One of my favorite photos of the year 📸✨', 'Had to keep this one 💫 I love it so much.'];
+  var polPick = { id: null, i: 0, list: [] };
+  function polSays(n) {
+    var t = clean(n.text), list = [];
+    POL_SAYS.forEach(function (r) { if (r[0].test(t)) list = list.concat(r[1]); });
+    list = list.slice(0, 4).concat(POL_ANY);
+    return list.filter(function (x, i) { return list.indexOf(x) === i; });
+  }
+  function polNoteText(n, say) {
+    var p = current.profile, name = String(p.name || p.handle || '').trim();
+    var link = 'https://magickmica.github.io/senior.html?u=' + encodeURIComponent(p.handle) + (YEAR !== new Date().getFullYear() ? '&year=' + YEAR : '');
+    return { say: say, found: '✨Found on ' + name + ' Photo Pages⬇️', link: link, all: say + '\n\n✨Found on ' + name + ' Photo Pages⬇️\n\n' + link };
+  }
+  function polNote(n) {
+    var box = $('polnote');
+    if (!box) {
+      box = document.createElement('div'); box.id = 'polnote'; box.className = 'polnote'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-label', 'A ready-to-post note for this polaroid');
+      box.innerHTML = '<button class="x" type="button" aria-label="Close">×</button><span class="k">✓ Saved · your note is ready</span><div class="txt"></div>' +
+        '<div class="row"><button class="btn small" type="button" data-pn="copy">Copy the note</button><button class="btn ghost small" type="button" data-pn="next">✦ Another comment</button></div>' +
+        '<div class="tip">Paste it in a new Substack note and add the polaroid you just saved ✦</div>';
+      document.body.appendChild(box);
+      box.querySelector('.x').onclick = function () { box.hidden = true; };
+    }
+    if (polPick.id !== n.id) { polPick = { id: n.id, list: polSays(n), i: 0 }; }
+    function show() {
+      var t = polNoteText(n, polPick.list[polPick.i]);
+      box.querySelector('.txt').innerHTML = esc(t.say) + '\n\n' + esc(t.found) + '\n\n<span class="lnk">' + esc(t.link) + '</span>';
+      var cb = box.querySelector('[data-pn="copy"]'); cb.textContent = 'Copy the note';
+      cb.onclick = function () {
+        (navigator.clipboard ? navigator.clipboard.writeText(t.all) : Promise.reject()).then(function () { cb.textContent = 'Note copied ✓'; }, function () { prompt('Copy this note', t.all); });
+      };
+    }
+    box.querySelector('[data-pn="next"]').onclick = function () { polPick.i = (polPick.i + 1) % polPick.list.length; show(); };
+    show();
+    box.hidden = false;
   }
 
   /* ── the form ── */
