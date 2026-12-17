@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>The Substack Time Travel Machine · Desktop 95 (1995)</title>
+<meta name="description" content="A 1995 desktop edition: grey bevelled windows on a teal desktop. Type any Substack handle and a date, and travel back to that day's notes. Free, by Magick Mica.">
+<meta name="theme-color" content="#008080">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Magick Mica">
+<meta property="og:title" content="The Substack Time Travel Machine · Desktop 95">
+<meta property="og:description" content="Type any Substack handle and a date. Travel back and read every note from that day, 1995 style.">
+<meta property="og:url" content="https://magickmica.github.io/time-machine-retro-win95.html">
+<meta property="og:image" content="https://magickmica.github.io/og-card.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://magickmica.github.io/time-machine-retro-win95.html">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="time-machine-retro/base.css?v=1">
+<style>
+/* Desktop 95 · 1995. Shared layout and workings: time-machine-retro/base.css + engine.js */
+:root {
+  --bg: #008080; --ink: #000; --pearl: #000; --muted: #404040;
+  --accent: #000080; --accent2: #c00000; --gold: #ffff00; --sticker-ink: #000; --sticker-shadow: #000;
+  --line: #808080; --line2: #404040;
+  --panel: #c0c0c0; --panel-border: 2px solid; --panel-shadow: inset -1px -1px #0a0a0a, inset 1px 1px #dfdfdf, inset -2px -2px #808080, inset 2px 2px #fff;
+  --r: 0; --r-sm: 0; --r-pill: 0;
+  --field: #fff; --field-border: 2px inset #fff; --field-ink: #000;
+  --chip: #c0c0c0; --chip-hover: #d4d0c8; --chip-ink: #000; --chip-border: 2px outset #fff;
+  --btn: #c0c0c0; --btn-ink: #000; --btn-shadow: inset -1px -1px #0a0a0a, inset 1px 1px #fff, inset -2px -2px #808080, inset 2px 2px #dfdfdf;
+  --etch: linear-gradient(#000080, #000080); --heat: linear-gradient(90deg, #000080, #1084d0);
+  --pressed: #000080; --pressed-ink: #fff; --tile-bg: #fff;
+  --f-display: "Pixelify Sans", Tahoma, sans-serif; --f-serif: Tahoma, Verdana, "Segoe UI", sans-serif; --f-sans: Tahoma, Verdana, "Segoe UI", sans-serif;
+  --label-case: none; --label-track: 0;
+  --dial-face: #fff; --dial-track: #c0c0c0; --dial-line: #000; --dial-hand: #000; --dial-hub: #000080;
+}
+body { font-size: 15px; -webkit-font-smoothing: none; }
+.label, .field label, fieldset.field legend, .readout small, .eras label { font: 700 14px/1.2 Tahoma, Verdana, sans-serif; }
+.panel { border-color: #dfdfdf #0a0a0a #0a0a0a #dfdfdf; padding-top: 34px !important; }
+.panel::before { content: attr(data-t); content: "Time Machine.exe"; position: absolute; left: 3px; right: 3px; top: 3px; height: 22px; padding: 3px 6px; font: 700 13px/16px Tahoma, sans-serif; color: #fff;
+  background: linear-gradient(90deg, #000080, #1084d0); }
+.panel::after { content: "_  □  ✕"; position: absolute; right: 8px; top: 6px; font: 700 11px/14px Tahoma, sans-serif; color: #000; background: #c0c0c0; padding: 0 4px; letter-spacing: .1em; box-shadow: inset -1px -1px #0a0a0a, inset 1px 1px #fff; }
+.saying.panel::before { content: "Today.txt - Notepad"; }
+.month.panel::before { content: "Calendar"; }
+.plates-panel::before { content: "My Pictures"; }
+.notes-panel::before { content: "Notes.log"; }
+.blank.panel::before { content: "Nothing here"; }
+.foot.panel::before { content: "About"; }
+.machine h1, .date h1 { font-family: "Pixelify Sans", sans-serif; color: #fff; text-shadow: 2px 2px 0 #000; letter-spacing: 0; }
+.machine h1 .etch, .date h1.etch { color: #ffff00; background: none; -webkit-background-clip: initial; background-clip: initial; }
+.date h1.etch { color: #fff; }
+.machine .lede { color: #fff; text-shadow: 1px 1px 0 #000; } .machine .lede em { color: #ffff00; font-family: Tahoma, sans-serif; font-style: normal; font-weight: 700; font-size: 18px; }
+.book { color: #fff; letter-spacing: 0; text-transform: none; font-size: 15px; text-shadow: 1px 1px 0 #000; } .book span.sub { color: #e0ffff; font-style: normal; font-size: 13px; }
+.eras { color: #fff; } .eras label { color: #fff; } .eras a { color: #ffff00; }
+.tile { border-radius: 0; background: #c0c0c0; box-shadow: inset -1px -1px #0a0a0a, inset 1px 1px #fff; border: 0; }
+.inbox { box-shadow: inset 1px 1px #808080, inset 2px 2px #0a0a0a; border: 0; }
+.btn { border-radius: 0; font: 700 15px Tahoma, sans-serif; letter-spacing: 0; text-transform: none; min-width: 160px; }
+.btn:active { box-shadow: inset 1px 1px #0a0a0a, inset -1px -1px #fff; }
+.btn::after { content: ""; }
+.years button { border: 0; box-shadow: inset -1px -1px #0a0a0a, inset 1px 1px #fff, inset -2px -2px #808080, inset 2px 2px #dfdfdf; background: #c0c0c0; font-family: Tahoma, sans-serif; color: #000; }
+.years button[aria-pressed="true"] { box-shadow: inset 1px 1px #0a0a0a, inset -1px -1px #fff; transform: none; }
+.pill, .turn button { box-shadow: inset -1px -1px #0a0a0a, inset 1px 1px #fff, inset -2px -2px #808080, inset 2px 2px #dfdfdf; border: 0; font-family: Tahoma, sans-serif; font-weight: 400; }
+.dest { background: #ffffe1; border: 1px solid #000; } .dest b { font-family: Tahoma, sans-serif; font-style: normal; font-weight: 700; font-size: 17px; color: #000080; }
+.travel { background: #fff; box-shadow: inset 1px 1px #808080, inset 2px 2px #0a0a0a; border: 0; }
+.readout b { color: #000080; background: none; -webkit-background-clip: initial; background-clip: initial; }
+.readout span, .ledger span, .hours p.pic { font-style: normal; }
+.who { border-radius: 0; background: #c0c0c0; box-shadow: inset -1px -1px #0a0a0a, inset 1px 1px #fff; } .who img { border-radius: 0; }
+.dateline > span { border-radius: 0; background: #c0c0c0; border: 0; box-shadow: inset -1px -1px #0a0a0a, inset 1px 1px #fff; }
+.saying { background: #fff; } .saying blockquote { font: 400 20px/1.4 "Courier New", monospace; color: #000; } .saying blockquote::before { content: ""; } .saying blockquote { padding-left: 0; }
+.saying .s-big { font-size: 24px; } .saying .s-mid, .saying .s-small { font-size: 18px; }
+.plate .frame { border: 0; box-shadow: inset 1px 1px #808080, inset 2px 2px #0a0a0a; padding: 3px; background: #fff; }
+.platesave { border-radius: 0; transform: none; font: 700 11px Tahoma, sans-serif; letter-spacing: 0; text-transform: none; background: #ffffe1; color: #000; border: 1px solid #000; box-shadow: none; }
+.platesave:hover { transform: none; background: #ffff00; }
+.hours li { background: #fff; border: 0; box-shadow: inset 1px 1px #808080; }
+.hours time { background: #000080; color: #fff; border-radius: 0; }
+.cday { background: #fff; color: #000; box-shadow: inset -1px -1px #808080; border-radius: 0; }
+.cday.hot span { color: #fff; }
+.label .count { background: #000080; color: #fff; }
+.onward { background: #c0c0c0; border: 0; box-shadow: inset -1px -1px #0a0a0a, inset 1px 1px #fff; }
+.foot { color: #000; } .foot > span a { color: #000080; }
+/* the taskbar */
+.taskbar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; height: 34px; display: flex; align-items: center; gap: 6px; padding: 3px 4px; background: #c0c0c0; box-shadow: inset 0 1px #dfdfdf, inset 0 2px #fff; font: 13px Tahoma, sans-serif; color: #000; }
+.taskbar b { display: flex; align-items: center; gap: 4px; height: 26px; padding: 0 8px; font-weight: 700; box-shadow: inset -1px -1px #0a0a0a, inset 1px 1px #fff, inset -2px -2px #808080, inset 2px 2px #dfdfdf; }
+.taskbar i { font-style: normal; height: 26px; padding: 4px 10px; box-shadow: inset 1px 1px #0a0a0a, inset -1px -1px #fff; background: #d4d0c8; }
+.taskbar span { margin-left: auto; height: 26px; padding: 4px 10px; box-shadow: inset 1px 1px #808080, inset -1px -1px #fff; }
+.wrap { padding-bottom: 110px; }
+</style>
+</head>
+<body class="era-win95">
+<script>
+window.TM_THEME = {
+  slug: 'win95', badge: '💾', title: 'Substack Time Travel Machine 95', sub: 'Desktop 95 edition · Version 4.00.950',
+  h1: 'Travel back to <span class="etch">any day</span>',
+  lede: 'Type a Substack handle, then pick a year, month and day and click OK. The program scans back through their notes and opens that day: <em>every note they posted, hour by hour.</em>',
+  icons: { who: '👤', year: '📁', month: '📅', day: '🔢', saying: '📝', plates: '🖼️', notes: '📋', cal: '📅', onward: '🖱️', blank: '🗑️', go: '' },
+  words: { who: 'User name:', year: 'Year:', go: 'OK', saying: 'Quote of the day', plates: 'Pictures', plate: 'IMG', notes: 'All notes', save: 'Save As... 💾', saveHint: 'a picture of this day to post on Substack', plateSave: 'Save', passing: 'Please wait...', onward: 'More options' },
+  quick: [['y1', '📁 1 year ago'], ['m6', '📁 6 months ago'], ['m1', '📁 1 month ago'], ['w1', '📁 1 week ago'], ['rand', '🎲 Random']],
+  dial: { ring: ['#000080', '#1084d0'], numerals: 'arabic', linecap: 'butt' },
+  decor: '<div class="taskbar" aria-hidden="true"><b>🪟 Start</b><i>⏳ Time Machine</i><span>' + new Date().toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }) + '</span></div>',
+  card: {
+    bg: '#008080',
+    panel: { fill: '#c0c0c0', stroke: '#0a0a0a', width: 3, radius: 0, inset: 44 },
+    panelDecor: function (g, W, H) { g.fillStyle = '#fff'; g.fillRect(46, 46, W - 92, 3); g.fillRect(46, 46, 3, H - 92);
+      var gr = g.createLinearGradient(50, 0, W - 50, 0); gr.addColorStop(0, '#000080'); gr.addColorStop(1, '#1084d0'); g.fillStyle = gr; g.fillRect(52, 52, W - 104, 50);
+      g.fillStyle = '#fff'; g.font = '700 26px Tahoma, sans-serif'; g.fillText('Time Machine 95', 70, 86);
+      ['_', '□', '✕'].forEach(function (c, i) { var x = W - 210 + i * 50; g.fillStyle = '#c0c0c0'; g.fillRect(x, 60, 40, 34); g.fillStyle = '#000'; g.font = '700 22px Tahoma, sans-serif'; g.fillText(c, x + 12, 86); }); },
+    head: '#000', title: ['#000080'], text: '#000', muted: '#404040', link: '#000080', accent: '#800000',
+    chip: { fill: '#fff', stroke: '#808080', text: '#000', radius: 0 },
+    frame: { fill: '#fff', stroke: '#0a0a0a', radius: 0, pad: 8, shadow: null, width: 3, tilt: 0 },
+    fonts: { display: '"Pixelify Sans", Tahoma, sans-serif', serif: '"Courier New", monospace', sans: 'Tahoma, Verdana, sans-serif' },
+    quote: '400', titleWeight: '700', headCase: false
+  }
+};
+</script>
+<script src="wrapped-data.js?v=5"></script>
+<script src="time-machine-retro/engine.js?v=1"></script>
+<script src="mm-nav.js?v=3" defer></script>
+<script src="/mm-advent-eggs.js?v=2" defer></script>
+</body>
+</html>

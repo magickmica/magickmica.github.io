@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>The Substack Time Travel Machine · Y2K Chrome (2000)</title>
+<meta name="description" content="A Y2K edition: bubbly chrome, baby blue, lilac and sparkles. Type any Substack handle and a date, and travel back to that day's notes. Free, by Magick Mica.">
+<meta name="theme-color" content="#cfe6ff">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Magick Mica">
+<meta property="og:title" content="The Substack Time Travel Machine · Y2K Chrome">
+<meta property="og:description" content="Type any Substack handle and a date. Travel back and read every note from that day, 2000 style.">
+<meta property="og:url" content="https://magickmica.github.io/time-machine-retro-y2k.html">
+<meta property="og:image" content="https://magickmica.github.io/og-card.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://magickmica.github.io/time-machine-retro-y2k.html">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik+Bubbles&family=Syncopate:wght@400;700&family=Quicksand:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="time-machine-retro/base.css?v=1">
+<style>
+/* Y2K Chrome · 2000. Shared layout and workings: time-machine-retro/base.css + engine.js */
+:root {
+  --bg: #cfe6ff; --ink: #2a2f5a; --pearl: #1b1f45; --muted: #5d6597;
+  --accent: #3d7bff; --accent2: #ff5ec4; --gold: #c6f7ff; --sticker-ink: #1b1f45; --sticker-shadow: #ff5ec4;
+  --line: rgba(61, 123, 255, .25); --line2: rgba(61, 123, 255, .5);
+  --panel: linear-gradient(160deg, rgba(255, 255, 255, .85), rgba(255, 255, 255, .5) 50%, rgba(220, 235, 255, .7)); --panel-border: 2px solid #fff;
+  --panel-shadow: 0 0 0 1px rgba(61, 123, 255, .25), 0 20px 40px -18px rgba(61, 80, 200, .45), inset 0 2px 0 #fff; --blur: blur(10px);
+  --r: 32px; --r-sm: 18px; --r-pill: 999px;
+  --field: rgba(255, 255, 255, .85); --field-border: 2px solid #b9d4ff; --field-ink: #1b1f45;
+  --chip: linear-gradient(#fff, #e3ecff); --chip-hover: linear-gradient(#fff, #ffe0f5); --chip-ink: #2a2f5a; --chip-border: 1.5px solid #b9d4ff;
+  --btn: linear-gradient(180deg, #a9ecff 0%, #3d7bff 50%, #2b5be0 51%, #7fd0ff 100%); --btn-ink: #fff; --btn-shadow: 0 6px 18px -6px rgba(61, 123, 255, .8), inset 0 1px 0 rgba(255, 255, 255, .9);
+  --etch: linear-gradient(180deg, #dfe6f8 0%, #8f9bc0 38%, #2a2f5a 52%, #7f8bb4 72%, #3d4675 100%);
+  --heat: linear-gradient(90deg, #a9ecff, #c7a8ff, #ff9fdc);
+  --pressed: linear-gradient(180deg, #ffd2f1, #ff5ec4); --pressed-ink: #fff; --tile-bg: rgba(255, 255, 255, .6);
+  --f-display: "Syncopate", sans-serif; --f-serif: "Quicksand", sans-serif; --f-sans: "Quicksand", sans-serif;
+  --dial-face: #f3f8ff; --dial-track: #dbe7ff; --dial-line: #5d6597; --dial-hand: #1b1f45; --dial-hub: #ff5ec4;
+}
+.backdrop { background: radial-gradient(60vw 50vh at 10% 0%, #ffd6f3, transparent 60%), radial-gradient(60vw 60vh at 100% 30%, #d6c6ff, transparent 60%), radial-gradient(70vw 50vh at 40% 110%, #b6f2ff, transparent 60%), #cfe6ff; }
+.backdrop::after { content: "✦ ✧ ✦ ✧"; position: absolute; inset: 0; font-size: 40px; color: #fff; letter-spacing: 30vw; padding: 12vh 6vw; line-height: 30vh; text-shadow: 0 0 12px #fff; opacity: .9; animation: sparkle 3s ease-in-out infinite alternate; }
+@keyframes sparkle { from { opacity: .4; } to { opacity: 1; } }
+.machine h1, .date h1 { font-family: "Rubik Bubbles", sans-serif; font-weight: 400; letter-spacing: .01em; }
+.machine h1 { color: #3d7bff; text-shadow: 0 3px 0 #fff, 0 6px 16px rgba(61, 123, 255, .4); }
+.machine h1 .etch { color: transparent; text-shadow: none; filter: drop-shadow(0 2px 0 #5d6597) drop-shadow(0 6px 10px rgba(93, 101, 151, .4)); }
+.date h1 { filter: drop-shadow(0 2px 0 #5d6597) drop-shadow(0 6px 10px rgba(93, 101, 151, .4)); }
+.readout b { font-family: "Rubik Bubbles", sans-serif; font-weight: 400; filter: drop-shadow(0 1px 0 #5d6597); }
+.book { font-size: 11px; color: #3d7bff; }
+.label, .field label, fieldset.field legend { font-size: 11px; font-weight: 700; color: #3d7bff; }
+.tile { border-radius: 50%; background: radial-gradient(circle at 30% 30%, #fff, #c6dcff); border: 1px solid #fff; box-shadow: 0 2px 6px rgba(61, 123, 255, .3); }
+.btn { font-size: 13px; text-shadow: 0 1px 2px rgba(0, 0, 0, .25); }
+.years button { font-family: "Quicksand", sans-serif; font-weight: 700; border-radius: 999px; background: linear-gradient(#fff, #e8f0ff); }
+.years button[aria-pressed="true"] { box-shadow: 0 6px 18px -6px rgba(255, 94, 196, .9), inset 0 1px 0 #fff; }
+.dest { background: rgba(255, 255, 255, .7); border: 2px dotted #ff9fdc; } .dest b { color: #ff2fa8; font-family: "Quicksand", sans-serif; font-weight: 700; font-style: normal; }
+.saying blockquote { font-family: "Quicksand", sans-serif; font-weight: 600; font-style: normal; color: #1b1f45; }
+.saying blockquote::before { font-family: "Rubik Bubbles", sans-serif; color: #ff5ec4; }
+.plate .frame { border: 3px solid #fff; border-radius: 22px; box-shadow: 0 0 0 1px #b9d4ff, 0 10px 20px -10px rgba(61, 80, 200, .6); }
+.platesave { font-size: 9.5px; background: linear-gradient(#fff, #c6f7ff); box-shadow: 0 2px 6px rgba(255, 94, 196, .6); border: 1px solid #fff; }
+.hours li { background: rgba(255, 255, 255, .6); border: 1px solid #fff; }
+.hours time { background: linear-gradient(#fff, #e3ecff); color: #3d7bff; }
+.cday { background: rgba(255, 255, 255, .7); color: #1b1f45; border-radius: 50%; }
+.eras select { color: #1b1f45; }
+</style>
+</head>
+<body class="era-y2k">
+<script>
+window.TM_THEME = {
+  slug: 'y2k', badge: '💿', title: 'The Substack Time Travel Machine', sub: 'Y2K Chrome edition · millennium bug free since 2000',
+  h1: 'Zoom back to <span class="etch">any day</span> ✧',
+  lede: 'Type a Substack handle, pick a year, month and day, and click go. The machine downloads their notes all the way back and loads that day: <em>every note they posted, hour by hour.</em>',
+  icons: { who: '💖', year: '💿', month: '🌙', day: '✨', saying: '💬', plates: '📸', notes: '📟', cal: '📅', onward: '🛸', blank: '🫧', go: '✧' },
+  words: { who: 'Screen name', year: 'Pick a year', go: 'Download day', saying: 'Away message of the day', plates: 'Pics', plate: 'PIC', notes: 'Every note', save: 'Save my card 💿', saveHint: 'a picture of this day to post on Substack', plateSave: '♡ Save', passing: 'DOWNLOADING', onward: 'Keep surfing' },
+  quick: [['y1', '🎂 One year ago'], ['m6', '🌗 Six months ago'], ['m1', '🌙 A month ago'], ['w1', '✨ A week ago'], ['rand', '🔮 Surprise me']],
+  dial: { ring: ['#a9ecff', '#c7a8ff', '#ff9fdc'], numerals: 'arabic', linecap: 'round' },
+  card: {
+    bg: '#cfe6ff',
+    backdrop: function (g, W, H) {
+      [[W * .1, 0, '#ffd6f3'], [W, H * .3, '#d6c6ff'], [W * .4, H * 1.1, '#b6f2ff']].forEach(function (b) { var gr = g.createRadialGradient(b[0], b[1], 0, b[0], b[1], 800); gr.addColorStop(0, b[2]); gr.addColorStop(1, 'rgba(207,230,255,0)'); g.fillStyle = gr; g.fillRect(0, 0, W, H); });
+      g.fillStyle = '#fff'; g.font = '60px sans-serif'; [[120, 1320], [990, 360], [960, 1180], [60, 700]].forEach(function (p) { g.fillText('✦', p[0], p[1]); }); },
+    panel: { fill: ['rgba(255,255,255,.85)', 'rgba(255,255,255,.55)', 'rgba(220,235,255,.75)'], stroke: '#ffffff', width: 4, radius: 60, inset: 44 },
+    head: '#3d7bff', title: ['#3d4675', '#7f8bb4', '#2a2f5a', '#ff2fa8'], text: '#1b1f45', muted: '#5d6597', link: '#ff2fa8', accent: '#ff2fa8',
+    chip: { fill: '#ffffff', stroke: '#b9d4ff', text: '#2a2f5a', radius: 23 },
+    frame: { fill: '#ffffff', stroke: '#b9d4ff', radius: 40, pad: 10, shadow: 'rgba(61,80,200,.45)', blur: 30, dy: 10, width: 2 },
+    fonts: { display: '"Syncopate", sans-serif', title: '"Rubik Bubbles", sans-serif', serif: '"Quicksand", sans-serif', sans: '"Quicksand", sans-serif' },
+    quote: '600', titleWeight: '400'
+  }
+};
+</script>
+<script src="wrapped-data.js?v=5"></script>
+<script src="time-machine-retro/engine.js?v=1"></script>
+<script src="mm-nav.js?v=3" defer></script>
+<script src="/mm-advent-eggs.js?v=2" defer></script>
+</body>
+</html>

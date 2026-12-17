@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>The Substack Time Travel Machine · Polaroid Scrapbook (1970s–80s)</title>
+<meta name="description" content="A scrapbook edition: kraft paper, washi tape and instant photos. Type any Substack handle and a date, and travel back to that day's notes. Free, by Magick Mica.">
+<meta name="theme-color" content="#c9a77c">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Magick Mica">
+<meta property="og:title" content="The Substack Time Travel Machine · Polaroid Scrapbook">
+<meta property="og:description" content="Type any Substack handle and a date. Travel back and read every note from that day, 1970s–80s style.">
+<meta property="og:url" content="https://magickmica.github.io/time-machine-retro-scrapbook.html">
+<meta property="og:image" content="https://magickmica.github.io/og-card.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://magickmica.github.io/time-machine-retro-scrapbook.html">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Permanent+Marker&family=Caveat:wght@500;700&family=Patrick+Hand&display=swap">
+<link rel="stylesheet" href="time-machine-retro/base.css?v=1">
+<style>
+/* Polaroid Scrapbook · 1970s–80s. Shared layout and workings: time-machine-retro/base.css + engine.js */
+:root {
+  --bg: #c9a77c; --ink: #3b2a1a; --pearl: #2a1d10; --muted: #6e5a44;
+  --accent: #d1495b; --accent2: #d1495b; --gold: #ffd166; --sticker-ink: #2a1d10; --sticker-shadow: rgba(0, 0, 0, .25);
+  --line: rgba(59, 42, 26, .2); --line2: rgba(59, 42, 26, .4);
+  --panel: #fffdf7; --panel-border: 0; --panel-shadow: 0 10px 24px -12px rgba(50, 30, 10, .6), 0 1px 3px rgba(50, 30, 10, .2);
+  --r: 3px; --r-sm: 6px; --r-pill: 999px;
+  --field: #fff; --field-border: 2px solid #3b2a1a; --field-ink: #2a1d10;
+  --chip: #fff; --chip-hover: #ffe9a8; --chip-ink: #2a1d10; --chip-border: 2px solid #3b2a1a;
+  --btn: #d1495b; --btn-ink: #fff; --btn-shadow: 3px 3px 0 #3b2a1a;
+  --etch: linear-gradient(#d1495b, #d1495b); --heat: linear-gradient(90deg, #8ecae6, #ffd166, #f4978e, #d1495b);
+  --pressed: #ffd166; --pressed-ink: #2a1d10; --tile-bg: #fff6e0;
+  --f-display: "Permanent Marker", cursive; --f-serif: "Caveat", cursive; --f-sans: "Patrick Hand", "Comic Sans MS", cursive;
+  --label-case: none; --label-track: .02em;
+  --dial-face: #fff; --dial-track: #f2e6cf; --dial-line: #3b2a1a; --dial-hand: #2a1d10; --dial-hub: #d1495b;
+}
+body { font-size: 19px; }
+.backdrop { background: radial-gradient(circle at 20% 30%, rgba(255, 255, 255, .14) 0 2px, transparent 3px) 0 0 / 23px 23px, radial-gradient(circle at 70% 60%, rgba(90, 60, 20, .12) 0 1.5px, transparent 2.5px) 0 0 / 17px 17px, #c9a77c; }
+/* washi tape on every page of the scrapbook */
+.panel::before { content: ""; position: absolute; top: -12px; left: 50%; width: 120px; height: 26px; transform: translateX(-50%) rotate(-3deg); opacity: .85; z-index: 2;
+  background: repeating-linear-gradient(45deg, #f4978e 0 8px, #ffd6cf 8px 16px); box-shadow: 0 1px 2px rgba(0, 0, 0, .15); }
+.month.panel::before { background: repeating-linear-gradient(90deg, #8ecae6 0 10px, #d4ecf7 10px 20px); transform: translateX(-50%) rotate(4deg); }
+.notes-panel::before { background: repeating-linear-gradient(-45deg, #ffd166 0 6px, #fff0c2 6px 12px); left: 20%; }
+.plates-panel::before { background: repeating-linear-gradient(0deg, #b5e48c 0 6px, #e4f7d3 6px 12px); left: 80%; transform: translateX(-50%) rotate(-6deg); }
+.dial.panel { transform: rotate(-.4deg); } .saying.panel { transform: rotate(.6deg); } .month.panel { transform: rotate(-.8deg); } .notes-panel { transform: rotate(.3deg); }
+.machine h1, .date h1 { font-family: "Permanent Marker", cursive; font-weight: 400; letter-spacing: 0; color: #2a1d10; }
+.machine h1 .etch { color: #d1495b; background: none; -webkit-background-clip: initial; background-clip: initial; display: inline-block; transform: rotate(-2deg); }
+.date h1 { color: #fffdf7; background: #2a1d10; -webkit-background-clip: initial; background-clip: initial; width: fit-content; padding: 4px 18px; transform: rotate(-1deg); }
+.readout b { font-family: "Permanent Marker", cursive; font-weight: 400; color: #d1495b; background: none; -webkit-background-clip: initial; background-clip: initial; }
+.machine .lede { color: #2a1d10; } .machine .lede em { font-size: 26px; color: #2a1d10; font-weight: 700; }
+.book { color: #2a1d10; font-size: 15px; letter-spacing: .02em; } .book span.sub { font-size: 22px; color: #3b2a1a; }
+.label, .field label, fieldset.field legend { font-size: 17px; font-weight: 400; }
+.tile { border-radius: 50%; border: 2px dashed #3b2a1a; background: #fff; }
+.btn { font-size: 18px; letter-spacing: .04em; font-weight: 400; border-radius: 10px; transform: rotate(-1deg); }
+.years button { font-family: "Permanent Marker", cursive; font-weight: 400; border-radius: 4px; }
+.years button:nth-child(odd) { transform: rotate(-2deg); } .years button:nth-child(even) { transform: rotate(1.5deg); }
+.years button[aria-pressed="true"] { transform: rotate(0) scale(1.06); box-shadow: 3px 3px 0 #3b2a1a; }
+.dest { background: #fff6b8; border: 0; box-shadow: 2px 3px 6px rgba(0, 0, 0, .15); transform: rotate(-.5deg); } .dest b { font-size: 28px; font-weight: 700; color: #d1495b; font-style: normal; }
+.saying blockquote { font-family: "Caveat", cursive; font-weight: 700; font-style: normal; color: #2a1d10; font-size: 30px; line-height: 1.1; }
+.saying .s-big { font-size: clamp(32px, 3.8vw, 44px); } .saying .s-mid { font-size: clamp(28px, 3vw, 34px); } .saying .s-small { font-size: clamp(24px, 2.4vw, 28px); }
+.saying blockquote::before { color: #d1495b; font-family: "Permanent Marker", cursive; }
+/* every plate is an instant photo */
+.plates { gap: 22px 16px; }
+.plate { background: #fff; padding: 8px 8px 12px; box-shadow: 0 8px 16px -8px rgba(0, 0, 0, .55); transform: rotate(-2deg); }
+.plate:nth-child(3n+2) { transform: rotate(2.5deg); } .plate:nth-child(3n) { transform: rotate(-.5deg); }
+.plate .frame { border: 0; border-radius: 0; } .plate .frame:hover { transform: none; }
+.plate:hover { transform: rotate(0) scale(1.04); z-index: 2; }
+.plate figcaption { font-family: "Caveat", cursive; font-size: 19px; line-height: 1.1; color: #2a1d10; }
+.plate figcaption b { font-family: "Permanent Marker", cursive; font-size: 11px; letter-spacing: .04em; color: #d1495b; }
+.platesave { font-family: "Permanent Marker", cursive; font-weight: 400; font-size: 11px; letter-spacing: .02em; text-transform: none; border-radius: 50%; width: 52px; height: 52px; padding: 0; top: -14px; right: -12px; transform: rotate(12deg); }
+.hours li { background: #fff; border: 0; box-shadow: 0 3px 8px -4px rgba(0, 0, 0, .35); }
+.hours li:nth-child(odd) { transform: rotate(-.5deg); } .hours li:nth-child(even) { transform: rotate(.5deg); }
+.hours time { background: #ffd166; color: #2a1d10; font-family: "Patrick Hand", cursive; font-size: 14px; }
+.hours .thumb { border: 6px solid #fff; box-shadow: 0 4px 8px -4px rgba(0, 0, 0, .5); border-radius: 0; }
+.cday { background: #fff6e0; color: #2a1d10; font-family: "Patrick Hand", cursive; }
+.onward, .foot.panel { background: #fffdf7; border: 0; }
+</style>
+</head>
+<body class="era-scrapbook">
+<script>
+window.TM_THEME = {
+  slug: 'scrapbook', badge: '📷', title: 'The Substack Time Travel Scrapbook', sub: 'Polaroid edition · shake it like a polaroid picture',
+  h1: 'Flip back to <span class="etch">any day</span> ♡',
+  lede: 'Write a Substack handle, then pick a year, month and day. The machine flips back through the pages of their notes and opens that day of the scrapbook: <em>every note they posted, hour by hour.</em>',
+  icons: { who: '🖍️', year: '📒', month: '🌙', day: '🌸', saying: '💌', plates: '📸', notes: '🗒️', cal: '🗓️', onward: '✂️', blank: '🍂', go: '📸' },
+  words: { who: 'Whose scrapbook?', year: 'Which year?', go: 'Flip to that page', saying: 'Words to remember', plates: 'Instant photos', plate: 'PHOTO', notes: 'Every note, glued in', save: 'Save a scrapbook card 📸', saveHint: 'a picture of this day to post on Substack', plateSave: 'save ♡', passing: 'FLIPPING BACK TO', onward: 'Keep flipping' },
+  quick: [['y1', '🎂 One year ago today'], ['m6', '🌗 Six months ago'], ['m1', '🌙 A month ago'], ['w1', '🌸 A week ago'], ['rand', '🎲 Open to any page']],
+  dial: { ring: ['#8ecae6', '#ffd166', '#f4978e', '#d1495b'], numerals: 'arabic', linecap: 'round' },
+  card: {
+    bg: '#c9a77c',
+    backdrop: function (g, W, H) { for (var k = 0; k < 3000; k++) { g.fillStyle = Math.random() < .5 ? 'rgba(255,255,255,.12)' : 'rgba(90,60,20,.12)'; g.fillRect(Math.random() * W, Math.random() * H, 2, 2); } },
+    panel: { fill: '#fffdf7', stroke: null, width: 0, radius: 6, inset: 44 },
+    panelDecor: function (g, W, H) { [[W / 2, 40, -.05, '#f4978e', '#ffd6cf'], [150, H - 50, .1, '#8ecae6', '#d4ecf7'], [W - 150, H - 50, -.08, '#ffd166', '#fff0c2']].forEach(function (t) {
+      g.save(); g.translate(t[0], t[1]); g.rotate(t[2]); g.globalAlpha = .85; for (var i = 0; i < 12; i++) { g.fillStyle = i % 2 ? t[3] : t[4]; g.fillRect(-120 + i * 20, -22, 20, 44); } g.restore(); }); },
+    head: '#3b2a1a', title: ['#d1495b'], text: '#2a1d10', muted: '#6e5a44', link: '#d1495b', accent: '#d1495b',
+    chip: { fill: '#fff6b8', stroke: '#3b2a1a', text: '#2a1d10', radius: 8 },
+    frame: { fill: '#ffffff', stroke: null, radius: 2, pad: 26, chin: 90, shadow: 'rgba(0,0,0,.4)', blur: 24, dy: 10, tilt: 2 },
+    frameDecor: null,
+    fonts: { display: '"Permanent Marker", cursive', serif: '"Caveat", cursive', sans: '"Patrick Hand", cursive' },
+    quote: '700', titleWeight: '400', headCase: false
+  }
+};
+</script>
+<script src="wrapped-data.js?v=5"></script>
+<script src="time-machine-retro/engine.js?v=1"></script>
+<script src="mm-nav.js?v=3" defer></script>
+<script src="/mm-advent-eggs.js?v=2" defer></script>
+</body>
+</html>
