@@ -61,6 +61,7 @@ a{color:inherit}
 .btn:disabled{opacity:.5;cursor:wait}
 .btn.ghost{background:transparent;color:var(--cream);border:1.5px solid var(--line);box-shadow:none}
 .btn.small{font-size:12px;padding:10px 16px}
+.btn[hidden]{display:none}
 
 /* ── cover ── */
 .cover{text-align:center;padding-top:58px;padding-bottom:10px}
@@ -262,6 +263,7 @@ footer .tools{font:700 13px/1.8 var(--f-mono);letter-spacing:.04em;color:var(--c
 </script>
 <script src="wrapped-data.js?v=4"></script>
 <script src="wrapped-readings.js?v=4"></script>
+<script src="mm-gif.js?v=1"></script>
 <script>
 (function () {
   'use strict';
@@ -402,7 +404,7 @@ footer .tools{font:700 13px/1.8 var(--f-mono);letter-spacing:.04em;color:var(--c
           '<div><div class="quote-lab">❝ Senior quote</div><div class="quote" id="quote"></div>' +
           (cands.length > 1 ? '<div class="qtools"><button class="btn ghost small" id="nextq" type="button">✦ Pick a different quote</button><span id="qcount"></span></div>' : '') +
           facts + '</div></div>' +
-        '<div class="savebar"><button class="btn" id="save" type="button">Save my senior page card ✦</button><button class="btn ghost" id="cp" type="button">Copy my senior page link</button></div>' +
+        '<div class="savebar"><button class="btn" id="save" type="button">Save my senior page card ✦</button><button class="btn ghost gifsave" id="savegif" type="button" hidden>Save it moving (GIF) ✦</button><button class="btn ghost" id="cp" type="button">Copy my senior page link</button></div>' +
         '<div class="savednote" role="status" aria-live="polite"></div>' +
         '<div class="sp-sec" id="photos"><h3>Photo Pages</h3>' +
           (photos.length
@@ -419,7 +421,7 @@ footer .tools{font:700 13px/1.8 var(--f-mono);letter-spacing:.04em;color:var(--c
         '</div>' +
         '<div class="hagy">H.A.G.Y.! ' + (YEAR + 1) + ' here we come ✦</div>' +
       '</section></div>' +
-      '<div class="share"><button class="btn" id="save2" type="button">Save my senior page card ✦</button>' +
+      '<div class="share"><button class="btn" id="save2" type="button">Save my senior page card ✦</button><button class="btn ghost gifsave" id="savegif2" type="button" hidden>Save it moving (GIF) ✦</button>' +
         '<a class="btn ghost" href="signatures.html?u=' + encodeURIComponent(handle) + (YEAR !== new Date().getFullYear() ? '&year=' + YEAR : '') + '">Yearbook Signatures →</a>' +
         '<button class="btn ghost" id="again" type="button">Open another</button></div>' +
       '<div class="savednote" role="status" aria-live="polite"></div>' +
@@ -441,6 +443,8 @@ footer .tools{font:700 13px/1.8 var(--f-mono);letter-spacing:.04em;color:var(--c
     });
     /* every "save" label (price tag, sticker, both yellow buttons) saves the same card */
     ['save', 'save2', 'sticker', 'tagsave'].forEach(function (id) { $(id).onclick = saveCard; });
+    ['savegif', 'savegif2'].forEach(function (id) { $(id).onclick = saveGif; });
+    probeGif(current);
     if ($('foot-sign')) $('foot-sign').href = 'signatures.html?u=' + encodeURIComponent(handle) + (YEAR !== new Date().getFullYear() ? '&year=' + YEAR : '');
     if ($('foot-con')) $('foot-con').href = 'constellation.html?u=' + encodeURIComponent(handle) + (YEAR !== new Date().getFullYear() ? '&year=' + YEAR : '');
     $('cp').onclick = function () {
@@ -547,13 +551,20 @@ footer .tools{font:700 13px/1.8 var(--f-mono);letter-spacing:.04em;color:var(--c
     } catch (e) { alert('The polaroid didn\'t save (' + (e.message || e) + '). A screenshot works too ✦'); }
     finally { btn.disabled = false; btn.textContent = old; }
   }
-  async function drawCard(withPhotos) {
+  function cardImgs(withPhotos) {
+    var best = current.photos.slice().sort(function (a, b) { return (b.likes + b.restacks * 2) - (a.likes + a.restacks * 2); }).slice(0, 5);
+    return withPhotos ? Promise.all([loadImg(cdn(current.profile.photo_url, 'w_400,h_400,c_fill,f_jpg'))].concat(best.map(function (n) { return loadImg(cdn(n.image, 'w_320,h_320,c_fill,f_jpg')); }))) : Promise.resolve([]);
+  }
+  /* opts.imgs: pictures already loaded by cardImgs; opts.portrait: one frame of a moving profile photo */
+  async function drawCard(withPhotos, opts) {
+    opts = opts || {};
     var c = current, profile = c.profile, handle = String(profile.handle || '');
     var W2 = 1080, H = 1350, cv = document.createElement('canvas'); cv.width = W2; cv.height = H;
     var g = cv.getContext('2d');
     try { await Promise.all(['48px "Sedgwick Ave Display"', '700 20px "Space Mono"', 'italic 600 40px "Cormorant Garamond"', '600 30px "Caveat"', '40px "Reenie Beanie"'].map(function (f) { return document.fonts.load(f); })); } catch (e) {}
     var best = c.photos.slice().sort(function (a, b) { return (b.likes + b.restacks * 2) - (a.likes + a.restacks * 2); }).slice(0, 5);
-    var imgs = withPhotos ? await Promise.all([loadImg(cdn(profile.photo_url, 'w_400,h_400,c_fill,f_jpg'))].concat(best.map(function (n) { return loadImg(cdn(n.image, 'w_320,h_320,c_fill,f_jpg')); }))) : [];
+    var imgs = (opts.imgs || await cardImgs(withPhotos)).slice();
+    if (opts.portrait) imgs[0] = opts.portrait;
 
     /* frame + paper */
     var fr = g.createLinearGradient(0, 0, W2, H);
@@ -629,7 +640,7 @@ footer .tools{font:700 13px/1.8 var(--f-mono);letter-spacing:.04em;color:var(--c
     return cv;
   }
   function toBlob(cv) { return new Promise(function (res, rej) { try { cv.toBlob(function (b) { b ? res(b) : rej(new Error('no image')); }, 'image/png'); } catch (e) { rej(e); } }); }
-  var CARD_BTNS = ['save', 'save2', 'sticker', 'tagsave'];
+  var CARD_BTNS = ['save', 'save2', 'sticker', 'tagsave', 'savegif', 'savegif2'];
   async function saveCard(e) {
     if ($('save').disabled) return;
     var me = e && e.currentTarget, btn = me && me.id === 'save2' ? me : $('save'), ok = false;
@@ -652,6 +663,92 @@ footer .tools{font:700 13px/1.8 var(--f-mono);letter-spacing:.04em;color:var(--c
       setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 2000);
       ok = true;
     } catch (e) { alert('The card didn\'t save (' + (e.message || e) + '). A screenshot works too ✦'); }
+    finally {
+      CARD_BTNS.forEach(function (id) { if ($(id)) $(id).disabled = false; });
+      btn.textContent = old;
+      if (ok) savedNudge(near);
+    }
+  }
+  /* ── a moving profile photo: the card can also be saved as a GIF ──
+     Substack's image service keeps a GIF moving when no format is asked for (f_jpg/f_auto
+     would flatten it), and it allows the page to read the frames. Only the portrait moves,
+     so every frame after the first repaints just that corner and the file stays small. */
+  var GIF_MAX_FRAMES = 40, GIF_MAX_MS = 8000;
+  function looksLikeGif(u) { return /\.gif($|[?#]|%3F)/i.test(String(u || '')); }
+  async function probeGif(c) {
+    c.anim = null;
+    if (!window.MMGif || !looksLikeGif(c.profile.photo_url)) return;
+    try {
+      var r = await fetch(cdn(c.profile.photo_url, 'w_300,h_300,c_fill'), { credentials: 'omit' });
+      if (!r.ok) return;
+      var g = MMGif.decode(new Uint8Array(await r.arrayBuffer()), 150);
+      if (g.frames.length < 2 || current !== c) return;
+      c.anim = g;
+      ['savegif', 'savegif2'].forEach(function (id) { if ($(id)) $(id).hidden = false; });
+    } catch (e) {}
+  }
+  /* keep at most GIF_MAX_FRAMES frames and GIF_MAX_MS of motion, adding the skipped time to the frames kept */
+  function gifFrames(g) {
+    var all = [], t = 0;
+    for (var i = 0; i < g.frames.length && t < GIF_MAX_MS; i++) { all.push(g.frames[i]); t += g.frames[i].delay; }
+    var step = Math.max(1, Math.ceil(all.length / GIF_MAX_FRAMES)), out = [];
+    for (var k = 0; k < all.length; k += step) {
+      var d = 0; for (var j = k; j < Math.min(all.length, k + step); j++) d += all[j].delay;
+      out.push({ rgba: all[k].rgba, delay: d });
+    }
+    return out;
+  }
+  async function drawGif(onStep) {
+    var g = current.anim, frames = gifFrames(g), imgs = await cardImgs(true);
+    var src = document.createElement('canvas'); src.width = g.width; src.height = g.height;
+    var sg = src.getContext('2d');
+    var W2 = 1080, H = 1350, wr = new MMGif.Writer(W2, H), prev = null, pending = null;
+    function flush() { if (pending) { wr.frame(pending); pending = null; } }
+    for (var i = 0; i < frames.length; i++) {
+      sg.putImageData(new ImageData(new Uint8ClampedArray(frames[i].rgba), g.width, g.height), 0, 0);
+      var cv = await drawCard(true, { imgs: imgs, portrait: src }), data;
+      try { data = cv.getContext('2d').getImageData(0, 0, W2, H).data; }
+      catch (x) { if (i || !imgs.length) throw x; imgs = []; i--; continue; }   /* a note photo blocked it: frames without those pictures */
+      if (!prev) { pending = { x: 0, y: 0, w: W2, h: H, rgba: data, delay: frames[i].delay, dither: true }; prev = data; }
+      else {
+        /* the box of pixels that changed since the last frame */
+        var x0 = W2, y0 = H, x1 = -1, y1 = -1;
+        for (var y = 0; y < H; y++) for (var x = 0, o = y * W2 * 4; x < W2; x++, o += 4) {
+          if (data[o] !== prev[o] || data[o + 1] !== prev[o + 1] || data[o + 2] !== prev[o + 2]) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+        }
+        if (x1 < 0) { pending.delay += frames[i].delay; }
+        else {
+          flush();
+          var w = x1 - x0 + 1, h = y1 - y0 + 1, cur = new Uint8ClampedArray(w * h * 4), old = new Uint8ClampedArray(w * h * 4);
+          for (var yy = 0; yy < h; yy++) { var a = ((y0 + yy) * W2 + x0) * 4; cur.set(data.subarray(a, a + w * 4), yy * w * 4); old.set(prev.subarray(a, a + w * 4), yy * w * 4); }
+          pending = { x: x0, y: y0, w: w, h: h, rgba: cur, prev: old, delay: frames[i].delay };
+          prev = data;
+        }
+      }
+      if (onStep) onStep((i + 1) / frames.length);
+      await new Promise(function (res) { setTimeout(res, 0); });   /* let the button update */
+    }
+    flush();
+    return new Blob([wr.finish()], { type: 'image/gif' });
+  }
+  async function saveGif(e) {
+    if (!current.anim || $('save').disabled) return;
+    var btn = e.currentTarget, ok = false, near = btn.id === 'savegif2' ? 1 : 0, old = btn.textContent;
+    CARD_BTNS.forEach(function (id) { if ($(id)) $(id).disabled = true; });
+    btn.textContent = 'Animating your page…';
+    try {
+      var blob = await drawGif(function (p) { btn.textContent = 'Animating your page… ' + Math.round(p * 100) + '%'; });
+      var name = 'my-senior-page-' + YEAR + '-' + String(current.profile.handle || 'me') + '.gif';
+      var file = new File([blob], name, { type: 'image/gif' });
+      if (/Android|iPhone|iPad|iPod/i.test(navigator.userAgent) && navigator.canShare && navigator.canShare({ files: [file] })) {
+        var shared = false;
+        try { await navigator.share({ files: [file], title: 'My ' + YEAR + ' senior page' }); shared = true; } catch (x) { if (x.name === 'AbortError') return; }
+        if (shared) { ok = true; return; }
+      }
+      var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click();
+      setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 2000);
+      ok = true;
+    } catch (x) { alert('The moving card didn\'t save (' + (x.message || x) + '). The picture save still works ✦'); }
     finally {
       CARD_BTNS.forEach(function (id) { if ($(id)) $(id).disabled = false; });
       btn.textContent = old;
