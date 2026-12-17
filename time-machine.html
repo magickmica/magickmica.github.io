@@ -196,7 +196,12 @@ fieldset.field legend, .field label { display: flex; align-items: center; gap: 1
 .col > section { padding: clamp(18px, 2.6vw, 26px); }
 
 .plates { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(130px, 100%), 1fr)); gap: 14px; }
-.plate { margin: 0; display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: 8px; min-width: 0; }
+.plate { margin: 0; display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: 8px; min-width: 0; position: relative; }
+/* save one plate: the same little price-tag sticker as the Senior Page polaroids */
+.platesave { position: absolute; z-index: 3; top: -9px; right: -7px; border: 0; cursor: pointer; font: 700 10.5px/1 var(--f-display); letter-spacing: .08em; text-transform: uppercase;
+  color: var(--void); background: var(--gold); padding: 7px 10px 7px 11px; border-radius: 999px; box-shadow: 2px 2px 0 var(--pink); transform: rotate(6deg); transition: transform .15s; }
+.platesave:hover { transform: rotate(0) scale(1.08); }
+.platesave:disabled { opacity: .7; cursor: wait; }
 .plate .frame { display: block; aspect-ratio: 1; border-radius: 1.1rem; overflow: hidden; border: 1.5px solid var(--hair); background: rgba(4, 5, 9, .5); transition: transform .16s, border-color .16s, box-shadow .16s; }
 .plate .frame:hover { transform: translateY(-3px) rotate(-1deg); border-color: var(--aqua); box-shadow: 0 10px 30px -12px rgba(46, 230, 214, .6); }
 .plate img { width: 100%; height: 100%; object-fit: cover; display: block; }
@@ -431,7 +436,7 @@ fieldset.field legend, .field label { display: flex; align-items: center; gap: 1
   function link(handle, day) { return location.origin + location.pathname + '?u=' + encodeURIComponent(handle) + '&d=' + day; }
 
   /* ---- one day, set like a page from the almanac ---- */
-  var dayEl = $('day'), cur = null, who = null, last = null, calY, calM;
+  var dayEl = $('day'), cur = null, who = null, last = null, lastPlates = [], calY, calM;
 
   /* ---- the month around the day: brighter squares, more notes ---- */
   function calendar() {
@@ -501,6 +506,7 @@ fieldset.field legend, .field label { display: flex; align-items: center; gap: 1
     loved.forEach(function (n) { if (!lead && n.text.trim().length >= 12 && /[A-Za-z]/.test(n.text)) lead = n; });
     if (!lead) loved.forEach(function (n) { if (!lead && n.text.trim()) lead = n; });
     var plates = loved.filter(function (n) { return n.image; }).slice(0, 12);
+    lastPlates = plates;
 
     var top = '';
     if (lead) {
@@ -521,6 +527,7 @@ fieldset.field legend, .field label { display: flex; align-items: center; gap: 1
         var cap = n.text.trim();
         return '<figure class="plate"><a class="frame" href="' + esc(n.url) + '" target="_blank" rel="noopener" aria-label="Plate ' + ROMAN[i] + ', open on Substack">' +
           '<img src="' + esc(n.image) + '" alt="" loading="lazy" decoding="async"></a>' +
+          '<button class="platesave" type="button" data-platesave="' + i + '" aria-label="Save plate ' + ROMAN[i] + ' as a picture">⤓ Save</button>' +
           '<figcaption><b>PLATE ' + ROMAN[i] + '.</b>' + (cap ? esc(cap.length > 90 ? cap.slice(0, 88).replace(/\s+\S*$/, '') + '…' : cap) : (n.noTime ? 'a picture' : 'posted at ' + hm(n.date))) + '</figcaption></figure>';
       }).join('') + '</div></section>';
     }
@@ -569,6 +576,8 @@ fieldset.field legend, .field label { display: flex; align-items: center; gap: 1
   }
 
   dayEl.addEventListener('click', function (e) {
+    var ps = e.target.closest('[data-platesave]');
+    if (ps) { var pn = lastPlates[+ps.getAttribute('data-platesave')]; if (pn) savePlate(pn, +ps.getAttribute('data-platesave'), ps); return; }
     var b = e.target.closest('[data-go]'); if (b) { setWhen(b.getAttribute('data-go')); run(true); }
   });
 
@@ -677,13 +686,83 @@ fieldset.field legend, .field label { display: flex; align-items: center; gap: 1
         drawCard(cv.getContext('2d'), W, H, last, cur, []);
         blob = await new Promise(function (ok) { cv.toBlob(ok, 'image/png'); });
       }
-      var name = 'time-travel-' + who + '-' + cur + '.png';
-      var file = typeof File === 'function' ? new File([blob], name, { type: 'image/png' }) : null;
-      var phone = (window.matchMedia && matchMedia('(pointer:coarse)').matches) || (navigator.maxTouchPoints > 0 && /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent));
-      var download = function () { var l = document.createElement('a'); l.href = URL.createObjectURL(blob); l.download = name; document.body.appendChild(l); l.click(); l.remove(); setTimeout(function () { URL.revokeObjectURL(l.href); }, 4000); };
-      if (phone && file && navigator.canShare && navigator.canShare({ files: [file] })) navigator.share({ files: [file] }).catch(function (e) { if (!e || e.name !== 'AbortError') download(); });
-      else download();
+      deliver(blob, 'time-travel-' + who + '-' + cur + '.png');
     } finally { btn.disabled = false; btn.innerHTML = was; }
+  }
+  /* a phone gets the share sheet (save to Photos, post it); a computer gets a download */
+  function deliver(blob, name) {
+    var file = typeof File === 'function' ? new File([blob], name, { type: 'image/png' }) : null;
+    var phone = (window.matchMedia && matchMedia('(pointer:coarse)').matches) || (navigator.maxTouchPoints > 0 && /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent));
+    var download = function () { var l = document.createElement('a'); l.href = URL.createObjectURL(blob); l.download = name; document.body.appendChild(l); l.click(); l.remove(); setTimeout(function () { URL.revokeObjectURL(l.href); }, 4000); };
+    if (phone && file && navigator.canShare && navigator.canShare({ files: [file] })) return navigator.share({ files: [file] }).catch(function (e) { if (!e || e.name !== 'AbortError') download(); });
+    download();
+  }
+
+  /* ---- Save one plate: that picture on its own 1080×1350 card, like the
+     Senior Page polaroids. The plate itself still opens the note on Substack. ---- */
+  function bigImg(src) {
+    /* the archive keeps small 400px copies; ask Substack's image service for a bigger one */
+    var m = /^https:\/\/substackcdn\.com\/image\/fetch\/[^/]*\/(https?%3A.*)$/.exec(src || ''), raw = m ? decodeURIComponent(m[1]) : src;
+    return 'https://substackcdn.com/image/fetch/w_1000,h_1000,c_fill,f_jpg,q_auto:good/' + encodeURIComponent(raw);
+  }
+  function drawPlate(g, W, H, n, idx, im) {
+    var p = last.profile, handle = String(p.handle || '');
+    var DISPLAY = '"Unbounded", system-ui, sans-serif', SERIF = '"Instrument Serif", Georgia, serif', SANS = '"DM Sans", system-ui, sans-serif';
+    function holo(x0, x1) { var gr = g.createLinearGradient(x0, 0, x1, 0); ['#d5c2dc','#9fe9f2','#f7b8e4','#f2dc9b','#b9a7f5','#d5c2dc'].forEach(function (c, i) { gr.addColorStop(i / 5, c); }); return gr; }
+    function glow(x, y, r, c) { var gr = g.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, c); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.fillRect(0, 0, W, H); }
+    function spaced(text, x, y, sp) { if ('letterSpacing' in g) { g.letterSpacing = sp + 'px'; g.fillText(text, x, y); g.letterSpacing = '0px'; } else g.fillText(text, x, y); }
+    /* the same cosmos and glass panel as the day card */
+    g.fillStyle = '#040509'; g.fillRect(0, 0, W, H);
+    glow(W * .9, -60, 900, 'rgba(150,103,186,.42)'); glow(-80, H * .3, 800, 'rgba(47,47,112,.7)'); glow(W / 2, H + 80, 700, 'rgba(46,230,214,.16)');
+    for (var k = 0; k < 160; k++) { g.fillStyle = ['#fff','#d5c2dc','#9fe9f2','#f7b8e4'][k % 4]; g.globalAlpha = Math.random() * .6 + .2; g.beginPath(); g.arc(Math.random() * W, Math.random() * H, Math.random() * 1.6 + .4, 0, 7); g.fill(); }
+    g.globalAlpha = 1;
+    rr(g, 44, 44, W - 88, H - 88, 48);
+    var pg = g.createLinearGradient(0, 0, W, H); pg.addColorStop(0, 'rgba(56,28,82,.62)'); pg.addColorStop(.5, 'rgba(22,28,68,.55)'); pg.addColorStop(1, 'rgba(12,38,58,.55)');
+    g.fillStyle = pg; g.fill(); g.lineWidth = 3; g.strokeStyle = holo(44, W - 44); g.stroke();
+    g.textAlign = 'left'; g.textBaseline = 'alphabetic';
+    g.fillStyle = '#d5c2dc'; g.font = '600 22px ' + DISPLAY; spaced('⏳  THE SUBSTACK TIME TRAVEL MACHINE', 96, 128, 4);
+    /* PLATE IV. + the date in holo */
+    g.fillStyle = '#e8b84a'; g.font = '700 26px ' + DISPLAY; spaced('🖼️  PLATE ' + ROMAN[idx] + '.', 96, 192, 4);
+    var title = long(cur), size = 60;
+    do { g.font = '700 ' + size + 'px ' + DISPLAY; size -= 4; } while (g.measureText(title).width > W - 192 && size > 30);
+    g.fillStyle = holo(96, 96 + g.measureText(title).width); g.fillText(title, 96, 262);
+    /* the plate, with a holo rim and a little tilt */
+    var cap = n.text.trim(), lines = [];
+    if (cap) { g.font = 'italic 400 46px ' + SERIF; lines = wrap(g, '“' + cap + '”', W - 192, 2); }
+    var sz = lines.length ? 720 : 800, x = (W - sz) / 2, y = 300;
+    g.save(); g.translate(x + sz / 2, y + sz / 2); g.rotate(-0.02); g.translate(-sz / 2, -sz / 2);
+    g.shadowColor = 'rgba(255,79,177,.35)'; g.shadowBlur = 40;
+    rr(g, 0, 0, sz, sz, 34); g.fillStyle = '#131c3f'; g.fill(); g.shadowBlur = 0;
+    g.save(); rr(g, 10, 10, sz - 20, sz - 20, 26); g.clip();
+    if (im) { var sq = Math.min(im.naturalWidth, im.naturalHeight); g.drawImage(im, (im.naturalWidth - sq) / 2, (im.naturalHeight - sq) / 2, sq, sq, 10, 10, sz - 20, sz - 20); }
+    else { g.fillStyle = holo(0, sz); g.globalAlpha = .35; g.fillRect(0, 0, sz, sz); g.globalAlpha = 1; g.fillStyle = '#f6f1f8'; g.textAlign = 'center'; g.font = '600 34px ' + DISPLAY; g.fillText('✦ a picture ✦', sz / 2, sz / 2); g.textAlign = 'left'; }
+    g.restore();
+    rr(g, 0, 0, sz, sz, 34); g.lineWidth = 4; g.strokeStyle = holo(0, sz); g.stroke();
+    g.restore();
+    /* its words, then the foot */
+    g.fillStyle = '#f6f1f8'; g.font = 'italic 400 46px ' + SERIF;
+    lines.forEach(function (l, i) { g.fillText(l, 96, y + sz + 70 + i * 52); });
+    g.fillStyle = '#b9b0cc'; g.font = '500 25px ' + SANS;
+    g.fillText('@' + handle + (n.noTime ? '' : '  ·  ' + hm(n.date)) + '  ·  💗 ' + n.likes, 96, 1228);
+    g.fillStyle = '#9fe9f2'; g.font = '600 20px ' + DISPLAY; spaced('MAGICKMICA.GITHUB.IO/TIME-MACHINE', 96, 1266, 2);
+  }
+  async function savePlate(n, idx, btn) {
+    if (btn.disabled || !last) return;
+    btn.disabled = true; var old = btn.textContent; btn.textContent = 'Printing…';
+    try {
+      if (document.fonts && document.fonts.ready) await document.fonts.ready;
+      var im = await loadImg(bigImg(n.image)) || await loadImg(n.image);
+      var W = 1080, H = 1350, cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+      drawPlate(cv.getContext('2d'), W, H, n, idx, im);
+      var blob = await new Promise(function (ok) { try { cv.toBlob(ok, 'image/png'); } catch (e) { ok(null); } });
+      if (!blob) {   /* the picture wouldn't share itself: an empty frame instead */
+        drawPlate(cv.getContext('2d'), W, H, n, idx, null);
+        blob = await new Promise(function (ok) { cv.toBlob(ok, 'image/png'); });
+      }
+      await deliver(blob, 'plate-' + ROMAN[idx].toLowerCase() + '-' + who + '-' + cur + '.png');
+      old = 'Saved ✓';
+    } catch (e) { alert('The plate didn\'t save (' + (e.message || e) + '). A screenshot works too ✦'); }
+    finally { btn.disabled = false; btn.textContent = old; }
   }
 
   /* ---- Magick Mica's own notes are already kept on this site (explore/notes-data.js,
