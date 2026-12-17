@@ -1,8 +1,7 @@
 /* mm-gif.js: a small GIF reader and writer for the save cards, no libraries.
    MMGif.decode(bytes)            -> { width, height, frames: [{ rgba, delay }] } (delay in ms, frames fully composited)
    MMGif.palette(rgba, n)         -> Uint8Array of n*3 (or fewer) colours, by median cut
-   MMGif.Writer(w, h)             -> .frame({ x, y, w, h, rgba, delay, prev }) then .finish() -> Uint8Array
-   A frame given `prev` (the same rect as it was shown before) only paints pixels that changed. */
+   MMGif.Writer(w, h, { tol, colors }) -> .add(rgba, delayMs) for each whole frame, then .finish() -> Uint8Array */
 (function () {
   'use strict';
 
@@ -158,35 +157,66 @@
     if (block.length) { out.push(block.length); out.push.apply(out, block); }
     out.push(0);
   }
-  function Writer(W, H) {
-    var parts = [], head = [];
-    function s(str) { for (var i = 0; i < str.length; i++) head.push(str.charCodeAt(i)); }
+  /* Writer(W, H, { tol, colors }): add whole frames with .add(rgba, delayMs); only the box that changed
+     since what is already on screen is stored, and pixels within `tol` of it stay see-through.
+     The first frame is dithered (the card's gradients), later ones are not (they would shimmer). */
+  function Writer(W, H, opt) {
+    opt = opt || {};
+    var tol = opt.tol || 0, colors = Math.min(255, opt.colors || 255), frames = [], shown = null, bytes = 0;
+    /* `shown` keeps the original colour of each pixel as last painted, so slow fades still repaint once they add up */
     function w16(a, v) { a.push(v & 255, v >> 8 & 255); }
-    s('GIF89a'); w16(head, W); w16(head, H); head.push(0, 0, 0);
-    head.push(0x21, 0xFF, 11); s('NETSCAPE2.0'); head.push(3, 1, 0, 0, 0);
-    parts.push(new Uint8Array(head));
-    this.frame = function (o) {
-      var n = o.w * o.h, rgba = o.rgba, prev = o.prev, same = null;
-      if (prev) { same = new Uint8Array(n); for (var i = 0; i < n; i++) { var q = i * 4; if (rgba[q] === prev[q] && rgba[q + 1] === prev[q + 1] && rgba[q + 2] === prev[q + 2]) same[i] = 1; } }
-      var pal = palette(rgba, prev ? 255 : 256, same), map = mapper(pal), ncol = pal.length / 3, trans = prev ? ncol : -1;
-      var tot = ncol + (prev ? 1 : 0), bitsz = 1; while ((1 << bitsz) < tot) bitsz++;
+    function encode(rgba, x0, y0, w, h, first) {
+      var n = w * h, sub = new Uint8ClampedArray(n * 4), same = first ? null : new Uint8Array(n);
+      for (var yy = 0; yy < h; yy++) {
+        var a = ((y0 + yy) * W + x0) * 4; sub.set(rgba.subarray(a, a + w * 4), yy * w * 4);
+        if (same) for (var xx = 0; xx < w; xx++) {
+          var o = a + xx * 4;
+          if (Math.abs(rgba[o] - shown[o]) <= tol && Math.abs(rgba[o + 1] - shown[o + 1]) <= tol && Math.abs(rgba[o + 2] - shown[o + 2]) <= tol) same[yy * w + xx] = 1;
+        }
+      }
+      var pal = palette(sub, first ? 256 : colors, same), map = mapper(pal), ncol = pal.length / 3, trans = first ? -1 : ncol;
+      var tot = ncol + (first ? 0 : 1), bitsz = 1; while ((1 << bitsz) < tot) bitsz++;
       var tbl = new Uint8Array(3 * (1 << bitsz)); tbl.set(pal);
-      var idx = new Uint8Array(n), dith = o.dither;
+      var idx = new Uint8Array(n);
       for (var p = 0; p < n; p++) {
         if (same && same[p]) { idx[p] = trans; continue; }
-        var r = rgba[p * 4], g = rgba[p * 4 + 1], b = rgba[p * 4 + 2];
-        if (dith) { var d = BAYER[(Math.floor(p / o.w) & 3) * 4 + (p % o.w & 3)]; r = clamp(r + d); g = clamp(g + d); b = clamp(b + d); }
+        var r = sub[p * 4], g = sub[p * 4 + 1], b = sub[p * 4 + 2];
+        if (first) { var d = BAYER[(Math.floor(p / w) & 3) * 4 + (p % w & 3)]; r = clamp(r + d); g = clamp(g + d); b = clamp(b + d); }
         idx[p] = map(r, g, b);
+        var so = ((y0 + Math.floor(p / w)) * W + x0 + p % w) * 4;
+        shown[so] = sub[p * 4]; shown[so + 1] = sub[p * 4 + 1]; shown[so + 2] = sub[p * 4 + 2];
       }
-      var a = [0x21, 0xF9, 4, (1 << 2) | (prev ? 1 : 0)]; w16(a, Math.max(2, Math.round((o.delay || 100) / 10))); a.push(prev ? trans : 0, 0);
-      a.push(0x2C); w16(a, o.x); w16(a, o.y); w16(a, o.w); w16(a, o.h); a.push(0x80 | (bitsz - 1));
-      for (var t = 0; t < tbl.length; t++) a.push(tbl[t]);
-      lzwEncode(Math.max(2, bitsz), idx, a);
-      parts.push(new Uint8Array(a));
+      var img = [0x2C]; w16(img, x0); w16(img, y0); w16(img, w); w16(img, h); img.push(0x80 | (bitsz - 1));
+      for (var t = 0; t < tbl.length; t++) img.push(tbl[t]);
+      lzwEncode(Math.max(2, bitsz), idx, img);
+      var body = new Uint8Array(img); bytes += body.length + 8;
+      frames.push({ body: body, trans: trans });
+    }
+    this.add = function (rgba, delay) {
+      if (!shown) { shown = new Uint8ClampedArray(W * H * 4); encode(rgba, 0, 0, W, H, true); frames[0].delay = delay; return; }
+      var x0 = W, y0 = H, x1 = -1, y1 = -1;
+      for (var y = 0; y < H; y++) for (var x = 0, o = y * W * 4; x < W; x++, o += 4) {
+        if (Math.abs(rgba[o] - shown[o]) > tol || Math.abs(rgba[o + 1] - shown[o + 1]) > tol || Math.abs(rgba[o + 2] - shown[o + 2]) > tol) {
+          if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y;
+        }
+      }
+      if (x1 < 0) { frames[frames.length - 1].delay += delay; return; }
+      encode(rgba, x0, y0, x1 - x0 + 1, y1 - y0 + 1, false);
+      frames[frames.length - 1].delay = delay;
     };
+    this.size = function () { return bytes; };
     this.finish = function () {
+      var head = [];
+      function s(str) { for (var i = 0; i < str.length; i++) head.push(str.charCodeAt(i)); }
+      s('GIF89a'); w16(head, W); w16(head, H); head.push(0, 0, 0);
+      head.push(0x21, 0xFF, 11); s('NETSCAPE2.0'); head.push(3, 1, 0, 0, 0);
+      var parts = [new Uint8Array(head)];
+      frames.forEach(function (f) {
+        var g = [0x21, 0xF9, 4, (1 << 2) | (f.trans >= 0 ? 1 : 0)]; w16(g, Math.max(2, Math.round(f.delay / 10))); g.push(f.trans >= 0 ? f.trans : 0, 0);
+        parts.push(new Uint8Array(g), f.body);
+      });
       parts.push(new Uint8Array([0x3B]));
-      var len = parts.reduce(function (s2, x) { return s2 + x.length; }, 0), out = new Uint8Array(len), off = 0;
+      var len = parts.reduce(function (n, x) { return n + x.length; }, 0), out = new Uint8Array(len), off = 0;
       parts.forEach(function (x) { out.set(x, off); off += x.length; });
       return out;
     };

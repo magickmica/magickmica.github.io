@@ -263,7 +263,7 @@ footer .tools{font:700 13px/1.8 var(--f-mono);letter-spacing:.04em;color:var(--c
 </script>
 <script src="wrapped-data.js?v=4"></script>
 <script src="wrapped-readings.js?v=4"></script>
-<script src="mm-gif.js?v=1"></script>
+<script src="mm-gif.js?v=2"></script>
 <script>
 (function () {
   'use strict';
@@ -673,7 +673,9 @@ footer .tools{font:700 13px/1.8 var(--f-mono);letter-spacing:.04em;color:var(--c
      Substack's image service keeps a GIF moving when no format is asked for (f_jpg/f_auto
      would flatten it), and it allows the page to read the frames. Only the portrait moves,
      so every frame after the first repaints just that corner and the file stays small. */
-  var GIF_MAX_FRAMES = 40, GIF_MAX_MS = 8000;
+  /* at most 40 frames and 8 s of motion. GIF_TOL: colour changes this small are not repainted (too small
+     to see, and they cost the most bytes). GIF_BUDGET: a card over about 1.6 MB is made again with fewer frames. */
+  var GIF_MAX_FRAMES = 40, GIF_MAX_MS = 8000, GIF_TOL = 6, GIF_COLORS = 127, GIF_BUDGET = 1.6e6;
   function looksLikeGif(u) { return /\.gif($|[?#]|%3F)/i.test(String(u || '')); }
   async function probeGif(c) {
     c.anim = null;
@@ -688,10 +690,10 @@ footer .tools{font:700 13px/1.8 var(--f-mono);letter-spacing:.04em;color:var(--c
     } catch (e) {}
   }
   /* keep at most GIF_MAX_FRAMES frames and GIF_MAX_MS of motion, adding the skipped time to the frames kept */
-  function gifFrames(g) {
+  function gifFrames(g, most) {
     var all = [], t = 0;
     for (var i = 0; i < g.frames.length && t < GIF_MAX_MS; i++) { all.push(g.frames[i]); t += g.frames[i].delay; }
-    var step = Math.max(1, Math.ceil(all.length / GIF_MAX_FRAMES)), out = [];
+    var step = Math.max(1, Math.ceil(all.length / (most || GIF_MAX_FRAMES))), out = [];
     for (var k = 0; k < all.length; k += step) {
       var d = 0; for (var j = k; j < Math.min(all.length, k + step); j++) d += all[j].delay;
       out.push({ rgba: all[k].rgba, delay: d });
@@ -699,37 +701,27 @@ footer .tools{font:700 13px/1.8 var(--f-mono);letter-spacing:.04em;color:var(--c
     return out;
   }
   async function drawGif(onStep) {
-    var g = current.anim, frames = gifFrames(g), imgs = await cardImgs(true);
+    var g = current.anim, imgs = await cardImgs(true), most = GIF_MAX_FRAMES, blob = null;
     var src = document.createElement('canvas'); src.width = g.width; src.height = g.height;
-    var sg = src.getContext('2d');
-    var W2 = 1080, H = 1350, wr = new MMGif.Writer(W2, H), prev = null, pending = null;
-    function flush() { if (pending) { wr.frame(pending); pending = null; } }
-    for (var i = 0; i < frames.length; i++) {
-      sg.putImageData(new ImageData(new Uint8ClampedArray(frames[i].rgba), g.width, g.height), 0, 0);
-      var cv = await drawCard(true, { imgs: imgs, portrait: src }), data;
-      try { data = cv.getContext('2d').getImageData(0, 0, W2, H).data; }
-      catch (x) { if (i || !imgs.length) throw x; imgs = []; i--; continue; }   /* a note photo blocked it: frames without those pictures */
-      if (!prev) { pending = { x: 0, y: 0, w: W2, h: H, rgba: data, delay: frames[i].delay, dither: true }; prev = data; }
-      else {
-        /* the box of pixels that changed since the last frame */
-        var x0 = W2, y0 = H, x1 = -1, y1 = -1;
-        for (var y = 0; y < H; y++) for (var x = 0, o = y * W2 * 4; x < W2; x++, o += 4) {
-          if (data[o] !== prev[o] || data[o + 1] !== prev[o + 1] || data[o + 2] !== prev[o + 2]) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
-        }
-        if (x1 < 0) { pending.delay += frames[i].delay; }
-        else {
-          flush();
-          var w = x1 - x0 + 1, h = y1 - y0 + 1, cur = new Uint8ClampedArray(w * h * 4), old = new Uint8ClampedArray(w * h * 4);
-          for (var yy = 0; yy < h; yy++) { var a = ((y0 + yy) * W2 + x0) * 4; cur.set(data.subarray(a, a + w * 4), yy * w * 4); old.set(prev.subarray(a, a + w * 4), yy * w * 4); }
-          pending = { x: x0, y: y0, w: w, h: h, rgba: cur, prev: old, delay: frames[i].delay };
-          prev = data;
-        }
+    var sg = src.getContext('2d'), W2 = 1080, H = 1350;
+    /* one pass; if the file comes out over budget, a second pass keeps fewer frames */
+    for (var pass = 0; pass < 2; pass++) {
+      var frames = gifFrames(g, most), wr = new MMGif.Writer(W2, H, { tol: GIF_TOL, colors: GIF_COLORS });
+      for (var i = 0; i < frames.length; i++) {
+        sg.putImageData(new ImageData(new Uint8ClampedArray(frames[i].rgba), g.width, g.height), 0, 0);
+        var cv = await drawCard(true, { imgs: imgs, portrait: src }), data;
+        try { data = cv.getContext('2d').getImageData(0, 0, W2, H).data; }
+        catch (x) { if (i || !imgs.length) throw x; imgs = []; i--; continue; }   /* a note photo blocked it: frames without those pictures */
+        wr.add(data, frames[i].delay);
+        if (onStep) onStep((pass ? .5 : 0) + (i + 1) / frames.length * (pass ? .5 : 1));
+        await new Promise(function (res) { setTimeout(res, 0); });   /* let the button update */
       }
-      if (onStep) onStep((i + 1) / frames.length);
-      await new Promise(function (res) { setTimeout(res, 0); });   /* let the button update */
+      blob = new Blob([wr.finish()], { type: 'image/gif' });
+      if (blob.size <= GIF_BUDGET || frames.length < 6) break;
+      most = Math.max(4, Math.floor(frames.length * GIF_BUDGET / blob.size * .9));
+      if (onStep) onStep(.5);
     }
-    flush();
-    return new Blob([wr.finish()], { type: 'image/gif' });
+    return blob;
   }
   async function saveGif(e) {
     if (!current.anim || $('save').disabled) return;
