@@ -289,15 +289,77 @@ footer .tools{font:700 13px/1.8 var(--f-mono);letter-spacing:.04em;color:var(--c
       .sort(function (a, b) { return (b.n.likes + b.n.restacks * 2) - (a.n.likes + a.n.restacks * 2) || (a.t.length - b.t.length); })
       .slice(0, 10);
   }
-  function mostLikely(s, photos) {
-    var n = Math.max(1, s.notes);
-    if (s.night / n >= 0.35) return 'post after midnight 🌙';
-    if (s.streak >= 60) return 'never miss a day';
-    if (photos / n >= 0.3) return 'turn every moment into a picture';
-    if (s.avg >= 15) return 'go viral';
-    if (s.replies / n >= 1) return 'start the conversation';
-    if (s.notes >= 1000) return 'fill the whole yearbook';
-    return 'surprise everyone in ' + (YEAR + 1);
+  /* ── "Most likely to": every line whose clue shows up in this person's own notes
+     goes into a hat, and their handle draws one. Same person, same line, every time;
+     but with dozens of lines, two people rarely share one. ── */
+  function mostLikely(c) {
+    if (c.ml) return c.ml;
+    var s = c.s, notes = c.notes || [], n = Math.max(1, s.notes), hat = [];
+    function add(ok, lines) { if (ok) hat.push.apply(hat, [].concat(lines)); }
+    function share(re) { return notes.filter(function (x) { return re.test(x.text || ''); }).length / n; }
+    function hrs(a, b) { var t = 0; for (var h = a; h < b; h++) t += s.hours[h] || 0; return t / n; }
+    var enough = s.notes >= 8, d = s.days || [], wk = ((d[0] || 0) + (d[6] || 0)) / n;
+    var len = notes.reduce(function (a, x) { return a + clean(x.text).length; }, 0) / n;
+    var photos = c.photos.length / n, big = s.bigDay ? s.byDay[s.bigDay] : 0;
+
+    /* when they post */
+    add(enough && s.night / n >= 0.3, ['post after midnight 🌙', 'turn a 2 a.m. thought into a manifesto', 'be awake when the owls are']);
+    add(enough && hrs(5, 9) >= 0.2, ['post before the coffee kicks in ☕', 'greet the sunrise before anyone else 🌅']);
+    add(enough && hrs(12, 14) >= 0.25, ['post through every lunch break 🥪']);
+    add(enough && wk >= 0.4, ['save the best notes for the weekend', 'spend Saturday in the notes tab']);
+    add(enough && s.topDay === 1, ['make Mondays magical ✨']);
+    add(enough && s.topDay === 5, ['start the weekend early with a note 🎉']);
+    add(enough && s.topDay === 3, ['rule Wednesdays']);
+    add(s.streak >= 60, ['never miss a day', 'keep the streak alive through a meteor shower']);
+    add(s.streak >= 14 && s.streak < 60, ['show up when it counts', 'turn a streak into a ritual 🕯️']);
+    add(s.activeDays >= 180, ['show up every single day ✦']);
+    add(big >= 10, ['post ' + big + ' notes in one day (again)', 'have a whole day that was just notes']);
+
+    /* how much, and how it lands */
+    add(s.notes >= 1000, ['fill the whole yearbook', 'need a second yearbook 📚']);
+    add(s.notes >= 300 && s.notes < 1000, ['need a bigger yearbook', 'never run out of things to say']);
+    add(s.notes > 0 && s.notes <= 30, ['make every single note count', 'say the most with the fewest words']);
+    add(photos >= 0.3, ['turn every moment into a picture', 'carry a camera into the afterlife 📸']);
+    add(photos >= 0.12 && photos < 0.3, ['stop mid-sentence to take a photo']);
+    add(s.avg >= 15, ['go viral', 'need sunglasses for all the spotlight 😎']);
+    add(s.avg >= 4 && s.avg < 15, ['collect hearts like seashells 💗']);
+    add(enough && s.restacks / n >= 0.3, ['get restacked into another galaxy 🪐', 'start a chain letter by accident']);
+    add(enough && s.replies / n >= 1, ['start the conversation', 'have a comment section with its own weather']);
+    add(enough && s.replies / n >= 0.3 && s.replies / n < 1, ['get the whole room talking']);
+
+    /* how they write */
+    add(enough && len >= 400, ['write an essay and call it a note', 'need a scroll, not a notes box 📜']);
+    add(enough && len > 0 && len <= 70, ['say it all in one line', 'write the shortest, loudest notes']);
+    add(enough && share(/\?/) >= 0.25, ['ask the question everyone was thinking 🤔']);
+    add(enough && share(/!/) >= 0.35, ['say it with three exclamation points!!!']);
+    add(enough && share(/\p{Extended_Pictographic}/u) >= 0.4, ['speak fluent emoji ✨', 'invent a new emoji']);
+    add(enough && share(/https?:\/\//) >= 0.3, ['have 47 tabs open and share every one']);
+
+    /* what they write about */
+    add(share(/\b(moon|stars?|cosmic|astro\w*|zodiac|mercury|retrograde|tarot|crystals?|witch\w*|magick?)\b/i) >= 0.05, ['read the stars before hitting post 🔮', 'consult the moon about a typo 🌙', 'get Mercury retrograde to apologize']);
+    add(share(/\b(coffee|espresso|latte|tea|matcha)\b/i) >= 0.03, ['run on coffee and starlight ☕']);
+    add(share(/\b(cats?|kitten|dogs?|puppy|pup)\b/i) >= 0.03, ['let their pet write a guest note 🐈']);
+    add(share(/\b(art|draw\w*|paint\w*|sketch\w*|doodle\w*|illustrat\w*)\b/i) >= 0.05, ['turn a doodle into a masterpiece 🎨']);
+    add(share(/\b(writ\w+|draft\w*|essay|novel|poem|poetry)\b/i) >= 0.06, ['finish the novel in the notes app ✍️']);
+    add(share(/\b(books?|read(ing)?|library)\b/i) >= 0.05, ['hand you your next favorite book 📚']);
+    add(share(/\b(AI|Claude|ChatGPT|GPT|robots?|LLMs?)\b/) >= 0.05, ['teach the robots some manners 🤖', 'build something wild with AI before breakfast']);
+    add(share(/\b(music|song|album|playlist|vinyl)\b/i) >= 0.03, ['soundtrack the whole year 🎧']);
+    add(share(/\b(garden\w*|plants?|flowers?|seeds?)\b/i) >= 0.03, ['grow a garden out of notes 🌱']);
+    add(share(/\b(cook\w*|bake\w*|baking|recipe|soup|bread)\b/i) >= 0.03, ['bake something for the whole class 🍪']);
+    if (c.words && c.words[0]) add(true, ['say "' + c.words[0] + '" one more time']);
+
+    /* their best month */
+    var tm = s.notes ? s.topMonth : -1;
+    add(tm === 0, ['keep every New Year\u2019s resolution']);
+    add(tm >= 5 && tm <= 7, ['glow brightest in summer ☀️']);
+    add(tm === 9, ['haunt the timeline every October 🎃']);
+    add(tm === 11, ['still be glowing in January 🎄']);
+    add(tm >= 2 && tm <= 4, ['bloom every spring 🌸']);
+
+    /* the hat is never empty, and a short hat gets a few wildcards */
+    if (hat.length < 4) hat.push('surprise everyone in ' + (YEAR + 1), 'cast a spell on the timeline ✨', 'leave glitter on every note', 'become a constellation ✦');
+    c.ml = hat[Math.floor(seeded(String(c.profile && c.profile.handle || '').toLowerCase() + '|ml|' + YEAR)() * hat.length)];
+    return c.ml;
   }
 
   var current = null;
@@ -327,7 +389,7 @@ footer .tools{font:700 13px/1.8 var(--f-mono);letter-spacing:.04em;color:var(--c
       '<div class="nm">' + esc(profile.name || handle) + '</div><div class="h">@' + esc(handle) + '</div><div class="cls">Class of ' + YEAR + ' ✦</div></div>';
     var facts = '<ul class="facts">' +
       (words.length ? '<li><b>Known for</b><span>' + esc(words.join(' · ')) + '</span></li>' : '') +
-      '<li><b>Most likely to</b><span>' + esc(mostLikely(s, photos.length)) + '</span></li>' +
+      '<li><b>Most likely to</b><span>' + esc(mostLikely(current)) + '</span></li>' +
       (s.notes ? '<li><b>Best month</b><span>' + MONTHS[s.topMonth] + '</span></li>' : '') +
       '<li><b>The year in numbers</b>' + plural(s.notes, 'note') + ' · ' + plural(photos.length, 'photo') + ' · ' + plural(s.likes, 'heart') + '</li></ul>';
 
@@ -538,7 +600,7 @@ footer .tools{font:700 13px/1.8 var(--f-mono);letter-spacing:.04em;color:var(--c
       g.fillStyle = '#2B1240'; fit(g, val, '600 #px "Caveat"', 36, nw, 18); g.fillText(val, nx, fy + 38); fy += 84;
     }
     if (c.words.length) fact('Known for', c.words.join(' · '));
-    fact('Most likely to', mostLikely(c.s, c.photos.length));
+    fact('Most likely to', mostLikely(c));
     if (c.s.notes) fact('Best month', MONTHS[c.s.topMonth]);
 
     /* quote: as big as fits, centred in its band */
