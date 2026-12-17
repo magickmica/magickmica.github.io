@@ -783,59 +783,31 @@ footer .tools{font:700 13px/1.8 var(--f-mono);letter-spacing:.04em;color:var(--c
   }
 
   /* after a polaroid save: a ready-to-post Substack note in Mica's format —
-     a comment, "✨Found on <Name> Photo Pages⬇️", then the senior page link */
-  var POL_SAYS = [
-    [/\b(fox|foxes|kit)\b/i, ['Awwww!!! 🦊 I want to remember this forever.', 'This little fox stole my whole heart 🦊']],
-    [/\b(cats?|kitt(y|en|ens)|meow)\b/i, ['Awwww!!! 🐈 I want to remember this forever.', 'This cat is the main character and I agree 🐈']],
-    [/\b(dogs?|pupp(y|ies)|pup|doggo)\b/i, ['Awwww!!! 🐶 I want to remember this forever.', 'Best good dog of the year, no contest 🐶']],
-    [/\b(birds?|owls?|bunn(y|ies)|rabbits?|deer|squirrels?|frogs?|duck(s|ling)?|horses?|animals?)\b/i, ['Awwww!!! 🐾 I want to remember this forever.', 'This little creature made my whole day 🐾']],
-    [/\b(sunset|sunrise|sky|clouds?|golden hour)\b/i, ['That sky!!! 🌅 I want to remember this forever.', 'Saving this sky for the rest of my life 🌅']],
-    [/\b(moon|stars?|night|cosmic|galaxy)\b/i, ['This one feels like magic 🌙 I want to remember it forever.', 'Pure moonlight energy ✨🌙']],
-    [/\b(flowers?|garden\w*|roses?|bloom\w*|plants?|tulips?|daisy|daisies)\b/i, ['So pretty!!! 🌸 I want to remember this forever.', 'This bloomed right into my heart 🌸']],
-    [/\b(snow\w*|winter|christmas|holiday|cozy|tree)\b/i, ['The coziest!!! ❄️ I want to remember this forever.', 'Peak cozy season energy ❄️✨']],
-    [/\b(beach|ocean|sea|waves?|lake|river)\b/i, ['Take me there!!! 🌊 I want to remember this forever.', 'I can hear the waves from here 🌊']],
-    [/\b(coffee|latte|espresso|tea|matcha|cocoa)\b/i, ['Cozy cup moment ☕ I want to remember this forever.', 'This is the energy I need today ☕✨']],
-    [/\b(cake|cookies?|bak\w+|food|soup|bread|pie|dinner|breakfast|dessert)\b/i, ['Okay this looks SO good 🍪 I want to remember this forever.', 'Saving this so my future self gets hungry too 🍪']],
-    [/\b(art|draw\w*|paint\w*|sketch\w*|doodle\w*|illustrat\w*|made this)\b/i, ['Obsessed with this art!!! 🎨 I want to remember it forever.', 'This deserves a frame on my wall 🎨✨']],
-    [/\b(baby|kids?|family|mom|dad|sister|brother|friends?|wedding|birthday)\b/i, ['My heart!!! 💖 I want to remember this forever.', 'This one made me so happy 💖']]
-  ];
-  var POL_ANY = ['Awwww!!! 💖 I want to remember this forever.', 'This one stopped my scroll ✨ Saving it forever.', 'One of my favorite photos of the year 📸✨', 'Had to keep this one 💫 I love it so much.'];
-  var polPick = { id: null, i: 0, list: [] };
-  function polSays(n) {
-    var t = clean(n.text), list = [];
-    POL_SAYS.forEach(function (r) { if (r[0].test(t)) list = list.concat(r[1]); });
-    list = list.slice(0, 4).concat(POL_ANY);
-    return list.filter(function (x, i) { return list.indexOf(x) === i; });
-  }
-  function polNoteText(n, say) {
+     "✨Found on <Name> Photo Pages⬇️", then the link to their senior page.
+     The person writes their own comment above it. */
+  function polNoteText() {
     var p = current.profile, name = String(p.name || p.handle || '').trim();
     var link = 'https://magickmica.github.io/senior.html?u=' + encodeURIComponent(p.handle) + (YEAR !== new Date().getFullYear() ? '&year=' + YEAR : '');
-    return { say: say, found: '✨Found on ' + name + ' Photo Pages⬇️', link: link, all: say + '\n\n✨Found on ' + name + ' Photo Pages⬇️\n\n' + link };
+    return { found: '✨Found on ' + name + ' Photo Pages⬇️', link: link, all: '✨Found on ' + name + ' Photo Pages⬇️\n\n' + link };
   }
-  function polNote(n) {
+  function polNote() {
     var box = $('polnote');
     if (!box) {
       box = document.createElement('div'); box.id = 'polnote'; box.className = 'polnote'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-label', 'A ready-to-post note for this polaroid');
       box.innerHTML = '<button class="x" type="button" aria-label="Close">×</button><span class="k">✓ Saved · your note is ready</span><div class="txt"></div>' +
-        '<div class="row"><button class="btn small" type="button" data-pn="copy">Copy the note</button><button class="btn ghost small" type="button" data-pn="next">✦ Another comment</button></div>' +
-        '<div class="tip">Paste it in a new Substack note and add the polaroid you just saved ✦</div>';
+        '<div class="row"><button class="btn small" type="button" data-pn="copy">Copy the note</button></div>' +
+        '<div class="tip">Paste it in a new Substack note, write your own comment above it, and add the polaroid you just saved ✦</div>';
       document.body.appendChild(box);
       box.querySelector('.x').onclick = function () { box.hidden = true; };
     }
-    if (polPick.id !== n.id) { polPick = { id: n.id, list: polSays(n), i: 0 }; }
-    function show() {
-      var t = polNoteText(n, polPick.list[polPick.i]);
-      box.querySelector('.txt').innerHTML = esc(t.say) + '\n\n' + esc(t.found) + '\n\n<span class="lnk">' + esc(t.link) + '</span>';
-      var cb = box.querySelector('[data-pn="copy"]'); cb.textContent = 'Copy the note';
-      cb.onclick = function () {
-        (navigator.clipboard ? navigator.clipboard.writeText(t.all) : Promise.reject()).then(function () { cb.textContent = 'Note copied ✓'; }, function () { prompt('Copy this note', t.all); });
-      };
-    }
-    box.querySelector('[data-pn="next"]').onclick = function () { polPick.i = (polPick.i + 1) % polPick.list.length; show(); };
-    show();
+    var t = polNoteText();
+    box.querySelector('.txt').innerHTML = esc(t.found) + '\n\n<span class="lnk">' + esc(t.link) + '</span>';
+    var cb = box.querySelector('[data-pn="copy"]'); cb.textContent = 'Copy the note';
+    cb.onclick = function () {
+      (navigator.clipboard ? navigator.clipboard.writeText(t.all) : Promise.reject()).then(function () { cb.textContent = 'Note copied ✓'; }, function () { prompt('Copy this note', t.all); });
+    };
     box.hidden = false;
   }
-
   /* ── the form ── */
   function say(msg, err) { var s = $('status'); s.textContent = msg; s.className = err ? 'err' : ''; }
   function meter(p) { var m = $('meter'); m.style.display = p == null ? 'none' : 'block'; m.firstChild.style.width = Math.max(4, Math.min(100, p || 0)) + '%'; }
