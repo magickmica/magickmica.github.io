@@ -196,6 +196,22 @@ a{color:inherit}
 footer{text-align:center;padding:40px 20px 60px;font:400 13px/1.8 var(--f-mono);color:var(--ink-dim)}
 footer a{color:var(--gold)}
 footer .tools{font:700 13px/1.8 var(--f-mono);letter-spacing:.04em;color:var(--cream);margin-bottom:6px}
+/* ── shared link view (?u=handle): their page first, the tool below ── */
+.shared-top,.makeown{display:none}
+body.shared .intro{display:none}
+body.shared .shared-top{display:block}
+body.shared .cover{padding-top:34px}
+.cover .shared-h em{display:block;font-style:normal;font-size:.62em;margin-top:.25em;background:var(--holo);background-size:200% auto;-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none;animation:shimmer 7s linear infinite}
+.cover h1.shared-h{font:400 clamp(30px,5vw,58px)/1 var(--f-tag);color:var(--cream);margin:14px auto 0;max-width:900px;overflow-wrap:anywhere;text-shadow:3px 3px 0 var(--purple),6px 6px 0 rgba(233,85,127,.45)}
+body.shared .dial{background:none;border:0;box-shadow:none;margin-top:6px;padding:0 4px}
+body.shared .dial label,body.shared .dial .row,body.shared .dial .fine{display:none}
+body.shared #book{padding-top:6px}
+body.shared #status:empty{display:none}
+body.shared .makeown{display:block}
+.makeown{padding-top:34px}
+.mo-box{max-width:640px;margin:0 auto;padding:24px 22px;border:1.5px dashed var(--gold);border-radius:18px;background:rgba(22,10,43,.85);box-shadow:6px 6px 0 var(--purple);text-align:center}
+.mo-t{font:400 clamp(28px,4vw,36px)/1.05 var(--f-tag);color:var(--cream);margin:12px 0 8px}
+.mo-box p{font-style:italic;font-size:18px;margin:0 auto 18px;max-width:520px}
 @media (max-width:760px){
   .sp-top{grid-template-columns:1fr;gap:28px}
   .portrait{max-width:300px;margin:0 auto}
@@ -228,11 +244,17 @@ footer .tools{font:700 13px/1.8 var(--f-mono);letter-spacing:.04em;color:var(--c
 <div class="holo-bar"></div>
 
 <header class="wrap cover">
+  <div class="shared-top" id="sharedTop">
+    <div class="kicker">✦ The Substack Yearbook ✦</div>
+    <h1 class="shared-h"><span id="sharedName">A Senior Page</span><em>Senior Page</em></h1>
+  </div>
+  <div class="intro">
   <div class="kicker">✦ Magick Mica TV presents ✦</div>
   <h1>My Senior Page<em id="yr">Class of 2026</em></h1>
   <div class="trio"><span>📸 portrait</span><span>❝ senior quote</span><span>🖼 photo pages</span></div>
   <p class="lede">Every yearbook has a senior page. Type a handle: your most-loved short note becomes your senior quote, and your year's photos fill the pages.</p>
   <a class="story" href="https://magickmicaart.substack.com/p/the-substack-yearbook-class-of-2026" target="_blank" rel="noopener">📖 What is the Substack Yearbook? Read the story →</a>
+  </div>
 
   <form class="dial" id="dial" autocomplete="off">
     <label for="handle">Whose senior page?</label>
@@ -248,6 +270,15 @@ footer .tools{font:700 13px/1.8 var(--f-mono);letter-spacing:.04em;color:var(--c
 </header>
 
 <main class="wrap" id="book" aria-live="polite"></main>
+
+<section class="wrap makeown" id="makeown" aria-label="Make your own senior page">
+  <div class="mo-box">
+    <div class="kicker">✦ Free · takes a minute ✦</div>
+    <div class="mo-t">Want a senior page of your own?</div>
+    <p>Type your Substack handle. Your most-loved short note becomes your senior quote, and your year's photos fill the pages.</p>
+    <button class="btn" id="makeOwn" type="button">Make your own ✦</button>
+  </div>
+</section>
 
 <footer>
   <div class="tools">More free tools: <a href="signatures.html" id="foot-sign">Yearbook Signatures</a> · <a href="constellation.html" id="foot-con">Word Constellation</a></div>
@@ -464,10 +495,10 @@ footer .tools{font:700 13px/1.8 var(--f-mono);letter-spacing:.04em;color:var(--c
       var link = location.origin + location.pathname + linkQuery();
       (navigator.clipboard ? navigator.clipboard.writeText(link) : Promise.reject()).then(function () { $('cp').textContent = 'Copied ✓'; }, function () { prompt('Copy this link', link); });
     };
-    $('again').onclick = function () { $('handle').value = ''; $('handle').focus(); window.scrollTo({ top: 0, behavior: 'smooth' }); };
+    $('again').onclick = function () { if (document.body.classList.contains('shared')) return SHARED.own(); $('handle').value = ''; $('handle').focus(); window.scrollTo({ top: 0, behavior: 'smooth' }); };
     out.style.display = 'block';
     syncURL();
-    out.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    if (!document.body.classList.contains('shared')) out.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
   function showQuote() {
     var c = current.cands[current.qi], box = $('quote');
@@ -942,7 +973,7 @@ footer .tools{font:700 13px/1.8 var(--f-mono);letter-spacing:.04em;color:var(--c
     return { h: h, had: false, at: null };
   }
 
-  var busy = false;
+  var busy = false, SHARED = null;
   async function run(input) {
     if (busy || !String(input || '').trim()) return;
     busy = true; $('go').disabled = true; $('book').style.display = 'none'; meter(3);
@@ -959,8 +990,10 @@ footer .tools{font:700 13px/1.8 var(--f-mono);letter-spacing:.04em;color:var(--c
       }
       meter(100); say('');
       render(got);
+      if (SHARED && document.body.classList.contains('shared')) SHARED.set(true, got.profile.name || got.profile.handle);
       if (mem && mem.at) { var ns = $('book').querySelector('.note-small'); if (ns) ns.insertAdjacentHTML('beforeend', savedLine(mem.at, mem.h, 'senior.html')); }
     } catch (e) {
+      if (SHARED && document.body.classList.contains('shared')) SHARED.set(false);
       if (!e.notFound && !e.net) {
         if (window.console) console.error(e);
         say('Something on this page tripped over your notes (' + (e && e.message || e) + '). Please send Magick Mica a screenshot of this message.', true);
@@ -975,7 +1008,24 @@ footer .tools{font:700 13px/1.8 var(--f-mono);letter-spacing:.04em;color:var(--c
   }
   $('dial').addEventListener('submit', function (e) { e.preventDefault(); run($('handle').value); });
   var pre = new URLSearchParams(location.search).get('u');
-  if (pre) { $('handle').value = pre; run(pre); }
+  /* someone opened a shared link: their page leads, the "make your own" part waits below */
+  function setShared(on, name) {
+    document.body.classList.toggle('shared', on);
+    if (on) {
+      var who = String(name || '').trim() || '@' + memHandle(pre);
+      var whose = who + (/s$/i.test(who) ? '\u2019' : '\u2019s');
+      $('sharedName').textContent = whose;
+      document.title = whose + ' Senior Page \u00b7 Class of ' + YEAR;
+    } else document.title = 'MY SENIOR PAGE ' + YEAR + ' \u2014 your Substack year, yearbook style';
+  }
+  function makeYourOwn() {
+    setShared(false); $('book').style.display = 'none';
+    $('handle').value = ''; window.scrollTo({ top: 0, behavior: 'smooth' });
+    setTimeout(function () { $('handle').focus({ preventScroll: true }); }, 350);
+  }
+  $('makeOwn').onclick = makeYourOwn;
+  SHARED = { set: setShared, own: makeYourOwn };
+  if (pre) { setShared(true); $('handle').value = pre; run(pre); }
 })();
 </script>
 <script src="mm-nav.js?v=3" defer></script>
