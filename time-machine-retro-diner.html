@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>The Substack Time Travel Machine · Chrome Diner (1950s)</title>
+<meta name="description" content="A 1950s chrome diner edition: cherry vinyl, mint chrome and a checkerboard floor. Type any Substack handle and a date, and travel back to that day's notes. Free, by Magick Mica.">
+<meta name="theme-color" content="#d7263d">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Magick Mica">
+<meta property="og:title" content="The Substack Time Travel Machine · Chrome Diner">
+<meta property="og:description" content="Type any Substack handle and a date. Travel back and read every note from that day, 1950s style.">
+<meta property="og:url" content="https://magickmica.github.io/time-machine-retro-diner.html">
+<meta property="og:image" content="https://magickmica.github.io/og-card.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://magickmica.github.io/time-machine-retro-diner.html">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pacifico&family=Oswald:wght@400;500;600;700&family=Lora:ital,wght@0,400;1,400;1,600&display=swap">
+<link rel="stylesheet" href="time-machine-retro/base.css?v=1">
+<style>
+/* Chrome Diner · 1950s. Shared layout and workings: time-machine-retro/base.css + engine.js */
+:root {
+  --bg: #fdf3e1; --ink: #3a1f1d; --pearl: #2a1414; --muted: #7a5a52;
+  --accent: #d7263d; --accent2: #d7263d; --gold: #7fd8be; --sticker-ink: #2a1414; --sticker-shadow: #d7263d;
+  --line: rgba(58, 31, 29, .18); --line2: rgba(58, 31, 29, .35);
+  --panel: #fffaf0; --panel-border: 4px solid #d7263d; --panel-shadow: 0 0 0 4px #fff, 0 0 0 8px #c9ced6, 0 14px 30px -10px rgba(58, 31, 29, .45);
+  --r: 26px; --r-sm: 14px; --r-pill: 999px;
+  --field: #fff; --field-border: 2px solid #c9ced6; --field-ink: #2a1414;
+  --chip: linear-gradient(#fff, #e7ebf0); --chip-hover: linear-gradient(#fff, #d9f3ec); --chip-ink: #3a1f1d; --chip-border: 2px solid #c9ced6;
+  --btn: linear-gradient(#ff4d63, #d7263d 55%, #a3142a); --btn-ink: #fff; --btn-shadow: 0 0 0 3px #fff, 0 0 0 6px #c9ced6, 0 8px 18px -6px rgba(163, 20, 42, .7);
+  --etch: linear-gradient(#d7263d, #d7263d); --heat: linear-gradient(90deg, #7fd8be, #d7263d);
+  --pressed: #7fd8be; --pressed-ink: #2a1414; --tile-bg: #f7e7cc;
+  --f-display: "Oswald", "Arial Narrow", sans-serif; --f-serif: "Lora", Georgia, serif; --f-sans: "Lora", Georgia, serif;
+  --dial-face: #fff; --dial-track: #e7ebf0; --dial-line: #3a1f1d; --dial-hand: #2a1414; --dial-hub: #d7263d;
+}
+.backdrop { background:
+  linear-gradient(#fdf3e1 0 70%, transparent 70%),
+  repeating-conic-gradient(#2a1414 0 25%, #fdf3e1 0 50%) 0 0 / 56px 56px; }
+body::before { content: ""; position: fixed; left: 0; right: 0; top: 0; height: 14px; z-index: 0; pointer-events: none; background: repeating-linear-gradient(90deg, #d7263d 0 40px, #fff 40px 80px); }
+.wrap { position: relative; z-index: 1; }
+.machine h1, .date h1, .readout b { font-family: "Pacifico", cursive; font-weight: 400; letter-spacing: 0; line-height: 1.25; }
+.machine h1 { color: #2a1414; text-shadow: 3px 3px 0 #7fd8be; }
+.date h1 { color: #d7263d; background: none; -webkit-background-clip: initial; background-clip: initial; text-shadow: 3px 3px 0 #7fd8be; }
+.readout b { color: #d7263d; background: none; -webkit-background-clip: initial; background-clip: initial; }
+.etch { text-shadow: none; }
+.book { font-size: 15px; letter-spacing: .14em; color: #d7263d; }
+.label, .field label, fieldset.field legend { font-size: 15px; letter-spacing: .1em; font-weight: 600; }
+.tile { border-radius: 50%; background: #7fd8be; border: 2px solid #fff; box-shadow: 0 0 0 2px #c9ced6; }
+.btn { font-size: 18px; letter-spacing: .12em; }
+.years button { font-family: "Pacifico", cursive; font-weight: 400; border-radius: 999px; }
+.years button[aria-pressed="true"] { box-shadow: 0 0 0 3px #fff, 0 0 0 5px #d7263d; }
+.dest { background: #fff; border: 2px dashed #d7263d; }
+.dest b { color: #d7263d; }
+.saying blockquote::before { color: #7fd8be; text-shadow: 2px 2px 0 #d7263d; }
+.foot.panel, .onward { background: #2a1414; color: #fdf3e1; border-color: #7fd8be; }
+.foot > span a { color: #7fd8be; }
+.onward .label { color: #fdf3e1; }
+.platesave { font-size: 12px; background: #7fd8be; border-radius: 6px; transform: rotate(-6deg); }
+.plate .frame { border: 4px solid #fff; box-shadow: 0 0 0 2px #c9ced6, 0 6px 14px -6px rgba(0, 0, 0, .4); border-radius: 16px; }
+.hours li { background: #fff; border: 2px solid #f0d8b8; }
+.hours li:nth-child(odd) { background: #fff6f6; }
+.hours time { background: #d7263d; color: #fff; font-family: "Oswald", sans-serif; letter-spacing: .06em; }
+.cday { background: #fff; color: #2a1414; }
+.eras select, .eras select option { color: #2a1414; }
+</style>
+</head>
+<body class="era-diner">
+<script>
+window.TM_THEME = {
+  slug: 'diner', badge: '🍒', title: 'The Substack Time Travel Machine', sub: 'Chrome Diner edition · open all night since 1955',
+  h1: 'Order up <span class="etch">any day</span> you like!',
+  lede: 'Slide into a booth, write a Substack handle on the ticket and pick a year, month and day. The jukebox spins back through their notes and serves up that day: <em>every note they posted, hot off the grill.</em>',
+  icons: { who: '🍔', year: '🎸', month: '🥤', day: '🍒', saying: '📻', plates: '🍦', notes: '🧾', cal: '📆', onward: '🚗', blank: '☕', go: '🍒' },
+  words: { who: 'Who\'s at the counter?', year: 'Pick a year from the jukebox', go: 'Order up', saying: 'Today\'s special', plates: 'Snapshots', plate: 'NO.', notes: 'The whole menu', save: 'Print a menu card 🍒', saveHint: 'a picture of this day to post on Substack', plateSave: '★ Save', passing: 'NOW SPINNING', onward: 'Keep cruising' },
+  quick: [['y1', '🎂 One year ago today'], ['m6', '🥤 Six months ago'], ['m1', '🍟 A month ago'], ['w1', '🍔 A week ago'], ['rand', '🎰 Spin the jukebox']],
+  dial: { ring: ['#7fd8be', '#d7263d'], numerals: 'arabic', linecap: 'round' },
+  card: {
+    bg: '#fdf3e1',
+    backdrop: function (g, W, H) { var s = 60; for (var y = H - 300; y < H; y += s) for (var x = 0; x < W; x += s) { if (((x + y) / s) % 2 < 1) { g.fillStyle = '#2a1414'; g.fillRect(x, y, s, s); } }
+      for (var i = 0; i < W; i += 80) { g.fillStyle = '#d7263d'; g.fillRect(i, 0, 40, 18); } },
+    panel: { fill: '#fffaf0', stroke: '#d7263d', width: 10, radius: 48, inset: 44 },
+    panelDecor: function (g, W, H) { g.lineWidth = 6; g.strokeStyle = '#c9ced6'; g.beginPath(); g.roundRect ? g.roundRect(30, 30, W - 60, H - 60, 60) : g.rect(30, 30, W - 60, H - 60); g.stroke(); },
+    head: '#d7263d', title: ['#d7263d'], text: '#2a1414', muted: '#7a5a52', link: '#d7263d', accent: '#3aa58a',
+    chip: { fill: '#d9f3ec', stroke: '#7fd8be', text: '#2a1414', radius: 23 },
+    frame: { fill: '#fff', stroke: '#c9ced6', radius: 28, pad: 12, shadow: 'rgba(42,20,20,.35)', blur: 24, dy: 8, width: 4 },
+    fonts: { display: '"Oswald", sans-serif', title: '"Pacifico", cursive', serif: '"Lora", Georgia, serif', sans: '"Lora", Georgia, serif' },
+    quote: 'italic 400', titleWeight: '400'
+  }
+};
+</script>
+<script src="wrapped-data.js?v=5"></script>
+<script src="time-machine-retro/engine.js?v=1"></script>
+<script src="mm-nav.js?v=3" defer></script>
+<script src="/mm-advent-eggs.js?v=2" defer></script>
+</body>
+</html>

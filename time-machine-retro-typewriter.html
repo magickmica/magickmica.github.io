@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>The Substack Time Travel Machine · Typewriter (1940s)</title>
+<meta name="description" content="A typewriter edition: clacked out on cream paper with a red and black ribbon. Type any Substack handle and a date, and travel back to that day's notes. Free, by Magick Mica.">
+<meta name="theme-color" content="#e9e2d0">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Magick Mica">
+<meta property="og:title" content="The Substack Time Travel Machine · Typewriter">
+<meta property="og:description" content="Type any Substack handle and a date. Travel back and read every note from that day, 1940s style.">
+<meta property="og:url" content="https://magickmica.github.io/time-machine-retro-typewriter.html">
+<meta property="og:image" content="https://magickmica.github.io/og-card.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://magickmica.github.io/time-machine-retro-typewriter.html">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Special+Elite&family=Courier+Prime:ital,wght@0,400;0,700;1,400&display=swap">
+<link rel="stylesheet" href="time-machine-retro/base.css?v=1">
+<style>
+/* Typewriter · 1940s. Shared layout and workings: time-machine-retro/base.css + engine.js */
+:root {
+  --bg: #e9e2d0; --ink: #23211d; --pearl: #141310; --muted: #6a6457;
+  --accent: #b3261e; --accent2: #b3261e; --gold: #f4efe2; --sticker-ink: #b3261e; --sticker-shadow: transparent;
+  --line: rgba(35, 33, 29, .25); --line2: rgba(35, 33, 29, .5);
+  --panel: #fbf8ef; --panel-border: 1px solid #d8d0bb; --panel-shadow: 0 1px 0 #fff inset, 0 18px 30px -18px rgba(40, 30, 10, .45), 0 2px 4px rgba(40, 30, 10, .12);
+  --r: 2px; --r-sm: 2px; --r-pill: 2px;
+  --field: transparent; --field-border: 0; --field-ink: #141310;
+  --chip: transparent; --chip-hover: rgba(179, 38, 30, .08); --chip-ink: #23211d; --chip-border: 1px dashed #6a6457;
+  --btn: #23211d; --btn-ink: #fbf8ef; --btn-shadow: 0 4px 0 #000;
+  --etch: linear-gradient(#b3261e, #b3261e); --heat: linear-gradient(90deg, #6a6457, #23211d);
+  --pressed: #23211d; --pressed-ink: #fbf8ef; --tile-bg: transparent;
+  --f-display: "Special Elite", "Courier New", monospace; --f-serif: "Courier Prime", "Courier New", monospace; --f-sans: "Courier Prime", "Courier New", monospace;
+  --label-case: none; --label-track: .02em;
+  --dial-face: #fbf8ef; --dial-track: #e3dccb; --dial-line: #23211d; --dial-hand: #141310; --dial-hub: #b3261e;
+}
+.backdrop { background: radial-gradient(ellipse at 50% 0, #f3ede0, transparent 70%), repeating-linear-gradient(90deg, rgba(0, 0, 0, .015) 0 2px, transparent 2px 6px), #e9e2d0; }
+.machine h1, .date h1, .readout b, .book { font-family: "Special Elite", monospace; font-weight: 400; letter-spacing: .01em; }
+.machine h1 { color: #141310; } .machine h1 .etch { color: #b3261e; background: none; -webkit-background-clip: initial; background-clip: initial; }
+.date h1 { color: #141310; background: none; -webkit-background-clip: initial; background-clip: initial; }
+.readout b { color: #b3261e; background: none; -webkit-background-clip: initial; background-clip: initial; }
+.machine h1::after { content: "|"; color: #b3261e; animation: caret 1s steps(1) infinite; margin-left: 4px; }
+@keyframes caret { 50% { opacity: 0; } }
+.label, .field label, fieldset.field legend { font-family: "Special Elite", monospace; font-size: 16px; font-weight: 400; }
+.tile { border: 0; }
+/* the sheet of paper has ruled lines and a red margin */
+.panel { background: linear-gradient(90deg, transparent 52px, rgba(179, 38, 30, .35) 52px 54px, transparent 54px), repeating-linear-gradient(transparent 0 31px, rgba(70, 110, 170, .12) 31px 32px), #fbf8ef; }
+.dial.panel, .col > section, .saying, .month.panel, .blank { padding-left: 72px !important; }
+.inbox { border-bottom: 2px solid #23211d; border-radius: 0; padding: 0 4px; }
+.inbox input, .inbox select { font-family: "Courier Prime", monospace; font-size: 19px; }
+.btn { font-family: "Special Elite", monospace; font-weight: 400; letter-spacing: .1em; font-size: 17px; }
+.btn:active { transform: translateY(3px); box-shadow: 0 1px 0 #000; }
+.years button { font-family: "Special Elite", monospace; font-weight: 400; border-radius: 50%; aspect-ratio: 1; min-height: 0; flex: 0 0 72px; min-width: 72px;
+  background: radial-gradient(circle at 40% 35%, #4a4740, #141310); color: #f4efe2; border: 3px solid #b9b2a0; box-shadow: 0 4px 0 #6a6457; font-size: 17px; }
+.years button[aria-pressed="true"] { background: radial-gradient(circle at 40% 35%, #d9453c, #8e1a14); color: #fff; transform: translateY(3px); box-shadow: 0 1px 0 #6a6457; }
+.dest { background: transparent; border: 1px dashed #6a6457; } .dest b { font-family: "Courier Prime", monospace; font-weight: 700; font-style: normal; font-size: 18px; color: #b3261e; }
+.saying blockquote { font-family: "Courier Prime", monospace; font-style: normal; color: #141310; }
+.saying blockquote::before { font-family: "Special Elite", monospace; color: #b3261e; }
+.plate .frame { border: 6px solid #fff; box-shadow: 0 6px 12px -6px rgba(0, 0, 0, .45); filter: grayscale(.35) sepia(.2); transform: rotate(-1.5deg); }
+.plate:nth-child(even) .frame { transform: rotate(1.5deg); }
+.platesave { font-family: "Special Elite", monospace; font-weight: 400; letter-spacing: .08em; border: 2px solid #b3261e; background: #fbf8ef; transform: rotate(-8deg); }
+.hours li { background: transparent; border: 0; border-bottom: 1px dashed #b9b2a0; border-radius: 0; }
+.hours time { background: transparent; color: #b3261e; padding-left: 0; }
+.cday { background: transparent; color: #141310; box-shadow: inset 0 0 0 1px #d8d0bb; }
+.cday.hot span { color: #fbf8ef; }
+.label .count { color: #fbf8ef; background: #b3261e; }
+</style>
+</head>
+<body class="era-typewriter">
+<script>
+window.TM_THEME = {
+  slug: 'typewriter', badge: '⌨️', title: 'The Substack Time Travel Machine', sub: 'Typewriter edition · ding! carriage return since 1946',
+  h1: 'Type your way back to <span class="etch">any day</span>',
+  lede: 'Roll in a fresh sheet, type a Substack handle, then set the year, month and day. The machine clacks back through their notes and types up that day: <em>every note they posted, hour by hour.</em>',
+  icons: { who: '✒️', year: '📎', month: '📅', day: '🔖', saying: '📝', plates: '📷', notes: '📄', cal: '🗓️', onward: '↩️', blank: '📃', go: '' },
+  words: { who: 'To whom it may concern:', year: 'Year:', go: 'Ding! Return', saying: 'Memo of the day', plates: 'Enclosed photographs', plate: 'ENCL.', notes: 'The full transcript', save: 'Type up a card ⌨️', saveHint: 'a picture of this day to post on Substack', plateSave: 'SAVE', passing: 'TYPING BACK THROUGH', onward: 'P.S.' },
+  quick: [['y1', 'One year ago today'], ['m6', 'Six months ago'], ['m1', 'A month ago'], ['w1', 'A week ago'], ['rand', 'Surprise me']],
+  dial: { ring: ['#23211d', '#b3261e'], numerals: 'arabic', linecap: 'butt' },
+  card: {
+    bg: '#e9e2d0',
+    panel: { fill: '#fbf8ef', stroke: '#d8d0bb', width: 2, radius: 4, inset: 44 },
+    panelDecor: function (g, W, H) { g.strokeStyle = 'rgba(70,110,170,.15)'; g.lineWidth = 2; for (var y = 170; y < H - 60; y += 48) { g.beginPath(); g.moveTo(46, y); g.lineTo(W - 46, y); g.stroke(); }
+      g.strokeStyle = 'rgba(179,38,30,.45)'; g.lineWidth = 3; g.beginPath(); g.moveTo(80, 46); g.lineTo(80, H - 46); g.stroke(); },
+    head: '#23211d', title: ['#141310'], text: '#141310', muted: '#6a6457', link: '#b3261e', accent: '#b3261e',
+    chip: { fill: 'rgba(0,0,0,0)', stroke: '#6a6457', text: '#23211d', radius: 2 },
+    frame: { fill: '#ffffff', stroke: null, radius: 2, pad: 14, shadow: 'rgba(0,0,0,.35)', blur: 18, dy: 8 },
+    fonts: { display: '"Special Elite", monospace', serif: '"Courier Prime", monospace', sans: '"Courier Prime", monospace' },
+    quote: '400', titleWeight: '400', headCase: false
+  }
+};
+</script>
+<script src="wrapped-data.js?v=5"></script>
+<script src="time-machine-retro/engine.js?v=1"></script>
+<script src="mm-nav.js?v=3" defer></script>
+<script src="/mm-advent-eggs.js?v=2" defer></script>
+</body>
+</html>

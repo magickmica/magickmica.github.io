@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>The Substack Time Travel Machine · The Daily Gazette (1890s)</title>
+<meta name="description" content="A Victorian broadsheet edition in sepia ink, with a blackletter masthead. Type any Substack handle and a date, and travel back to that day's notes. Free, by Magick Mica.">
+<meta name="theme-color" content="#efe4c8">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Magick Mica">
+<meta property="og:title" content="The Substack Time Travel Machine · The Daily Gazette">
+<meta property="og:description" content="Type any Substack handle and a date. Travel back and read every note from that day, 1890s style.">
+<meta property="og:url" content="https://magickmica.github.io/time-machine-retro-gazette.html">
+<meta property="og:image" content="https://magickmica.github.io/og-card.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://magickmica.github.io/time-machine-retro-gazette.html">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=UnifrakturMaguntia&family=Playfair+Display:ital,wght@0,700;0,900;1,400&family=Old+Standard+TT:ital,wght@0,400;0,700;1,400&display=swap">
+<link rel="stylesheet" href="time-machine-retro/base.css?v=1">
+<style>
+/* The Daily Gazette · 1890s. Shared layout and workings: time-machine-retro/base.css + engine.js */
+:root {
+  --bg: #efe4c8; --ink: #2b2118; --pearl: #1d150e; --muted: #5e4d39;
+  --accent: #7a1f12; --accent2: #7a1f12; --gold: #2b2118; --sticker-ink: #efe4c8; --sticker-shadow: transparent;
+  --line: rgba(43, 33, 24, .35); --line2: rgba(43, 33, 24, .6);
+  --panel: rgba(246, 238, 216, .75); --panel-border: 3px double #2b2118; --panel-shadow: none;
+  --r: 0; --r-sm: 0; --r-pill: 0;
+  --field: #f8f1dc; --field-border: 1px solid #2b2118; --field-ink: #1d150e;
+  --chip: transparent; --chip-hover: rgba(43, 33, 24, .1); --chip-ink: #2b2118; --chip-border: 1px solid #2b2118;
+  --btn: #2b2118; --btn-ink: #efe4c8; --btn-shadow: none;
+  --etch: linear-gradient(#1d150e, #1d150e); --heat: linear-gradient(90deg, #b9a27a, #2b2118);
+  --pressed: #2b2118; --pressed-ink: #efe4c8; --tile-bg: transparent;
+  --f-display: "Playfair Display", Georgia, serif; --f-serif: "Old Standard TT", Georgia, serif; --f-sans: "Old Standard TT", Georgia, serif;
+  --label-track: .18em;
+  --dial-face: #f8f1dc; --dial-track: #ddd0ae; --dial-line: #2b2118; --dial-hand: #1d150e; --dial-hub: #7a1f12;
+}
+.backdrop { background: radial-gradient(ellipse at 30% 20%, rgba(255, 255, 255, .35), transparent 60%), radial-gradient(ellipse at 80% 90%, rgba(120, 80, 30, .18), transparent 60%), #efe4c8; }
+.wrap { max-width: 1060px; }
+.head { border-bottom: 4px double #2b2118; padding-bottom: 12px; }
+.book { font-family: "UnifrakturMaguntia", serif; font-size: 30px; letter-spacing: 0; text-transform: none; font-weight: 400; }
+.book .badge { filter: sepia(1); }
+.book span.sub { font-family: "Old Standard TT", serif; font-size: 14px; letter-spacing: .14em; text-transform: uppercase; font-style: normal; }
+.machine { text-align: center; justify-items: center; }
+.machine h1 { font-family: "UnifrakturMaguntia", serif; font-weight: 400; font-size: clamp(38px, 7vw, 80px); color: #1d150e; }
+.machine h1 .etch { color: #7a1f12; background: none; -webkit-background-clip: initial; background-clip: initial; }
+.machine .lede { columns: 2 18rem; column-rule: 1px solid #2b2118; text-align: justify; color: #2b2118; font-size: 17px; }
+.machine .lede::first-letter { float: left; font: 900 54px/.8 "Playfair Display", serif; padding: 6px 8px 0 0; }
+.dial { text-align: left; justify-self: stretch; max-width: none; }
+.date { text-align: center; border-top: 1px solid #2b2118; border-bottom: 4px double #2b2118; padding: 12px 0; }
+.date h1 { font-weight: 900; font-size: clamp(32px, 6vw, 64px); text-transform: uppercase; letter-spacing: .02em; }
+.dateline { justify-content: center; }
+.readout b { font-weight: 900; font-style: italic; }
+.label, .field label, fieldset.field legend { font-family: "Old Standard TT", serif; font-weight: 700; font-size: 13px; border-bottom: 1px solid #2b2118; padding-bottom: 6px; }
+.tile { border: 0; filter: sepia(1) contrast(1.1); }
+.btn { font-family: "Playfair Display", serif; font-weight: 900; letter-spacing: .2em; font-size: 15px; }
+.years button { font-family: "Playfair Display", serif; font-weight: 900; }
+.years button[aria-pressed="true"] { transform: none; }
+.dest { border: 1px solid #2b2118; border-style: solid none; } .dest b { color: #7a1f12; }
+.saying { text-align: center; } .saying .label { justify-content: center; }
+.saying blockquote { padding-left: 0; font-family: "Playfair Display", serif; } .saying blockquote::before { content: ""; }
+.saying .save-row { justify-content: center; }
+.plate .frame, .hours .thumb, .who img { filter: sepia(.75) contrast(1.05) grayscale(.2); }
+.plate .frame { border: 1px solid #2b2118; outline: 4px double #2b2118; outline-offset: 3px; }
+.plate .frame:hover { filter: none; }
+.plate figcaption { font-style: italic; text-align: center; }
+.platesave { font-family: "Old Standard TT", serif; letter-spacing: .14em; transform: rotate(-3deg); }
+.hours li { border: 0; border-bottom: 1px solid #2b2118; background: transparent; padding: 10px 0; }
+.hours time { background: transparent; border: 1px solid #2b2118; font-style: italic; }
+.cday { background: transparent; color: #1d150e; box-shadow: inset 0 0 0 1px rgba(43, 33, 24, .2); }
+.cday.hot span { color: #efe4c8; }
+.label .count { border-radius: 0; }
+.notes-panel .hours { columns: 1; }
+</style>
+</head>
+<body class="era-gazette">
+<script>
+window.TM_THEME = {
+  slug: 'gazette', badge: '📰', title: 'The Daily Time Traveller', sub: 'Gazette edition · Est. 1893 · Price one penny',
+  h1: 'Extra! Extra! Read <span class="etch">any day</span>!',
+  lede: 'Name a Substack correspondent, then choose a year, month and day of publication. Our clerks shall search the back issues of their notes and set that day in type: <em>every note they posted, hour by hour.</em>',
+  icons: { who: '🎩', year: '📜', month: '🕯️', day: '🖋️', saying: '🗞️', plates: '🖼️', notes: '🕰️', cal: '📅', onward: '🚂', blank: '🕯️', go: '' },
+  words: { who: 'The correspondent', year: 'Year of publication', go: 'Stop the presses', saying: 'Headline of the day', plates: 'Illustrations', plate: 'FIG.', notes: 'The complete dispatches', save: 'Print a broadsheet card 🗞️', saveHint: 'a picture of this day to post on Substack', plateSave: 'Clip it', passing: 'SEARCHING THE BACK ISSUES', onward: 'Further reading' },
+  quick: [['y1', 'One year ago this day'], ['m6', 'Six months since'], ['m1', 'A month since'], ['w1', 'A week since'], ['rand', 'A random edition']],
+  dial: { ring: ['#b9a27a', '#2b2118'], numerals: 'roman', linecap: 'butt' },
+  card: {
+    bg: '#efe4c8',
+    backdrop: function (g, W, H) { for (var k = 0; k < 2500; k++) { g.fillStyle = 'rgba(90,60,20,' + (Math.random() * .06) + ')'; g.fillRect(Math.random() * W, Math.random() * H, 2, 2); } },
+    panel: { fill: null, stroke: '#2b2118', width: 3, radius: 0, inset: 44 },
+    panelDecor: function (g, W, H) { g.strokeStyle = '#2b2118'; g.lineWidth = 1.5; g.strokeRect(56, 56, W - 112, H - 112); g.lineWidth = 2; g.beginPath(); g.moveTo(96, 150); g.lineTo(W - 96, 150); g.moveTo(96, 156); g.lineTo(W - 96, 156); g.stroke(); },
+    head: '#2b2118', title: ['#1d150e'], text: '#1d150e', muted: '#5e4d39', link: '#7a1f12', accent: '#7a1f12',
+    chip: { fill: 'rgba(0,0,0,0)', stroke: '#2b2118', text: '#2b2118', radius: 0 },
+    frame: { fill: '#f8f1dc', stroke: '#2b2118', radius: 0, pad: 14, shadow: null, width: 3, tilt: 0 },
+    fonts: { display: '"Old Standard TT", Georgia, serif', title: '"Playfair Display", Georgia, serif', serif: '"Playfair Display", Georgia, serif', sans: '"Old Standard TT", Georgia, serif' },
+    quote: 'italic 400', titleWeight: '900'
+  }
+};
+</script>
+<script src="wrapped-data.js?v=5"></script>
+<script src="time-machine-retro/engine.js?v=1"></script>
+<script src="mm-nav.js?v=3" defer></script>
+<script src="/mm-advent-eggs.js?v=2" defer></script>
+</body>
+</html>

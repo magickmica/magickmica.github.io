@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>The Substack Time Travel Machine · VHS Night (1990s)</title>
+<meta name="description" content="A green-phosphor CRT edition, with scanlines and a VCR clock. Type any Substack handle and a date, and travel back to that day's notes. Free, by Magick Mica.">
+<meta name="theme-color" content="#030604">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Magick Mica">
+<meta property="og:title" content="The Substack Time Travel Machine · VHS Night">
+<meta property="og:description" content="Type any Substack handle and a date. Travel back and read every note from that day, 1990s style.">
+<meta property="og:url" content="https://magickmica.github.io/time-machine-retro-crt.html">
+<meta property="og:image" content="https://magickmica.github.io/og-card.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://magickmica.github.io/time-machine-retro-crt.html">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=VT323&family=IBM+Plex+Mono:ital,wght@0,400;0,600;1,400&display=swap">
+<link rel="stylesheet" href="time-machine-retro/base.css?v=1">
+<style>
+/* VHS Night · 1990s. Shared layout and workings: time-machine-retro/base.css + engine.js */
+:root {
+  --bg: #030604; --ink: #b9ffcf; --pearl: #e4ffe9; --muted: #6fbf88;
+  --accent: #39ff7a; --accent2: #ffb000; --gold: #ffb000; --sticker-ink: #030604; --sticker-shadow: #39ff7a;
+  --line: rgba(57, 255, 122, .28); --line2: rgba(57, 255, 122, .55);
+  --panel: rgba(4, 18, 9, .82); --panel-border: 2px solid rgba(57, 255, 122, .6); --panel-shadow: 0 0 0 1px #000, 0 0 24px rgba(57, 255, 122, .18), inset 0 0 40px rgba(57, 255, 122, .07);
+  --r: 6px; --r-sm: 4px; --r-pill: 4px;
+  --field: #010301; --field-border: 1px solid rgba(57, 255, 122, .55); --field-ink: #c8ffd6;
+  --chip: rgba(57, 255, 122, .08); --chip-hover: rgba(57, 255, 122, .2); --chip-ink: #b9ffcf; --chip-border: 1px solid rgba(57, 255, 122, .5);
+  --btn: #39ff7a; --btn-ink: #021006; --btn-shadow: 0 0 18px rgba(57, 255, 122, .6);
+  --etch: linear-gradient(#39ff7a, #39ff7a); --heat: linear-gradient(90deg, #0a5, #39ff7a, #ffb000);
+  --pressed: #39ff7a; --pressed-ink: #021006; --tile-bg: rgba(0, 0, 0, .55);
+  --f-display: "VT323", ui-monospace, monospace; --f-serif: "VT323", ui-monospace, monospace; --f-sans: "IBM Plex Mono", ui-monospace, monospace;
+  --dial-face: #010301; --dial-track: #052a12; --dial-line: #39ff7a; --dial-hand: #b9ffcf; --dial-hub: #ffb000;
+}
+body { font-size: 15px; }
+.backdrop { background: radial-gradient(ellipse at center, #0a1f10 0%, #030604 70%); }
+/* scanlines, a slow roll bar and the curved-glass vignette */
+body::after { content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 50;
+  background: repeating-linear-gradient(0deg, rgba(0, 0, 0, .28) 0 1px, transparent 1px 3px), radial-gradient(ellipse at center, transparent 60%, rgba(0, 0, 0, .65) 100%); }
+body::before { content: ""; position: fixed; left: 0; right: 0; height: 120px; top: -120px; pointer-events: none; z-index: 49;
+  background: linear-gradient(transparent, rgba(57, 255, 122, .06), transparent); animation: roll 7s linear infinite; }
+@keyframes roll { to { transform: translateY(calc(100vh + 240px)); } }
+.etch, .machine h1, .date h1 { text-shadow: 0 0 12px rgba(57, 255, 122, .55); }
+.etch { color: #39ff7a; background: none; -webkit-background-clip: initial; background-clip: initial; }
+.machine h1, .date h1 { font-size: clamp(40px, 7vw, 76px); font-weight: 400; letter-spacing: .02em; line-height: .95; color: #c8ffd6; }
+.book, .label, .field label, fieldset.field legend, .readout small, .eras label { font-size: 18px; letter-spacing: .08em; font-weight: 400; }
+.book span.sub, .readout span, .dest b, .blank, .hours p.pic, .ledger span { font-style: normal; }
+.dest b { font-size: 26px; color: #ffb000; }
+.readout b { font-weight: 400; font-size: clamp(34px, 6vw, 52px); }
+.btn { font-size: 22px; font-weight: 400; letter-spacing: .12em; }
+.btn::before { content: "▶ "; }
+.years button { font-size: 28px; font-weight: 400; }
+.saying blockquote { font-size: 28px; line-height: 1.15; color: #e4ffe9; text-shadow: 0 0 8px rgba(57, 255, 122, .35); }
+.saying blockquote::before { content: ">"; color: #ffb000; font-weight: 400; }
+.saying .s-big { font-size: clamp(30px, 3.6vw, 42px); } .saying .s-mid { font-size: clamp(26px, 2.8vw, 32px); } .saying .s-small { font-size: clamp(22px, 2.2vw, 26px); }
+.blank { font-size: 30px; }
+.plate .frame { border: 2px solid #39ff7a; filter: saturate(.85) contrast(1.05); }
+.plate .frame img { mix-blend-mode: normal; }
+.plate figcaption b { font-size: 16px; font-weight: 400; }
+.platesave { font-size: 15px; font-weight: 400; border-radius: 3px; transform: rotate(4deg); }
+.hours time { border-radius: 3px; color: #ffb000; background: rgba(255, 176, 0, .1); }
+/* the VCR on-screen display */
+.osd { position: fixed; bottom: 18px; right: 18px; z-index: 40; pointer-events: none; font: 26px/1 "VT323", monospace; color: #e4ffe9; text-shadow: 2px 2px 0 #000; letter-spacing: .06em; }
+.osd b { color: #ff3b3b; font-weight: 400; animation: blink 1s steps(1) infinite; }
+@keyframes blink { 50% { opacity: 0; } }
+@media (max-width: 640px) { .osd { display: none; } }
+</style>
+</head>
+<body class="era-crt">
+<script>
+window.TM_THEME = {
+  slug: 'crt', badge: '📼', title: 'The Substack Time Travel Machine', sub: 'VHS NIGHT EDITION · rewinding since 1994',
+  h1: 'REWIND TO <span class="etch">ANY DAY</span>_',
+  lede: 'Type a Substack handle, pick a year, month and day, then press play. The tape rewinds through their notes and stops on that day: <em>every note they posted, hour by hour.</em>',
+  icons: { who: '📺', year: '📼', month: '📅', day: '🔢', saying: '📢', plates: '🎞️', notes: '⏱️', cal: '📅', onward: '⏩', blank: '📺', go: '' },
+  words: { who: 'CHANNEL (whose notes?)', year: 'TAPE YEAR', go: 'PLAY', saying: 'Now showing', plates: 'Freeze frames', plate: 'FRAME', notes: 'The whole tape', save: 'Record a card 📼', saveHint: 'a still of this day to post on Substack', plateSave: '● REC', passing: '◀◀ REWINDING', onward: 'Fast forward' },
+  quick: [['y1', '◀◀ One year ago'], ['m6', '◀◀ Six months'], ['m1', '◀◀ A month'], ['w1', '◀◀ A week'], ['rand', '⏏ Random tape']],
+  dial: { ring: ['#0a5', '#39ff7a', '#ffb000'], numerals: 'arabic', linecap: 'butt' },
+  decor: '<div class="osd" aria-hidden="true">PLAY ▶ <b>●</b> SP</div>',
+  card: {
+    bg: '#030604',
+    backdrop: function (g, W, H) { var gr = g.createRadialGradient(W / 2, H / 2, 100, W / 2, H / 2, W); gr.addColorStop(0, '#0d2914'); gr.addColorStop(1, '#020402'); g.fillStyle = gr; g.fillRect(0, 0, W, H); },
+    overlay: function (g, W, H) { g.fillStyle = 'rgba(0,0,0,.22)'; for (var y = 0; y < H; y += 4) g.fillRect(0, y, W, 2);
+      g.fillStyle = '#e4ffe9'; g.font = '44px "VT323", monospace'; g.fillText('PLAY ▶', W - 250, 120); g.fillStyle = '#ff3b3b'; g.fillText('●', W - 110, 120); },
+    panel: { fill: 'rgba(4,18,9,.6)', stroke: '#39ff7a', width: 4, radius: 10, inset: 44 },
+    head: '#6fbf88', title: ['#39ff7a'], text: '#e4ffe9', muted: '#6fbf88', link: '#ffb000', accent: '#ffb000',
+    chip: { fill: 'rgba(0,0,0,.6)', stroke: 'rgba(57,255,122,.6)', text: '#b9ffcf', radius: 4 },
+    frame: { fill: '#010301', stroke: '#39ff7a', radius: 8, pad: 8, shadow: 'rgba(57,255,122,.35)', width: 4 },
+    fonts: { display: '"VT323", monospace', serif: '"VT323", monospace', sans: '"IBM Plex Mono", monospace' },
+    quote: '400', titleWeight: '400'
+  }
+};
+</script>
+<script src="wrapped-data.js?v=5"></script>
+<script src="time-machine-retro/engine.js?v=1"></script>
+<script src="mm-nav.js?v=3" defer></script>
+<script src="/mm-advent-eggs.js?v=2" defer></script>
+</body>
+</html>

@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>The Substack Time Travel Machine · 8-Bit Quest (1986)</title>
+<meta name="description" content="An 8-bit edition: chunky pixels, a cartridge palette and hard shadows. Type any Substack handle and a date, and travel back to that day's notes. Free, by Magick Mica.">
+<meta name="theme-color" content="#20214a">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Magick Mica">
+<meta property="og:title" content="The Substack Time Travel Machine · 8-Bit Quest">
+<meta property="og:description" content="Type any Substack handle and a date. Travel back and read every note from that day, 1986 style.">
+<meta property="og:url" content="https://magickmica.github.io/time-machine-retro-pixel.html">
+<meta property="og:image" content="https://magickmica.github.io/og-card.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://magickmica.github.io/time-machine-retro-pixel.html">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Pixelify+Sans:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="time-machine-retro/base.css?v=1">
+<style>
+/* 8-Bit Quest · 1986. Shared layout and workings: time-machine-retro/base.css + engine.js */
+:root {
+  --bg: #20214a; --ink: #fcfcfc; --pearl: #fff; --muted: #a4a8e8;
+  --accent: #3cbcfc; --accent2: #e40058; --gold: #f8b800; --sticker-ink: #000; --sticker-shadow: #000;
+  --line: #5a5cb0; --line2: #a4a8e8;
+  --panel: #000; --panel-border: 4px solid #fcfcfc; --panel-shadow: 6px 6px 0 #000, inset 0 0 0 4px #000, inset 0 0 0 6px #3cbcfc;
+  --r: 0; --r-sm: 0; --r-pill: 0;
+  --field: #000; --field-border: 3px solid #fcfcfc; --field-ink: #fff;
+  --chip: #3cbcfc; --chip-hover: #6888fc; --chip-ink: #000; --chip-border: 3px solid #000;
+  --btn: #e40058; --btn-ink: #fff; --btn-shadow: 4px 4px 0 #000, inset -4px -4px 0 #a80020, inset 4px 4px 0 #f878f8;
+  --etch: linear-gradient(#f8b800, #f8b800); --heat: linear-gradient(90deg, #00a800, #58d854, #f8b800, #e40058);
+  --pressed: #58d854; --pressed-ink: #000; --tile-bg: #000;
+  --f-display: "Press Start 2P", monospace; --f-serif: "Pixelify Sans", monospace; --f-sans: "Pixelify Sans", monospace;
+  --label-track: .04em;
+  --dial-face: #000; --dial-track: #20214a; --dial-line: #fcfcfc; --dial-hand: #fff; --dial-hub: #e40058;
+}
+body { font-size: 18px; }
+.backdrop { background: #20214a; }
+.backdrop::before { content: ""; position: absolute; inset: 0; background-image:
+  radial-gradient(#fff 0 0), radial-gradient(#fff 0 0), radial-gradient(#f8b800 0 0), radial-gradient(#3cbcfc 0 0);
+  background-size: 4px 4px; background-repeat: no-repeat; background-position: 12% 18%, 76% 10%, 88% 40%, 30% 70%; }
+.backdrop::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 48px; background: repeating-linear-gradient(90deg, #00a800 0 16px, #58d854 16px 32px); box-shadow: 0 -8px 0 #000; }
+.wrap { padding-bottom: 120px; }
+.machine h1 { font-size: clamp(20px, 3.4vw, 36px); line-height: 1.5; color: #fff; text-shadow: 4px 4px 0 #e40058; }
+.machine h1 .etch { color: #f8b800; background: none; -webkit-background-clip: initial; background-clip: initial; text-shadow: 4px 4px 0 #000; }
+.date h1 { font-size: clamp(18px, 3.6vw, 34px); line-height: 1.4; text-shadow: none; filter: drop-shadow(4px 4px 0 #e40058); }
+.book { font-size: 10px; line-height: 1.6; color: #f8b800; } .book span.sub { font-family: "Pixelify Sans", monospace; font-style: normal; font-size: 15px; }
+.label, .field label, fieldset.field legend, .readout small, .eras label { font-size: 10px; line-height: 1.5; color: #f8b800; }
+.tile { image-rendering: pixelated; border: 2px solid #fcfcfc; }
+.btn { font-size: 13px; letter-spacing: .06em; }
+.btn:active { transform: translate(4px, 4px); box-shadow: none; }
+.btn::before { content: "▶ "; }
+.years button { font-size: 14px; border-width: 3px; }
+.years button[aria-pressed="true"] { box-shadow: 4px 4px 0 #000; transform: translate(-2px, -2px); }
+.pill, .turn button { font-family: "Pixelify Sans", monospace; font-weight: 700; box-shadow: 3px 3px 0 #000; }
+.dest { border: 3px solid #f8b800; } .dest b { font-family: "Pixelify Sans", monospace; font-style: normal; font-weight: 700; color: #f8b800; }
+.readout b { font-size: clamp(18px, 3vw, 26px); }
+.readout span, .ledger span, .hours p.pic, .blank, .machine .lede em { font-style: normal; }
+.machine .lede em { color: #58d854; font-family: "Pixelify Sans", monospace; font-size: 18px; }
+.saying blockquote { font-family: "Pixelify Sans", monospace; font-style: normal; color: #fff; }
+.saying blockquote::before { font-family: "Press Start 2P", monospace; color: #e40058; font-size: 28px; content: "♥"; top: 2px; }
+.plate .frame { border: 4px solid #fcfcfc; box-shadow: 4px 4px 0 #000; image-rendering: pixelated; }
+.plate .frame:hover { transform: translate(-2px, -2px); }
+.plate figcaption b { font-size: 8px; color: #f8b800; }
+.platesave { font-size: 8px; transform: none; box-shadow: 3px 3px 0 #000; }
+.platesave:hover { transform: translate(-1px, -1px); }
+.hours li { background: #000; border: 2px solid #5a5cb0; }
+.hours time { background: #e40058; color: #fff; font-family: "Press Start 2P", monospace; font-size: 8px; line-height: 1.6; }
+.cday { background: #000; box-shadow: inset 0 0 0 2px #5a5cb0; font-family: "Pixelify Sans", monospace; }
+.cday.on { box-shadow: 0 0 0 3px #f8b800; }
+.who { background: #000; border: 3px solid #fcfcfc; } .who img { border-radius: 0; image-rendering: pixelated; }
+.dateline > span { background: #000; border: 2px solid #5a5cb0; }
+.label .count { font-size: 9px; }
+</style>
+</head>
+<body class="era-pixel">
+<script>
+window.TM_THEME = {
+  slug: 'pixel', badge: '👾', title: 'Time Machine Quest', sub: '8-Bit edition · press start since 1986',
+  h1: 'Go back to <span class="etch">any day</span>!',
+  lede: 'Enter a Substack handle, choose a world (year), a level (month) and a stage (day), then press start. The hero runs back through their notes to that day: <em>every note they posted, hour by hour.</em>',
+  icons: { who: '🧙', year: '🏰', month: '🌙', day: '⭐', saying: '💎', plates: '🖼️', notes: '📜', cal: '🗺️', onward: '🍄', blank: '👻', go: '' },
+  words: { who: 'Player name', year: 'Select world', go: 'Press start', saying: 'Treasure found', plates: 'Items', plate: 'ITEM', notes: 'Quest log', save: 'Save game card 💾', saveHint: 'a picture of this day to post on Substack', plateSave: '+ SAVE', passing: 'NOW LOADING', onward: 'Continue' },
+  quick: [['y1', '🎂 1 year ago'], ['m6', '🌗 6 months ago'], ['m1', '🌙 1 month ago'], ['w1', '⭐ 1 week ago'], ['rand', '🎲 Warp zone']],
+  dial: { ring: ['#00a800', '#58d854', '#f8b800', '#e40058'], numerals: 'arabic', linecap: 'butt' },
+  card: {
+    bg: '#20214a',
+    backdrop: function (g, W, H) { g.fillStyle = '#fff'; for (var k = 0; k < 60; k++) g.fillRect(Math.floor(Math.random() * W / 8) * 8, Math.floor(Math.random() * H / 8) * 8, 8, 8);
+      for (var x = 0; x < W; x += 32) { g.fillStyle = (x / 32) % 2 ? '#58d854' : '#00a800'; g.fillRect(x, H - 40, 32, 40); } },
+    panel: { fill: '#000000', stroke: '#fcfcfc', width: 10, radius: 0, inset: 44 },
+    panelDecor: function (g, W, H) { g.strokeStyle = '#3cbcfc'; g.lineWidth = 4; g.strokeRect(62, 62, W - 124, H - 124); },
+    head: '#f8b800', title: ['#f8b800'], text: '#ffffff', muted: '#a4a8e8', link: '#3cbcfc', accent: '#e40058',
+    chip: { fill: '#3cbcfc', stroke: '#000000', text: '#000000', radius: 0 },
+    frame: { fill: '#fcfcfc', stroke: null, radius: 0, pad: 8, shadow: 'rgba(228,0,88,1)', blur: 0, dx: 12, dy: 12, tilt: 0 },
+    fonts: { display: '"Press Start 2P", monospace', serif: '"Pixelify Sans", monospace', sans: '"Pixelify Sans", monospace' },
+    quote: '400', titleWeight: '400'
+  }
+};
+</script>
+<script src="wrapped-data.js?v=5"></script>
+<script src="time-machine-retro/engine.js?v=1"></script>
+<script src="mm-nav.js?v=3" defer></script>
+<script src="/mm-advent-eggs.js?v=2" defer></script>
+</body>
+</html>

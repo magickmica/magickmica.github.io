@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>The Substack Time Travel Machine · Neon Arcade (1980s)</title>
+<meta name="description" content="An 1980s neon arcade edition: a synthwave sunset over a glowing grid. Type any Substack handle and a date, and travel back to that day's notes. Free, by Magick Mica.">
+<meta name="theme-color" content="#0b0221">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Magick Mica">
+<meta property="og:title" content="The Substack Time Travel Machine · Neon Arcade">
+<meta property="og:description" content="Type any Substack handle and a date. Travel back and read every note from that day, 1980s style.">
+<meta property="og:url" content="https://magickmica.github.io/time-machine-retro-arcade.html">
+<meta property="og:image" content="https://magickmica.github.io/og-card.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://magickmica.github.io/time-machine-retro-arcade.html">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Exo+2:ital,wght@0,400;0,600;1,400&display=swap">
+<link rel="stylesheet" href="time-machine-retro/base.css?v=1">
+<style>
+/* Neon Arcade · 1980s. Shared layout and workings: time-machine-retro/base.css + engine.js */
+:root {
+  --bg: #0b0221; --ink: #f3e9ff; --pearl: #ffffff; --muted: #b59ad6;
+  --accent: #05d9e8; --accent2: #ff2a6d; --gold: #f9c80e; --sticker-ink: #0b0221; --sticker-shadow: #ff2a6d;
+  --line: rgba(5, 217, 232, .3); --line2: rgba(255, 42, 109, .6);
+  --panel: rgba(20, 4, 46, .78); --panel-border: 2px solid #ff2a6d; --panel-shadow: 0 0 18px rgba(255, 42, 109, .45), inset 0 0 22px rgba(5, 217, 232, .12); --blur: blur(6px);
+  --r: 4px; --r-sm: 3px; --r-pill: 3px;
+  --field: rgba(5, 0, 20, .8); --field-border: 2px solid #05d9e8; --field-ink: #fff;
+  --chip: rgba(5, 217, 232, .08); --chip-hover: rgba(5, 217, 232, .22); --chip-ink: #d8fbff; --chip-border: 1px solid #05d9e8;
+  --btn: linear-gradient(90deg, #ff2a6d, #d300c5); --btn-ink: #fff; --btn-shadow: 0 0 22px rgba(255, 42, 109, .8);
+  --etch: linear-gradient(180deg, #f9c80e 10%, #ff7f11 50%, #ff2a6d 90%); --heat: linear-gradient(90deg, #05d9e8, #d300c5, #ff2a6d, #f9c80e);
+  --pressed: linear-gradient(90deg, #05d9e8, #d300c5); --pressed-ink: #fff; --tile-bg: rgba(5, 0, 20, .6);
+  --f-display: "Orbitron", sans-serif; --f-serif: "Exo 2", sans-serif; --f-sans: "Exo 2", sans-serif;
+  --dial-face: #14042e; --dial-track: #2a0d55; --dial-line: #05d9e8; --dial-hand: #fff; --dial-hub: #ff2a6d;
+}
+.backdrop { background: linear-gradient(#0b0221 0%, #2b0b4f 45%, #6a0f6e 62%, #0b0221 62.2%); overflow: hidden; }
+.backdrop::before { content: ""; position: absolute; left: 50%; top: calc(62% - 34vmin); width: 50vmin; height: 50vmin; transform: translateX(-50%); border-radius: 50%;
+  background: repeating-linear-gradient(180deg, transparent 0 58%, #2b0b4f 58% 62%, transparent 62% 70%, #2b0b4f 70% 75%, transparent 75% 82%, #2b0b4f 82% 89%, transparent 89%),
+  linear-gradient(#f9c80e, #ff7f11 45%, #ff2a6d 75%, #d300c5); filter: drop-shadow(0 0 40px rgba(255, 42, 109, .7)); }
+.backdrop::after { content: ""; position: absolute; left: -50%; right: -50%; top: 62%; bottom: -20%; transform: perspective(300px) rotateX(62deg); transform-origin: top;
+  background-color: #0b0221; background-image: linear-gradient(transparent 0 0), repeating-linear-gradient(90deg, rgba(5, 217, 232, .7) 0 2px, transparent 2px 70px), repeating-linear-gradient(0deg, rgba(255, 42, 109, .7) 0 2px, transparent 2px 70px);
+  animation: grid 2.5s linear infinite; }
+@keyframes grid { to { background-position: 0 0, 0 0, 0 70px; } }
+.machine h1, .date h1 { font-weight: 900; text-transform: uppercase; letter-spacing: .02em; }
+.machine h1 { color: #fff; text-shadow: 0 0 8px #05d9e8, 0 0 24px #05d9e8; font-size: clamp(28px, 5vw, 56px); }
+.date h1 { filter: drop-shadow(0 0 14px rgba(255, 42, 109, .6)); }
+.etch { filter: drop-shadow(0 0 10px rgba(255, 127, 17, .6)); }
+.machine h1 .etch { text-shadow: none; }
+.book { color: #05d9e8; text-shadow: 0 0 8px #05d9e8; }
+.label, .field label, fieldset.field legend { color: #05d9e8; text-shadow: 0 0 6px rgba(5, 217, 232, .7); }
+.btn { font-weight: 900; letter-spacing: .2em; }
+.btn:hover:not(:disabled) { box-shadow: 0 0 34px rgba(255, 42, 109, 1); }
+.years button { font-weight: 700; }
+.years button[aria-pressed="true"] { box-shadow: 0 0 20px rgba(211, 0, 197, .9); }
+.saying blockquote { color: #fff; text-shadow: 0 0 10px rgba(255, 42, 109, .5); }
+.saying blockquote::before { color: #f9c80e; text-shadow: 0 0 10px #f9c80e; }
+.dest b { color: #f9c80e; text-shadow: 0 0 8px rgba(249, 200, 14, .6); }
+.plate .frame { border: 2px solid #05d9e8; box-shadow: 0 0 14px rgba(5, 217, 232, .5); }
+.platesave { font-size: 10px; border-radius: 2px; }
+.hours li { border-left: 3px solid #ff2a6d; }
+.hours time { color: #f9c80e; background: rgba(249, 200, 14, .1); border-radius: 2px; font-family: "Orbitron", sans-serif; font-size: 11px; }
+.cday.on { box-shadow: 0 0 0 2px #f9c80e, 0 0 18px #f9c80e; }
+.readout b { filter: drop-shadow(0 0 8px rgba(255, 127, 17, .6)); }
+.eras select { color: #fff; }
+</style>
+</head>
+<body class="era-arcade">
+<script>
+window.TM_THEME = {
+  slug: 'arcade', badge: '🕹️', title: 'The Substack Time Travel Machine', sub: 'Neon Arcade edition · insert coin to travel',
+  h1: 'Warp back to <span class="etch">any day</span>',
+  lede: 'Enter a Substack handle as player one, choose a year, month and day, then hit start. The machine warps back through their notes and loads that level: <em>every note they posted, hour by hour.</em>',
+  icons: { who: '👾', year: '🌆', month: '🌙', day: '⚡', saying: '🏆', plates: '🖼️', notes: '📟', cal: '🗓️', onward: '🚀', blank: '🌌', go: '▶' },
+  words: { who: 'Player one', year: 'Select year', go: 'Insert coin', saying: 'High score of the day', plates: 'Bonus round', plate: 'LEVEL', notes: 'Full play log', save: 'Save high score card 🕹️', saveHint: 'a picture of this day to post on Substack', plateSave: '★ Save', passing: 'WARPING THROUGH', onward: 'Continue?' },
+  quick: [['y1', '🎂 One year ago'], ['m6', '🌗 Six months ago'], ['m1', '🌙 A month ago'], ['w1', '⚡ A week ago'], ['rand', '🎲 Random level']],
+  dial: { ring: ['#05d9e8', '#d300c5', '#ff2a6d', '#f9c80e'], numerals: 'arabic', linecap: 'butt' },
+  card: {
+    bg: '#0b0221',
+    backdrop: function (g, W, H) {
+      var sky = g.createLinearGradient(0, 0, 0, H * .62); sky.addColorStop(0, '#0b0221'); sky.addColorStop(.7, '#2b0b4f'); sky.addColorStop(1, '#6a0f6e'); g.fillStyle = sky; g.fillRect(0, 0, W, H * .62);
+      var sun = g.createLinearGradient(0, H * .3, 0, H * .62); sun.addColorStop(0, '#f9c80e'); sun.addColorStop(.5, '#ff7f11'); sun.addColorStop(1, '#ff2a6d');
+      g.save(); g.beginPath(); g.rect(0, 0, W, H * .62); g.clip(); g.fillStyle = sun; g.shadowColor = '#ff2a6d'; g.shadowBlur = 60; g.beginPath(); g.arc(W / 2, H * .62, 330, 0, 7); g.fill(); g.restore();
+      var hz = H * .62; g.strokeStyle = 'rgba(5,217,232,.8)'; g.lineWidth = 2;
+      for (var i = -20; i <= 20; i++) { g.beginPath(); g.moveTo(W / 2 + i * 30, hz); g.lineTo(W / 2 + i * 240, H); g.stroke(); }
+      g.strokeStyle = 'rgba(255,42,109,.8)'; for (var k = 1; k < 12; k++) { var y = hz + Math.pow(k / 11, 2) * (H - hz); g.beginPath(); g.moveTo(0, y); g.lineTo(W, y); g.stroke(); } },
+    panel: { fill: 'rgba(11,2,33,.72)', stroke: ['#05d9e8', '#d300c5', '#ff2a6d'], width: 4, radius: 8, inset: 44 },
+    head: '#05d9e8', title: ['#f9c80e', '#ff7f11', '#ff2a6d'], text: '#ffffff', muted: '#b59ad6', link: '#05d9e8', accent: '#f9c80e',
+    chip: { fill: 'rgba(5,0,20,.7)', stroke: '#05d9e8', text: '#d8fbff', radius: 4 },
+    frame: { fill: '#14042e', stroke: ['#05d9e8', '#ff2a6d'], radius: 6, pad: 8, shadow: 'rgba(255,42,109,.7)', blur: 40, width: 4 },
+    fonts: { display: '"Orbitron", sans-serif', serif: '"Exo 2", sans-serif', sans: '"Exo 2", sans-serif' },
+    quote: 'italic 400', titleWeight: '900'
+  }
+};
+</script>
+<script src="wrapped-data.js?v=5"></script>
+<script src="time-machine-retro/engine.js?v=1"></script>
+<script src="mm-nav.js?v=3" defer></script>
+<script src="/mm-advent-eggs.js?v=2" defer></script>
+</body>
+</html>
