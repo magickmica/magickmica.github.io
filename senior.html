@@ -181,6 +181,17 @@ a{color:inherit}
 .savednote:empty{display:none}
 .savednote .k{display:block;font:700 12px/1 var(--f-mono);font-style:normal;letter-spacing:.2em;text-transform:uppercase;color:var(--mint);margin-bottom:8px}
 .savednote .btn{margin-top:10px;width:auto}
+/* after a polaroid save: a ready-to-post note pinned to the bottom of the screen */
+.polnote{position:fixed;z-index:50;left:50%;bottom:16px;width:min(560px,calc(100% - 24px));transform:translateX(-50%);padding:16px 18px 14px;border-radius:18px;border:1.5px dashed var(--mint);background:#160A2B;box-shadow:0 12px 40px rgba(0,0,0,.5);color:var(--cream);animation:rise .35s both}
+.polnote[hidden]{display:none}
+.polnote .k{display:block;font:700 12px/1 var(--f-mono);letter-spacing:.2em;text-transform:uppercase;color:var(--mint);margin:0 30px 10px 0}
+.polnote .x{position:absolute;top:8px;right:10px;border:0;background:none;color:var(--cream);font:400 22px/1 var(--f-mono);cursor:pointer;padding:4px 8px;opacity:.75}
+.polnote .x:hover{opacity:1}
+.polnote .txt{white-space:pre-wrap;word-break:break-word;background:rgba(255,246,251,.07);border-radius:12px;padding:12px 14px;font:400 16px/1.5 var(--f-body);color:var(--cream)}
+.polnote .txt .lnk{color:#7cc4ff}
+.polnote .row{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+.polnote .row .btn{width:auto;flex:1 1 auto;text-align:center}
+.polnote .tip{font:400 11px/1.5 var(--f-mono);color:var(--ink-dim);margin-top:10px}
 .note-small{font:400 12px/1.6 var(--f-mono);color:var(--ink-dim);text-align:center;margin:12px auto 0;max-width:720px}
 footer{text-align:center;padding:40px 20px 60px;font:400 13px/1.8 var(--f-mono);color:var(--ink-dim)}
 footer a{color:var(--gold)}
@@ -543,11 +554,12 @@ footer .tools{font:700 13px/1.8 var(--f-mono);letter-spacing:.04em;color:var(--c
       var name = 'my-polaroid-' + YEAR + '-' + String(current.profile.handle || 'me') + '-' + n.id + '.png';
       var file = new File([blob], name, { type: 'image/png' });
       if (/Android|iPhone|iPad|iPod/i.test(navigator.userAgent) && navigator.canShare && navigator.canShare({ files: [file] })) {
-        try { await navigator.share({ files: [file], title: 'A polaroid from my ' + YEAR + ' senior page' }); old = 'Saved ✓'; return; } catch (e) { if (e.name === 'AbortError') return; }
+        try { await navigator.share({ files: [file], title: 'A polaroid from my ' + YEAR + ' senior page' }); old = 'Saved ✓'; polNote(n); return; } catch (e) { if (e.name === 'AbortError') return; }
       }
       var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click();
       setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 2000);
       old = 'Saved ✓';
+      polNote(n);
     } catch (e) { alert('The polaroid didn\'t save (' + (e.message || e) + '). A screenshot works too ✦'); }
     finally { btn.disabled = false; btn.textContent = old; }
   }
@@ -770,6 +782,32 @@ footer .tools{font:700 13px/1.8 var(--f-mono);letter-spacing:.04em;color:var(--c
     };
   }
 
+  /* after a polaroid save: a ready-to-post Substack note in Mica's format —
+     "✨Found on <Name> Photo Pages⬇️", then the link to their senior page.
+     The person writes their own comment above it. */
+  function polNoteText() {
+    var p = current.profile, name = String(p.name || p.handle || '').trim();
+    var link = 'https://magickmica.github.io/senior.html?u=' + encodeURIComponent(p.handle) + (YEAR !== new Date().getFullYear() ? '&year=' + YEAR : '');
+    return { found: '✨Found on ' + name + ' Photo Pages⬇️', link: link, all: '✨Found on ' + name + ' Photo Pages⬇️\n\n' + link };
+  }
+  function polNote() {
+    var box = $('polnote');
+    if (!box) {
+      box = document.createElement('div'); box.id = 'polnote'; box.className = 'polnote'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-label', 'A ready-to-post note for this polaroid');
+      box.innerHTML = '<button class="x" type="button" aria-label="Close">×</button><span class="k">✓ Saved · your note is ready</span><div class="txt"></div>' +
+        '<div class="row"><button class="btn small" type="button" data-pn="copy">Copy the note</button></div>' +
+        '<div class="tip">Paste it in a new Substack note, write your own comment above it, and add the polaroid you just saved ✦</div>';
+      document.body.appendChild(box);
+      box.querySelector('.x').onclick = function () { box.hidden = true; };
+    }
+    var t = polNoteText();
+    box.querySelector('.txt').innerHTML = esc(t.found) + '\n\n<span class="lnk">' + esc(t.link) + '</span>';
+    var cb = box.querySelector('[data-pn="copy"]'); cb.textContent = 'Copy the note';
+    cb.onclick = function () {
+      (navigator.clipboard ? navigator.clipboard.writeText(t.all) : Promise.reject()).then(function () { cb.textContent = 'Note copied ✓'; }, function () { prompt('Copy this note', t.all); });
+    };
+    box.hidden = false;
+  }
   /* ── the form ── */
   function say(msg, err) { var s = $('status'); s.textContent = msg; s.className = err ? 'err' : ''; }
   function meter(p) { var m = $('meter'); m.style.display = p == null ? 'none' : 'block'; m.firstChild.style.width = Math.max(4, Math.min(100, p || 0)) + '%'; }
