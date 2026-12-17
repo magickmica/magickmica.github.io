@@ -208,10 +208,49 @@ body.shared .dial label,body.shared .dial .row,body.shared .dial .fine{display:n
 body.shared #book{padding-top:6px}
 body.shared #status:empty{display:none}
 body.shared .makeown{display:block}
-.makeown{padding-top:34px}
-.mo-box{max-width:640px;margin:0 auto;padding:24px 22px;border:1.5px dashed var(--gold);border-radius:18px;background:rgba(22,10,43,.85);box-shadow:6px 6px 0 var(--purple);text-align:center}
-.mo-t{font:400 clamp(28px,4vw,36px)/1.05 var(--f-tag);color:var(--cream);margin:12px 0 8px}
-.mo-box p{font-style:italic;font-size:18px;margin:0 auto 18px;max-width:520px}
+.makeown{padding-top:46px}
+.mo-box{position:relative;max-width:700px;margin:0 auto;padding:30px 26px 34px;border-radius:24px;text-align:center;
+  border:3px solid transparent;
+  background:linear-gradient(160deg,#2A0F4A,#160A2B 55%,#3A1240) padding-box,var(--holo) border-box;
+  background-size:100% 100%,300% 100%;animation:moBorder 6s linear infinite;
+  box-shadow:8px 8px 0 var(--purple),0 0 0 6px rgba(233,85,127,.12),0 0 60px rgba(233,85,127,.35),0 0 120px rgba(183,156,255,.25);transform:rotate(-.6deg)}
+@keyframes moBorder{to{background-position:0 0,300% 0}}
+.mo-box .kicker{color:var(--mint)}
+.mo-t{font:400 clamp(34px,5.4vw,52px)/1 var(--f-tag);color:var(--cream);margin:12px 0 12px;text-shadow:3px 3px 0 var(--purple),6px 6px 0 rgba(233,85,127,.5)}
+.mo-t em{display:block;font-style:normal;background:var(--holo);background-size:200% auto;-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none;animation:shimmer 5s linear infinite;
+  filter:drop-shadow(3px 3px 0 var(--purple))}
+.mo-box p{font-style:italic;font-size:19px;margin:0 auto 22px;max-width:520px;color:var(--cream)}
+.mo-btn{font-size:16px;padding:18px 34px;box-shadow:5px 5px 0 var(--pink),0 0 0 0 rgba(245,192,68,.6);animation:moPulse 2.2s ease-in-out infinite}
+.mo-btn:hover{animation:none;transform:translate(-2px,-2px) scale(1.04)}
+@keyframes moPulse{50%{box-shadow:5px 5px 0 var(--pink),0 0 0 14px rgba(245,192,68,0);transform:scale(1.04)}}
+.mo-pols{display:flex;justify-content:center;margin:-6px 0 18px}
+.mo-pol{display:flex;flex-direction:column;align-items:center;width:104px;padding:8px 8px 10px;margin:0 -6px;background:#FFFDF5;border-radius:3px;
+  box-shadow:3px 4px 0 rgba(43,18,64,.6);font:400 20px/1 var(--f-hand);white-space:nowrap;color:#2B1240;animation:moFloat 4s ease-in-out infinite}
+.mo-pol i{display:flex;align-items:center;justify-content:center;width:100%;aspect-ratio:1;margin-bottom:7px;font-style:normal;font-size:34px;border-radius:2px;
+  background:linear-gradient(135deg,#E7DAF5,#FFD6E8)}
+.mo-pol.p1{--r:-9deg;transform:rotate(-9deg)}
+.mo-pol.p2{--r:2deg;transform:rotate(2deg) translateY(-8px);z-index:1;animation-delay:-1.3s}
+.mo-pol.p2 i{font-family:var(--f-body);font-size:58px;color:var(--pink);background:linear-gradient(135deg,#FFF3C4,#FFD6E8)}
+.mo-pol.p3{--r:8deg;transform:rotate(8deg);animation-delay:-2.6s}
+.mo-pol.p3 i{background:linear-gradient(135deg,#C9F3EC,#E7DAF5)}
+@keyframes moFloat{50%{transform:rotate(var(--r)) translateY(-7px)}}
+.mo-free{position:absolute;top:-30px;right:-22px;width:104px;height:104px;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  background:var(--pink);color:var(--gold);transform:rotate(14deg);filter:drop-shadow(3px 4px 0 rgba(43,18,64,.6));animation:wobble 2.6s ease-in-out infinite;
+  clip-path:polygon(50% 0%,59% 9%,71% 4%,75% 16%,88% 15%,86% 28%,97% 33%,91% 45%,100% 54%,90% 62%,95% 74%,83% 77%,82% 90%,70% 88%,62% 99%,52% 91%,41% 99%,34% 88%,21% 92%,19% 79%,6% 76%,10% 63%,0% 55%,8% 45%,2% 33%,13% 28%,11% 15%,24% 15%,28% 3%,40% 9%)}
+.mo-free b{font:400 26px/1 var(--f-tag);color:#FFF6FB;text-shadow:2px 2px 0 var(--purple)}
+.mo-free small{font:700 9.5px/1 var(--f-mono);letter-spacing:.12em;text-transform:uppercase;margin-top:4px}
+.mo-spark{position:absolute;color:var(--gold);font-size:22px;animation:twinkle 1.6s ease-in-out infinite alternate;pointer-events:none}
+.mo-spark.s1{top:18px;left:22px}.mo-spark.s2{top:46%;left:-14px;color:var(--mint);font-size:28px;animation-delay:-.5s}
+.mo-spark.s3{bottom:22px;right:26px;color:var(--lav);animation-delay:-1s}.mo-spark.s4{bottom:-14px;left:30%;color:var(--pink);font-size:26px;animation-delay:-.8s}
+@media (max-width:600px){
+  .mo-box{padding:26px 16px 28px;transform:none}
+  .mo-free{width:84px;height:84px;top:-34px;right:-6px}
+  .mo-free b{font-size:21px}.mo-free small{font-size:8px}
+  .mo-pol{width:84px;font-size:15px}.mo-pol i{font-size:28px}.mo-pol.p2 i{font-size:48px}
+  .mo-box p{font-size:17px}
+  .mo-btn{width:100%}
+  .mo-spark.s2{left:-6px}
+}
 @media (max-width:760px){
   .sp-top{grid-template-columns:1fr;gap:28px}
   .portrait{max-width:300px;margin:0 auto}
@@ -273,10 +312,17 @@ body.shared .makeown{display:block}
 
 <section class="wrap makeown" id="makeown" aria-label="Make your own senior page">
   <div class="mo-box">
-    <div class="kicker">✦ Free · takes a minute ✦</div>
-    <div class="mo-t">Want a senior page of your own?</div>
+    <span class="mo-free" aria-hidden="true"><b>Free!</b><small>1 minute</small></span>
+    <span class="mo-spark s1" aria-hidden="true">✦</span><span class="mo-spark s2" aria-hidden="true">✧</span><span class="mo-spark s3" aria-hidden="true">✦</span><span class="mo-spark s4" aria-hidden="true">✧</span>
+    <div class="mo-pols" aria-hidden="true">
+      <span class="mo-pol p1"><i>📸</i>portrait</span>
+      <span class="mo-pol p2"><i>❝</i>quote</span>
+      <span class="mo-pol p3"><i>🖼</i>photos</span>
+    </div>
+    <div class="kicker">✦ Your turn ✦</div>
+    <div class="mo-t">Want a senior page <em>of your own?</em></div>
     <p>Type your Substack handle. Your most-loved short note becomes your senior quote, and your year's photos fill the pages.</p>
-    <button class="btn" id="makeOwn" type="button">Make your own ✦</button>
+    <button class="btn mo-btn" id="makeOwn" type="button">Make my senior page ✦</button>
   </div>
 </section>
 
