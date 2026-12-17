@@ -97,6 +97,35 @@ a { color: inherit; }
 .btn:hover:not(:disabled) { transform: translateY(-1px); background-position: 100% 50%; box-shadow: 0 0 0 1px rgba(255, 255, 255, .6) inset, 0 12px 36px -10px rgba(46, 230, 214, .7); }
 .btn:disabled { opacity: .55; cursor: wait; }
 
+/* the era switcher: the eleven looks of the machine, up top */
+.eras { margin: 18px 0 26px; padding: 14px 0 12px; border-radius: var(--r); overflow: hidden; }
+.eras-top { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 14px; padding: 0 18px 10px; }
+.eras-top h2 { margin: 0; display: flex; align-items: center; gap: 8px; font: 700 13px/1.3 var(--f-display); letter-spacing: .16em; text-transform: uppercase; color: var(--pearl); }
+.eras-top h2 .spin { display: inline-block; font-size: 18px; letter-spacing: 0; animation: float 4s ease-in-out infinite; }
+.eras-top p { margin: 0; font: italic 17px/1.3 var(--f-serif); color: var(--muted); }
+.eras-top a { color: var(--aqua); font: 600 13px/1 var(--f-sans); font-style: normal; text-decoration: none; white-space: nowrap; }
+.eras-top a:hover { text-decoration: underline; }
+.era-row { display: flex; gap: 10px; margin: 0; padding: 4px 18px 8px; list-style: none; overflow-x: auto; scroll-snap-type: x proximity; scrollbar-width: thin; scrollbar-color: rgba(213,194,220,.35) transparent;
+  -webkit-mask: linear-gradient(90deg, #000 0, #000 calc(100% - 40px), transparent); mask: linear-gradient(90deg, #000 0, #000 calc(100% - 40px), transparent); }
+.era-row li { flex: 0 0 auto; scroll-snap-align: start; }
+.era-row a { display: block; width: 132px; text-decoration: none; color: var(--ink); border-radius: 14px; padding: 5px; background: rgba(12, 8, 28, .45); border: 1px solid var(--hair2); transition: transform .16s, border-color .16s, box-shadow .16s; }
+.era-row a:hover, .era-row a:focus-visible { transform: translateY(-3px) rotate(-1deg); border-color: var(--mist); box-shadow: 0 10px 26px -12px rgba(46, 230, 214, .7); }
+.era-row img, .era-row .here-pic { display: block; width: 100%; height: auto; aspect-ratio: 16 / 10; object-fit: cover; border-radius: 10px; background: #1a1230; }
+.era-row .here-pic { display: grid; place-items: center; font-size: 30px; background:
+  radial-gradient(60% 80% at 80% 10%, rgba(255,79,177,.45), transparent 70%), radial-gradient(60% 80% at 10% 90%, rgba(46,230,214,.35), transparent 70%), linear-gradient(150deg, #3a1c5a, #16204a); }
+.era-row b { display: block; margin: 6px 3px 0; font: 600 13px/1.2 var(--f-sans); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.era-row small { display: block; white-space: nowrap; margin: 1px 3px 2px; font: 600 10px/1.2 var(--f-display); letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+.era-row .here a { border-color: transparent; background: var(--holo); background-size: 200% 100%; animation: shimmer 12s linear infinite; color: #120a1f; }
+.era-row .here small { color: #3a2550; }
+@media (max-width: 600px) {
+  .eras { margin: 14px -4px 22px; }
+  .eras-top { padding: 0 14px 8px; }
+  .eras-top p { font-size: 15px; }
+  .era-row { padding: 4px 14px 8px; }
+  .era-row a { width: 112px; }
+}
+@media (prefers-reduced-motion: reduce) { .eras-top h2 .spin, .era-row .here a { animation: none; } .era-row a:hover { transform: none; } }
+
 /* the machine */
 .machine { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; padding-top: 40px; }
 .machine h1 { margin: 0; font: 700 clamp(30px, 5vw, 52px)/1.05 var(--f-display); letter-spacing: -.01em; text-wrap: balance; }
@@ -293,6 +322,16 @@ fieldset.field legend, .field label { display: flex; align-items: center; gap: 1
       <button type="button" id="next"><span id="nextL">Next day</span> &#9656;</button>
     </nav>
   </header>
+
+  <section class="eras panel" aria-labelledby="erasH">
+    <div class="eras-top">
+      <h2 id="erasH"><span class="spin" aria-hidden="true">📼</span>Pick your era</h2>
+      <p>Same machine, 11 looks. Your trip comes with you. <a href="time-machine-retro.html" id="erasAll">See them all &rarr;</a></p>
+    </div>
+    <ul class="era-row" id="eraRow">
+      <li class="here"><a href="time-machine.html" aria-current="page"><span class="here-pic" aria-hidden="true">✨</span><b>✨ Cosmic</b><small>Right now</small></a></li>
+    </ul>
+  </section>
 
   <section class="machine">
     <h1>Travel back to <span class="etch">any day</span> ✨</h1>
@@ -969,6 +1008,29 @@ fieldset.field legend, .field label { display: flex; align-items: center; gap: 1
   if (dq && /^\d{4}-\d{2}-\d{2}$/.test(dq)) setWhen(dq);
   else { var y1 = new Date(); y1.setFullYear(y1.getFullYear() - 1); setWhen(iso(y1)); }
   if (q.get('u') && dq) run();
+})();
+</script>
+<script src="time-machine-retro/engine.js?v=1"></script>
+<script>
+/* fill the era row; each link picks up the current trip (?u=&d=) when it is clicked */
+(function () {
+  'use strict';
+  var row = document.getElementById('eraRow'), E = window.TMRetro && window.TMRetro.ERAS;
+  if (!row || !E) return;
+  function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  row.insertAdjacentHTML('beforeend', E.map(function (e) {
+    return '<li><a href="time-machine-retro-' + e.slug + '.html" data-era title="' + esc(e.name + ': ' + e.blurb) + '">' +
+      '<img src="time-machine-retro/thumbs/' + e.slug + '.jpg" alt="" loading="lazy" width="640" height="400">' +
+      '<b>' + e.icon + ' ' + esc(e.name) + '</b><small>' + esc(e.era) + '</small></a></li>';
+  }).join(''));
+  function carry(ev) {
+    var a = ev.target.closest && ev.target.closest('a[data-era], #erasAll');
+    if (!a) return;
+    a.href = a.getAttribute('href').split('?')[0] + location.search;
+  }
+  document.addEventListener('click', carry, true);
+  document.addEventListener('auxclick', carry, true);
+  document.addEventListener('contextmenu', carry, true);
 })();
 </script>
 <script src="mm-nav.js?v=3" defer></script>
