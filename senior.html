@@ -554,7 +554,7 @@ footer .tools{font:700 13px/1.8 var(--f-mono);letter-spacing:.04em;color:var(--c
       var blob = null, ext = 'png';
       if (looksLikeGif(n.image)) {
         btn.textContent = 'Animating…';
-        try { blob = await drawPolaroidGif(n, function (p) { btn.textContent = 'Animating… ' + Math.round(p * 100) + '%'; }); if (blob) ext = 'gif'; }
+        try { blob = await drawPolaroidGif(n, function (p, pass) { btn.textContent = (pass ? 'Shrinking… ' : 'Animating… ') + Math.round(p * 100) + '%'; }); if (blob) ext = 'gif'; }
         catch (e) { blob = null; }   /* couldn't animate it: the picture save below still works */
         if (!blob) btn.textContent = 'Printing…';
       }
@@ -711,10 +711,10 @@ footer .tools{font:700 13px/1.8 var(--f-mono);letter-spacing:.04em;color:var(--c
     } catch (e) {}
   }
   /* keep at most GIF_MAX_FRAMES frames and GIF_MAX_MS of motion, adding the skipped time to the frames kept */
-  function gifFrames(g) {
+  function gifFrames(g, max) {
     var all = [], t = 0;
     for (var i = 0; i < g.frames.length && t < GIF_MAX_MS; i++) { all.push(g.frames[i]); t += g.frames[i].delay; }
-    var step = Math.max(1, Math.ceil(all.length / GIF_MAX_FRAMES)), out = [];
+    var step = Math.max(1, Math.ceil(all.length / (max || GIF_MAX_FRAMES))), out = [];
     for (var k = 0; k < all.length; k += step) {
       var d = 0; for (var j = k; j < Math.min(all.length, k + step); j++) d += all[j].delay;
       out.push({ rgba: all[k].rgba, delay: d });
@@ -764,24 +764,32 @@ footer .tools{font:700 13px/1.8 var(--f-mono);letter-spacing:.04em;color:var(--c
      Same trick as the card: no format in the image-service link keeps the GIF moving.
      Returns null when the photo turns out to be a still one. */
   var POL_GIF_SIZE = 480, POL_GIF_DECODE = 80;
+  /* a saved polaroid GIF aims for about 5 MB (easy to post): when one comes out bigger,
+     it's made again with fewer frames over the same seconds, so it plays the same, a bit choppier */
+  var POL_GIF_BYTES = 5 * 1024 * 1024, POL_GIF_MIN_FRAMES = 6;
   async function drawPolaroidGif(n, onStep) {
     if (!window.MMGif) return null;
     var r = await fetch(cdn(n.image, 'w_' + POL_GIF_SIZE + ',h_' + POL_GIF_SIZE + ',c_fill'), { credentials: 'omit' });
     if (!r.ok) return null;
     var g = MMGif.decode(new Uint8Array(await r.arrayBuffer()), POL_GIF_DECODE);
     if (g.frames.length < 2) return null;
-    var frames = gifFrames(g); g.frames = null;   /* keep only the frames that go in the file */
     var src = document.createElement('canvas'); src.width = g.width; src.height = g.height;
-    var sg = src.getContext('2d'), W2 = 1080, H = 1350, enc = frameEncoder(W2, H);
-    for (var i = 0; i < frames.length; i++) {
-      sg.putImageData(new ImageData(new Uint8ClampedArray(frames[i].rgba), g.width, g.height), 0, 0);
-      var cv = await drawPolaroid(n, true, { photo: src });
-      enc.add(cv.getContext('2d').getImageData(0, 0, W2, H).data, frames[i].delay);
-      frames[i].rgba = null;   /* free each frame once it's drawn */
-      if (onStep) onStep((i + 1) / frames.length);
-      await tick();
+    var sg = src.getContext('2d'), W2 = 1080, H = 1350, max = GIF_MAX_FRAMES, blob = null;
+    for (var pass = 0; pass < 3; pass++) {
+      var frames = gifFrames(g, max), enc = frameEncoder(W2, H);
+      for (var i = 0; i < frames.length; i++) {
+        sg.putImageData(new ImageData(new Uint8ClampedArray(frames[i].rgba), g.width, g.height), 0, 0);
+        var cv = await drawPolaroid(n, true, { photo: src });
+        enc.add(cv.getContext('2d').getImageData(0, 0, W2, H).data, frames[i].delay);
+        if (onStep) onStep((i + 1) / frames.length, pass);
+        await tick();
+      }
+      blob = enc.finish();
+      if (blob.size <= POL_GIF_BYTES || frames.length <= POL_GIF_MIN_FRAMES) break;
+      /* size grows about in step with the frame count: aim a little under the limit */
+      max = Math.max(POL_GIF_MIN_FRAMES, Math.min(frames.length - 1, Math.floor(frames.length * POL_GIF_BYTES * 0.9 / blob.size)));
     }
-    return enc.finish();
+    return blob;
   }
   async function saveGif(e) {
     if (!current.anim || $('save').disabled) return;
