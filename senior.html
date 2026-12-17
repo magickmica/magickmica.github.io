@@ -381,7 +381,9 @@ footer .tools{font:700 13px/1.8 var(--f-mono);letter-spacing:.04em;color:var(--c
     return '<div class="polbox"><a class="pol' + (k % 3 === 0 ? ' tape' : '') + '" href="' + esc(n.url) + '" target="_blank" rel="noopener" style="--r:' + r.toFixed(1) + 'deg;animation-delay:' + (Math.min(k, 24) * 0.04).toFixed(2) + 's">' +
       '<img src="' + esc(cdn(n.image, big ? 'w_460,h_460,c_fill,f_auto,q_auto:good' : 'w_360,h_360,c_fill,f_auto,q_auto:good')) + '" data-raw="' + esc(n.image) + '" alt="" loading="lazy">' +
       '<div class="cap">' + esc(cap) + '</div><div class="meta">' + day(n.date) + ' · ♥ ' + fmt(n.likes) + '</div></a>' +
-      '<button class="polsave" type="button" data-polsave="' + esc(n.id) + '" aria-label="Save this polaroid as a picture">⤓ Save</button></div>';
+      (looksLikeGif(n.image)
+        ? '<button class="polsave" type="button" data-polsave="' + esc(n.id) + '" aria-label="Save this polaroid as a moving GIF">⤓ Save GIF</button></div>'
+        : '<button class="polsave" type="button" data-polsave="' + esc(n.id) + '" aria-label="Save this polaroid as a picture">⤓ Save</button></div>');
   }
 
   function render(got) {
@@ -501,11 +503,12 @@ footer .tools{font:700 13px/1.8 var(--f-mono);letter-spacing:.04em;color:var(--c
     g.drawImage(img, (img.width - sw) / 2, (img.height - sh) / 2, sw, sh, x, y, w, h);
   }
   /* ── one polaroid on its own, sized for a phone or a note (1080×1350) ── */
-  async function drawPolaroid(n, withPhoto) {
+  /* opts.photo: one frame of a moving photo (a canvas), used instead of loading the picture */
+  async function drawPolaroid(n, withPhoto, opts) {
     var handle = String(current.profile.handle || ''), W2 = 1080, H = 1350;
     var cv = document.createElement('canvas'); cv.width = W2; cv.height = H; var g = cv.getContext('2d');
     try { await Promise.all(['700 20px "Space Mono"', '600 30px "Caveat"', '48px "Sedgwick Ave Display"'].map(function (f) { return document.fonts.load(f); })); } catch (e) {}
-    var img = withPhoto ? (await loadImg(cdn(n.image, 'w_1000,h_1000,c_fill,f_jpg')) || await loadImg(n.image)) : null;
+    var img = opts && opts.photo ? opts.photo : withPhoto ? (await loadImg(cdn(n.image, 'w_1000,h_1000,c_fill,f_jpg')) || await loadImg(n.image)) : null;
     /* night sky + holo frame */
     var fr = g.createLinearGradient(0, 0, W2, H);
     ['#FFB3E1', '#B79CFF', '#8FE3FF', '#B6FFD8', '#FFF3A8'].forEach(function (col, i) { fr.addColorStop(i / 4, col); });
@@ -548,11 +551,19 @@ footer .tools{font:700 13px/1.8 var(--f-mono);letter-spacing:.04em;color:var(--c
     if (btn.disabled) return;
     btn.disabled = true; var old = btn.textContent; btn.textContent = 'Printing…';
     try {
-      var blob;
-      try { blob = await toBlob(await drawPolaroid(n, true)); }
-      catch (e) { blob = await toBlob(await drawPolaroid(n, false)); }   /* the photo blocked the save: an empty frame instead */
-      var name = 'my-polaroid-' + YEAR + '-' + String(current.profile.handle || 'me') + '-' + n.id + '.png';
-      var file = new File([blob], name, { type: 'image/png' });
+      var blob = null, ext = 'png';
+      if (looksLikeGif(n.image)) {
+        btn.textContent = 'Animating…';
+        try { blob = await drawPolaroidGif(n, function (p) { btn.textContent = 'Animating… ' + Math.round(p * 100) + '%'; }); if (blob) ext = 'gif'; }
+        catch (e) { blob = null; }   /* couldn't animate it: the picture save below still works */
+        if (!blob) btn.textContent = 'Printing…';
+      }
+      if (!blob) {
+        try { blob = await toBlob(await drawPolaroid(n, true)); }
+        catch (e) { blob = await toBlob(await drawPolaroid(n, false)); }   /* the photo blocked the save: an empty frame instead */
+      }
+      var name = 'my-polaroid-' + YEAR + '-' + String(current.profile.handle || 'me') + '-' + n.id + '.' + ext;
+      var file = new File([blob], name, { type: blob.type || 'image/png' });
       if (/Android|iPhone|iPad|iPod/i.test(navigator.userAgent) && navigator.canShare && navigator.canShare({ files: [file] })) {
         try { await navigator.share({ files: [file], title: 'A polaroid from my ' + YEAR + ' senior page' }); old = 'Saved ✓'; polNote(n); return; } catch (e) { if (e.name === 'AbortError') return; }
       }
@@ -710,38 +721,67 @@ footer .tools{font:700 13px/1.8 var(--f-mono);letter-spacing:.04em;color:var(--c
     }
     return out;
   }
-  async function drawGif(onStep) {
-    var g = current.anim, frames = gifFrames(g), imgs = await cardImgs(true);
-    var src = document.createElement('canvas'); src.width = g.width; src.height = g.height;
-    var sg = src.getContext('2d');
-    var W2 = 1080, H = 1350, wr = new MMGif.Writer(W2, H), prev = null, pending = null;
+  /* writes full 1080×1350 frames as a GIF; each frame after the first stores only the box that changed */
+  function frameEncoder(W2, H) {
+    var wr = new MMGif.Writer(W2, H), prev = null, pending = null;
     function flush() { if (pending) { wr.frame(pending); pending = null; } }
-    for (var i = 0; i < frames.length; i++) {
-      sg.putImageData(new ImageData(new Uint8ClampedArray(frames[i].rgba), g.width, g.height), 0, 0);
-      var cv = await drawCard(true, { imgs: imgs, portrait: src }), data;
-      try { data = cv.getContext('2d').getImageData(0, 0, W2, H).data; }
-      catch (x) { if (i || !imgs.length) throw x; imgs = []; i--; continue; }   /* a note photo blocked it: frames without those pictures */
-      if (!prev) { pending = { x: 0, y: 0, w: W2, h: H, rgba: data, delay: frames[i].delay, dither: true }; prev = data; }
-      else {
+    return {
+      add: function (data, delay) {
+        if (!prev) { pending = { x: 0, y: 0, w: W2, h: H, rgba: data, delay: delay, dither: true }; prev = data; return; }
         /* the box of pixels that changed since the last frame */
         var x0 = W2, y0 = H, x1 = -1, y1 = -1;
         for (var y = 0; y < H; y++) for (var x = 0, o = y * W2 * 4; x < W2; x++, o += 4) {
           if (data[o] !== prev[o] || data[o + 1] !== prev[o + 1] || data[o + 2] !== prev[o + 2]) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
         }
-        if (x1 < 0) { pending.delay += frames[i].delay; }
-        else {
-          flush();
-          var w = x1 - x0 + 1, h = y1 - y0 + 1, cur = new Uint8ClampedArray(w * h * 4), old = new Uint8ClampedArray(w * h * 4);
-          for (var yy = 0; yy < h; yy++) { var a = ((y0 + yy) * W2 + x0) * 4; cur.set(data.subarray(a, a + w * 4), yy * w * 4); old.set(prev.subarray(a, a + w * 4), yy * w * 4); }
-          pending = { x: x0, y: y0, w: w, h: h, rgba: cur, prev: old, delay: frames[i].delay };
-          prev = data;
-        }
-      }
+        if (x1 < 0) { pending.delay += delay; return; }
+        flush();
+        var w = x1 - x0 + 1, h = y1 - y0 + 1, cur = new Uint8ClampedArray(w * h * 4), old = new Uint8ClampedArray(w * h * 4);
+        for (var yy = 0; yy < h; yy++) { var a = ((y0 + yy) * W2 + x0) * 4; cur.set(data.subarray(a, a + w * 4), yy * w * 4); old.set(prev.subarray(a, a + w * 4), yy * w * 4); }
+        pending = { x: x0, y: y0, w: w, h: h, rgba: cur, prev: old, delay: delay };
+        prev = data;
+      },
+      finish: function () { flush(); return new Blob([wr.finish()], { type: 'image/gif' }); }
+    };
+  }
+  function tick() { return new Promise(function (res) { setTimeout(res, 0); }); }   /* let the button update */
+  async function drawGif(onStep) {
+    var g = current.anim, frames = gifFrames(g), imgs = await cardImgs(true);
+    var src = document.createElement('canvas'); src.width = g.width; src.height = g.height;
+    var sg = src.getContext('2d');
+    var W2 = 1080, H = 1350, enc = frameEncoder(W2, H);
+    for (var i = 0; i < frames.length; i++) {
+      sg.putImageData(new ImageData(new Uint8ClampedArray(frames[i].rgba), g.width, g.height), 0, 0);
+      var cv = await drawCard(true, { imgs: imgs, portrait: src }), data;
+      try { data = cv.getContext('2d').getImageData(0, 0, W2, H).data; }
+      catch (x) { if (i || !imgs.length) throw x; imgs = []; i--; continue; }   /* a note photo blocked it: frames without those pictures */
+      enc.add(data, frames[i].delay);
       if (onStep) onStep((i + 1) / frames.length);
-      await new Promise(function (res) { setTimeout(res, 0); });   /* let the button update */
+      await tick();
     }
-    flush();
-    return new Blob([wr.finish()], { type: 'image/gif' });
+    return enc.finish();
+  }
+  /* ── a moving note photo: its polaroid saves as a GIF ──
+     Same trick as the card: no format in the image-service link keeps the GIF moving.
+     Returns null when the photo turns out to be a still one. */
+  var POL_GIF_SIZE = 480, POL_GIF_DECODE = 80;
+  async function drawPolaroidGif(n, onStep) {
+    if (!window.MMGif) return null;
+    var r = await fetch(cdn(n.image, 'w_' + POL_GIF_SIZE + ',h_' + POL_GIF_SIZE + ',c_fill'), { credentials: 'omit' });
+    if (!r.ok) return null;
+    var g = MMGif.decode(new Uint8Array(await r.arrayBuffer()), POL_GIF_DECODE);
+    if (g.frames.length < 2) return null;
+    var frames = gifFrames(g); g.frames = null;   /* keep only the frames that go in the file */
+    var src = document.createElement('canvas'); src.width = g.width; src.height = g.height;
+    var sg = src.getContext('2d'), W2 = 1080, H = 1350, enc = frameEncoder(W2, H);
+    for (var i = 0; i < frames.length; i++) {
+      sg.putImageData(new ImageData(new Uint8ClampedArray(frames[i].rgba), g.width, g.height), 0, 0);
+      var cv = await drawPolaroid(n, true, { photo: src });
+      enc.add(cv.getContext('2d').getImageData(0, 0, W2, H).data, frames[i].delay);
+      frames[i].rgba = null;   /* free each frame once it's drawn */
+      if (onStep) onStep((i + 1) / frames.length);
+      await tick();
+    }
+    return enc.finish();
   }
   async function saveGif(e) {
     if (!current.anim || $('save').disabled) return;
