@@ -20,7 +20,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=IBM+Plex+Mono:wght@400;500&family=Silkscreen&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="carnival.css?v=3">
+<link rel="stylesheet" href="carnival.css?v=4">
 <style>
 /* candy-cane awning for the holidays, like Circus Advent */
 .awning{background:repeating-linear-gradient(90deg,#ff4fa3 0 34px,#fff4f9 34px 68px)}
@@ -37,6 +37,10 @@ body.not-yet .ready-only{display:none}
 </head>
 <body>
 <div class="wrap">
+  <nav class="gx-top" aria-label="Leave the game">
+    <a class="gx-link gx-ss" href="https://substack.com/@magickmica" target="_blank" rel="noopener"><b>✦</b> Mica on Substack</a>
+    <a class="gx-link gx-x" href="index.html" aria-label="Close the game and go back to the main site" title="Back to the main site">✕</a>
+  </nav>
   <header>
     <p class="eyebrow"><a href="arcade.html">← Magick Mica Arcade</a> · <a href="circus-advent.html">Circus Advent</a></p>
     <h1>BUMPER CARS</h1>
@@ -96,11 +100,9 @@ body.not-yet .ready-only{display:none}
     <button class="mini" id="soundBtn" type="button">♪ Sound: on</button>
   </div>
 
-  <section class="shelf" aria-label="Your prize shelf">
-    <h3>Your Prize Shelf</h3>
-    <p>20 points for a small prize, 35 for a big one, 55 for a JUMBO. Prizes from every game at the circus land here, and every prize earns a bonus spin on the <a href="prize-wheel.html">Prize Wheel</a>.</p>
-    <div class="shelf-row" id="shelf"></div>
-  </section>
+  <div class="gx-cta-row">
+    <a class="gx-cta" href="my-prizes.html"><span class="gx-em">🎁</span> See your prize shelf <span class="gx-ar">→</span></a>
+  </div>
 
   <a class="back" href="circus-advent.html">← Back to Circus Advent</a>
 </div>
@@ -120,7 +122,6 @@ var startVeil = document.getElementById('startVeil'), endVeil = document.getElem
 var S = MMC.Sound, bits = MMC.Bits(), reduce = MMC.reduce;
 var st = MMC.store('mm_bumper_v1', { best: 0, bumps: 0, rounds: 0 });
 MMC.soundButton(document.getElementById('soundBtn'));
-MMC.shelf(document.getElementById('shelf'));
 var view = MMC.canvas(cv, stage, function (w) { return Math.round(Math.min(Math.max(innerHeight * .64, 470), 600)); });
 var ctx = view.ctx;
 

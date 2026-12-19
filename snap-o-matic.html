@@ -20,7 +20,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=IBM+Plex+Mono:wght@400;500&family=Silkscreen&family=Cormorant+Garamond:ital,wght@1,500;1,600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="carnival.css?v=3">
+<link rel="stylesheet" href="carnival.css?v=4">
 <style>
 /* THE COSMIC SNAP-O-MATIC
    A 1990s intergalactic carnival photo booth: enamel cabinet with chrome trim, a lit marquee,
@@ -224,6 +224,10 @@
 </head>
 <body>
 <div class="wrap">
+  <nav class="gx-top" aria-label="Leave the game">
+    <a class="gx-link gx-ss" href="https://substack.com/@magickmica" target="_blank" rel="noopener"><b>✦</b> Mica on Substack</a>
+    <a class="gx-link gx-x" href="index.html" aria-label="Close the game and go back to the main site" title="Back to the main site">✕</a>
+  </nav>
   <header class="mq">
     <div class="lamps t" aria-hidden="true"></div>
     <p class="eyebrow"><a href="arcade.html#circus">← Arcade</a> · <a href="photo-booth.html">Photo Booth</a> · Cosmic Circus</p>
@@ -308,11 +312,9 @@
 
   <div class="bar" style="justify-content:flex-end"><button class="mini" id="soundBtn" type="button">♪ Sound: on</button></div>
 
-  <section class="shelf" aria-label="Your prize shelf">
-    <h3>Your Prize Shelf</h3>
-    <p>Spend your tickets on rare cosmic collectibles at the <a href="ticket-booth.html">Ticket Booth</a>.</p>
-    <div class="shelf-row" id="shelf"></div>
-  </section>
+  <div class="gx-cta-row">
+    <a class="gx-cta" href="my-prizes.html"><span class="gx-em">🎁</span> See your prize shelf <span class="gx-ar">→</span></a>
+  </div>
 
   <a class="pal" href="camera-rush.html"><span class="pal-ico" aria-hidden="true">⏱️</span><span class="pal-tx"><b>COSMIC CAMERA RUSH</b>Next door in the Photo Booth: 20 seconds to snap yourself or the universe. Bring your favorite shot back here to make it a star card.</span><span class="pal-go">PLAY ▸</span></a>
   <a class="back" href="photo-booth.html">← Back to the Photo Booth</a>
@@ -336,7 +338,6 @@
 'use strict';
 var S = MMC.Sound, reduce = MMC.reduce;
 MMC.soundButton(document.getElementById('soundBtn'));
-MMC.shelf(document.getElementById('shelf'));
 ['t', 'b'].forEach(function (k) {
   var el = document.querySelector('.lamps.' + k), n = innerWidth < 520 ? 14 : 22, h = '';
   for (var i = 0; i < n; i++) h += '<i style="animation-delay:' + (-(k === 't' ? i : n - i) * 2.4 / n).toFixed(2) + 's"></i>';

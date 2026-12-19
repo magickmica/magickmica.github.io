@@ -20,7 +20,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=IBM+Plex+Mono:wght@400;500&family=Silkscreen&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="carnival.css?v=2">
+<link rel="stylesheet" href="carnival.css?v=4">
 <style>
 .awning{background:repeating-linear-gradient(90deg,#e8f0ff 0 34px,#5ff3e8 34px 68px)}
 .scallop{background:radial-gradient(circle at 50% 0,#e8f0ff 0 12px,transparent 13px) 0 0/68px 14px repeat-x,
@@ -66,6 +66,10 @@
 </head>
 <body>
 <div class="wrap">
+  <nav class="gx-top" aria-label="Leave the game">
+    <a class="gx-link gx-ss" href="https://substack.com/@magickmica" target="_blank" rel="noopener"><b>✦</b> Mica on Substack</a>
+    <a class="gx-link gx-x" href="index.html" aria-label="Close the game and go back to the main site" title="Back to the main site">✕</a>
+  </nav>
   <header>
     <p class="eyebrow"><a href="arcade.html">← Magick Mica Arcade</a> · Cosmic Circus</p>
     <h1>WINTER CARNIVAL</h1>
@@ -102,11 +106,9 @@
     </div>
   </div>
 
-  <section class="shelf" aria-label="Your prize shelf">
-    <h3>Your Prize Shelf</h3>
-    <p>Holiday prizes sit right next to everything else you've won at the circus.</p>
-    <div class="shelf-row" id="shelf"></div>
-  </section>
+  <div class="gx-cta-row">
+    <a class="gx-cta" href="my-prizes.html"><span class="gx-em">🎁</span> See your prize shelf <span class="gx-ar">→</span></a>
+  </div>
 
   <a class="back" href="arcade.html#circus">← Back to the Circus</a>
 </div>
@@ -118,7 +120,6 @@
 <script>
 (function () {
   'use strict';
-  MMC.shelf(document.getElementById('shelf'));
   function best(key, field) { try { var d = JSON.parse(localStorage.getItem(key) || '{}'); return d && d[field] || 0; } catch (e) { return 0; } }
   var b1 = best('mm_snowball_v1', 'best'), b2 = best('mm_cocoa_v1', 'best'), r = best('mm_ferris_v1', 'rides');
   if (b1) document.getElementById('bSnow').textContent = 'YOUR BEST ' + b1;
