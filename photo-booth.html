@@ -28,7 +28,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=IBM+Plex+Mono:wght@400;500&family=Silkscreen&family=Cormorant+Garamond:ital,wght@1,500;1,600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="carnival.css?v=3">
+<link rel="stylesheet" href="carnival.css?v=4">
 <style>
 /* The Photo Booth lobby: one curtain, two booths. */
 .wrap{max-width:1100px}
@@ -77,6 +77,10 @@
 </head>
 <body>
 <div class="wrap">
+  <nav class="gx-top" aria-label="Leave the game">
+    <a class="gx-link gx-ss" href="https://substack.com/@magickmica" target="_blank" rel="noopener"><b>✦</b> Mica on Substack</a>
+    <a class="gx-link gx-x" href="index.html" aria-label="Close the game and go back to the main site" title="Back to the main site">✕</a>
+  </nav>
   <header class="mq">
     <div class="lamps t" aria-hidden="true"></div>
     <p class="eyebrow"><a href="arcade.html#circus">← Magick Mica Arcade</a> · Cosmic Circus</p>
@@ -114,11 +118,9 @@
 
   <p class="together"><b>BETTER TOGETHER</b> RUSH IN CAMERA RUSH <span class="ar" aria-hidden="true">→</span> PICK YOUR FAVORITE <span class="ar" aria-hidden="true">→</span> TAP “MAKE IT A STAR CARD” <span class="ar" aria-hidden="true">→</span> FRAME IT IN THE SNAP-O-MATIC</p>
 
-  <section class="shelf" aria-label="Your prize shelf">
-    <h3>Your Prize Shelf</h3>
-    <p>Spend your booth tickets on rare cosmic collectibles at the <a href="ticket-booth.html">Ticket Booth</a>.</p>
-    <div class="shelf-row" id="shelf"></div>
-  </section>
+  <div class="gx-cta-row">
+    <a class="gx-cta" href="my-prizes.html"><span class="gx-em">🎁</span> See your prize shelf <span class="gx-ar">→</span></a>
+  </div>
   <a class="back" href="arcade.html#circus">← Back to the Circus</a>
 </div>
 
@@ -129,7 +131,6 @@
 (function () {
 'use strict';
 var SC = window.MMRushScenes, reduce = MMC.reduce;
-MMC.shelf(document.getElementById('shelf'));
 ['t', 'b'].forEach(function (k) {
   var el = document.querySelector('.lamps.' + k), n = innerWidth < 520 ? 14 : 22, h = '';
   for (var i = 0; i < n; i++) h += '<i style="animation-delay:' + (-(k === 't' ? i : n - i) * 2.4 / n).toFixed(2) + 's"></i>';

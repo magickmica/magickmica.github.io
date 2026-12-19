@@ -20,7 +20,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=IBM+Plex+Mono:wght@400;500&family=Silkscreen&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="carnival.css?v=2">
+<link rel="stylesheet" href="carnival.css?v=4">
 <style>
 .awning{background:repeating-linear-gradient(90deg,#5ff3e8 0 34px,#d5c2dc 34px 68px);box-shadow:0 0 30px rgba(95,243,232,.35)}
 .scallop{background:radial-gradient(circle at 50% 0,#5ff3e8 0 12px,transparent 13px) 0 0/68px 14px repeat-x,
@@ -50,6 +50,10 @@ canvas:focus-visible{outline:2px solid var(--aqua);outline-offset:-4px}
 </head>
 <body>
 <div class="wrap">
+  <nav class="gx-top" aria-label="Leave the game">
+    <a class="gx-link gx-ss" href="https://substack.com/@magickmica" target="_blank" rel="noopener"><b>✦</b> Mica on Substack</a>
+    <a class="gx-link gx-x" href="index.html" aria-label="Close the game and go back to the main site" title="Back to the main site">✕</a>
+  </nav>
   <header>
     <p class="eyebrow"><a href="arcade.html">← Magick Mica Arcade</a> · <a href="winter-carnival.html">Winter Carnival</a></p>
     <h1>CRYSTAL CHAOS</h1>
@@ -131,11 +135,9 @@ canvas:focus-visible{outline:2px solid var(--aqua);outline-offset:-4px}
     <button class="mini" id="soundBtn" type="button">♪ Sound: on</button>
   </div>
 
-  <section class="shelf" aria-label="Your prize shelf">
-    <h3>Your Prize Shelf</h3>
-    <p>Crystal Chaos gives out holiday prizes: 1,000 points for a small one, 1,600 for a big one, 2,400 for a JUMBO. Prizes from every game at the circus land here, and every prize earns a bonus spin on the <a href="prize-wheel.html">Prize Wheel</a>.</p>
-    <div class="shelf-row" id="shelf"></div>
-  </section>
+  <div class="gx-cta-row">
+    <a class="gx-cta" href="my-prizes.html"><span class="gx-em">🎁</span> See your prize shelf <span class="gx-ar">→</span></a>
+  </div>
 
   <a class="back" href="winter-carnival.html">← Back to the Winter Carnival</a>
 </div>
@@ -230,7 +232,6 @@ var pauseBtn = document.getElementById('pauseBtn'), live = document.getElementBy
 var S = MMC.Sound, bits = MMC.Bits(), reduce = MMC.reduce;
 var st = MMC.store('mm_crystalchaos_v1', { best: 0, towers: 0, most: 0 });
 var prefs = MMC.store('mm_carnival_prefs_v1', { sound: true });
-MMC.shelf(document.getElementById('shelf'));
 var view = MMC.canvas(cv, stage, function (w) { return Math.round(Math.min(Math.max(innerHeight * .7, 540), 680)); });
 var ctx = view.ctx;
 

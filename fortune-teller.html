@@ -20,7 +20,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=IBM+Plex+Mono:wght@400;500&family=Silkscreen&family=Cormorant+Garamond:ital,wght@1,500;1,600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="carnival.css?v=3">
+<link rel="stylesheet" href="carnival.css?v=4">
 <style>
 .awning{background:repeating-linear-gradient(90deg,var(--iris) 0 34px,var(--orchid) 34px 68px)}
 .scallop{background:radial-gradient(circle at 50% 0,var(--iris) 0 12px,transparent 13px) 0 0/68px 14px repeat-x,
@@ -134,6 +134,10 @@
 </head>
 <body>
 <div class="wrap">
+  <nav class="gx-top" aria-label="Leave the game">
+    <a class="gx-link gx-ss" href="https://substack.com/@magickmica" target="_blank" rel="noopener"><b>✦</b> Mica on Substack</a>
+    <a class="gx-link gx-x" href="index.html" aria-label="Close the game and go back to the main site" title="Back to the main site">✕</a>
+  </nav>
   <header>
     <p class="eyebrow"><a href="arcade.html">← Magick Mica Arcade</a> · Cosmic Circus</p>
     <h1>MADAME MICA</h1>
@@ -223,11 +227,9 @@
     <div class="fs-list" id="fshelf"></div>
   </section>
 
-  <section class="shelf" aria-label="Your prize shelf">
-    <h3>Your Prize Shelf</h3>
-    <p>Your first fortune each day goes here too, along with 3 tickets. Trade tickets for rare collectibles at the <a href="ticket-booth.html">Ticket Booth</a>.</p>
-    <div class="shelf-row" id="shelf"></div>
-  </section>
+  <div class="gx-cta-row">
+    <a class="gx-cta" href="my-prizes.html"><span class="gx-em">🎁</span> See your prize shelf <span class="gx-ar">→</span></a>
+  </div>
 
   <a class="back" href="arcade.html#circus">← Back to the Circus</a>
 </div>
@@ -261,7 +263,6 @@ var drawSt = MMC.store('mm_fortune_draws_v1', { seen: [], cat: 'all' });
 var askBtn = document.getElementById('askBtn'), glass = document.getElementById('glass'), deal = document.getElementById('deal');
 var current = null, busy = false, catSel = CAT[drawSt.data.cat] ? drawSt.data.cat : 'all';
 MMC.soundButton(document.getElementById('soundBtn'));
-MMC.shelf(document.getElementById('shelf'));
 
 function today() { var d = new Date(); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); }
 function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }

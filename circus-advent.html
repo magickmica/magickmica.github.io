@@ -27,7 +27,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=IBM+Plex+Mono:wght@400;500&family=Silkscreen&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="carnival.css?v=3">
+<link rel="stylesheet" href="carnival.css?v=4">
 <style>
 /* candy-cane awning for the holidays */
 .awning{background:repeating-linear-gradient(90deg,#ff4fa3 0 34px,#fff4f9 34px 68px)}
@@ -276,6 +276,10 @@ body.is-app #appBtn{display:none}
 </head>
 <body>
 <div class="wrap">
+  <nav class="gx-top" aria-label="Leave the game">
+    <a class="gx-link gx-ss" href="https://substack.com/@magickmica" target="_blank" rel="noopener"><b>✦</b> Mica on Substack</a>
+    <a class="gx-link gx-x" href="index.html" aria-label="Close the game and go back to the main site" title="Back to the main site">✕</a>
+  </nav>
   <header>
     <p class="eyebrow"><a href="arcade.html">← Magick Mica Arcade</a> · <a href="winter-carnival.html">Winter Carnival</a></p>
     <h1>CIRCUS ADVENT</h1>
@@ -341,11 +345,9 @@ body.is-app #appBtn{display:none}
     </div>
   </div>
 
-  <section class="shelf" aria-label="Your prize shelf">
-    <h3>Your Prize Shelf</h3>
-    <p>Advent prizes sit right next to everything else you've won at the circus. Every door pays tickets for the <a href="ticket-booth.html">Ticket Booth</a>, and some give bonus spins on the <a href="prize-wheel.html">Prize Wheel</a>.</p>
-    <div class="shelf-row" id="shelf"></div>
-  </section>
+  <div class="gx-cta-row">
+    <a class="gx-cta" href="my-prizes.html"><span class="gx-em">🎁</span> See your prize shelf <span class="gx-ar">→</span></a>
+  </div>
 
   <nav class="more-adv" aria-label="More advent calendars">
     <span class="ma-k">✦ More advent calendars ✦</span>
@@ -462,7 +464,6 @@ body.is-app #appBtn{display:none}
   var st = MMC.store('mm_circus_advent_v1', { y: 0, open: [] });
   var S = MMC.Sound, reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
   MMC.soundButton(document.getElementById('soundBtn'));
-  MMC.shelf(document.getElementById('shelf'));
 
   var $ = function (id) { return document.getElementById(id); };
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
