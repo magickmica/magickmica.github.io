@@ -22,11 +22,31 @@
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=IBM+Plex+Mono:wght@400;500&family=Silkscreen&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="carnival.css?v=2">
 <style>
-
+/* exit + Substack links above the title */
+.toprow{display:flex;align-items:center;justify-content:space-between;gap:10px;padding-top:6px}
+.corner{display:inline-flex;align-items:center;justify-content:center;gap:6px;text-decoration:none;
+  font-family:Silkscreen,monospace;font-size:.62rem;letter-spacing:.1em;color:var(--lilac);
+  border:1px solid rgba(213,194,220,.35);background:rgba(19,28,63,.6);border-radius:999px;transition:.15s}
+.corner:hover,.corner:focus-visible{border-color:var(--aqua);color:#fff;box-shadow:0 0 14px rgba(95,243,232,.35)}
+.corner.x{flex:none;width:38px;height:38px;font-family:'IBM Plex Mono',monospace;font-size:1.25rem;letter-spacing:0;line-height:1}
+.corner.ss{height:38px;padding:0 14px}
+.corner.ss b{color:var(--pink);font-weight:400}
+/* small prize shelf CTA in place of the full shelf */
+.cta-row{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:22px}
+.cta{display:inline-flex;align-items:center;gap:10px;padding:12px 20px;border-radius:999px;text-decoration:none;
+  font-family:Silkscreen,monospace;font-size:.72rem;letter-spacing:.1em;color:#fff;
+  border:1px solid rgba(255,209,102,.5);background:linear-gradient(180deg,rgba(255,209,102,.14),rgba(255,209,102,.04));transition:.15s}
+.cta:hover,.cta:focus-visible{border-color:var(--gold,#ffd166);box-shadow:0 0 18px rgba(255,209,102,.35);transform:translateY(-1px)}
+.cta .em{font-size:1.2rem}
+.cta .ar{color:var(--gold,#ffd166)}
 </style>
 </head>
 <body>
 <div class="wrap">
+  <nav class="toprow" aria-label="Leave the game">
+    <a class="corner ss" href="https://substack.com/@magickmica" target="_blank" rel="noopener"><b>✦</b> Mica on Substack</a>
+    <a class="corner x" href="index.html" aria-label="Close the game and go back to the main site" title="Back to the main site">✕</a>
+  </nav>
   <header>
     <p class="eyebrow"><a href="arcade.html">← Magick Mica Arcade</a> · Cosmic Circus</p>
     <h1>BIG TOP HOOP SHOT</h1>
@@ -78,11 +98,9 @@
     <button class="mini" id="soundBtn" type="button">♪ Sound: on</button>
   </div>
 
-  <section class="shelf" aria-label="Your prize shelf">
-    <h3>Your Prize Shelf</h3>
-    <p>16 points for a small prize, 30 for a big one, 44 for a JUMBO. Prizes from every game at the circus land here, and every prize earns a bonus spin on the <a href="prize-wheel.html">Prize Wheel</a>.</p>
-    <div class="shelf-row" id="shelf"></div>
-  </section>
+  <div class="cta-row">
+    <a class="cta" href="my-prizes.html"><span class="em">🎁</span> See your prize shelf <span class="ar">→</span></a>
+  </div>
 
   <a class="back" href="arcade.html">← Back to the Arcade</a>
 </div>
@@ -97,7 +115,6 @@ var startVeil = document.getElementById('startVeil'), endVeil = document.getElem
 var S = MMC.Sound, bits = MMC.Bits(), reduce = MMC.reduce;
 var st = MMC.store('mm_hoopshot_v1', { best: 0, baskets: 0, rounds: 0 });
 MMC.soundButton(document.getElementById('soundBtn'));
-MMC.shelf(document.getElementById('shelf'));
 var view = MMC.canvas(cv, stage, function (w) { return Math.round(Math.min(Math.max(innerHeight * .66, 480), 600)); });
 var ctx = view.ctx;
 
