@@ -17,7 +17,7 @@
 <style>
 /* VOICE, IDEA, PICTURE, COLOUR and TYPE, LAYOUT: handmade, warm, scrappy | a kraft-paper scrapbook with tape and stickers | the stop-motion collage itself | kraft ground, cherry red lead, teal and mustard support; Permanent Marker titles, Nunito body | collage left, controls right, stacks under 900px */
 :root{--bg:#111;--card:#1c1c1c;--ink:#fff;--mute:#aaa;--acc:#ff4fb4;--acc2:#38e1ff;--acc3:#ffd166;--line:#333;--btnink:#111;--tf:sans-serif;--bf:sans-serif;--radius:16px}
-:root{--bg:#e9dcc3;--card:#fbf7ee;--ink:#2b2118;--mute:#6e5f4e;--acc:#e8505b;--acc2:#2fa4a0;--acc3:#f6c343;--line:#d7c6a5;--btnink:#2b2118;--tf:"Permanent Marker",cursive;--bf:Nunito,system-ui,sans-serif;--tw:400;--framebg:#c9a77c}.primary{color:#fff}.card{box-shadow:0 2px 0 #cdb894,0 14px 30px rgba(80,50,20,.15)}
+:root{--bg:#e9dcc3;--card:#fbf7ee;--ink:#2b2118;--mute:#6e5f4e;--acc:#e8505b;--acc2:#2fa4a0;--acc3:#f6c343;--line:#d7c6a5;--btnink:#2b2118;--tf:"Permanent Marker",cursive;--bf:Nunito,system-ui,sans-serif;--tw:400;--framebg:#3a2d22;--framepad:14px}.primary{color:#fff}.card{box-shadow:0 2px 0 #cdb894,0 14px 30px rgba(80,50,20,.15)}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 var(--bf);overflow-x:clip;min-height:100vh}
 header{padding:20px max(4vw,16px) 4px;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 16px}
@@ -26,7 +26,7 @@ header p{margin:0;color:var(--mute)}
 .lab{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(300px,1fr);gap:20px;padding:12px max(4vw,16px) 40px;align-items:start}
 .stage{position:sticky;top:12px}
 .frame{position:relative;background:var(--framebg,#000);border:var(--frameborder,1px solid var(--line));border-radius:var(--radius);padding:var(--framepad,0);overflow:hidden;display:grid;place-items:center}
-#view{max-width:100%;max-height:72vh;display:block;touch-action:none}
+#view{max-width:100%;max-height:72vh;display:block;touch-action:none;border-radius:6px;box-shadow:0 8px 28px rgba(0,0,0,.45)}
 .drop{position:absolute;inset:0;display:none;place-items:center;background:color-mix(in srgb,var(--bg) 88%,transparent);border:4px dashed var(--acc);border-radius:var(--radius);font:700 24px var(--tf)}
 .frame.dragging .drop{display:grid}
 .bar{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;align-items:center}
@@ -4831,7 +4831,7 @@ const LAB = {
     const heroSize = Math.min(w, h) * .62, heroes = imgs.map((im, i) => makeCard(im, heroSize, S.border, i + 1));
     const smallSize = Math.min(w, h) * .3, n = imgs.length, pile = [];
     const slots = Math.max(n, 6);
-    for (let i = 0; i < slots; i++) { const a = i / slots * TAU + r() * .4, rx = w * (.36 + r() * .08), ry = h * (.36 + r() * .08); pile.push({ card: makeCard(imgs[i % n], smallSize, S.border, 100 + i), x: w / 2 + Math.cos(a) * rx, y: h / 2 + Math.sin(a) * ry, rot: (r() - .5) * .6 }); }
+    for (let i = 0; i < slots; i++) { const a = i / slots * TAU + r() * .4, rx = w * (.31 + r() * .06), ry = h * (.31 + r() * .06); pile.push({ card: makeCard(imgs[i % n], smallSize, S.border, 100 + i), x: w / 2 + Math.cos(a) * rx, y: h / 2 + Math.sin(a) * ry, rot: (r() - .5) * .6 }); }
     const poses = [0, 1, 2].map(pz => { const [c, g] = mk(w, h), rr = mulberry(pz * 5 + 2); g.drawImage(bg, 0, 0); pile.forEach(q => drawCard(g, q.card, q.x + (rr() - .5) * 6 * U * S.jitter, q.y + (rr() - .5) * 6 * U * S.jitter, q.rot + (rr() - .5) * .03 * S.jitter, 1, U)); return c; });
     const stick = Array.from({ length: 7 }, (_, i) => ({ t: i % 3, x: r(), y: r(), s: (18 + r() * 16) * U, col: STK[i % 4], ph: r() * TAU })).map(s => { const a = r() * TAU; return { ...s, x: w / 2 + Math.cos(a) * w * (.3 + r() * .17), y: h / 2 + Math.sin(a) * h * (.3 + r() * .17) }; });
     return { w, h, U, heroes, poses, stick, rots: imgs.map((_, i) => (mulberry(i + 9)() - .5) * .14) };
