@@ -16,7 +16,7 @@
 <link rel="canonical" href="https://magickmica.github.io/time-machine-retro-win95.html">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@700&family=Pixelify+Sans:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@700&family=Silkscreen:wght@400;700&display=swap">
 <link rel="stylesheet" href="time-machine-retro/base.css?v=2">
 <style>
 /* Desktop 95 · 1995. Shared layout and workings: time-machine-retro/base.css + engine.js */
@@ -31,7 +31,7 @@
   --btn: #c0c0c0; --btn-ink: #000; --btn-shadow: inset -1px -1px #0a0a0a, inset 1px 1px #fff, inset -2px -2px #808080, inset 2px 2px #dfdfdf;
   --etch: linear-gradient(#000080, #000080); --heat: linear-gradient(90deg, #000080, #1084d0);
   --pressed: #000080; --pressed-ink: #fff; --tile-bg: #fff;
-  --f-display: "Pixelify Sans", Tahoma, sans-serif; --f-serif: Tahoma, Verdana, "Segoe UI", sans-serif; --f-sans: Tahoma, Verdana, "Segoe UI", sans-serif;
+  --f-display: "Silkscreen", Tahoma, sans-serif; --f-serif: Tahoma, Verdana, "Segoe UI", sans-serif; --f-sans: Tahoma, Verdana, "Segoe UI", sans-serif;
   --label-case: none; --label-track: 0;
   --dial-face: #fff; --dial-track: #c0c0c0; --dial-line: #000; --dial-hand: #000; --dial-hub: #000080;
 }
@@ -47,7 +47,7 @@ body { font-size: 15px; -webkit-font-smoothing: none; }
 .notes-panel::before { content: "Notes.log"; }
 .blank.panel::before { content: "Nothing here"; }
 .foot.panel::before { content: "About"; }
-.machine h1, .date h1 { font-family: "Pixelify Sans", sans-serif; color: #fff; text-shadow: 2px 2px 0 #000; letter-spacing: 0; }
+.machine h1, .date h1 { font-family: "Silkscreen", sans-serif; color: #fff; text-shadow: 2px 2px 0 #000; letter-spacing: 0; }
 .machine h1 .etch, .date h1.etch { color: #ffff00; background: none; -webkit-background-clip: initial; background-clip: initial; }
 .date h1.etch { color: #fff; }
 .machine .lede { color: #fff; text-shadow: 1px 1px 0 #000; } .machine .lede em { color: #ffff00; font-family: Tahoma, sans-serif; font-style: normal; font-weight: 700; font-size: 18px; }
@@ -106,13 +106,30 @@ window.TM_THEME = {
     head: '#000', title: ['#000080'], text: '#000', muted: '#404040', link: '#000080', accent: '#800000',
     chip: { fill: '#fff', stroke: '#808080', text: '#000', radius: 0 },
     frame: { fill: '#fff', stroke: '#0a0a0a', radius: 0, pad: 8, shadow: null, width: 3, tilt: 0 },
-    fonts: { display: '"Pixelify Sans", Tahoma, sans-serif', serif: '"Courier New", monospace', sans: 'Tahoma, Verdana, sans-serif' },
-    quote: '400', titleWeight: '700', headCase: false
+    fonts: { display: '"Silkscreen", Tahoma, sans-serif', serif: '"Courier New", monospace', sans: 'Tahoma, Verdana, sans-serif' },
+    quote: '400', titleWeight: '700', headCase: false, quoteMarks: false, quoteLead: 1.4,
+    /* the quote sits in a Notepad window, the same as Today.txt on the page */
+    quoteBox: { pad: 34, top: 150, bottom: 74, draw: function (g, x, y, w, h, o) {
+      g.fillStyle = '#0a0a0a'; g.fillRect(x + 4, y + 4, w, h);   /* hard drop shadow */
+      g.fillStyle = '#dfdfdf'; g.fillRect(x, y, w, h); g.fillStyle = '#fff'; g.fillRect(x, y, w - 3, 3); g.fillRect(x, y, 3, h - 3);
+      g.fillStyle = '#808080'; g.fillRect(x + 3, y + h - 6, w - 6, 3); g.fillRect(x + w - 6, y + 3, 3, h - 6);
+      var gr = g.createLinearGradient(x, 0, x + w, 0); gr.addColorStop(0, '#000080'); gr.addColorStop(1, '#1084d0');
+      g.fillStyle = gr; g.fillRect(x + 6, y + 6, w - 12, 44);
+      g.fillStyle = '#fff'; g.font = '700 24px Tahoma, sans-serif'; g.textAlign = 'left'; g.fillText('Today.txt - Notepad', x + 20, y + 37);
+      ['_', '□', '✕'].forEach(function (c, i) { var bx = x + w - 150 + i * 44; g.fillStyle = '#c0c0c0'; g.fillRect(bx, y + 12, 36, 30); g.fillStyle = '#000'; g.font = '700 18px Tahoma, sans-serif'; g.fillText(c, bx + 11, y + 34); });
+      g.fillStyle = '#fff'; g.fillRect(x + 6, y + 50, w - 12, h - 56);
+      /* the icon tile and the heading */
+      g.fillStyle = '#c0c0c0'; g.fillRect(x + 34, y + 68, 52, 52); g.fillStyle = '#fff'; g.fillRect(x + 34, y + 68, 52, 2); g.fillRect(x + 34, y + 68, 2, 52);
+      g.fillStyle = '#808080'; g.fillRect(x + 34, y + 118, 52, 2); g.fillRect(x + 84, y + 68, 2, 52);
+      g.font = '28px sans-serif'; g.fillText('📝', x + 44, y + 104);
+      g.fillStyle = '#000'; g.font = '700 26px Tahoma, sans-serif'; g.fillText('Quote of the day', x + 104, y + 103);
+      g.fillStyle = '#404040'; g.font = '400 22px Tahoma, sans-serif'; g.fillText(o.meta, x + 34, y + h - 30);
+    } }
   }
 };
 </script>
 <script src="wrapped-data.js?v=5"></script>
-<script src="time-machine-retro/engine.js?v=1"></script>
+<script src="time-machine-retro/engine.js?v=2"></script>
 <script src="mm-nav.js?v=3" defer></script>
 <script src="/mm-advent-eggs.js?v=2" defer></script>
 </body>

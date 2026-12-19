@@ -331,6 +331,12 @@
     else if (lines.length === maxLines) { var l = lines[maxLines - 1]; while (g.measureText(l + '…').width > maxW && l.indexOf(' ') > 0) l = l.replace(/\s+\S*$/, ''); lines[maxLines - 1] = l + '…'; }
     return lines;
   }
+  /* every line of a note, keeping its own line breaks */
+  function wrapAll(g, text, maxW) {
+    var out = [];
+    text.split('\n').forEach(function (para) { if (para.trim()) out = out.concat(wrap(g, para, maxW, 999)); });
+    return out;
+  }
   function rr(g, x, y, w, h, r) { r = Math.max(0, Math.min(r, w / 2, h / 2)); g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); }
   function paintOf(g, c, x0, x1, y0, y1) {
     if (!Array.isArray(c)) return c;
@@ -392,18 +398,43 @@
       rr(g, cx, 284, w, 46, Ch.radius); g.fillStyle = Ch.fill; g.fill(); g.lineWidth = 1.5; g.strokeStyle = Ch.stroke; g.stroke();
       g.fillStyle = Ch.text; g.fillText(c, cx + 18, 316); cx += w + 12;
     });
-    var lead = pickLead(notes).lead;
-    var qs = pics.length ? 58 : 72, lines = [];
-    if (lead) { g.font = C.quote + ' ' + qs + 'px ' + F.serif; lines = wrap(g, '“' + lead.text.trim() + '”', W - 192, pics.length ? 4 : 8); }
-    var n = pics.length, gap = 24, size2 = n ? Math.min(n === 1 ? 430 : n === 2 ? 380 : 282, (W - 192 - gap * (n - 1)) / n) : 0;
-    var chin = n ? Math.round((C.frame.chin || 0) * size2 / 800) : 0;
-    var block = (lead ? 44 + lines.length * qs * 1.1 : 0) + (n ? (lead ? 46 : 0) + size2 + chin : 0);
-    var y = 372 + Math.max(0, (1150 - 372 - block) / 2);
-    if (lead) {
+    /* the quote is sized to fit, so the whole note shows (it only gets cut if it can't fit even small) */
+    var lead = pickLead(notes).lead, QB = C.quoteBox || null, lead2 = C.quoteLead || 1.1;
+    var n = pics.length, gap = 24, full = n ? Math.min(n === 1 ? 430 : n === 2 ? 380 : 282, (W - 192 - gap * (n - 1)) / n) : 0;
+    var qx = 96 + (QB ? QB.pad : 0), qw = W - 192 - (QB ? QB.pad * 2 : 0), extra = QB ? QB.top + QB.bottom : 44;
+    var TOP = 372, BOTTOM = 1146, size2 = full, chin = 0, qs = 0, lines = [], quoteH = 0, said = '';
+    if (lead) { said = lead.text.trim().replace(/\n{2,}/g, '\n'); if (C.quoteMarks !== false) said = '“' + said + '”'; }
+    /* a long note gets smaller pictures before its words get small */
+    var tries = n && lead ? [1, .78, .6] : [1];
+    for (var t = 0; t < tries.length; t++) {
+      size2 = Math.round(full * tries[t]); chin = n ? Math.round((C.frame.chin || 0) * size2 / 800) : 0;
+      var avail = BOTTOM - TOP - (n ? (lead ? 46 : 0) + size2 + chin : 0), floor = t === tries.length - 1 ? 22 : 30;
+      if (!lead) break;
+      for (qs = n ? 58 : 72; qs >= floor; qs -= 2) {
+        g.font = C.quote + ' ' + qs + 'px ' + F.serif;
+        lines = wrapAll(g, said, qw);
+        quoteH = extra + lines.length * qs * lead2;
+        if (quoteH <= avail && lines.every(function (l) { return g.measureText(l).width <= qw; })) break;
+      }
+      if (qs >= floor) break;
+    }
+    if (lead && qs < 22) {   /* a very long note: the smallest size, cut where it runs out of room */
+      qs = 22; g.font = C.quote + ' ' + qs + 'px ' + F.serif;
+      var fits = Math.max(1, Math.floor((avail - extra) / (qs * lead2)));
+      lines = wrap(g, said.replace(/\n/g, ' '), qw, fits); quoteH = extra + lines.length * qs * lead2;
+    }
+    var block = (lead ? quoteH : 0) + (n ? (lead ? 46 : 0) + size2 + chin : 0);
+    var y = TOP + Math.max(0, (BOTTOM - TOP - block) / 2);
+    if (lead && QB) {   /* this era draws the quote inside its own window, the way the page shows it */
+      g.save(); QB.draw(g, 96, y, W - 192, quoteH, { label: I.saying + '  ' + CAP(Wd.saying), meta: (lead.noTime ? '' : 'Posted at ' + hm(lead.date) + '  ·  ') + '💗 ' + lead.likes, F: F }); g.restore();
+      g.textAlign = 'left'; g.fillStyle = C.text; g.font = C.quote + ' ' + qs + 'px ' + F.serif;
+      lines.forEach(function (l, k) { g.fillText(l, qx, y + QB.top + qs * 0.9 + k * qs * lead2); });
+      y += quoteH + 46;
+    } else if (lead) {
       g.fillStyle = C.head; g.font = '600 20px ' + F.display; spaced(g, I.saying + '  ' + CAP(Wd.saying), 96, y, 3);
       g.fillStyle = C.text; g.font = C.quote + ' ' + qs + 'px ' + F.serif;
       y += qs + 16;
-      lines.forEach(function (l) { g.fillText(l, 96, y); y += qs * 1.1; });
+      lines.forEach(function (l) { g.fillText(l, 96, y); y += qs * lead2; });
       y += 46 - qs * 0.6;
     }
     if (n) {
