@@ -58,6 +58,8 @@ input[type=range]{width:100%;accent-color:var(--acc);height:28px}
 #status{min-height:1.5em;color:var(--mute);font-size:14px;margin-top:8px}
 #result{margin-top:12px;display:none}
 #result video,#result img{width:100%;border-radius:12px;border:1px solid var(--line);display:block}
+#result.stale video,#result.stale img{opacity:.45;filter:grayscale(.5)}
+.stale-note{margin:0 0 10px;padding:10px 12px;border-radius:12px;background:#fff3cf;border:1px solid #f3c64a;font-size:15px;line-height:1.45;color:#5a4320}
 .hint{color:var(--mute);font-size:14px;margin:10px 2px 0}
 @media(max-width:900px){.lab{grid-template-columns:minmax(0,1fr)}.stage{position:static}}
 </style>
@@ -4875,7 +4877,7 @@ function dims(shortSide, longCap) {
 }
 function rebuild(now) {
   if (!S.images.length) return; clearTimeout(pend);
-  const go = () => { const [w, h] = dims(540, 960); P = LAB.prepare(S.images, w, h, S, true); view.width = w; view.height = h; lastF = -1; status(''); };
+  const go = () => { const [w, h] = dims(540, 960); P = LAB.prepare(S.images, w, h, S, true); view.width = w; view.height = h; lastF = -1; status(''); markStale(); };
   if (now) go(); else pend = setTimeout(go, 80);
 }
 function tick(now) {
@@ -4883,6 +4885,15 @@ function tick(now) {
   requestAnimationFrame(tick);
 }
 function status(t) { $('#status').textContent = t; }
+/* A finished video stays saveable, but once settings or photos change it is labelled as the earlier version */
+function markStale() {
+  const box = $('#result');
+  if (box.style.display !== 'block' || box.classList.contains('stale') || !box.firstChild) return;
+  box.classList.add('stale');
+  const n = document.createElement('p'); n.className = 'stale-note'; n.setAttribute('role', 'status');
+  n.textContent = 'This is the version you made before your latest changes. Press Make MP4 or Make GIF to make a new one.';
+  box.insertBefore(n, box.firstChild);
+}
 function progress(x) { const p = $('#prog'); p.style.display = x == null ? 'none' : 'block'; p.firstElementChild.style.width = ((x || 0) * 100).toFixed(1) + '%'; }
 function renderThumbs() {
   if (!LAB.multi) return; const box = $('#thumbs'); box.innerHTML = '';
@@ -4941,7 +4952,7 @@ if (LAB.pointer) {
 let downloads = null;
 if (window.claude && claude.use) claude.use('downloads').then(d => { downloads = d; }).catch(() => {});
 async function deliver(blob, name, kind) {
-  const box = $('#result'); box.style.display = 'block'; box.innerHTML = '';
+  const box = $('#result'); box.style.display = 'block'; box.innerHTML = ''; box.classList.remove('stale');
   const el = document.createElement(kind === 'gif' ? 'img' : 'video'); el.src = URL.createObjectURL(blob);
   if (kind !== 'gif') { el.autoplay = el.loop = el.muted = el.playsInline = true; } else el.alt = 'Your exported GIF';
   box.appendChild(el); const mb = (blob.size / 1048576).toFixed(1) + ' MB';
