@@ -12,20 +12,20 @@
 (function () {
   'use strict';
 
-  /* ---- the twelve eras (also used by the picker page) ---- */
+  /* ---- the twelve eras, oldest first (also used by the picker page) ---- */
   var ERAS = [
-    { slug: 'crt', name: 'VHS Night', era: '1990s', blurb: 'A CRT glowing green after midnight, tracking lines and all.', icon: '📼' },
-    { slug: 'diner', name: 'Chrome Diner', era: '1950s', blurb: 'Cherry vinyl, mint chrome and a checkerboard floor.', icon: '🍒' },
-    { slug: 'arcade', name: 'Neon Arcade', era: '1980s', blurb: 'A synthwave sunset over a glowing grid.', icon: '🕹️' },
-    { slug: 'win95', name: 'Desktop 95', era: '1995', blurb: 'Grey bevels, a teal desktop and a Start button.', icon: '💾' },
-    { slug: 'groovy', name: 'Groovy', era: '1970s', blurb: 'Orange, mustard and brown, stripes and sunshine.', icon: '🌼' },
+    { slug: 'parlour', name: 'Victorian Parlour', era: '1880s', blurb: 'Gaslight, bottle-green damask and gilt cameo frames.', icon: '🕯️' },
     { slug: 'gazette', name: 'The Daily Gazette', era: '1890s', blurb: 'A Victorian broadsheet in sepia ink.', icon: '📰' },
-    { slug: 'y2k', name: 'Y2K Chrome', era: '2000', blurb: 'Bubbly chrome, baby blue and sparkles.', icon: '💿' },
-    { slug: 'typewriter', name: 'Typewriter', era: '1940s', blurb: 'Clacked out on cream paper with a red ribbon.', icon: '⌨️' },
-    { slug: 'pixel', name: '8-Bit Quest', era: '1986', blurb: 'Chunky pixels, a cartridge palette and hard shadows.', icon: '👾' },
-    { slug: 'scrapbook', name: 'Polaroid Scrapbook', era: '1970s–80s', blurb: 'Kraft paper, washi tape and instant photos.', icon: '📷' },
     { slug: 'jazz', name: 'Jazz Age', era: '1920s', blurb: 'Black and gold art deco, sunbursts and a speakeasy glow.', icon: '🍸' },
-    { slug: 'parlour', name: 'Victorian Parlour', era: '1880s', blurb: 'Gaslight, bottle-green damask and gilt cameo frames.', icon: '🕯️' }
+    { slug: 'typewriter', name: 'Typewriter', era: '1940s', blurb: 'Clacked out on cream paper with a red ribbon.', icon: '⌨️' },
+    { slug: 'diner', name: 'Chrome Diner', era: '1950s', blurb: 'Cherry vinyl, mint chrome and a checkerboard floor.', icon: '🍒' },
+    { slug: 'groovy', name: 'Groovy', era: '1970s', blurb: 'Orange, mustard and brown, stripes and sunshine.', icon: '🌼' },
+    { slug: 'scrapbook', name: 'Polaroid Scrapbook', era: '1970s–80s', blurb: 'Kraft paper, washi tape and instant photos.', icon: '📷' },
+    { slug: 'arcade', name: 'Neon Arcade', era: '1980s', blurb: 'A synthwave sunset over a glowing grid.', icon: '🕹️' },
+    { slug: 'pixel', name: '8-Bit Quest', era: '1986', blurb: 'Chunky pixels, a cartridge palette and hard shadows.', icon: '👾' },
+    { slug: 'crt', name: 'VHS Night', era: '1990s', blurb: 'A CRT glowing green after midnight, tracking lines and all.', icon: '📼' },
+    { slug: 'win95', name: 'Desktop 95', era: '1995', blurb: 'Grey bevels, a teal desktop and a Start button.', icon: '💾' },
+    { slug: 'y2k', name: 'Y2K Chrome', era: '2000', blurb: 'Bubbly chrome, baby blue and sparkles.', icon: '💿' }
   ];
   window.TMRetro = { ERAS: ERAS };
   var T0 = window.TM_THEME;
