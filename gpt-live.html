@@ -164,6 +164,34 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--a3);outline-offset:
 .foot nav a{color:#cbc2e0;padding:6px 10px}
 
 
+/* big tap glitch */
+.shaking{animation:bshake .7s steps(1) both}
+@keyframes bshake{
+  0%{translate:0 0;filter:none}
+  10%{translate:-14px 4px;filter:hue-rotate(90deg) saturate(2.2) contrast(1.3)}
+  22%{translate:12px -6px;filter:invert(1) hue-rotate(180deg)}
+  34%{translate:-8px 8px;filter:hue-rotate(-70deg) saturate(3)}
+  46%{translate:16px 0;filter:contrast(1.8) brightness(1.15)}
+  58%{translate:-6px -4px;filter:invert(1)}
+  72%{translate:5px 3px;filter:hue-rotate(40deg) saturate(1.6)}
+  86%{translate:-2px 0;filter:none}
+  100%{translate:0 0;filter:none}}
+.shaking .glitch{animation:gscale .7s steps(2) both}
+@keyframes gscale{0%,100%{transform:none}25%{transform:skewX(-18deg) scale(1.08,.9)}50%{transform:skewX(14deg) scaleX(1.12)}75%{transform:skewX(-6deg)}}
+.slices{position:absolute;inset:0;z-index:45;pointer-events:none;overflow:hidden}
+.slice{position:absolute;left:-40px;right:-40px;backdrop-filter:hue-rotate(160deg) saturate(3) invert(.85);
+  -webkit-backdrop-filter:hue-rotate(160deg) saturate(3) invert(.85);
+  background:repeating-linear-gradient(90deg,rgba(255,63,174,.35) 0 3px,rgba(34,224,255,.35) 3px 6px,transparent 6px 14px);
+  mix-blend-mode:hard-light;animation:slide .12s steps(2) infinite alternate}
+@keyframes slide{from{transform:translateX(-30px)}to{transform:translateX(30px)}}
+.lost{position:absolute;left:50%;top:50%;z-index:46;pointer-events:none;translate:-50% -50%;
+  font-family:"Silkscreen",monospace;font-size:30px;letter-spacing:.12em;color:#fff;white-space:nowrap;
+  background:#17121f;border:3px solid #fff;padding:12px 20px;box-shadow:8px 8px 0 #ff3fae,-8px -8px 0 #22e0ff;
+  animation:pop .7s steps(4) both}
+@keyframes pop{0%{opacity:0;scale:.4}15%{opacity:1;scale:1.15}30%{scale:.95}70%{opacity:1}100%{opacity:0;scale:1.05}}
+.burst{position:absolute;z-index:47;pointer-events:none;animation:fly .8s cubic-bezier(.2,.7,.3,1) forwards}
+@keyframes fly{to{transform:translate(var(--dx),var(--dy)) rotate(var(--r)) scale(.3);opacity:0}}
+
 @media(prefers-reduced-motion:reduce){
   .vhs,.faller,.float,.rec b::before{animation:none}
   .shaking .glitch::before,.shaking .glitch::after{animation:none}
@@ -368,10 +396,44 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--a3);outline-offset:
       prog = document.getElementById('prog'), quote = document.getElementById('quote'),
       caption = document.getElementById('caption');
 
-  function glitch() {
-    if (reduced) return;
-    board.classList.add('shaking');
-    setTimeout(function () { board.classList.remove('shaking'); }, 600);
+  var lostLines = ['SIGNAL INTERFERENCE', 'LENS GLITCH', 'TRACKING...', 'RE-FOCUSING', 'I SEE YOU'];
+  var busy = false;
+  function glitch(x, y) {
+    if (reduced || busy) return;
+    busy = true;
+    board.classList.remove('shaking'); void board.offsetWidth; board.classList.add('shaking');
+    var sl = document.createElement('div'); sl.className = 'slices';
+    for (var i = 0; i < 7; i++) {
+      var b = document.createElement('div'); b.className = 'slice';
+      b.style.top = (Math.random() * 1060) + 'px';
+      b.style.height = (8 + Math.random() * 60) + 'px';
+      b.style.animationDelay = (-Math.random() * .12) + 's';
+      sl.appendChild(b);
+    }
+    board.appendChild(sl);
+    var lost = document.createElement('div'); lost.className = 'lost';
+    lost.textContent = lostLines[Math.floor(Math.random() * lostLines.length)];
+    board.appendChild(lost);
+    if (x == null) { x = 380; y = 300; }
+    var kinds = ['sparkle', 'star', 'eye', 'sparkle'];
+    for (var j = 0; j < 14; j++) {
+      var p = document.createElement('div'); p.className = 'burst';
+      var a = Math.random() * Math.PI * 2, d = 90 + Math.random() * 170, k = kinds[j % kinds.length];
+      p.style.cssText = 'left:' + (x - 14) + 'px;top:' + (y - 14) + 'px;--dx:' + Math.round(Math.cos(a) * d) + 'px;--dy:' + Math.round(Math.sin(a) * d) + 'px;--r:' + Math.round(Math.random() * 540 - 270) + 'deg';
+      p.innerHTML = V[k](k === 'eye' ? 40 : 22 + Math.random() * 16, j % 2 ? '#ff3fae' : '#22e0ff');
+      board.appendChild(p);
+    }
+    var real = big.textContent, chars = '#@%&!?01<>/*', n = 0;
+    var scr = setInterval(function () {
+      var t = real.replace(/[^ ]/g, function (c) { return Math.random() < .55 ? chars[Math.floor(Math.random() * chars.length)] : c; });
+      big.textContent = t; big.setAttribute('data-t', t);
+      if (++n > 7) { clearInterval(scr); big.textContent = real; big.setAttribute('data-t', real); }
+    }, 70);
+    setTimeout(function () {
+      board.classList.remove('shaking'); sl.remove(); lost.remove();
+      board.querySelectorAll('.burst').forEach(function (e) { e.remove(); });
+      busy = false;
+    }, 800);
   }
   function run(next) {
     if (next) qi = (qi + 1) % quotes.length;
@@ -393,7 +455,8 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--a3);outline-offset:
   board.addEventListener('click', function (e) {
     var ok = e.target.closest && e.target.closest('.ok');
     if (ok) { var b = ok.closest('.dlg'); b.style.translate = '0 4px'; setTimeout(function () { b.style.translate = ''; }, 140); }
-    glitch();
+    var r = board.getBoundingClientRect(), sc = r.width / 760;
+    glitch((e.clientX - r.left) / sc, (e.clientY - r.top) / sc);
   });
   run(false);
 })();
