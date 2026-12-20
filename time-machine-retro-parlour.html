@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>The Substack Time Travel Machine · Victorian Parlour (1880s)</title>
+<meta name="description" content="A gaslit Victorian parlour in bottle green and gilt, with cameo portraits and calling cards. Type any Substack handle and a date, and travel back to that day's notes. Free, by Magick Mica.">
+<meta name="theme-color" content="#13251c">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Magick Mica">
+<meta property="og:title" content="The Substack Time Travel Machine · Victorian Parlour">
+<meta property="og:description" content="Type any Substack handle and a date. Travel back and read every note from that day, 1880s style.">
+<meta property="og:url" content="https://magickmica.github.io/time-machine-retro-parlour.html">
+<meta property="og:image" content="https://magickmica.github.io/og-card.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://magickmica.github.io/time-machine-retro-parlour.html">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@700&family=IM+Fell+English+SC&family=IM+Fell+English:ital@0;1&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap">
+<link rel="stylesheet" href="time-machine-retro/base.css?v=2">
+<style>
+/* Victorian Parlour · 1880s. Shared layout and workings: time-machine-retro/base.css + engine.js */
+:root {
+  --bg: #13251c; --ink: #f1e6cc; --pearl: #fbf3df; --muted: #c2b28a;
+  --accent: #c9a14a; --accent2: #8e2b34; --gold: #c9a14a; --sticker-ink: #13251c; --sticker-shadow: #8e2b34;
+  --line: rgba(201, 161, 74, .3); --line2: rgba(201, 161, 74, .6);
+  --panel: #f4ead2; --panel-border: 1px solid #8a6a2a; --panel-shadow: 0 0 0 6px #c9a14a, 0 0 0 7px #6e521c, 0 14px 30px rgba(0, 0, 0, .45);
+  --r: 6px; --r-sm: 4px; --r-pill: 999px;
+  --field: #fbf6e6; --field-border: 1px solid #8a6a2a; --field-ink: #2a1d12;
+  --chip: transparent; --chip-hover: rgba(142, 43, 52, .1); --chip-ink: #2a1d12; --chip-border: 1px solid #8a6a2a;
+  --btn: linear-gradient(180deg, #a3343e, #6f1f27); --btn-ink: #fbf3df; --btn-shadow: 0 0 0 2px #c9a14a, 0 4px 10px rgba(0, 0, 0, .35);
+  --etch: linear-gradient(180deg, #f6dd96, #c9a14a 55%, #8a6a2a); --heat: linear-gradient(90deg, #c9b98d, #8e2b34);
+  --pressed: #8e2b34; --pressed-ink: #fbf3df; --tile-bg: transparent;
+  --f-display: "IM Fell English SC", Georgia, serif; --f-serif: "Cormorant Garamond", Georgia, serif; --f-sans: "IM Fell English", Georgia, serif;
+  --label-track: .14em;
+  --dial-face: #fbf6e6; --dial-track: #e3d5ad; --dial-line: #6e521c; --dial-hand: #2a1d12; --dial-hub: #8e2b34;
+}
+.backdrop {
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(255, 214, 140, .22), transparent 55%),
+    radial-gradient(circle at 50% 50%, rgba(201, 161, 74, .09) 0 7px, transparent 8px) 0 0 / 46px 46px,
+    radial-gradient(circle at 50% 50%, rgba(201, 161, 74, .06) 0 3px, transparent 4px) 23px 23px / 46px 46px,
+    linear-gradient(180deg, #172d22, #0f1e16);
+}
+/* inside the cream panels the ink turns dark, like a calling card */
+/* panels */
+.panel { color: #2a1d12; --ink: #2a1d12; --pearl: #1d140c; --muted: #6b573a; --line: rgba(110, 82, 28, .3); --line2: rgba(110, 82, 28, .6); }
+.head { border-bottom: 1px solid #c9a14a; padding-bottom: 12px; }
+.book { font-family: "IM Fell English SC", serif; font-weight: 400; font-size: 22px; letter-spacing: .08em; color: #f1e6cc; }
+.book span.sub { font-family: "Cormorant Garamond", serif; font-style: italic; font-size: 15px; letter-spacing: .04em; text-transform: none; color: #c2b28a; }
+.machine { text-align: center; justify-items: center; }
+.machine h1 { font-family: "IM Fell English SC", serif; font-weight: 400; font-size: clamp(38px, 7vw, 78px); color: #fbf3df; text-shadow: 0 2px 0 rgba(0, 0, 0, .5); }
+.machine h1::after { content: "❦"; display: block; font-size: .45em; color: #c9a14a; margin-top: .2em; }
+.machine h1 .etch { text-shadow: none; filter: drop-shadow(0 2px 0 rgba(0, 0, 0, .55)); }
+.machine .lede { font-family: "Cormorant Garamond", serif; font-size: 21px; color: #f1e6cc; max-width: 40rem; }
+.machine .lede em { color: #f6dd96; }
+.dial { text-align: left; justify-self: stretch; max-width: none; }
+.date { text-align: center; }
+.date h1 { font-family: "IM Fell English SC", serif; font-weight: 400; }
+.dateline { justify-content: center; }
+.label, .field label, fieldset.field legend { font-family: "IM Fell English SC", serif; font-weight: 400; font-size: 15px; }
+.btn { font-family: "IM Fell English SC", serif; font-weight: 400; letter-spacing: .1em; font-size: 19px; }
+.years button { font-family: "Cormorant Garamond", serif; font-weight: 700; font-size: 17px; }
+.dest b { color: #8e2b34; }
+.saying { text-align: center; } .saying .label { justify-content: center; }
+.saying blockquote { padding-left: 0; font-family: "IM Fell English", serif; font-style: italic; font-size: 1.15em; }
+.saying blockquote::before { content: "❧ "; position: static; font: inherit; color: #8e2b34; }
+.turn button { background: #f4ead2; color: #2a1d12; border: 1px solid #c9a14a; }
+.saying .save-row { justify-content: center; }
+.plate .frame { border-radius: 50% / 46%; border: 3px solid #c9a14a; box-shadow: 0 0 0 3px #6e521c, 0 0 0 7px #e3c77a, 0 8px 18px rgba(0, 0, 0, .35); overflow: hidden; }
+.plate .frame img, .hours .thumb, .who img { filter: sepia(.45) contrast(1.05); }
+.plate .frame:hover img { filter: none; }
+.plate figcaption { font-family: "Cormorant Garamond", serif; font-style: italic; text-align: center; }
+.hours li { border: 0; border-bottom: 1px dotted #8a6a2a; background: transparent; }
+.hours time { background: transparent; border: 1px solid #8a6a2a; font-family: "Cormorant Garamond", serif; font-weight: 700; font-style: italic; }
+.cday { box-shadow: inset 0 0 0 1px rgba(110, 82, 28, .25); }
+.cday.hot span { color: #fbf3df; }
+</style>
+</head>
+<body class="era-parlour">
+<script>
+window.TM_THEME = {
+  slug: 'parlour', badge: '🕯️', title: 'The Time Travel Machine', sub: 'A Victorian parlour edition · by gaslight, 1884',
+  h1: 'Draw the curtains on <span class="etch">any day</span>',
+  lede: 'Leave a Substack calling card at the door, then name the year, the month and the day. The gas lamps are turned up and the day is read aloud in the parlour: <em>every note they posted, hour by hour.</em>',
+  icons: { who: '🎩', year: '📜', month: '🕯️', day: '🪶', saying: '🫖', plates: '🖼️', notes: '🕰️', cal: '📅', onward: '🚂', blank: '🕯️', go: '' },
+  words: { who: 'Calling card (a handle)', year: 'In the year of', go: 'Ring for the butler', saying: 'Overheard in the parlour', plates: 'Cameo portraits', plate: 'No.', notes: 'The day, read aloud', save: 'Save a parlour card 🫖', saveHint: 'a picture of this day to post on Substack', plateSave: '⤓ Save', passing: 'TRIMMING THE GAS LAMPS', onward: 'Pray, continue' },
+  quick: [['y1', 'A twelvemonth ago'], ['m6', 'Half a year past'], ['m1', 'A month past'], ['w1', 'A se\u2019nnight past'], ['rand', 'A day at random']],
+  dial: { ring: ['#c9b98d', '#8e2b34'], numerals: 'roman', linecap: 'round' },
+  card: {
+    bg: '#13251c',
+    backdrop: function (g, W, H) { g.save(); for (var y = 0; y < H; y += 46) for (var x = (y / 46 % 2) * 23; x < W; x += 46) { g.fillStyle = 'rgba(201,161,74,0.10)'; g.beginPath(); g.arc(x, y, 7, 0, Math.PI * 2); g.fill(); } g.restore(); },
+    panel: { fill: '#f4ead2', stroke: '#c9a14a', width: 8, radius: 10, inset: 44 },
+    panelDecor: function (g, W, H) {
+      g.save(); g.strokeStyle = '#6e521c'; g.lineWidth = 2; g.strokeRect(62, 62, W - 124, H - 124);
+      g.fillStyle = '#8e2b34'; g.font = '34px "IM Fell English", Georgia, serif'; g.textAlign = 'center';
+      g.fillText('❦', W / 2, H - 30); g.restore();
+    },
+    head: '#6e521c', title: ['#2a1d12'], text: '#2a1d12', muted: '#6b573a', link: '#8e2b34', accent: '#8e2b34',
+    chip: { fill: 'rgba(0,0,0,0)', stroke: '#8a6a2a', text: '#2a1d12', radius: 999 },
+    frame: { fill: '#fbf6e6', stroke: '#c9a14a', radius: 18, pad: 14, shadow: 'rgba(0,0,0,0.3)', width: 5, tilt: 0 },
+    fonts: { display: '"IM Fell English SC", Georgia, serif', title: '"IM Fell English SC", Georgia, serif', serif: '"IM Fell English", Georgia, serif', sans: '"Cormorant Garamond", Georgia, serif' },
+    quote: 'italic 400', titleWeight: '400'
+  }
+};
+</script>
+<script src="wrapped-data.js?v=6"></script>
+<script src="time-machine-retro/engine.js?v=3"></script>
+<script src="mm-nav.js?v=3" defer></script>
+<script src="/mm-advent-eggs.js?v=2" defer></script>
+</body>
+</html>

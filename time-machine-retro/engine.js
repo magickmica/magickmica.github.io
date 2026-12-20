@@ -12,7 +12,7 @@
 (function () {
   'use strict';
 
-  /* ---- the ten eras (also used by the picker page) ---- */
+  /* ---- the twelve eras (also used by the picker page) ---- */
   var ERAS = [
     { slug: 'crt', name: 'VHS Night', era: '1990s', blurb: 'A CRT glowing green after midnight, tracking lines and all.', icon: '📼' },
     { slug: 'diner', name: 'Chrome Diner', era: '1950s', blurb: 'Cherry vinyl, mint chrome and a checkerboard floor.', icon: '🍒' },
@@ -23,7 +23,9 @@
     { slug: 'y2k', name: 'Y2K Chrome', era: '2000', blurb: 'Bubbly chrome, baby blue and sparkles.', icon: '💿' },
     { slug: 'typewriter', name: 'Typewriter', era: '1940s', blurb: 'Clacked out on cream paper with a red ribbon.', icon: '⌨️' },
     { slug: 'pixel', name: '8-Bit Quest', era: '1986', blurb: 'Chunky pixels, a cartridge palette and hard shadows.', icon: '👾' },
-    { slug: 'scrapbook', name: 'Polaroid Scrapbook', era: '1970s–80s', blurb: 'Kraft paper, washi tape and instant photos.', icon: '📷' }
+    { slug: 'scrapbook', name: 'Polaroid Scrapbook', era: '1970s–80s', blurb: 'Kraft paper, washi tape and instant photos.', icon: '📷' },
+    { slug: 'jazz', name: 'Jazz Age', era: '1920s', blurb: 'Black and gold art deco, sunbursts and a speakeasy glow.', icon: '🍸' },
+    { slug: 'parlour', name: 'Victorian Parlour', era: '1880s', blurb: 'Gaslight, bottle-green damask and gilt cameo frames.', icon: '🕯️' }
   ];
   window.TMRetro = { ERAS: ERAS };
   var T0 = window.TM_THEME;
@@ -66,7 +68,7 @@
     '<div class="backdrop" aria-hidden="true"></div>' + (T.decor || '') +
     '<main class="wrap">' +
     '<div class="eras"><label for="era">Pick an era</label><select id="era" aria-label="Pick an era">' + eraOptions() + '</select>' +
-    '<a href="time-machine-retro.html">see all ten</a></div>' +
+    '<a href="time-machine-retro.html">see all twelve</a></div>' +
     '<header class="head"><p class="book"><span class="badge" aria-hidden="true">' + T.badge + '</span><span>' + T.title + '<span class="sub">' + T.sub + '</span></span></p>' +
     '<nav class="turn" id="turn" aria-label="Turn the page" hidden><button type="button" id="prev">&#9666; <span id="prevL">Prev day</span></button>' +
     '<button type="button" id="next"><span id="nextL">Next day</span> &#9656;</button></nav></header>' +
@@ -87,7 +89,7 @@
     '<article class="day" id="day" aria-live="polite"></article>' +
     '<footer class="foot panel"><span>Made by <a href="https://magickmica.substack.com" target="_blank" rel="noopener">Magick Mica TV</a> &middot; not affiliated with Substack</span>' +
     '<nav aria-label="Magick Mica"><a class="pill" href="index.html">Home</a><a class="pill" href="time-machine.html">The original machine</a>' +
-    '<a class="pill" href="time-machine-retro.html">All ten eras</a><a class="pill" href="notes.html">All Notes</a></nav></footer></main>');
+    '<a class="pill" href="time-machine-retro.html">All twelve eras</a><a class="pill" href="notes.html">All Notes</a></nav></footer></main>');
 
   function dialSvg() {
     var d = T.dial, stops = d.ring.map(function (c, i) { return '<stop offset="' + (i / Math.max(1, d.ring.length - 1)).toFixed(2) + '" stop-color="' + c + '"/>'; }).join('');
