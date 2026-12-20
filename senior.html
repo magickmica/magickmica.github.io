@@ -777,11 +777,24 @@ body.shared .makeown{display:block}
   function looksLikeGif(u) { return /\.gif($|[?#]|%3F)/i.test(String(u || '')); }
   async function probeGif(c) {
     c.anim = null;
-    if (!window.MMGif || !looksLikeGif(c.profile.photo_url)) return;
+    if (!window.MMGif || !c.profile.photo_url) return;
     try {
+      /* a moving photo can be saved under any name (some are GIFs called .png), so check the
+         file itself: read the first bytes, and stop the download unless they say GIF */
       var r = await fetch(cdn(c.profile.photo_url, 'w_300,h_300,c_fill'), { credentials: 'omit' });
-      if (!r.ok) return;
-      var g = MMGif.decode(new Uint8Array(await r.arrayBuffer()), 150);
+      if (!r.ok || !r.body) return;
+      var rd = r.body.getReader(), parts = [], len = 0, first = true;
+      for (;;) {
+        var step = await rd.read(); if (step.done) break;
+        if (first) {
+          first = false; var v = step.value;
+          if (!(v[0] === 0x47 && v[1] === 0x49 && v[2] === 0x46)) { rd.cancel(); return; }
+        }
+        parts.push(step.value); len += step.value.length;
+      }
+      var bytes = new Uint8Array(len), off = 0;
+      parts.forEach(function (x) { bytes.set(x, off); off += x.length; });
+      var g = MMGif.decode(bytes, 150);
       if (g.frames.length < 2 || current !== c) return;
       c.anim = g;
       ['savegif', 'savegif2'].forEach(function (id) { if ($(id)) $(id).hidden = false; });
