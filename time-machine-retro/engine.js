@@ -391,6 +391,62 @@
     while (g.measureText(url).width + url.length * 2 > W - 192 && us > 10) { us -= 1; g.font = '600 ' + us + 'px ' + F.display; }
     spaced(g, url, 96, 1266, 2);
   }
+  /* what goes in the spare room of a card: up to three more notes from the day, then a clock strip of when the notes went up.
+     Returns its height (0 when nothing fits) and a draw(g, top) that paints it. */
+  function fillers(g, notes, lead, room) {
+    var F = C.fonts, W = 1080, L = 96, R = W - 96, parts = [], h = 0, RULE = 34, mid = C.quoteAlign === 'center', ax = mid ? W / 2 : L;
+    if (room < 150) return { h: 0 };
+    var marks = C.quoteMarks !== false, others = pickLead(notes).loved.filter(function (n) { return n !== lead && n.text.trim().length >= 12 && /[A-Za-z]/.test(n.text); });
+    var times = notes.filter(function (n) { return !n.noTime && !isNaN(new Date(n.date)); }), clockH = times.length ? 140 : 0;
+    var used = RULE, said = [];
+    for (var i = 0; i < others.length && said.length < 3; i++) {
+      g.font = C.quote + ' 34px ' + F.serif;
+      var t = others[i].text.trim().replace(/\s+/g, ' '), lines = wrap(g, marks ? '“' + t + '”' : t, R - L, 3);
+      var nh = (said.length ? 30 : 44) + lines.length * 40 + 30;
+      if (used + nh > room) break;
+      said.push({ n: others[i], lines: lines }); used += nh;
+    }
+    if (said.length) { parts.push('said'); h = used; }
+    if (clockH && h + (h ? 40 : RULE) + clockH <= room) { h += (h ? 40 : RULE) + clockH; parts.push('clock'); }
+    if (!parts.length) return { h: 0 };
+    return { h: h, draw: function (g, y) {
+      g.save(); g.textAlign = 'left';
+      g.strokeStyle = C.muted; g.globalAlpha = .45; g.lineWidth = 1.5; g.beginPath(); g.moveTo(L, y); g.lineTo(R, y); g.stroke(); g.globalAlpha = 1;
+      y += RULE;
+      if (parts[0] === 'said') {
+        g.textAlign = mid ? 'center' : 'left';
+        g.fillStyle = C.head; g.font = '600 20px ' + F.display; spaced(g, '💬  ' + CAP('Also said that day'), ax, y + 14, 3); y += 44;
+        said.forEach(function (s, k) {
+          if (k) y += 30;
+          g.fillStyle = C.text; g.font = C.quote + ' 34px ' + F.serif;
+          s.lines.forEach(function (l) { y += 40; g.fillText(l, ax, y - 8); });
+          g.fillStyle = C.muted; g.font = '500 22px ' + F.sans;
+          g.fillText((s.n.noTime ? '' : hm(s.n.date) + '  ·  ') + '💗 ' + s.n.likes, ax, y + 24); y += 30;
+        });
+        y += 40; g.textAlign = 'left';
+      }
+      if (parts.indexOf('clock') >= 0) {
+        g.fillStyle = C.head; g.font = '600 20px ' + F.display; spaced(g, '🕰️  ' + CAP('The day on the clock'), L, y + 14, 3);
+        var ty = y + 76, hr = function (n) { var d = new Date(n.date); return d.getHours() + d.getMinutes() / 60; };
+        g.strokeStyle = C.muted; g.lineWidth = 2; g.beginPath(); g.moveTo(L, ty); g.lineTo(R, ty); g.stroke();
+        g.font = '500 20px ' + F.sans; g.fillStyle = C.muted;
+        ['midnight', '6 AM', 'noon', '6 PM', 'midnight'].forEach(function (lab, k) {
+          var x = L + (R - L) * k / 4; g.beginPath(); g.moveTo(x, ty - 8); g.lineTo(x, ty + 8); g.stroke();
+          g.textAlign = k === 0 ? 'left' : k === 4 ? 'right' : 'center'; g.fillText(lab, x, ty + 42);
+        });
+        g.textAlign = 'left';
+        times.slice().sort(function (a, b) { return a.likes - b.likes; }).forEach(function (n) {
+          var x = L + (R - L) * hr(n) / 24, r = Math.min(18, 7 + Math.sqrt(n.likes || 0) * 1.6);
+          g.beginPath(); g.arc(x, ty, r, 0, Math.PI * 2); g.fillStyle = n === lead ? C.accent : C.muted; g.globalAlpha = n === lead ? 1 : .7; g.fill(); g.globalAlpha = 1;
+        });
+        if (lead && !lead.noTime && times.indexOf(lead) >= 0) {   /* name the time of the note on the card */
+          var lx = Math.max(L + 50, Math.min(R - 50, L + (R - L) * hr(lead) / 24));
+          g.fillStyle = C.accent; g.font = '600 22px ' + F.sans; g.textAlign = 'center'; g.fillText(hm(lead.date), lx, ty - 28); g.textAlign = 'left';
+        }
+      }
+      g.restore();
+    } };
+  }
   function drawCard(g, W, H, got, day, pics) {
     var F = C.fonts, notes = got.notes, p = got.profile, handle = String(p.handle || ''), d = parse(day), m = moon(day);
     frameCard(g, W, H);
@@ -408,16 +464,16 @@
     /* the quote is sized to fit, so the whole note shows (it only gets cut if it can't fit even small) */
     var lead = pickLead(notes).lead, QB = C.quoteBox || null, lead2 = C.quoteLead || 1.1;
     var n = pics.length, gap = 24, full = n ? Math.min(n === 1 ? 430 : n === 2 ? 380 : 282, (W - 192 - gap * (n - 1)) / n) : 0;
-    var qx = 96 + (QB ? QB.pad : 0), qw = W - 192 - (QB ? QB.pad * 2 : 0), extra = QB ? QB.top + QB.bottom : 44;
+    var qx = 96 + (QB ? QB.pad : 0), qw = W - 192 - (QB ? QB.pad * 2 : 0), extra = QB ? QB.top + QB.bottom : 88, mid = C.quoteAlign === 'center', orn = C.quoteOrnament || '';
     var TOP = 372, BOTTOM = 1146, size2 = full, chin = 0, qs = 0, lines = [], quoteH = 0, said = '';
-    if (lead) { said = lead.text.trim().replace(/\n{2,}/g, '\n'); if (C.quoteMarks !== false) said = '“' + said + '”'; }
+    if (lead) { said = lead.text.trim().replace(/\n{2,}/g, '\n'); if (C.quoteMarks !== false) said = '“' + said + '”'; said = orn + said; }
     /* a long note gets smaller pictures before its words get small */
     var tries = n && lead ? [1, .78, .6] : [1];
     for (var t = 0; t < tries.length; t++) {
       size2 = Math.round(full * tries[t]); chin = n ? Math.round((C.frame.chin || 0) * size2 / 800) : 0;
       var avail = BOTTOM - TOP - (n ? (lead ? 46 : 0) + size2 + chin : 0), floor = t === tries.length - 1 ? 22 : 30;
       if (!lead) break;
-      for (qs = n ? 58 : 72; qs >= floor; qs -= 2) {
+      for (qs = n ? 58 : 84; qs >= floor; qs -= 2) {
         g.font = C.quote + ' ' + qs + 'px ' + F.serif;
         lines = wrapAll(g, said, qw);
         quoteH = extra + lines.length * qs * lead2;
@@ -431,23 +487,38 @@
       lines = wrap(g, said.replace(/\n/g, ' '), qw, fits); quoteH = extra + lines.length * qs * lead2;
     }
     var block = (lead ? quoteH : 0) + (n ? (lead ? 46 : 0) + size2 + chin : 0);
-    var y = TOP + Math.max(0, (BOTTOM - TOP - block) / 2);
+    /* a card with room to spare (a short note, no pictures) gets more of the day: other notes and a clock of when they were posted */
+    var more = fillers(g, notes, lead, BOTTOM - TOP - block - 60);
+    if (more.h) block += 60 + more.h;
+    var y = TOP + Math.max(0, (BOTTOM - TOP - block) / 2), yq = y;
     if (lead && QB) {   /* this era draws the quote inside its own window, the way the page shows it */
       g.save(); QB.draw(g, 96, y, W - 192, quoteH, { label: I.saying + '  ' + CAP(Wd.saying), meta: (lead.noTime ? '' : 'Posted at ' + hm(lead.date) + '  ·  ') + '💗 ' + lead.likes, F: F }); g.restore();
       g.textAlign = 'left'; g.fillStyle = C.text; g.font = C.quote + ' ' + qs + 'px ' + F.serif;
       lines.forEach(function (l, k) { g.fillText(l, qx, y + QB.top + qs * 0.9 + k * qs * lead2); });
       y += quoteH + 46;
     } else if (lead) {
-      g.fillStyle = C.head; g.font = '600 20px ' + F.display; spaced(g, I.saying + '  ' + CAP(Wd.saying), 96, y, 3);
+      var ax = mid ? W / 2 : 96; g.textAlign = mid ? 'center' : 'left';
+      g.fillStyle = C.head; g.font = '600 20px ' + F.display; spaced(g, I.saying + '  ' + CAP(Wd.saying), ax, y, 3);
       g.fillStyle = C.text; g.font = C.quote + ' ' + qs + 'px ' + F.serif;
       y += qs + 16;
-      lines.forEach(function (l) { g.fillText(l, 96, y); y += qs * lead2; });
+      lines.forEach(function (l, k) {
+        if (k === 0 && orn && l.indexOf(orn) === 0) {   /* this era's ornament, in its accent colour, the way the page shows it */
+          var lx = mid ? W / 2 - g.measureText(l).width / 2 : 96, ow = g.measureText(orn).width;
+          g.textAlign = 'left'; g.fillStyle = C.accent; g.fillText(orn, lx, y); g.fillStyle = C.text; g.fillText(l.slice(orn.length), lx + ow, y); g.textAlign = mid ? 'center' : 'left';
+        } else g.fillText(l, ax, y);
+        y += qs * lead2;
+      });
+      g.fillStyle = C.muted; g.font = '500 26px ' + F.sans;
+      g.fillText((lead.noTime ? '' : 'Posted at ' + hm(lead.date) + '  ·  ') + '💗 ' + lead.likes, ax, y - qs * lead2 + 56);
+      g.textAlign = 'left';
       y += 46 - qs * 0.6;
     }
     if (n) {
       var x0 = (W - (size2 * n + gap * (n - 1))) / 2;
       pics.forEach(function (im, i) { frame(g, x0 + i * (size2 + gap), y, size2, im, (i - (n - 1) / 2) * 0.03, chin); });
-    }
+      y += size2 + chin;
+    } else if (lead) y = yq + quoteH;
+    if (more.h) more.draw(g, y + 60);
     footer(g, W, '@' + handle + '  ·  💌 ' + plural(notes.length, 'note') + ' that day', p.name || handle);
     if (C.overlay) { g.save(); C.overlay(g, W, H); g.restore(); }
   }
