@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>The Substack Time Travel Machine · Jazz Age (1920s)</title>
+<meta name="description" content="An art deco edition in black and gold, with sunburst fans and a speakeasy glow. Type any Substack handle and a date, and travel back to that day's notes. Free, by Magick Mica.">
+<meta name="theme-color" content="#0d0b08">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Magick Mica">
+<meta property="og:title" content="The Substack Time Travel Machine · Jazz Age">
+<meta property="og:description" content="Type any Substack handle and a date. Travel back and read every note from that day, 1920s style.">
+<meta property="og:url" content="https://magickmica.github.io/time-machine-retro-jazz.html">
+<meta property="og:image" content="https://magickmica.github.io/og-card.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://magickmica.github.io/time-machine-retro-jazz.html">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@700&family=Limelight&family=Poiret+One&family=Josefin+Sans:ital,wght@0,400;0,600;0,700;1,400&display=swap">
+<link rel="stylesheet" href="time-machine-retro/base.css?v=2">
+<style>
+/* Jazz Age · 1920s. Shared layout and workings: time-machine-retro/base.css + engine.js */
+:root {
+  --bg: #0d0b08; --ink: #efe3c2; --pearl: #fbf3dc; --muted: #b8a77c;
+  --accent: #d9b45a; --accent2: #2fa39a; --gold: #d9b45a; --sticker-ink: #0d0b08; --sticker-shadow: #2fa39a;
+  --line: rgba(217, 180, 90, .3); --line2: rgba(217, 180, 90, .65);
+  --panel: rgba(18, 15, 10, .88); --panel-border: 2px solid #d9b45a; --panel-shadow: 0 0 0 5px #0d0b08, 0 0 0 6px rgba(217, 180, 90, .55);
+  --r: 0; --r-sm: 0; --r-pill: 0;
+  --field: #16130d; --field-border: 1px solid #d9b45a; --field-ink: #fbf3dc;
+  --chip: transparent; --chip-hover: rgba(217, 180, 90, .14); --chip-ink: #efe3c2; --chip-border: 1px solid rgba(217, 180, 90, .6);
+  --btn: linear-gradient(180deg, #f1d58a, #c99a3c); --btn-ink: #0d0b08; --btn-shadow: 0 0 0 3px #0d0b08, 0 0 0 4px #d9b45a;
+  --etch: linear-gradient(180deg, #fff1c4 0%, #e6c06a 45%, #a8782b 100%); --heat: linear-gradient(90deg, #2fa39a, #d9b45a);
+  --pressed: #d9b45a; --pressed-ink: #0d0b08; --tile-bg: transparent;
+  --f-display: "Limelight", Georgia, serif; --f-serif: "Josefin Sans", "Futura", sans-serif; --f-sans: "Josefin Sans", "Futura", sans-serif;
+  --label-track: .3em;
+  --dial-face: #16130d; --dial-track: #3a2f1a; --dial-line: #d9b45a; --dial-hand: #fbf3dc; --dial-hub: #2fa39a;
+}
+.backdrop {
+  background:
+    repeating-conic-gradient(from -90deg at 50% 108%, rgba(217, 180, 90, .13) 0 3deg, transparent 3deg 9deg),
+    radial-gradient(ellipse at 50% 108%, rgba(217, 180, 90, .2), transparent 55%),
+    linear-gradient(180deg, #0d0b08, #15110b 60%, #0d0b08);
+}
+.deco-rail { position: fixed; top: 0; bottom: 0; width: 26px; pointer-events: none; z-index: 0;
+  background: repeating-linear-gradient(180deg, transparent 0 18px, rgba(217, 180, 90, .55) 18px 20px, transparent 20px 26px, rgba(217, 180, 90, .3) 26px 27px, transparent 27px 40px),
+              linear-gradient(90deg, transparent 6px, rgba(217, 180, 90, .55) 6px 7px, transparent 7px 18px, rgba(217, 180, 90, .55) 18px 19px, transparent 19px); }
+.deco-rail.l { left: 10px; } .deco-rail.r { right: 10px; }
+@media (max-width: 640px) { .deco-rail { display: none; } }
+.head { border-bottom: 1px solid #d9b45a; padding-bottom: 12px; box-shadow: 0 4px 0 -2px #0d0b08, 0 5px 0 -2px rgba(217, 180, 90, .5); }
+.book { font-family: "Poiret One", sans-serif; font-weight: 400; letter-spacing: .24em; font-size: 18px; color: #efe3c2; }
+.book span.sub { font-family: "Josefin Sans", sans-serif; letter-spacing: .3em; font-size: 11px; color: #b8a77c; }
+.machine { text-align: center; justify-items: center; }
+.machine h1 { font-family: "Limelight", serif; font-weight: 400; font-size: clamp(38px, 7vw, 82px); letter-spacing: .03em; color: #fbf3dc; text-shadow: 0 2px 0 #0d0b08, 0 0 28px rgba(217, 180, 90, .3); }
+.machine h1::before, .machine h1::after { content: "◆"; display: block; font-size: .3em; color: #d9b45a; letter-spacing: 1.4em; margin: .4em 0; }
+.machine h1 .etch { text-shadow: none; filter: drop-shadow(0 2px 0 rgba(0, 0, 0, .55)); }
+.machine .lede { font-family: "Poiret One", sans-serif; font-size: 20px; font-weight: 400; color: #efe3c2; max-width: 40rem; }
+.machine .lede em { color: #d9b45a; font-style: normal; }
+.dial { text-align: left; justify-self: stretch; max-width: none; }
+.date { text-align: center; }
+.date h1 { font-family: "Limelight", serif; font-weight: 400; letter-spacing: .04em; }
+.dateline { justify-content: center; }
+.label, .field label, fieldset.field legend { font-family: "Josefin Sans", sans-serif; font-weight: 700; font-size: 12px; color: #d9b45a; }
+.btn { font-family: "Josefin Sans", sans-serif; font-weight: 700; letter-spacing: .28em; text-transform: uppercase; font-size: 15px; }
+.years button { font-family: "Josefin Sans", sans-serif; font-weight: 700; letter-spacing: .12em; }
+.dest { border: 1px solid rgba(217, 180, 90, .6); } .dest b { color: #d9b45a; }
+.saying { text-align: center; } .saying .label { justify-content: center; }
+.saying blockquote { padding-left: 0; font-family: "Poiret One", sans-serif; font-size: 1.25em; color: #fbf3dc; }
+.saying blockquote::before { content: "❝"; display: block; color: #d9b45a; font-size: 1.6em; line-height: 1; }
+.saying .save-row { justify-content: center; }
+.plate .frame { border: 2px solid #d9b45a; box-shadow: 0 0 0 4px #0d0b08, 0 0 0 5px rgba(217, 180, 90, .6); clip-path: polygon(14px 0, calc(100% - 14px) 0, 100% 14px, 100% calc(100% - 14px), calc(100% - 14px) 100%, 14px 100%, 0 calc(100% - 14px), 0 14px); }
+.plate figcaption { font-family: "Josefin Sans", sans-serif; letter-spacing: .2em; text-transform: uppercase; font-size: 12px; text-align: center; color: #b8a77c; }
+.hours li { border: 0; border-bottom: 1px solid rgba(217, 180, 90, .35); background: transparent; }
+.hours time { background: transparent; border: 1px solid #d9b45a; color: #d9b45a; font-family: "Josefin Sans", sans-serif; font-weight: 700; letter-spacing: .1em; }
+.cday { box-shadow: inset 0 0 0 1px rgba(217, 180, 90, .25); }
+.cday.hot span { color: #0d0b08; }
+.label .count { border-radius: 0; }
+</style>
+</head>
+<body class="era-jazz">
+<script>
+window.TM_THEME = {
+  slug: 'jazz', badge: '🍸', title: 'The Time Travel Machine', sub: 'A Jazz Age edition · Est. 1925 · Members only',
+  decor: '<div class="deco-rail l" aria-hidden="true"></div><div class="deco-rail r" aria-hidden="true"></div>',
+  h1: 'Step inside <span class="etch">any night</span>',
+  lede: 'Whisper a Substack name at the door, then pick a year, a month and a day. The band strikes up and the whole evening plays back: <em>every note they posted, hour by hour.</em>',
+  icons: { who: '🎩', year: '🥂', month: '🎷', day: '🪶', saying: '🎺', plates: '🖼️', notes: '🕰️', cal: '📅', onward: '🚂', blank: '🌙', go: '' },
+  words: { who: 'The password (a handle)', year: 'The year', go: 'Swing the door open', saying: 'Toast of the evening', plates: 'The gallery', plate: 'No.', notes: 'The whole evening', save: 'Save a Jazz Age card 🍸', saveHint: 'a picture of this day to post on Substack', plateSave: '⤓ Save', passing: 'THE BAND IS WARMING UP', onward: 'Another round' },
+  quick: [['y1', 'A year ago tonight'], ['m6', 'Six months back'], ['m1', 'A month back'], ['w1', 'Last week'], ['rand', 'Any old night']],
+  dial: { ring: ['#2fa39a', '#d9b45a'], numerals: 'roman', linecap: 'butt' },
+  card: {
+    bg: '#0d0b08',
+    backdrop: function (g, W, H) {
+      var cx = W / 2, cy = H + 60; g.save(); g.strokeStyle = 'rgba(217,180,90,0.16)'; g.lineWidth = 3;
+      for (var a = 0; a < 64; a++) { var t = Math.PI + a * Math.PI / 63; g.beginPath(); g.moveTo(cx, cy); g.lineTo(cx + Math.cos(t) * 2400, cy + Math.sin(t) * 2400); g.stroke(); }
+      g.restore();
+    },
+    panel: { fill: 'rgba(18,15,10,0.9)', stroke: '#d9b45a', width: 3, radius: 0, inset: 44 },
+    panelDecor: function (g, W, H) {
+      g.save(); g.strokeStyle = 'rgba(217,180,90,0.6)'; g.lineWidth = 1.5; g.strokeRect(58, 58, W - 116, H - 116);
+      g.fillStyle = '#d9b45a'; [[44, 44], [W - 44, 44], [44, H - 44], [W - 44, H - 44]].forEach(function (p) { g.beginPath(); g.moveTo(p[0], p[1] - 16); g.lineTo(p[0] + 16, p[1]); g.lineTo(p[0], p[1] + 16); g.lineTo(p[0] - 16, p[1]); g.closePath(); g.fill(); });
+      g.restore();
+    },
+    head: '#d9b45a', title: ['#fff1c4', '#e6c06a', '#a8782b'], text: '#efe3c2', muted: '#b8a77c', link: '#2fa39a', accent: '#d9b45a',
+    chip: { fill: 'rgba(0,0,0,0)', stroke: '#d9b45a', text: '#efe3c2', radius: 0 },
+    frame: { fill: '#16130d', stroke: '#d9b45a', radius: 0, pad: 14, shadow: null, width: 3, tilt: 0 },
+    fonts: { display: '"Josefin Sans", sans-serif', title: '"Limelight", Georgia, serif', serif: '"Poiret One", sans-serif', sans: '"Josefin Sans", sans-serif' },
+    quote: '400', titleWeight: '400'
+  }
+};
+</script>
+<script src="wrapped-data.js?v=6"></script>
+<script src="time-machine-retro/engine.js?v=3"></script>
+<script src="mm-nav.js?v=3" defer></script>
+<script src="/mm-advent-eggs.js?v=2" defer></script>
+</body>
+</html>
