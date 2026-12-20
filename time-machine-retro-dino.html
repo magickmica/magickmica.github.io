@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>The Substack Time Travel Machine · Dinosaur Times (66 million BC)</title>
+<meta name="description" content="A prehistoric edition carved in stone, with ferns, a smoking volcano and plates set in amber. Type any Substack handle and a date, and travel back to that day's notes. Free, by Magick Mica.">
+<meta name="theme-color" content="#1d2a17">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Magick Mica">
+<meta property="og:title" content="The Substack Time Travel Machine · Dinosaur Times">
+<meta property="og:description" content="Type any Substack handle and a date. Travel back and read every note from that day, 66 million BC style.">
+<meta property="og:url" content="https://magickmica.github.io/time-machine-retro-dino.html">
+<meta property="og:image" content="https://magickmica.github.io/og-card.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://magickmica.github.io/time-machine-retro-dino.html">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@700&family=Rubik+Dirt&family=Rubik:ital,wght@0,500;0,700;0,800;1,500&display=swap">
+<link rel="stylesheet" href="time-machine-retro/base.css?v=2">
+<style>
+/* Dinosaur Times · 66 million BC. Shared layout and workings: time-machine-retro/base.css + engine.js */
+:root {
+  --bg: #1d2a17; --ink: #f2ead6; --pearl: #fff8e6; --muted: #c7bc9c;
+  --accent: #f08a24; --accent2: #7cc243; --gold: #f2b134; --sticker-ink: #2b1d0e; --sticker-shadow: #7cc243;
+  --line: rgba(242, 234, 214, .25); --line2: rgba(242, 234, 214, .5);
+  --panel: linear-gradient(160deg, #6f6a5f, #57534a 60%, #4a463e); --panel-border: 3px solid #2e2b25; --panel-shadow: inset 0 2px 0 rgba(255, 255, 255, .18), inset 0 -4px 0 rgba(0, 0, 0, .25), 0 10px 0 #2e2b25, 0 16px 30px rgba(0, 0, 0, .45);
+  --r: 22px 30px 18px 34px; --r-sm: 12px 16px 10px 18px; --r-pill: 999px;
+  --field: #3d3a33; --field-border: 2px solid #2e2b25; --field-ink: #fff8e6;
+  --chip: rgba(0, 0, 0, .18); --chip-hover: rgba(124, 194, 67, .25); --chip-ink: #f2ead6; --chip-border: 2px solid #2e2b25;
+  --btn: linear-gradient(180deg, #f6a23c, #d4601a); --btn-ink: #2b1d0e; --btn-shadow: 0 5px 0 #7a3410;
+  --etch: linear-gradient(180deg, #ffd27a, #f08a24 60%, #c4471a); --heat: linear-gradient(90deg, #7cc243, #f08a24);
+  --pressed: #7cc243; --pressed-ink: #1d2a17; --tile-bg: rgba(0, 0, 0, .2);
+  --f-display: "Rubik Dirt", "Rubik", sans-serif; --f-serif: "Rubik", sans-serif; --f-sans: "Rubik", sans-serif;
+  --label-track: .1em;
+  --dial-face: #4a463e; --dial-track: #3d3a33; --dial-line: #f2ead6; --dial-hand: #f2b134; --dial-hub: #7cc243;
+}
+.backdrop {
+  background:
+    radial-gradient(circle at 78% 30%, rgba(255, 140, 40, .55), transparent 18%),
+    linear-gradient(170deg, transparent 62%, #13200f 62.2%),
+    linear-gradient(10deg, transparent 70%, #182a12 70.2%),
+    conic-gradient(from 160deg at 78% 34%, transparent 0 20deg, #2a1c14 20deg 40deg, transparent 40deg),
+    linear-gradient(180deg, #4a1f24 0%, #a3401e 32%, #e0832e 48%, #2c3d1c 66%, #13200f 100%);
+}
+.dino-ferns { position: fixed; left: 0; right: 0; bottom: 0; height: 160px; pointer-events: none; z-index: 0; opacity: .7;
+  background:
+    radial-gradient(ellipse 60px 140px at 6% 100%, #0f1a0c 60%, transparent 61%),
+    radial-gradient(ellipse 50px 110px at 12% 100%, #16260f 60%, transparent 61%),
+    radial-gradient(ellipse 70px 150px at 92% 100%, #0f1a0c 60%, transparent 61%),
+    radial-gradient(ellipse 45px 100px at 86% 100%, #16260f 60%, transparent 61%); }
+.head { border-bottom: 3px dashed rgba(242, 234, 214, .35); padding-bottom: 12px; }
+.book { font-family: "Rubik", sans-serif; font-weight: 800; letter-spacing: .06em; color: #fff8e6; }
+.book span.sub { font-family: "Rubik", sans-serif; font-style: italic; font-weight: 500; letter-spacing: .02em; text-transform: none; color: #e6d7b0; }
+.machine { text-align: center; justify-items: center; }
+.machine h1 { font-family: "Rubik Dirt", sans-serif; font-weight: 400; font-size: clamp(40px, 7.6vw, 86px); color: #fff8e6; text-shadow: 0 4px 0 #2e2b25; }
+.machine h1 .etch { text-shadow: none; filter: drop-shadow(0 4px 0 #2e2b25); }
+.machine .lede { font-family: "Rubik", sans-serif; font-weight: 500; font-size: 19px; color: #fff3d6; max-width: 40rem; text-shadow: 0 1px 2px rgba(0, 0, 0, .5); }
+.machine .lede em { color: #ffd27a; }
+.dial { text-align: left; justify-self: stretch; max-width: none; }
+.date { text-align: center; }
+.date h1 { font-family: "Rubik Dirt", sans-serif; font-weight: 400; text-shadow: 0 4px 0 #2e2b25; }
+.dateline { justify-content: center; }
+.label, .field label, fieldset.field legend { font-family: "Rubik", sans-serif; font-weight: 800; font-size: 14px; color: #ffd27a; }
+.btn { font-family: "Rubik", sans-serif; font-weight: 800; letter-spacing: .08em; font-size: 18px; text-transform: uppercase; }
+.years button { font-family: "Rubik", sans-serif; font-weight: 800; }
+.dest b { color: #ffd27a; }
+.saying { text-align: center; } .saying .label { justify-content: center; }
+.saying blockquote { padding-left: 0; font-family: "Rubik", sans-serif; font-weight: 700; font-size: 1.15em; }
+.saying blockquote::before { content: "🦖 "; position: static; font: inherit; }
+.saying .save-row { justify-content: center; }
+.plate .frame { border-radius: 18px 26px 16px 30px; border: 4px solid #c97a17; background: #f2b134; box-shadow: 0 0 0 3px #6e3a0b, 0 0 22px rgba(242, 177, 52, .55); }
+.plate .frame img { filter: sepia(.35) saturate(1.2) hue-rotate(-8deg); }
+.plate .frame:hover img { filter: none; }
+.plate figcaption { font-family: "Rubik", sans-serif; font-weight: 500; text-align: center; }
+.hours li { border: 0; border-bottom: 2px dashed rgba(242, 234, 214, .25); background: transparent; }
+.hours time { background: #2e2b25; border: 0; color: #ffd27a; font-weight: 800; }
+.cday { box-shadow: inset 0 0 0 2px rgba(0, 0, 0, .25); }
+.turn button { background: #57534a; color: #fff8e6; border: 2px solid #2e2b25; }
+</style>
+</head>
+<body class="era-dino">
+<script>
+window.TM_THEME = {
+  slug: 'dino', badge: '🦕', title: 'The Time Travel Machine', sub: 'Dinosaur Times edition · the late Cretaceous, give or take',
+  decor: '<div class="dino-ferns" aria-hidden="true"></div>',
+  h1: 'Stomp back to <span class="etch">any day</span>',
+  lede: 'Carve a Substack name into the stone, then pick a year, a month and a day. The ground rumbles and the whole day comes back, fossil by fossil: <em>every note they posted, hour by hour.</em>',
+  icons: { who: '🦴', year: '🌋', month: '🌿', day: '🥚', saying: '🦖', plates: '🪨', notes: '🐾', cal: '🗿', onward: '☄️', blank: '🥚', go: '' },
+  words: { who: 'Whose tracks? (a handle)', year: 'The year', go: 'Roar!', saying: 'Fossil of the day', plates: 'Preserved in amber', plate: 'Specimen', notes: 'Footprints', save: 'Save a fossil card 🦖', saveHint: 'a picture of this day to post on Substack', plateSave: '⤓ Save', passing: 'DIGGING THROUGH THE LAYERS', onward: 'Keep exploring' },
+  quick: [['y1', 'A year ago'], ['m6', 'Six moons back'], ['m1', 'A moon back'], ['w1', 'A week back'], ['rand', 'Random dig site']],
+  dial: { ring: ['#7cc243', '#f08a24'], numerals: 'arabic', linecap: 'round' },
+  card: {
+    bg: '#1d2a17',
+    backdrop: function (g, W, H) {
+      var gr = g.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, '#4a1f24'); gr.addColorStop(.35, '#a3401e'); gr.addColorStop(.55, '#e0832e'); gr.addColorStop(.75, '#2c3d1c'); gr.addColorStop(1, '#13200f');
+      g.fillStyle = gr; g.fillRect(0, 0, W, H);
+      g.fillStyle = '#2a1c14'; g.beginPath(); g.moveTo(W * .55, H * .62); g.lineTo(W * .78, H * .3); g.lineTo(W * .84, H * .3); g.lineTo(W * 1.05, H * .62); g.fill();
+    },
+    panel: { fill: '#57534a', stroke: '#2e2b25', width: 6, radius: 30, inset: 44 },
+    panelDecor: function (g, W, H) { g.save(); g.font = '44px sans-serif'; g.textAlign = 'center'; g.globalAlpha = .9; g.fillText('🦕', W - 110, H - 80); g.restore(); },
+    head: '#ffd27a', title: ['#ffd27a', '#f08a24'], text: '#fff8e6', muted: '#e6d7b0', link: '#a6e070', accent: '#f08a24',
+    chip: { fill: 'rgba(0,0,0,0.2)', stroke: '#2e2b25', text: '#fff8e6', radius: 999 },
+    frame: { fill: '#f2b134', stroke: '#6e3a0b', radius: 24, pad: 14, shadow: 'rgba(242,177,52,0.5)', width: 4, tilt: 0 },
+    fonts: { display: '"Rubik", sans-serif', title: '"Rubik Dirt", "Rubik", sans-serif', serif: '"Rubik", sans-serif', sans: '"Rubik", sans-serif' },
+    quote: '700', titleWeight: '400'
+  }
+};
+</script>
+<script src="wrapped-data.js?v=6"></script>
+<script src="time-machine-retro/engine.js?v=5"></script>
+<script src="mm-nav.js?v=3" defer></script>
+<script src="/mm-advent-eggs.js?v=2" defer></script>
+</body>
+</html>
