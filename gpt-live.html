@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Studio Cam Transmission: GPT Live 1.2</title>
+<meta name="claude:search" content="A one-screen retro collage page about GPT Live 1.2, where ChatGPT can listen, talk and see through a camera or shared screen. Old desktop windows, a receipt of fine print, chrome stickers and drawn props like an eye, camera and sketchbook. Tap to glitch it or re-run the transmission for a new line.">
+<meta name="description" content="My AI can see my sketchbook now. GPT Live 1.2 for art people, in one transmission.">
+<meta property="og:title" content="STUDIO_CAM.EXE: My AI can see my sketchbook now">
+<meta property="og:description" content="GPT Live 1.2 listens, talks and sees at the same time. Here is what that means for art people.">
+<meta property="og:image" content="https://magickmica.github.io/og-card.png">
+<meta property="og:url" content="https://magickmica.github.io/gpt-live.html">
+<meta property="og:site_name" content="Magick Mica">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&family=Orbitron:wght@700;900&family=Bodoni+Moda:ital,opsz,wght@1,6..96,400..700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#f2eefa;--paper-2:#ddd4f0;--ink:#231a2e;
+  --a1:#ff3fae;--a2:#22e0ff;--a3:#ffcf4d;
+  --chrome-a:#fff;--chrome-b:#b9c6e8;--chrome-c:#7d8bb8;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;padding:0 0 40px;background:#0a0713;color:#efe7f7;
+  font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:15px;overflow-x:hidden}
+a,button{-webkit-tap-highlight-color:transparent}
+button:focus-visible,a:focus-visible{outline:3px solid var(--a3);outline-offset:3px}
+
+.top{max-width:940px;margin:0 auto;padding:18px 14px 14px;text-align:center}
+.top p{font-size:10px;letter-spacing:.3em;text-transform:uppercase;color:#8a83a8;margin:0}
+
+.frame{width:100%;overflow:hidden;display:flex;justify-content:center}
+.board{
+  position:relative;width:760px;height:1110px;flex:none;transform-origin:top center;cursor:pointer;
+  background:
+    radial-gradient(circle at 20% 16%, rgba(34,224,255,.30), transparent 42%),
+    radial-gradient(circle at 80% 74%, rgba(255,63,174,.26), transparent 44%),
+    repeating-linear-gradient(46deg, rgba(255,255,255,.5) 0 2px, transparent 2px 5px),
+    linear-gradient(168deg, var(--paper), var(--paper-2));
+  box-shadow:0 24px 70px rgba(0,0,0,.6);
+}
+.board::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.55;z-index:1;
+  background-image:
+    radial-gradient(1.5px 1.5px at 12% 22%, rgba(255,255,255,.95) 50%, transparent 50%),
+    radial-gradient(1px 1px at 63% 41%, var(--a1) 50%, transparent 50%),
+    radial-gradient(1.5px 1.5px at 37% 77%, var(--a2) 50%, transparent 50%),
+    radial-gradient(1px 1px at 86% 14%, var(--a3) 50%, transparent 50%);
+  background-size:120px 120px,90px 90px,150px 150px,110px 110px}
+.board::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:40;
+  background:repeating-linear-gradient(180deg, rgba(0,0,0,.13) 0 1px, transparent 1px 3px);
+  mix-blend-mode:multiply}
+.el{position:absolute;z-index:5}
+
+.tape{position:absolute;width:104px;height:30px;z-index:30;
+  background:linear-gradient(120deg, rgba(255,255,255,.55), rgba(214,229,255,.42));
+  border-left:1px dashed rgba(255,255,255,.6);border-right:1px dashed rgba(255,255,255,.6);
+  box-shadow:0 2px 5px rgba(0,0,0,.18)}
+.rip{position:absolute;left:0;right:0;height:16px;z-index:31;
+  background:repeating-linear-gradient(90deg, var(--paper) 0 9px, transparent 9px 17px)}
+
+/* main window */
+.win{width:640px;border:3px solid #17121f;background:#cdc7dd;box-shadow:9px 9px 0 rgba(23,18,31,.72)}
+.tb{display:flex;align-items:center;gap:7px;padding:6px 7px;background:linear-gradient(90deg,#241056,#ff3fae)}
+.tb h1,.tb h2{flex:1;margin:0;font-family:"Silkscreen",monospace;font-size:12px;color:#fff;font-weight:400;
+  letter-spacing:.06em;text-shadow:1px 1px 0 rgba(0,0,0,.5);overflow:hidden;white-space:nowrap}
+.tb i{width:17px;height:15px;background:#cdc7dd;border:2px solid;border-color:#fff #3a3350 #3a3350 #fff;display:block;flex:none}
+.win .body{padding:18px 20px 22px;text-align:center}
+.rec{display:flex;justify-content:space-between;font-family:"Silkscreen",monospace;font-size:10px;color:#4a3f63;letter-spacing:.1em}
+.rec b{color:#c0182f;font-weight:400}
+.rec b::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:#e0203a;margin-right:6px;animation:blink 1s steps(2) infinite}
+@keyframes blink{50%{opacity:0}}
+
+.glitch{font-family:"Orbitron",sans-serif;font-weight:900;font-size:52px;letter-spacing:.02em;
+  color:#17121f;margin:8px 0 0;line-height:1.05;position:relative;display:inline-block}
+.glitch::before,.glitch::after{content:attr(data-t);position:absolute;left:0;top:0;width:100%}
+.glitch::before{color:var(--a1);transform:translate(-3px,1px);mix-blend-mode:multiply}
+.glitch::after{color:var(--a2);transform:translate(3px,-1px);mix-blend-mode:multiply}
+.shaking .glitch::before{animation:jx .18s steps(2) infinite}
+.shaking .glitch::after{animation:jx .21s steps(2) infinite reverse}
+@keyframes jx{0%{transform:translate(-5px,2px)}50%{transform:translate(-1px,-2px)}100%{transform:translate(-4px,1px)}}
+
+.buffer{font-family:"Silkscreen",monospace;font-size:11px;color:#4a3f63;letter-spacing:.1em;margin:12px 0 10px}
+.progress{height:15px;border:2px solid #17121f;background:#efeaf7;padding:2px;margin:0 0 14px}
+.progress i{display:block;height:100%;width:0;
+  background:repeating-linear-gradient(90deg,var(--a1) 0 9px,#7a3fff 9px 18px);transition:width .5s ease}
+.quote{font-family:"Bodoni Moda",Didot,serif;font-style:italic;font-weight:600;
+  font-size:25px;line-height:1.3;color:#1d1526;margin:0;text-wrap:balance}
+.sub{font-family:"Silkscreen",monospace;font-size:10px;letter-spacing:.08em;color:#4a3f63;margin:10px 0 0}
+
+/* dialogs */
+.dlg{width:300px;border:3px solid #17121f;background:#d6d1e4;
+  box-shadow:6px 6px 0 rgba(23,18,31,.6);font-family:"Silkscreen",monospace}
+.dlg .tb{padding:5px 7px}
+.dlg .tb h2{font-size:11px}
+.dlg .bd{padding:12px 12px 12px;font-size:12px;color:#241c33;line-height:1.75}
+.dlg .bd b{color:#0a7a54;font-weight:400}
+.dlg .ok{display:block;margin:9px auto 0;background:#c6c0d8;border:2px solid;
+  border-color:#fff #3a3350 #3a3350 #fff;font-family:inherit;font-size:10px;
+  padding:5px 18px;color:#241c33;cursor:pointer}
+.dlg .ok:active{border-color:#3a3350 #fff #fff #3a3350}
+
+/* receipt */
+.receipt{width:270px;background:#fffdf6;padding:16px 15px 22px;
+  font-family:"IBM Plex Mono",monospace;font-size:12px;color:#2b2436;line-height:1.85;
+  box-shadow:4px 6px 14px rgba(0,0,0,.28)}
+.receipt::after{content:"";position:absolute;left:0;right:0;bottom:-8px;height:9px;
+  background:repeating-linear-gradient(90deg,#fffdf6 0 10px,transparent 10px 20px)}
+.receipt h3{margin:0 0 8px;font-family:"Silkscreen",monospace;font-weight:400;font-size:12px;letter-spacing:.08em;text-align:center}
+.receipt .row{display:flex;justify-content:space-between;gap:8px;border-bottom:1px dotted #cfc6dc}
+.receipt .row span:last-child{text-align:right;font-weight:500}
+.receipt .paid{margin-top:12px;text-align:center;font-family:"Silkscreen",monospace;font-size:13px;
+  color:#c0182f;border:2px solid #c0182f;padding:4px;transform:rotate(-4deg)}
+
+.sticker{font-family:"Silkscreen",monospace;font-size:12px;letter-spacing:.08em;white-space:nowrap;
+  padding:9px 15px;border-radius:999px;color:#1a1226;
+  background:linear-gradient(112deg,var(--chrome-a),var(--chrome-b) 42%,#ffd9f2 62%,var(--chrome-c));
+  box-shadow:0 4px 0 rgba(23,18,31,.4), inset 0 1px 0 rgba(255,255,255,.9);
+  border:2px solid rgba(255,255,255,.8)}
+.sticker.hot{background:linear-gradient(112deg,#ff7cc6,var(--a1) 45%,#c21a7c 78%,#96125e);color:#fff;text-shadow:1px 1px 0 rgba(80,0,40,.55)}
+.sticker.gold{background:linear-gradient(112deg,#fffbe8,#ffe694 40%,var(--a3) 78%,#c99a15)}
+
+.angel{font-family:"Orbitron",sans-serif;font-weight:900;font-size:64px;line-height:1;
+  color:transparent;-webkit-text-stroke:2px rgba(23,18,31,.65);
+  background:linear-gradient(120deg,var(--a1),var(--a3) 50%,var(--a2));
+  -webkit-background-clip:text;background-clip:text}
+.tiny{font-family:"Silkscreen",monospace;font-size:10px;letter-spacing:.12em;color:#4a3f63;text-align:center}
+
+.vhs{position:absolute;left:0;right:0;height:26px;z-index:35;pointer-events:none;
+  background:repeating-linear-gradient(180deg,
+    rgba(255,255,255,.4) 0 2px, rgba(255,63,174,.22) 2px 5px,
+    rgba(0,0,0,.3) 5px 8px, rgba(34,224,255,.2) 8px 11px);
+  mix-blend-mode:overlay;animation:track 7s linear infinite}
+@keyframes track{0%{top:-30px}100%{top:1120px}}
+.fallers{position:absolute;inset:0;z-index:6;pointer-events:none;overflow:hidden}
+.faller{position:absolute;animation:fall linear infinite}
+@keyframes fall{0%{transform:translateY(-120px) rotate(0);opacity:0}10%{opacity:1}100%{transform:translateY(1240px) rotate(320deg);opacity:.9}}
+.float{animation:bob 4s ease-in-out infinite}
+@keyframes bob{50%{translate:0 -8px}}
+
+.caption{max-width:640px;margin:18px auto 0;padding:0 18px;text-align:center;
+  font-family:"Bodoni Moda",Didot,serif;font-style:italic;
+  font-size:clamp(17px,4.4vw,22px);line-height:1.4;color:#ffe9a8;text-shadow:0 0 26px rgba(255,207,77,.3)}
+.bar{display:flex;gap:10px;justify-content:center;margin:16px auto 0;flex-wrap:wrap;max-width:900px;padding:0 14px}
+.btn{font-family:"Silkscreen",monospace;font-size:11px;letter-spacing:.08em;color:#1a1226;text-decoration:none;
+  border:0;border-radius:999px;padding:13px 22px;min-height:46px;cursor:pointer;display:inline-flex;align-items:center;
+  background:linear-gradient(96deg,var(--a3),#fff0bd 55%,var(--a3));box-shadow:0 0 22px rgba(255,207,77,.3)}
+.btn.ghost{background:transparent;color:#cbc2e0;border:1px solid rgba(203,194,224,.35);box-shadow:none}
+.hint{text-align:center;font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:#615a7d;margin:12px 0 0}
+
+.src{display:flex;justify-content:center;align-items:center;gap:8px;flex-wrap:wrap;margin:18px 0 0;padding:0 14px;font-size:11px}
+.src span{font-family:"Silkscreen",monospace;font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:#615a7d}
+.src a{font-family:"Bodoni Moda",Didot,serif;font-style:italic;font-size:15px;color:#e9dcff;text-decoration:none;
+  border-bottom:1px dashed rgba(233,220,255,.4);padding-bottom:1px}
+.src a:hover{color:var(--a3);border-bottom-color:var(--a3)}
+
+.foot{max-width:760px;margin:34px auto 0;padding:22px 16px 0;text-align:center;
+  border-top:1px solid rgba(203,194,224,.16);font-size:11px;line-height:1.9;color:#8e85ad}
+.foot a{color:#ff7cc6;text-decoration:none}
+.foot a:hover{color:var(--a3)}
+.foot nav{display:flex;justify-content:center;flex-wrap:wrap;gap:2px 4px;margin-top:6px;
+  font-family:"Silkscreen",monospace;font-size:10px;letter-spacing:.08em}
+.foot nav a{color:#cbc2e0;padding:6px 10px}
+
+
+@media(prefers-reduced-motion:reduce){
+  .vhs,.faller,.float,.rec b::before{animation:none}
+  .shaking .glitch::before,.shaking .glitch::after{animation:none}
+}
+</style>
+</head>
+<body>
+
+<div class="top"><p>MagickMica &middot; recovered transmission &middot; studio cam</p></div>
+
+<div class="frame" id="frame">
+<div class="board" id="board" role="img" aria-label="A retro collage about GPT Live 1.2: ChatGPT can now listen, talk and see through your camera or shared screen at the same time.">
+
+  <div class="rip" style="top:0"></div>
+
+  <!-- main window -->
+  <section class="el win" style="left:52px;top:58px;transform:rotate(-1deg)">
+    <div class="tb"><h1>STUDIO_CAM.EXE &middot; GPT LIVE 1.2</h1><i></i><i></i><i></i></div>
+    <div class="body">
+      <div class="rec"><b>LIVE</b><span>CAM + SCREEN + VOICE</span></div>
+      <p class="glitch" id="big" data-t="IT CAN SEE NOW">IT CAN SEE NOW</p>
+      <p class="buffer" id="buf">OPENING THE LENS...</p>
+      <div class="progress"><i id="prog"></i></div>
+      <p class="quote" id="quote">My AI can see my sketchbook now.</p>
+      <p class="sub">LISTENS &middot; TALKS &middot; SEES &middot; AT THE SAME TIME</p>
+    </div>
+  </section>
+  <div class="tape" style="left:20px;top:44px;transform:rotate(-24deg)"></div>
+  <div class="tape" style="left:636px;top:50px;transform:rotate(18deg)"></div>
+
+  <!-- four uses -->
+  <section class="el dlg" style="left:44px;top:430px;transform:rotate(1.5deg)">
+    <div class="tb" style="background:linear-gradient(90deg,#241056,#7a3fff)"><h2>&#9679; SKETCH_MODE</h2><i></i></div>
+    <div class="bd">POINT CAM AT THE PAGE<br>ASK: <b>IS THIS BALANCED?</b><br>IT CHIMES IN WHEN<br>LINES START TO DRIFT
+      <button class="ok" type="button">DRAW</button></div>
+  </section>
+  <section class="el dlg" style="left:404px;top:448px;transform:rotate(-2deg)">
+    <div class="tb" style="background:linear-gradient(90deg,#0c4a52,#22e0ff)"><h2>&#9679; SCREEN_SHARE</h2><i></i></div>
+    <div class="bd">STUCK IN AN ART APP?<br>TAP <b>+</b> &rarr; <b>SHARE SCREEN</b><br>IT WALKS YOU THROUGH<br>STEP BY STEP
+      <button class="ok" type="button">SHARE</button></div>
+  </section>
+  <section class="el dlg" style="left:70px;top:640px;transform:rotate(-1.5deg)">
+    <div class="tb" style="background:linear-gradient(90deg,#5a3a0c,#ffcf4d)"><h2>&#9679; MUSEUM_MODE</h2><i></i></div>
+    <div class="bd">READS + TRANSLATES<br>SIGNS AND PLACARDS<br>IN <b>REAL TIME</b>
+      <button class="ok" type="button">VISIT</button></div>
+  </section>
+  <section class="el dlg" style="left:420px;top:660px;transform:rotate(2deg)">
+    <div class="tb" style="background:linear-gradient(90deg,#1e3a2e,#5fc9a8)"><h2>&#9679; REFERENCE_HUNT</h2><i></i></div>
+    <div class="bd">THAT WEIRD GORGEOUS<br>FLOWER? <b>IDENTIFIED.</b><br>PLANTS + LANDMARKS
+      <button class="ok" type="button">GATHER</button></div>
+  </section>
+
+  <!-- fine print -->
+  <section class="el receipt" style="left:40px;top:842px;transform:rotate(-2.5deg)">
+    <h3>&#10022; FINE PRINT &#10022;</h3>
+    <div class="row"><span>CAMERA</span><span>YOU TURN IT ON</span></div>
+    <div class="row"><span>LIVE VIDEO</span><span>PAID PLANS</span></div>
+    <div class="row"><span>APPS</span><span>iOS + ANDROID</span></div>
+    <div class="row"><span>FREE + GO</span><span>QUIP (VOICE)</span></div>
+    <div class="row"><span>VOICES</span><span>41 / 11 LANGS</span></div>
+    <div class="row"><span>MAKES ART?</span><span>NOPE</span></div>
+    <div class="paid">2ND PAIR OF EYES</div>
+  </section>
+
+  <!-- stickers + numbers -->
+  <div class="el sticker gold" style="left:356px;top:866px;transform:rotate(-5deg)">NOT AN IMAGE GENERATOR</div>
+  <div class="el sticker hot" style="left:400px;top:920px;transform:rotate(3deg)">YOUR TASTE IS THE BOSS</div>
+  <div class="el sticker" style="left:350px;top:976px;transform:rotate(-2deg)">MAY MISREAD SMALL TEXT</div>
+  <div class="el sticker hot" style="left:420px;top:1034px;transform:rotate(4deg)">TELL ME WHAT IT SAID &#9758;</div>
+  <div class="el" style="left:612px;top:600px;transform:rotate(8deg)"><div class="angel">1.2</div><div class="tiny">VERSION</div></div>
+
+  <div class="fallers" id="fallers"></div>
+  <div class="vhs"></div>
+</div>
+</div>
+
+<p class="caption" id="caption">A studio buddy who never needs a coffee break.</p>
+<div class="bar">
+  <button class="btn" id="rerun" type="button">&#9654; Re-run transmission</button>
+  <a class="btn ghost" href="https://openai.com/index/introducing-gpt-live-1-2/" target="_blank" rel="noopener">Read the announcement &#8599;</a>
+</div>
+<p class="hint">tap the board to glitch it</p>
+<p class="src"><span>source</span><a href="https://openai.com/index/introducing-gpt-live-1-2/" target="_blank" rel="noopener">OpenAI &middot; Introducing GPT Live 1.2 &#8599;</a></p>
+
+<footer class="foot">
+  <div class="sig">&#10022; <a href="https://magickmica.substack.com" target="_blank" rel="noopener">Magick Mica TV</a> &middot; where magick meets the pixel &#10022;</div>
+  <nav aria-label="More from Magick Mica"><a href="transmissions.html">Transmissions</a><a href="blog.html">Blog</a><a href="notes.html">Notes</a><a href="articles.html">Articles</a><a href="arcade.html">Arcade</a><a href="archive.html">Archive</a></nav>
+</footer>
+
+<script>
+(function () {
+  'use strict';
+  var S = 'stroke="#17121f" stroke-width="3"';
+  function svg(w, h, vw, vh, inner) {
+    return '<svg width="' + Math.round(w) + '" height="' + Math.round(h) + '" viewBox="0 0 ' + vw + ' ' + vh + '" aria-hidden="true">' + inner + '</svg>';
+  }
+  var uid = 0;
+  function chrome(id) {
+    return '<linearGradient id="' + id + '" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff"/>' +
+      '<stop offset=".35" stop-color="#ffd9f2"/><stop offset=".65" stop-color="#b9c6e8"/><stop offset="1" stop-color="#7d8bb8"/></linearGradient>';
+  }
+  /* every prop is drawn, never photographed */
+  var V = {
+    eye: function (w) { var id = 'e' + (uid++);
+      return svg(w, w * .62, 160, 100, '<defs>' + chrome(id) + '</defs>' +
+        '<path d="M6 50 C40 4 120 4 154 50 C120 96 40 96 6 50Z" fill="url(#' + id + ')" ' + S + '/>' +
+        '<circle cx="80" cy="50" r="28" fill="#22e0ff" ' + S + '/><circle cx="80" cy="50" r="13" fill="#17121f"/>' +
+        '<circle cx="72" cy="42" r="5" fill="#fff"/>' +
+        '<path d="M30 14 L22 2 M60 6 L58 -6 M100 6 L102 -6 M130 14 L138 2" stroke="#17121f" stroke-width="3"/>'); },
+    sketchbook: function (w) {
+      return svg(w, w * .8, 150, 120, '<rect x="10" y="8" width="130" height="104" rx="5" fill="#fffdf3" ' + S + '/>' +
+        '<g fill="#17121f">' + [16,30,44,58,72,86,100].map(function (y) { return '<circle cx="10" cy="' + y + '" r="4"/>'; }).join('') + '</g>' +
+        '<path d="M36 86 C46 40 70 30 82 52 C92 70 112 54 120 30" fill="none" stroke="#ff3fae" stroke-width="4" stroke-linecap="round"/>' +
+        '<circle cx="104" cy="82" r="12" fill="none" stroke="#7a3fff" stroke-width="3" stroke-dasharray="4 4"/>'); },
+    pencil: function (w) {
+      return svg(w, w * .25, 200, 50, '<g ' + S + '><path d="M30 8 H176 V42 H30 Z" fill="#ffcf4d"/>' +
+        '<path d="M176 8 H196 V42 H176Z" fill="#ff9ccf"/><path d="M30 8 L4 25 L30 42Z" fill="#f3d9b0"/></g>' +
+        '<path d="M4 25 L14 19 L14 31Z" fill="#17121f"/><path d="M30 25 H176" stroke="#c99a15" stroke-width="2"/>'); },
+    camera: function (w) { var id = 'c' + (uid++);
+      return svg(w, w * .72, 160, 116, '<defs>' + chrome(id) + '</defs>' +
+        '<rect x="8" y="26" width="144" height="82" rx="10" fill="url(#' + id + ')" ' + S + '/>' +
+        '<rect x="50" y="10" width="50" height="20" rx="4" fill="#cdc7dd" ' + S + '/>' +
+        '<circle cx="80" cy="67" r="28" fill="#241056" ' + S + '/><circle cx="80" cy="67" r="15" fill="#22e0ff" stroke="#17121f" stroke-width="2"/>' +
+        '<circle cx="74" cy="61" r="4" fill="#fff"/><circle cx="132" cy="42" r="6" fill="#e0203a" stroke="#17121f" stroke-width="2"/>'); },
+    flower: function (w) {
+      var petals = ''; for (var i = 0; i < 6; i++) petals += '<ellipse cx="50" cy="26" rx="12" ry="22" fill="' + (i % 2 ? '#ff9ccf' : '#ff3fae') + '" transform="rotate(' + (i * 60) + ' 50 50)"/>';
+      return svg(w, w * 1.3, 100, 130, '<path d="M50 70 C50 96 46 110 50 128" fill="none" ' + S + '/>' +
+        '<path d="M50 104 C30 96 24 84 28 78 C40 80 48 90 50 104Z" fill="#7dffc4" ' + S + '/>' +
+        '<g ' + S + '>' + petals + '</g><circle cx="50" cy="50" r="12" fill="#ffcf4d" ' + S + '/>'); },
+    butterfly: function (w) {
+      return svg(w, w * .8, 100, 80, '<g ' + S + '>' +
+        '<path d="M48 40 C24 4 2 16 10 38 C16 56 36 56 48 40Z" fill="#ff3fae"/>' +
+        '<path d="M52 40 C76 4 98 16 90 38 C84 56 64 56 52 40Z" fill="#22e0ff"/>' +
+        '<path d="M48 42 C30 62 16 74 26 78 C38 82 46 62 48 44Z" fill="#22e0ff"/>' +
+        '<path d="M52 42 C70 62 84 74 74 78 C62 82 54 62 52 44Z" fill="#ff3fae"/>' +
+        '<rect x="47" y="26" width="6" height="42" rx="3" fill="#17121f"/></g>' +
+        '<path d="M50 26 C46 14 40 10 34 8 M50 26 C54 14 60 10 66 8" stroke="#17121f" stroke-width="2.5" fill="none"/>'); },
+    sparkle: function (w, c) {
+      return svg(w, w, 100, 100, '<path d="M50 6 C54 34 66 46 94 50 C66 54 54 66 50 94 C46 66 34 54 6 50 C34 46 46 34 50 6Z" fill="' + (c || '#22e0ff') + '" stroke="#17121f" stroke-width="2.5"/>'); },
+    star: function (w) {
+      return svg(w, w, 100, 100, '<path d="M50 4 L60 38 L96 38 L67 58 L78 92 L50 71 L22 92 L33 58 L4 38 L40 38Z" fill="#ffcf4d" ' + S + '/>'); },
+    moon: function (w) { var id = 'm' + (uid++);
+      return svg(w, w, 100, 100, '<defs>' + chrome(id) + '</defs><circle cx="50" cy="50" r="42" fill="url(#' + id + ')" ' + S + '/>' +
+        '<circle cx="36" cy="38" r="8" fill="#9aa8cc" opacity=".7"/><circle cx="62" cy="58" r="11" fill="#9aa8cc" opacity=".55"/>'); }
+  };
+
+  var board = document.getElementById('board');
+  var frame = document.getElementById('frame');
+  var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* placed props: [kind, x, y, width, rotation, float?] */
+  var props = [
+    ['eye', 584, 18, 150, 10, 1],
+    ["camera", 610, 366, 110, -10, 0],
+    ['sketchbook', 330, 368, 100, 6, 1],
+    ['pencil', 210, 400, 120, -14, 0],
+    ['flower', 650, 820, 70, 8, 1],
+    ['butterfly', 230, 808, 74, -16, 1],
+    ['star', 14, 600, 46, 0, 0],
+    ['moon', 680, 1000, 60, 0, 1],
+    ['sparkle', 22, 380, 40, 0, 1],
+    ['sparkle', 360, 610, 32, 0, 0]
+  ];
+  props.forEach(function (p, i) {
+    var d = document.createElement('div');
+    d.className = 'el' + (p[5] ? ' float' : '');
+    d.style.cssText = 'left:' + p[1] + 'px;top:' + p[2] + 'px;transform:rotate(' + p[4] + 'deg);z-index:' + (p[0] === 'eye' ? 32 : 7) + ';animation-delay:' + (i * -.6) + 's';
+    d.innerHTML = V[p[0]](p[3], i % 2 ? '#ff3fae' : '#22e0ff');
+    board.appendChild(d);
+  });
+
+  if (!reduced) {
+    var f = document.getElementById('fallers'), kinds = ['sparkle', 'sparkle', 'star', 'eye'];
+    for (var i = 0; i < 9; i++) {
+      var s = document.createElement('div');
+      s.className = 'faller';
+      s.style.cssText = 'left:' + (Math.random() * 720) + 'px;opacity:0;animation-duration:' + (9 + Math.random() * 8) + 's;animation-delay:' + (-Math.random() * 14) + 's';
+      var k = kinds[i % kinds.length];
+      s.innerHTML = V[k](k === 'eye' ? 36 : 18 + Math.random() * 10, i % 2 ? '#ff9ccf' : '#7dffc4');
+      f.appendChild(s);
+    }
+  }
+
+  function fit() {
+    var s = Math.min(frame.clientWidth, 760) / 760;
+    board.style.transform = 'scale(' + s + ')';
+    frame.style.height = (1110 * s) + 'px';
+  }
+  window.addEventListener('resize', fit); fit();
+
+  var quotes = ['My AI can see my sketchbook now.',
+    'It is just there with you, watching the page.',
+    'A second pair of eyes. Not the eyes.',
+    'Ooh, try that.'];
+  var captions = ['A studio buddy who never needs a coffee break.',
+    'Your taste is still the boss.',
+    'If you try it on your art, tell me what it said.',
+    'Does it roast your sketches or hype them up?'];
+  var bigs = ['IT CAN SEE NOW', 'STUDIO BUDDY', 'EYES ON', 'OOH, TRY THAT'];
+  var qi = 0;
+  var big = document.getElementById('big'), buf = document.getElementById('buf'),
+      prog = document.getElementById('prog'), quote = document.getElementById('quote'),
+      caption = document.getElementById('caption');
+
+  function glitch() {
+    if (reduced) return;
+    board.classList.add('shaking');
+    setTimeout(function () { board.classList.remove('shaking'); }, 600);
+  }
+  function run(next) {
+    if (next) qi = (qi + 1) % quotes.length;
+    buf.textContent = 'OPENING THE LENS...';
+    prog.style.transition = 'none'; prog.style.width = '0';
+    void prog.offsetWidth; prog.style.transition = '';
+    var steps = [22, 48, 71, 100], n = 0;
+    (function tick() {
+      prog.style.width = steps[n] + '%';
+      if (++n < steps.length) return setTimeout(tick, reduced ? 0 : 260);
+      buf.textContent = 'SKETCHBOOK DETECTED.';
+      big.textContent = bigs[qi]; big.setAttribute('data-t', bigs[qi]);
+      quote.textContent = quotes[qi];
+      caption.textContent = captions[qi];
+      glitch();
+    })();
+  }
+  document.getElementById('rerun').addEventListener('click', function () { run(true); });
+  board.addEventListener('click', function (e) {
+    var ok = e.target.closest && e.target.closest('.ok');
+    if (ok) { var b = ok.closest('.dlg'); b.style.translate = '0 4px'; setTimeout(function () { b.style.translate = ''; }, 140); }
+    glitch();
+  });
+  run(false);
+})();
+</script>
+</body>
+</html>
