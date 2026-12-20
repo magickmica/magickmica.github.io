@@ -171,6 +171,9 @@
     last.all.forEach(function (n) { var k = iso(new Date(n.date)); counts[k] = (counts[k] || 0) + 1; });
     for (var k in counts) if (counts[k] > mx) mx = counts[k];
     var reach = last.reach ? iso(new Date(last.reach)) : null;
+    /* stretches skipped over by a leap: not read yet either */
+    var gaps = (last.gaps || []).map(function (g) { return [iso(new Date(g[0])), iso(new Date(g[1]))]; });
+    function unread(k) { if (reach && k <= reach) return true; for (var q = 0; q < gaps.length; q++) if (k >= gaps[q][0] && k < gaps[q][1]) return true; return false; }
     var first = new Date(calY, calM, 1), lead = (first.getDay() + 6) % 7, n = new Date(calY, calM + 1, 0).getDate();
     var h = '<section class="month panel" id="calbox"><div class="month-head">' +
       '<button type="button" class="pill" data-cal="-1" aria-label="Previous month"' + (iso(first) <= MIN ? ' disabled' : '') + '>&#9666;</button>' +
@@ -181,7 +184,7 @@
     for (var d = 1; d <= n; d++) {
       var key = iso(new Date(calY, calM, d)), c = counts[key] || 0, cls = 'cday', a = 1, tip;
       if (key > today || key < MIN) { cls += ' future'; tip = 'out of reach'; }
-      else if (reach && key <= reach && !c) { cls += ' unknown'; tip = 'not read yet, choose it to travel there'; }
+      else if (!c && unread(key)) { cls += ' unknown'; tip = 'not read yet, choose it to travel there'; }
       else if (!c) { cls += ' none'; tip = 'no notes'; }
       else { a = 0.25 + 0.75 * Math.sqrt(c / mx); if (a > .6) cls += ' hot'; tip = plural(c, 'note'); }
       if (key === cur) cls += ' on';
@@ -190,7 +193,7 @@
     }
     h += '</div><p class="cal-key"><span><i style="background:var(--heat);opacity:.35"></i>a few notes</span><span><i style="background:var(--heat)"></i>lots</span>' +
       '<span><i style="box-shadow:inset 0 0 0 1px var(--line2)"></i>none</span>' +
-      (reach ? '<span><i style="outline:1.5px dashed var(--line2);outline-offset:-2px"></i>not read yet, tap one to travel there</span>' : '') + '</p></section>';
+      (reach || gaps.length ? '<span><i style="outline:1.5px dashed var(--line2);outline-offset:-2px"></i>not read yet, tap one to travel there</span>' : '') + '</p></section>';
     return h;
   }
   dayEl.addEventListener('click', function (e) {
@@ -569,6 +572,7 @@
     var h = plainHandle(input), y = +TODAY().slice(0, 4), k = h && 'notes:' + y + ':' + h, start = new Date(y, 0, 1);
     if (!k || memSaved[k] || got.memory || got.archive || got.capped || !got.profile || got.profile.id == null || !window.CompressionStream) return;
     if (got.reach && new Date(got.reach) >= start) return;
+    if (got.gaps && got.gaps.length) return;   /* leapt over part of the year: not a whole year */
     memSaved[k] = 1;
     var rec = { v: 1, year: y, handle: h, partial: false,
       profile: { id: got.profile.id, handle: String(got.profile.handle || h).slice(0, 64), name: String(got.profile.name || '').slice(0, 120), photo_url: safeImg(got.profile.photo_url) },
