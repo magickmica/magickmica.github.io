@@ -401,18 +401,33 @@
     return { progress: show, hide: function () { if (el) { el.style.display = 'none'; el.innerHTML = ''; } } };
   }
 
-  /* ── the Time Travel Machine (time-machine.html) ──
+  /* ── the Time Travel Machine (time-machine.html and the retro editions) ──
      Walks one person's notes feed back from today until it passes the
      asked-for day, and keeps what it read for the visit, so turning to
      the next or previous day (or another date further back) carries on
      from where the last trip stopped instead of starting over.
-     `day` is YYYY-MM-DD in the visitor's own time zone. */
-  var trip = null, MAX_TRIP_PAGES = 1500, TRIP_BATCH = 24, TRIP_KEY = 'mmTrip.v1', TRIP_KEEP = 6 * 36e5;
+     `day` is YYYY-MM-DD in the visitor's own time zone.
+
+     Leaping ahead: a busy account can have thousands of notes between
+     today and a day a year back, and the feed only hands them out 50 at
+     a time. Substack's "next page" cursor marks a place in the feed; when
+     it carries that place as a date, the machine writes a cursor for the
+     end of the asked-for day and lands there in one step, then checks the
+     page it got really is from that day or before. If the cursor holds no
+     date, or the leap lands anywhere else, it never tries again on this
+     device and walks page by page as before.
+     What has been read is kept as stretches ("legs"): the walk down from
+     today, plus one leg per leap. The days between legs are not read yet,
+     and come back as `gaps` so the calendar can show them as unread. */
+  var trip = null, MAX_TRIP_PAGES = 1500, TRIP_BATCH = 24, TRIP_KEY = 'mmTrip.v2', TRIP_KEEP = 6 * 36e5;
+  var LEAP_KEY = 'mmLeap.v1', LEAP_MIN = 21 * 864e5, DAY = 864e5;
+  function leapOK() { try { return localStorage.getItem(LEAP_KEY) !== 'off'; } catch (e) { return true; } }
+  function leapOff(why) { try { localStorage.setItem(LEAP_KEY, 'off'); } catch (e) {} relayNotes.leap = why; }
   /* A trip is kept on this device for six hours, so coming back (or reloading)
      carries on from where it stopped instead of reading every note again. */
   function tripSave(T) {
     try {
-      localStorage.setItem(TRIP_KEY, JSON.stringify({ t: T.t || Date.now(), key: T.key, handle: T.handle, cursor: T.cursor, oldest: T.oldest, done: T.done, capped: !!T.capped, pages: T.pages,
+      localStorage.setItem(TRIP_KEY, JSON.stringify({ t: T.t || Date.now(), key: T.key, handle: T.handle, legs: T.legs, pages: T.pages,
         profile: { id: T.profile.id, handle: T.profile.handle, name: T.profile.name, photo_url: T.profile.photo_url },
         notes: T.notes.map(function (n) { return [n.id, n.date, String(n.text || '').slice(0, 600), n.likes, n.restacks, n.replies, n.image || 0]; }) }));
     } catch (e) { try { localStorage.removeItem(TRIP_KEY); } catch (x) {} }
@@ -420,8 +435,8 @@
   function tripLoad(k) {
     try {
       var c = JSON.parse(localStorage.getItem(TRIP_KEY) || 'null');
-      if (!c || (c.key !== k && c.handle !== k) || Date.now() - c.t > TRIP_KEEP) return null;
-      var T = { t: c.t, key: c.key, handle: c.handle, profile: c.profile, cursor: c.cursor, oldest: c.oldest, done: c.done, capped: c.capped, pages: c.pages, started: true, restored: true, seen: {}, notes: [] };
+      if (!c || (c.key !== k && c.handle !== k) || Date.now() - c.t > TRIP_KEEP || !Array.isArray(c.legs)) return null;
+      var T = { t: c.t, key: c.key, handle: c.handle, profile: c.profile, legs: c.legs, pages: c.pages, restored: true, seen: {}, notes: [] };
       c.notes.forEach(function (a) {
         T.seen[a[0]] = 1;
         T.notes.push({ id: a[0], date: a[1], text: a[2], likes: a[3], restacks: a[4], replies: a[5], image: a[6] || null, url: 'https://substack.com/@' + c.handle + '/note/c-' + a[0] });
@@ -433,6 +448,64 @@
     var p = String(day).split('-').map(Number);
     return { from: new Date(p[0], p[1] - 1, p[2]), to: new Date(p[0], p[1] - 1, p[2] + 1) };
   }
+
+  /* ---- reading a cursor: does it carry a place in time? ----
+     Looks in the cursor itself and in its base64 reading for an ISO date
+     or an epoch number within three days of the page it came after, and
+     returns a writer that puts another moment in the same spot, in the
+     same shape (same base64 alphabet and padding, same units). */
+  function b64read(s) {
+    if (!/^[A-Za-z0-9+/_=-]{8,}$/.test(s)) return null;
+    try {
+      var t = s.replace(/-/g, '+').replace(/_/g, '/'); while (t.length % 4) t += '=';
+      var bin = atob(t);
+      try { bin = decodeURIComponent(escape(bin)); } catch (e) {}
+      return /^[\x20-\x7e]+$/.test(bin) ? bin : null;
+    } catch (e) { return null; }
+  }
+  function b64write(str, like) {
+    var bin; try { bin = unescape(encodeURIComponent(str)); } catch (e) { bin = str; }
+    var o = btoa(bin);
+    if (/[-_]/.test(like)) o = o.replace(/\+/g, '-').replace(/\//g, '_');
+    if (!/=$/.test(like)) o = o.replace(/=+$/, '');
+    return o;
+  }
+  function timeSlot(text, near) {
+    var best = null;
+    function take(at, len, ms, write) {
+      var off = Math.min.apply(null, near.map(function (n) { return Math.abs(ms - n); }));
+      if (off < 3 * DAY && (!best || off < best.off)) best = { at: at, len: len, off: off, write: write };
+    }
+    var re = /\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?(Z|[+-]\d{2}:?\d{2})?/g, m;
+    while ((m = re.exec(text))) {
+      var ms = Date.parse(m[0]);
+      if (!isNaN(ms)) take(m.index, m[0].length, ms, (function (frac, zone) {
+        return function (t) {
+          var s = new Date(t).toISOString();   /* 2025-12-20T23:59:59.999Z */
+          if (!frac) s = s.replace(/\.\d+Z$/, 'Z'); else if (frac.length !== 4) s = s.replace(/\.(\d+)Z$/, function (_, d) { return '.' + (d + '000000').slice(0, frac.length - 1) + 'Z'; });
+          if (!zone) s = s.replace(/Z$/, ''); else if (zone !== 'Z') s = s.replace(/Z$/, zone.indexOf(':') > 0 ? '+00:00' : '+0000');
+          return s;
+        };
+      })(m[1], m[2]));
+    }
+    var rn = /(^|[^\d.])(\d{10}|\d{13})(\.\d+)?(?![\d])/g;
+    while ((m = rn.exec(text))) {
+      var digits = m[2], unit = digits.length === 13 ? 1 : 1000;
+      take(m.index + m[1].length, digits.length + (m[3] || '').length, +digits * unit, (function (u, frac) {
+        return function (t) { return u === 1 ? String(Math.floor(t)) : String(Math.floor(t / 1000)) + (frac ? '.000000'.slice(0, frac.length) : ''); };
+      })(unit, m[3]));
+    }
+    return best;
+  }
+  function cursorClock(cursor, near) {
+    if (cursor == null || !near.length) return null;
+    var raw = String(cursor), slot = timeSlot(raw, near);
+    if (slot) return function (t) { return raw.slice(0, slot.at) + slot.write(t) + raw.slice(slot.at + slot.len); };
+    var dec = b64read(raw), s2 = dec && timeSlot(dec, near);
+    if (s2) return function (t) { return b64write(dec.slice(0, s2.at) + s2.write(t) + dec.slice(s2.at + s2.len), raw); };
+    return null;
+  }
+
   /* One walk at a time. The page starts a quiet trip as soon as a handle is
      typed; pressing the lever while it runs hands the live progress over to
      the visible dial and carries on from wherever the quiet trip got to. */
@@ -446,54 +519,114 @@
     tripChain = p.catch(function () {});
     return p;
   }
+  /* add a page (or a batch of pages) of the feed to the trip and to one leg */
+  function takeItems(T, L, batch) {
+    var dates = [];
+    for (var i = 0; i < batch.length; i++) {
+      var c = batch[i].comment || batch[i];
+      if (!c || c.id == null || !c.date) continue;
+      dates.push(c.date);
+      var mine = String(c.user_id) === String(T.profile.id) || String(c.handle || '').toLowerCase() === T.handle;
+      if (!mine) continue;   /* restacks of other people's notes carry their own old dates: skip them */
+      if (!L.oldest || c.date < L.oldest) L.oldest = c.date;
+      if (T.seen[c.id]) continue;
+      T.seen[c.id] = 1;
+      var img = null, atts = c.attachments || [];
+      for (var q = 0; q < atts.length; q++) if (atts[q].type === 'image' && atts[q].imageUrl) { img = atts[q].imageUrl; break; }
+      T.notes.push({ id: c.id, date: c.date, text: c.body || '', likes: c.reaction_count || 0, restacks: c.restacks || 0,
+        replies: c.children_count || 0, image: img, url: 'https://substack.com/@' + T.handle + '/note/c-' + c.id });
+    }
+    /* the dates near the end of what came back: the cursor's place is among them */
+    if (dates.length) L.tail = dates.slice(-60).map(function (d) { return Date.parse(d); }).filter(function (n) { return !isNaN(n); });
+  }
+  /* legs newest first; a leg that has walked down into the next one takes over its place in the feed */
+  function tidyLegs(T) {
+    T.legs.sort(function (a, b) { return (b.top == null ? Infinity : b.top) - (a.top == null ? Infinity : a.top); });
+    for (var i = 0; i < T.legs.length - 1; i++) {
+      var A = T.legs[i], B = T.legs[i + 1];
+      if (A.done || (A.oldest && Date.parse(A.oldest) <= B.top)) {
+        if (!A.done) { A.cursor = B.cursor; A.done = B.done; A.tail = B.tail; if (B.oldest && (!A.oldest || B.oldest < A.oldest)) A.oldest = B.oldest; A.started = A.started || B.started; }
+        T.legs.splice(i + 1, 1); i--;
+      }
+    }
+  }
   async function travelOnce(input, day, quiet) {
     var key = cleanHandle(input), k = key.handle || key.sub;
     if (!trip || (trip.key !== k && trip.handle !== k)) trip = tripLoad(k);
     if (!trip) {
       var profile = await findProfile(input);
       trip = { key: k, handle: String(profile.handle || '').toLowerCase(), profile: profile, notes: [], seen: {},
-        cursor: null, oldest: null, done: false, pages: 0, started: false, t: Date.now() };
+        legs: [{ top: null, cursor: null, oldest: null, done: false, started: false }], pages: 0, t: Date.now() };
     }
-    var T = trip, b = dayBounds(day), until = b.from.toISOString().slice(0, 10), now = Date.now();
+    var T = trip, b = dayBounds(day), from = b.from.getTime(), to = b.to.getTime(), until = b.from.toISOString().slice(0, 10), now = Date.now();
     var url0 = 'https://substack.com/api/v1/reader/feed/profile/' + T.profile.id + '?types%5B%5D=note&limit=50';
-    while (!T.done && (!T.started || !T.oldest || new Date(T.oldest) >= b.from)) {
+    var L, capped = false;
+    for (;;) {
+      tidyLegs(T);
+      /* the leg that covers this day is the lowest one starting at or above its end */
+      L = null;
+      for (var j = 0; j < T.legs.length; j++) if (T.legs[j].top == null || T.legs[j].top >= to) L = T.legs[j];
+      if (L.done || (L.started && L.oldest && Date.parse(L.oldest) < from)) break;
       if (quiet && quiet !== tripGen) break;
-      if (T.pages >= MAX_TRIP_PAGES) { T.done = true; T.capped = true; break; }
-      var url = url0 + (T.cursor != null ? '&cursor=' + encodeURIComponent(T.cursor) : ''), data;
+      if (T.pages >= MAX_TRIP_PAGES) { capped = true; break; }
+      /* far from here still: try to leap to the end of the day */
+      if (L.started && L.oldest && Date.parse(L.oldest) - to > LEAP_MIN && leapOK()) {
+        var write = cursorClock(L.cursor, L.tail || []);
+        if (!write) leapOff('cursor carries no date');
+        else {
+          var landed = null;
+          try {
+            var lp = await getJSON(url0 + '&cursor=' + encodeURIComponent(write(to - 1)));
+            T.pages++;
+            var its = lp.items || [], newest = 0;
+            its.forEach(function (it) { var c = it.comment || it, t = c && Date.parse(c.date); if (t && (String(c.user_id) === String(T.profile.id) || String(c.handle || '').toLowerCase() === T.handle) && t > newest) newest = t; });
+            /* a good landing: notes from the day or before it, nothing newer */
+            if (its.length && newest && newest < to + DAY) { landed = lp; try { localStorage.setItem(LEAP_KEY, 'on'); } catch (e) {} }
+            else if (its.length) leapOff('the feed ignored a written cursor');
+            /* nothing at all before the day: fine once leaps have been seen to work here */
+            else if ((lp.nextCursor == null && lp.next_cursor == null) && localStorage.getItem(LEAP_KEY) === 'on') landed = lp;
+          } catch (e) { if (e.notFound) leapOff('the feed refused a written cursor'); }
+          if (landed) {
+            var N = { top: to, cursor: null, oldest: null, done: false, started: true };
+            takeItems(T, N, landed.items || []);
+            N.cursor = landed.nextCursor != null ? landed.nextCursor : landed.next_cursor;
+            if (N.cursor == null) N.done = true;
+            if (!N.oldest) N.oldest = new Date(to - 1).toISOString();
+            T.legs.push(N); T.fresh = true;
+            continue;
+          }
+        }
+      }
+      var url = url0 + (L.cursor != null ? '&cursor=' + encodeURIComponent(L.cursor) : ''), data;
       try { data = await getFeed(url, until, TRIP_BATCH, true); }
       catch (e) {
         /* a remembered trip whose place in the feed has gone stale: start this person over */
         if (T.restored && !T.fresh) { trip = null; try { localStorage.removeItem(TRIP_KEY); } catch (x) {} return travelOnce(input, day, quiet); }
-        if (!T.started || e.notFound) throw e;
+        if (!L.started || e.notFound) throw e;
         await sleep(2500);
         data = await getJSON(url);
       }
-      T.started = true; T.fresh = true; T.pages += data.pages || 1;
+      L.started = true; T.fresh = true; T.pages += data.pages || 1;
       var batch = data.items || [];
-      for (var i = 0; i < batch.length; i++) {
-        var c = batch[i].comment || batch[i];
-        if (!c || c.id == null || !c.date) continue;
-        var mine = String(c.user_id) === String(T.profile.id) || String(c.handle || '').toLowerCase() === T.handle;
-        if (!mine || T.seen[c.id]) continue;   /* restacks of other people's notes carry their own old dates: skip them */
-        if (!T.oldest || c.date < T.oldest) T.oldest = c.date;
-        T.seen[c.id] = 1;
-        var img = null, atts = c.attachments || [];
-        for (var q = 0; q < atts.length; q++) if (atts[q].type === 'image' && atts[q].imageUrl) { img = atts[q].imageUrl; break; }
-        T.notes.push({ id: c.id, date: c.date, text: c.body || '', likes: c.reaction_count || 0, restacks: c.restacks || 0,
-          replies: c.children_count || 0, image: img, url: 'https://substack.com/@' + T.handle + '/note/c-' + c.id });
-      }
-      T.cursor = data.nextCursor != null ? data.nextCursor : data.next_cursor;
-      if (T.cursor == null || !batch.length) { T.done = true; break; }
-      if (T.oldest) {
-        meter(Math.min(97, Math.max(4, (now - new Date(T.oldest)) / Math.max(1, now - b.from) * 100)));
-        say('Travelling back… passing ' + new Date(T.oldest).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' }) +
+      takeItems(T, L, batch);
+      L.cursor = data.nextCursor != null ? data.nextCursor : data.next_cursor;
+      if (L.cursor == null || !batch.length) { L.done = true; continue; }
+      if (L.oldest) {
+        var span = L.top == null ? now - from : Math.max(1, L.top - from);
+        meter(Math.min(97, Math.max(4, ((L.top == null ? now : L.top) - Date.parse(L.oldest)) / Math.max(1, span) * 100)));
+        say('Travelling back… passing ' + new Date(L.oldest).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' }) +
           ' · ' + fmt(T.notes.length) + ' notes read on the way');
-        try { hooks.progress({ oldest: T.oldest, notes: T.notes.length, target: b.from }); } catch (e) {}
+        try { hooks.progress({ oldest: L.oldest, notes: T.notes.length, target: b.from }); } catch (e) {}
       }
       await pause();
     }
     if (T.fresh) { tripSave(T); T.fresh = false; T.restored = false; }
+    tidyLegs(T);
     var mineDates = T.notes.map(function (n) { return n.date; }).sort();
+    var low = T.legs[T.legs.length - 1], ended = low.done;
+    /* the unread stretches between legs: [older edge, newer edge) as ISO dates */
+    var gaps = [];
+    for (var g = 0; g < T.legs.length - 1; g++) gaps.push([new Date(T.legs[g + 1].top).toISOString(), T.legs[g].oldest]);
     return {
       profile: T.profile,
       notes: T.notes.filter(function (n) { var d = new Date(n.date); return d >= b.from && d < b.to; })
@@ -501,10 +634,10 @@
       /* the nearest days with notes on either side, from what's been read so far */
       before: (function () { for (var j = mineDates.length - 1; j >= 0; j--) if (new Date(mineDates[j]) < b.from) return mineDates[j]; return null; })(),
       after: (function () { for (var j = 0; j < mineDates.length; j++) if (new Date(mineDates[j]) >= b.to) return mineDates[j]; return null; })(),
-      first: T.done && !T.capped ? mineDates[0] || null : null,
-      /* everything read so far, and how far back it reaches: days after `reach` are complete */
-      all: T.notes, reach: T.done && !T.capped ? null : T.oldest,
-      capped: !!T.capped
+      first: ended && !gaps.length ? mineDates[0] || null : null,
+      /* everything read so far, and how far back it reaches: days after `reach` are complete, except the `gaps` */
+      all: T.notes, reach: ended ? null : low.oldest, gaps: gaps,
+      capped: capped
     };
   }
 
