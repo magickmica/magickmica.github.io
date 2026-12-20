@@ -16,7 +16,17 @@ import { makeStopSet } from '../shared/stopwords.js';
 import { createRandom, hashString } from '../shared/seeded-random.js';
 
 export const SIZE = 1000;
-export const TOP_CHOICES = [20, 40, 60];
+export const TOP_CHOICES = [10, 20, 40, 60, 80, 100];
+export const ARM_CHOICES = [2, 3, 4, 6];
+
+/* Label typefaces. All four are already loaded by the page. */
+export const FONTS = Object.freeze({
+  clean: { name: 'Clean', family: "'Space Grotesk', 'Segoe UI', Helvetica, Arial, sans-serif", w: [500, 400], cw: 0.6 },
+  type: { name: 'Typewriter', family: "'Space Mono', ui-monospace, Menlo, Consolas, monospace", w: [700, 400], cw: 0.62 },
+  bold: { name: 'Bold', family: "'Unbounded', 'Space Grotesk', system-ui, sans-serif", w: [700, 500], cw: 0.78 },
+  pixel: { name: 'Pixel', family: "'Silkscreen', ui-monospace, Menlo, Consolas, monospace", w: [400, 400], cw: 0.82 }
+});
+export const fontOf = f => FONTS[f] || FONTS.clean;
 
 /* Extra everyday words that crowd notes but say little. Kept short on purpose. */
 const NOTE_WORDS = ['also', 'around', 'back', 'even', 'every', 'first', 'going', 'good', 'know', 'last', 'little',
@@ -35,7 +45,21 @@ export const PALETTES = Object.freeze({
   rose: { name: 'Rose quartz', bg0: '#3a1640', bg1: '#07040b', arms: ['#ffa6e1', '#ffd1ec', '#c4a3e6'],
     stars: ['#fff4fb', '#ffc2e8', '#ffa6e1', '#d9b8ff'], label: '#fff1f9', dim: '#d8bccd', core: '#fff0f8' },
   deepsea: { name: 'Deep sea', bg0: '#0b2a4a', bg1: '#02060b', arms: ['#6ff5e6', '#8fe9ff', '#9fb4ff'],
-    stars: ['#effcff', '#8fe9ff', '#6ff5e6', '#b7c4ff'], label: '#ecfbff', dim: '#a9c3cf', core: '#e8fdff' }
+    stars: ['#effcff', '#8fe9ff', '#6ff5e6', '#b7c4ff'], label: '#ecfbff', dim: '#a9c3cf', core: '#e8fdff' },
+  candy: { name: 'Candy cane', bg0: '#3d0b1c', bg1: '#080306', arms: ['#ff5a7a', '#fff4f6', '#7ff0c8'],
+    stars: ['#fffafb', '#ff8fa6', '#7ff0c8', '#ffd2dc'], label: '#fff5f7', dim: '#e2bfc8', core: '#fff3f5' },
+  golden: { name: 'Golden hour', bg0: '#3b2408', bg1: '#080502', arms: ['#ffce5c', '#ffb36b', '#fff0c2'],
+    stars: ['#fffaf0', '#ffe08a', '#ffb36b', '#ffd9a8'], label: '#fff7e6', dim: '#dcc6a4', core: '#fff6dd' },
+  emerald: { name: 'Emerald', bg0: '#0a3324', bg1: '#020805', arms: ['#5ef2a6', '#b6ffd9', '#7fd6ff'],
+    stars: ['#f0fff7', '#8ff7c2', '#5ef2a6', '#b8e8ff'], label: '#eefff6', dim: '#a8cdb9', core: '#eafff4' },
+  sunset: { name: 'Sunset', bg0: '#4a1430', bg1: '#0a0408', arms: ['#ff8a5c', '#ff6fb1', '#b58cff'],
+    stars: ['#fff6f0', '#ffb08f', '#ff7fbd', '#c9a8ff'], label: '#fff2ee', dim: '#dfbccb', core: '#ffefe6' },
+  nebula: { name: 'Violet nebula', bg0: '#2c0f5c', bg1: '#05030c', arms: ['#b07bff', '#ff5ce1', '#6f8bff'],
+    stars: ['#f8f0ff', '#d2a8ff', '#ff8fe8', '#9fb0ff'], label: '#f6efff', dim: '#c4b3dc', core: '#f5ecff' },
+  moonlight: { name: 'Moonlight', bg0: '#1f2533', bg1: '#030406', arms: ['#e6ecf5', '#aeb9cc', '#ffffff'],
+    stars: ['#ffffff', '#e3e9f2', '#c3ccda', '#a6b1c4'], label: '#f4f7fb', dim: '#b4bcc9', core: '#ffffff' },
+  fire: { name: 'Fire & ice', bg0: '#2a1030', bg1: '#040509', arms: ['#ff6a3d', '#8fe9ff', '#ffc65c'],
+    stars: ['#fff8f2', '#ff9a6b', '#8fe9ff', '#ffd27a'], label: '#fff4ec', dim: '#cdbcc4', core: '#fff1e6' }
 });
 
 /** Count the words in the notes. countBy 'docs' = in how many notes (like Constellation), 'uses' = total times. */
@@ -76,7 +100,7 @@ const CHAR_W = 0.6;   // label width estimate per character, as a share of font 
  * Place stars on spiral arms. Biggest words sit near the bright core.
  * Returns { stars: [{ word, value, uses, docs, rank, x, y, r, fs, tier, labelY, box }], hidden, dust, field, arms }
  */
-export function layout(words, seed, { arms = 3, fsMin = 13, fsMax = 44 } = {}) {
+export function layout(words, seed, { arms = 3, fsMin = 13, fsMax = 44, charW = CHAR_W } = {}) {
   const R = createRandom(hashString(String(seed)));
   const C = SIZE / 2, twist = 2.3 + R() * 0.5, spin = R() * Math.PI * 2;
   const max = words.length ? words[0].value : 1, min = words.length ? words[words.length - 1].value : 0;
@@ -92,7 +116,7 @@ export function layout(words, seed, { arms = 3, fsMin = 13, fsMax = 44 } = {}) {
     const s = scale(w.value);
     const fs = Math.round(fsMin + s * (fsMax - fsMin)), r = +((2.2 + s * 6.8) * (fsMin / 13 > 1.4 ? 1.5 : 1)).toFixed(1);
     const tier = i < Math.max(1, Math.round(words.length * 0.1)) ? 0 : i < words.length * 0.35 ? 1 : i < words.length * 0.7 ? 2 : 3;
-    const halfW = Math.max(r * 2, w.word.length * fs * CHAR_W / 2);
+    const halfW = Math.max(r * 2, w.word.length * fs * charW / 2);
     const arm = i % arms;
     const want = i === 0 ? 0 : 90 + (i / Math.max(1, words.length - 1)) * reach;   // distance from the core
     let placed = null;
@@ -133,8 +157,8 @@ export function describeStar(s, countBy) {
     '. Rank ' + s.rank + (countBy === 'docs' ? ' by notes.' : ' by total uses.');
 }
 
-export function renderSVG(L, palette, { title = 'My Word Galaxy', desc = '', countBy = 'docs', interactive = true } = {}) {
-  const P = PALETTES[palette] || PALETTES.aurora;
+export function renderSVG(L, palette, { title = 'My Word Galaxy', desc = '', countBy = 'docs', interactive = true, font = 'clean' } = {}) {
+  const P = PALETTES[palette] || PALETTES.aurora, FT = fontOf(font);
   const dust = L.dust.map(d => '<circle cx="' + d.x + '" cy="' + d.y + '" r="' + d.r + '" fill="' + P.arms[d.arm % P.arms.length] + '" opacity="' + d.o + '"/>').join('');
   const field = L.field.map(d => '<circle cx="' + d.x + '" cy="' + d.y + '" r="' + d.r + '" fill="#fff" opacity="' + d.o + '"/>').join('');
   const stars = L.stars.map((s, i) => {
@@ -143,7 +167,7 @@ export function renderSVG(L, palette, { title = 'My Word Galaxy', desc = '', cou
     return '<g class="wg-star"' + attrs + ' style="--d:' + (i * 0.035).toFixed(2) + 's">' +
       '<circle class="wg-halo" cx="' + s.x + '" cy="' + s.y + '" r="' + (s.r * 3.2).toFixed(1) + '" fill="url(#wg-glow-' + s.tier + ')"/>' +
       '<circle class="wg-core" cx="' + s.x + '" cy="' + s.y + '" r="' + s.r + '" fill="' + col + '"/>' +
-      '<text x="' + s.x + '" y="' + s.labelY + '" font-size="' + s.fs + '" fill="' + (s.tier < 2 ? P.label : P.dim) + '" text-anchor="middle" font-family="' + esc(FONT) + '" font-weight="' + (s.tier === 0 ? 500 : 400) + '">' + esc(s.word) + '</text></g>';
+      '<text x="' + s.x + '" y="' + s.labelY + '" font-size="' + s.fs + '" fill="' + (s.tier < 2 ? P.label : P.dim) + '" text-anchor="middle" font-family="' + esc(FT.family) + '" font-weight="' + (s.tier === 0 ? FT.w[0] : FT.w[1]) + '">' + esc(s.word) + '</text></g>';
   }).join('');
   const glows = P.stars.map((c, t) => '<radialGradient id="wg-glow-' + t + '"><stop offset="0" stop-color="' + c + '" stop-opacity=".55"/><stop offset="1" stop-color="' + c + '" stop-opacity="0"/></radialGradient>').join('');
   return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + SIZE + ' ' + SIZE + '" class="wg-svg" role="group" aria-labelledby="wg-svg-title wg-svg-desc">' +
@@ -170,8 +194,8 @@ function hexA(hex, a) {
 }
 
 /** Draw the galaxy square onto a 2D context at (ox, oy), size px wide. Same layout, same colors as the SVG. */
-export function drawGalaxy(g, L, palette, ox, oy, size) {
-  const P = PALETTES[palette] || PALETTES.aurora, k = size / SIZE;
+export function drawGalaxy(g, L, palette, ox, oy, size, font = 'clean') {
+  const P = PALETTES[palette] || PALETTES.aurora, k = size / SIZE, FT = fontOf(font);
   g.save(); g.translate(ox, oy); g.scale(k, k);
   const bg = g.createRadialGradient(500, 500, 0, 500, 500, 700);
   bg.addColorStop(0, P.bg0); bg.addColorStop(1, P.bg1);
@@ -187,7 +211,7 @@ export function drawGalaxy(g, L, palette, ox, oy, size) {
     glow(g, s.x, s.y, s.r * 3.2, P.stars[s.tier], 0.55);
     g.fillStyle = P.stars[s.tier]; g.beginPath(); g.arc(s.x, s.y, s.r, 0, Math.PI * 2); g.fill();
     g.fillStyle = s.tier < 2 ? P.label : P.dim;
-    g.font = (s.tier === 0 ? '500 ' : '400 ') + s.fs + 'px ' + FONT;
+    g.font = (s.tier === 0 ? FT.w[0] : FT.w[1]) + ' ' + s.fs + 'px ' + FT.family;
     g.fillText(s.word, s.x, s.labelY);
   });
   g.restore();
@@ -199,7 +223,7 @@ export function drawCard(canvas, L, palette, info) {
   canvas.width = W; canvas.height = H;
   const g = canvas.getContext('2d');
   g.fillStyle = P.bg1; g.fillRect(0, 0, W, H);
-  drawGalaxy(g, L, palette, 0, 120, W);
+  drawGalaxy(g, L, palette, 0, 120, W, info.font);
   // soft fades where the galaxy meets the bands
   let f = g.createLinearGradient(0, 120, 0, 220); f.addColorStop(0, P.bg1); f.addColorStop(1, hexA(P.bg1, 0)); g.fillStyle = f; g.fillRect(0, 120, W, 100);
   f = g.createLinearGradient(0, 1100, 0, 1200); f.addColorStop(0, hexA(P.bg1, 0)); f.addColorStop(1, P.bg1); g.fillStyle = f; g.fillRect(0, 1100, W, 100);
