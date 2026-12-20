@@ -529,12 +529,37 @@
     var title = long(cur), size = 60;
     do { g.font = C.titleWeight + ' ' + size + 'px ' + (F.title || F.display); size -= 4; } while (g.measureText(title).width > W - 192 && size > 30);
     g.fillStyle = paintOf(g, C.title, 96, 96 + g.measureText(title).width); g.fillText(title, 96, 262);
-    var cap = n.text.trim(), lines = [];
-    if (cap) { g.font = C.quote + ' 46px ' + F.serif; lines = wrap(g, '“' + cap + '”', W - 192, 2); }
-    var ch = C.frame.chin || 0, sz = (lines.length ? 720 : 800) - ch, y = 300;
+    /* the caption gets as much of the note as fits: the picture shrinks first, then the words; a note too long for even that
+       is cut at the end of a sentence where one is close, so it reads as a thought and not a sentence chopped in half */
+    var cap = n.text.trim().replace(/\n{2,}/g, '\n'), lines = [], ch = C.frame.chin || 0, y = 300, LIMIT = 1180, qm = C.quoteMarks !== false;
+    var sz = 800 - ch, fs = 46, lh = 52;
+    if (cap) {
+      var said = qm ? '“' + cap + '”' : cap, done = false, sizes = [46, 42, 38, 34], pics = [720, 660, 600, 540, 480];
+      for (var a = 0; a < sizes.length && !done; a++) for (var b = 0; b < pics.length && !done; b++) {
+        fs = sizes[a]; lh = Math.round(fs * 1.16); sz = pics[b] - ch;
+        g.font = C.quote + ' ' + fs + 'px ' + F.serif; lines = wrapAll(g, said, W - 192);
+        if (y + sz + ch + 70 + (lines.length - 1) * lh <= LIMIT) done = true;
+      }
+      if (!done) {   /* still too long: smallest picture and words, as many lines as fit */
+        fs = 34; lh = 40; sz = 600 - ch; g.font = C.quote + ' ' + fs + 'px ' + F.serif;
+        var all = wrapAll(g, said, W - 192), fit = Math.max(1, Math.floor((LIMIT - (y + sz + ch + 70)) / lh) + 1);
+        lines = all.slice(0, fit);
+        if (all.length > fit) {
+        var tail = lines.slice(-2).join(' '), cut = Math.max(tail.lastIndexOf('. '), tail.lastIndexOf('! '), tail.lastIndexOf('? '));
+        var lastEnd = /[.!?]$/.test(lines[lines.length - 1]);
+        if (!lastEnd && cut > tail.length * 0.25 && lines.length > 2) {   /* end on the sentence that finishes in the last two lines */
+          var keep = lines.slice(0, -2), rest = tail.slice(0, cut + 1);
+          lines = keep.concat(wrap(g, rest + ' …', W - 192, 2));
+        } else if (!lastEnd) {
+          var l = lines[lines.length - 1]; while (g.measureText(l + '…').width > W - 192 && l.indexOf(' ') > 0) l = l.replace(/\s+\S*$/, '');
+          lines[lines.length - 1] = l + '…';
+        } else lines[lines.length - 1] += ' …';
+        }
+      }
+    }
     frame(g, (W - sz) / 2, y, sz, im, -0.02, ch);
-    g.fillStyle = C.text; g.font = C.quote + ' 46px ' + F.serif;
-    lines.forEach(function (l, i) { g.fillText(l, 96, y + sz + ch + 70 + i * 52); });
+    g.fillStyle = C.text; g.font = C.quote + ' ' + fs + 'px ' + F.serif;
+    lines.forEach(function (l, i) { g.fillText(l, 96, y + sz + ch + 70 + i * lh); });
     footer(g, W, '@' + handle + (n.noTime ? '' : '  ·  ' + hm(n.date)) + '  ·  💗 ' + n.likes, null);
     if (C.overlay) { g.save(); C.overlay(g, W, H); g.restore(); }
   }
