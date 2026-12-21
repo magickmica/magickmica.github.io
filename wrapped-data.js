@@ -173,14 +173,16 @@
         await sleep(2500);
         try { data = await getJSON(url); } catch (e2) { partial = true; break; }
       }
-      var batch = data.items || [], oldest = null;
+      var batch = data.items || [], oldest = null, newest = null;
       if (!batch.length) break;
       for (var i = 0; i < batch.length; i++) {
         var c = batch[i].comment || batch[i];
         if (!c || c.id == null || !c.date) continue;
-        if (!oldest || c.date < oldest) oldest = c.date;
         var mine = String(c.user_id) === String(uid) || String(c.handle || '').toLowerCase() === handle;
-        if (!mine || seen[c.id] || c.date < start || c.date >= end) continue;
+        if (!mine) continue;   /* restacks of other people's notes carry their own old dates: they say nothing about how far back we are */
+        if (!oldest || c.date < oldest) oldest = c.date;
+        if (!newest || c.date > newest) newest = c.date;
+        if (seen[c.id] || c.date < start || c.date >= end) continue;
         seen[c.id] = 1;
         var img = null, atts = c.attachments || [];
         for (var k = 0; k < atts.length; k++) if (atts[k].type === 'image' && atts[k].imageUrl) { img = atts[k].imageUrl; break; }
@@ -196,7 +198,8 @@
       for (var q = notes.length - 1; q >= Math.max(0, notes.length - batch.length); q--) if (notes[q].text && notes[q].text.length > 12 && (!pick || notes[q].likes > pick.likes)) pick = notes[q];
       tell({ notes: notes.length, likes: likes, restacks: rest, oldest: oldest, months: months, ticker: pick || live.ticker });
       cursor = data.nextCursor != null ? data.nextCursor : data.next_cursor;
-      if (cursor == null || (oldest && oldest < start)) break;
+      /* stop once a whole page of their own notes is from before the year (one old note they restacked of their own doesn't count) */
+      if (cursor == null || (newest && newest < start)) break;
       await pause();
     }
     if (page >= MAX_NOTE_PAGES && cursor != null) partial = true;
