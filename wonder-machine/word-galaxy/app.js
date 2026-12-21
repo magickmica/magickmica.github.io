@@ -8,7 +8,7 @@ import { showTip, hideTip, bindTipDismiss } from '../shared/tip.js';
 import { FETCH_MESSAGES } from '../shared/fetch-guard.js';
 import { saveBlob, svgToBlob, canvasToPngBlob, safeFilename, EXPORT_MESSAGES } from '../shared/export.js';
 import { buildShareUrl, readShareParams, copyText } from '../shared/share.js';
-import { readNotes, defaultYear, validYear } from './notes-source.js';
+import { readNotes, defaultYear, validYear, forgetSaved, forgetNotes } from './notes-source.js?v=2';
 import { createOrbit } from './orbit.js?v=1';
 import { analyse, findings, layout, renderSVG, drawCard, describeStar, TOP_CHOICES, ARM_CHOICES, PALETTES, FONTS, fontOf } from './galaxy.js';
 
@@ -32,6 +32,7 @@ const SIZES = { normal: { fsMin: 13, fsMax: 44 }, compact: { fsMin: 26, fsMax: 6
 
 const fmt = n => Number(n || 0).toLocaleString('en-US');
 const day = d => d ? new Date(d).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : '';
+const ago = t => { const m = Math.round((Date.now() - t) / 60000); return m < 1 ? 'just now' : m < 60 ? m + (m === 1 ? ' minute' : ' minutes') + ' ago' : Math.round(m / 60) + (m < 90 ? ' hour' : ' hours') + ' ago'; };
 const node = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
 
 /* ── status area: loading / error ─────────────────────────── */
@@ -82,7 +83,7 @@ async function mapHandle(input, { resume = false } = {}) {
   const slow = setTimeout(() => { if (state.ctl === ctl) showLoading('This universe is taking the scenic route. Still reading…'); }, 20000);
   try {
     const r = await readNotes(parsed, {
-      year: state.year, resume, signal: ctl.signal,
+      year: state.year, resume, signal: ctl.signal, remember: true,
       onProgress: p => p.waiting ? showLoading('Substack asked us to slow down. Waiting ' + p.waiting + ' seconds, then reading on from ' + day(p.oldest) + '…')
         : showLoading('Gathering your words across the cosmos… ' + fmt(p.notes) + ' notes from ' + state.year +
         (p.oldest ? ', back to ' + day(p.oldest) : ''), p.pct)
@@ -199,6 +200,7 @@ function draw(fresh) {
     p1.append(fmt(r.notes.length) + ' public notes by @' + src.handle + ' from ' + state.year +
       (r.notes.length ? ', dated ' + day(r.oldest) + ' to ' + day(r.newest) : '') + '. ' +
       (r.partial ? 'The feed stopped answering part-way, so this galaxy may be missing older notes from the year. ' : '') +
+      (r.fromDevice ? 'They were read on this device ' + ago(r.fromDevice) + ' and kept here for a few hours, so the galaxy opened straight away. ' : '') +
       (r.fromShared ? 'They were already read on this device by Word Constellation in the last few hours, so the galaxy reused them. ' : '') +
       (r.fromArchive ? fmt(r.fromArchive) + ' of them came from the notes archive kept on this site, so only the newest notes were asked of Substack. ' : '') +
       'Restacks of other people\'s notes aren\'t counted. Substack has no official way to read notes, so a few may be missed.');
@@ -332,6 +334,10 @@ function init() {
   $('wg-paste').addEventListener('submit', e => { e.preventDefault(); mapPaste($('wg-text').value); });
   $('wg-paste-open').addEventListener('click', () => { const p = $('wg-paste'); if (p.hidden) openPaste(true); else { p.hidden = true; $('wg-paste-open').setAttribute('aria-expanded', 'false'); } });
   $('wg-sample').addEventListener('click', mapSample);
+  $('wg-forget').addEventListener('click', () => {
+    forgetSaved(); forgetNotes();
+    $('wg-forget').textContent = 'Forgotten ✓'; $('wg-forget').disabled = true;
+  });
   $('wg-custom').addEventListener('change', e => {
     const i = e.target; if (!i.name) return;
     state[i.name] = i.name === 'top' || i.name === 'arms' ? +i.value : i.value;
