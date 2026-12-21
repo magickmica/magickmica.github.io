@@ -151,13 +151,25 @@ export const LIST_SHAPES = [
 export function archiveUrl(sub, offset, shape = 0) {
   return 'https://' + sub + '.substack.com' + LIST_SHAPES[shape](offset);
 }
+/* Since late 2026 the list answers { posts, nextCursor } and pages by that cursor
+   (like Substack's notes feed); an offset can be ignored, which made the list
+   "stop early". The cursor is followed when there is one, the offset otherwise. */
+export function cursorUrl(sub, cursor) {
+  return 'https://' + sub + '.substack.com/api/v1/archive?sort=new&search=&limit=' + PAGE + '&cursor=' + encodeURIComponent(cursor);
+}
+/** The next-page cursor of a list answer: a string, null at the end, or undefined when the answer has none. */
+export function cursorOf(j) {
+  if (!j || Array.isArray(j) || typeof j !== 'object') return undefined;
+  const c = j.nextCursor !== undefined ? j.nextCursor : j.next_cursor;
+  return typeof c === 'string' && c ? c : c === null ? null : undefined;
+}
 /** The first page of a newsletter's list, trying each shape. Returns { list, shape }. */
 async function firstPage(sub, signal, fetchImpl) {
   let last;
   for (let i = 0; i < LIST_SHAPES.length; i++) {
     try {
       const j = await relayGet(archiveUrl(sub, 0, i), signal, fetchImpl);
-      if (Array.isArray(j) || (j && Array.isArray(j.posts))) return { list: listOf(j), shape: i };
+      if (Array.isArray(j) || (j && Array.isArray(j.posts))) return { list: listOf(j), shape: i, cursor: cursorOf(j) };
       last = new WonderFetchError('bad-data', 'Not a post list');
     } catch (e) {
       if (e.kind === 'cancelled' || e.kind === 'not-found' || e.kind === 'rate-limited') throw e;
@@ -242,11 +254,19 @@ export async function readArticles(parsed, { year = defaultYear(), signal, onPro
       seen.add(pub.sub + p.id); delete p.bylines; delete p.slug; posts.push(p);
       return 'kept';
     };
-    let offset = 0, shape = 0, reachedStart = false, gone = false;
+    let offset = 0, shape = 0, reachedStart = false, gone = false, cursor;
     for (let n = 0; n < MAX_PAGES; n++) {
       let list = null;
       try {
-        if (n === 0) ({ list, shape } = await firstPage(pub.sub, signal, fetchImpl));
+        if (n === 0) ({ list, shape, cursor } = await firstPage(pub.sub, signal, fetchImpl));
+        else if (cursor) {
+          let j = null;
+          try { j = await relayGet(cursorUrl(pub.sub, cursor), signal, fetchImpl); }
+          catch (e) { if (e.kind === 'cancelled' || e.kind === 'rate-limited') throw e; }
+          const next = j && cursorOf(j);
+          if (j && (Array.isArray(j) || Array.isArray(j.posts)) && next !== cursor) { list = listOf(j); cursor = next; }
+          else { cursor = undefined; list = listOf(await relayGet(archiveUrl(pub.sub, offset, shape), signal, fetchImpl)); }
+        }
         else list = listOf(await relayGet(archiveUrl(pub.sub, offset, shape), signal, fetchImpl));
       } catch (e) {
         if (e.kind === 'cancelled') throw e;
@@ -270,7 +290,11 @@ export async function readArticles(parsed, { year = defaultYear(), signal, onPro
       }
       progress();
       if (older) { reachedStart = true; break; }
-      if (!fresh) break;                                       // the same page again: Substack ignored the offset
+      if (cursor === null) { reachedStart = true; break; }    // the list says there is nothing older
+      if (!fresh) {
+        if (!cursor) break;                                    // the same page again: Substack ignored the offset
+        cursor = undefined;                                    // the cursor went nowhere new: try the offset
+      }
       offset += list.length;
       await sleep(pause, signal);
     }
