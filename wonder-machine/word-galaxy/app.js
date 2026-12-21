@@ -9,23 +9,24 @@ import { FETCH_MESSAGES } from '../shared/fetch-guard.js';
 import { saveBlob, svgToBlob, canvasToPngBlob, safeFilename, EXPORT_MESSAGES } from '../shared/export.js';
 import { buildShareUrl, readShareParams, copyText } from '../shared/share.js';
 import { readNotes, defaultYear, validYear } from './notes-source.js';
-import { analyse, findings, layout, renderSVG, drawCard, describeStar, TOP_CHOICES, PALETTES } from './galaxy.js';
+import { analyse, findings, layout, renderSVG, drawCard, describeStar, TOP_CHOICES, ARM_CHOICES, PALETTES, FONTS, fontOf } from './galaxy.js';
 
 const $ = id => document.getElementById(id);
-const SHARE_KEYS = ['u', 'top', 'by', 'palette', 'year'];
+const SHARE_KEYS = ['u', 'top', 'by', 'palette', 'arms', 'font', 'year'];
 const ROUTE = '/wonder-machine/word-galaxy/';
 const MAX_PASTE_WORDS = 60000;
 
 const state = {
   source: null,        // { kind: 'notes' | 'paste' | 'sample', label, handle, texts, meta }
-  top: 40, by: 'docs', palette: 'aurora',
+  top: 40, by: 'docs', palette: 'aurora', arms: 3, font: 'clean',
   year: defaultYear(),
   ctl: null, current: null, compact: false
 };
 
 /* Phones see the sky small: fewer, bigger words keep every label readable. */
 const isCompact = () => Math.min(window.innerWidth, document.documentElement.clientWidth || 9999) < 640;
-const SIZES = { normal: { fsMin: 13, fsMax: 44 }, compact: { fsMin: 26, fsMax: 60 } };
+/* Phones with 60+ stars get a tall sky (1000 x 1530): a round spiral with extra room above and below, and a story-shaped PNG. */
+const SIZES = { normal: { fsMin: 13, fsMax: 44 }, compact: { fsMin: 26, fsMax: 60, h: 1530 } };
 
 const fmt = n => Number(n || 0).toLocaleString('en-US');
 const day = d => d ? new Date(d).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : '';
@@ -149,7 +150,8 @@ function draw(fresh) {
   const seed = (src.handle || 'paste') + ':' + A.words.slice(0, 3).map(w => w.word).join('|');
   const F = findings(A, seed);
   state.compact = isCompact();
-  const L = layout(A.words, seed, state.compact ? SIZES.compact : SIZES.normal);
+  const sz = state.compact ? { ...SIZES.compact, h: state.top > 40 ? SIZES.compact.h : 1000 } : SIZES.normal;   // tall only when the words need the room
+  const L = layout(A.words, seed, { ...sz, arms: state.arms, charW: fontOf(state.font).cw });
   state.current = { A, F, L };
 
   $('wg-r-who').textContent = src.kind === 'paste' ? 'A galaxy from your pasted writing'
@@ -159,7 +161,12 @@ function draw(fresh) {
   const desc = 'A spiral galaxy of ' + L.stars.length + ' words. The brightest star is "' + F.signature.word + '". ' +
     'Bigger, brighter stars are words used ' + (state.by === 'docs' ? 'in more notes' : 'more often') + '.';
   hideTip($('wg-art'));
-  $('wg-art').innerHTML = renderSVG(L, state.palette, { title: F.title, desc, countBy: state.by });
+  $('wg-art').innerHTML = renderSVG(L, state.palette, { title: F.title, desc, countBy: state.by, font: state.font });
+  $('wg-art').classList.toggle('is-tall', !!(L.h && L.h > 1000));
+  const fit = $('wg-fit');
+  fit.hidden = !L.hidden.length;
+  fit.textContent = L.hidden.length ? L.stars.length + ' of ' + A.words.length + ' words fit in this sky without overlapping. The rest are in the full word list below' +
+    (state.compact ? '. A bigger screen fits more.' : '. Try fewer stars or another word style to fit them all.') : '';
   bindStars();
 
   // stats: the counts that were actually analysed
@@ -235,7 +242,8 @@ function bindStars() {
 function shareUrl() {
   const src = state.source;
   return buildShareUrl(ROUTE, { u: src.handle, top: state.top !== 40 ? state.top : null, by: state.by !== 'docs' ? state.by : null,
-    palette: state.palette !== 'aurora' ? state.palette : null, year: state.year !== defaultYear() ? state.year : null },
+    palette: state.palette !== 'aurora' ? state.palette : null,
+    arms: state.arms !== 3 ? state.arms : null, font: state.font !== 'clean' ? state.font : null, year: state.year !== defaultYear() ? state.year : null },
     { allow: SHARE_KEYS, origin: location.origin.startsWith('http') ? location.origin : undefined });
 }
 function exportSay(msg) { $('wg-export-status').textContent = msg; }
@@ -248,7 +256,7 @@ async function savePNG() {
     if (document.fonts && document.fonts.ready) await document.fonts.ready;
     const unit = src.kind === 'paste' ? 'pieces of writing' : 'notes';
     const line = (src.handle ? '@' + src.handle + ' · ' : '') + fmt(A.count.docs) + ' ' + unit + (src.kind === 'paste' ? '' : ' · ' + (src.kind === 'sample' ? src.meta.year : state.year));
-    const canvas = drawCard(document.createElement('canvas'), L, state.palette, { title: F.title, top: A.words, line, year: src.kind === 'sample' ? src.meta.year : state.year });
+    const canvas = drawCard(document.createElement('canvas'), L, state.palette, { title: F.title, top: A.words, line, font: state.font, year: src.kind === 'sample' ? src.meta.year : state.year });
     const blob = await canvasToPngBlob(canvas);
     const r = await saveBlob(blob, safeFilename(fileBase(), 'png'), { title: F.title });
     exportSay(r.ok ? (r.method === 'share' ? 'Shared ✓' : 'Saved ✓') : 'Not saved.');
@@ -284,6 +292,8 @@ function init() {
   else if (isCompact()) state.top = 20;
   if (q.by === 'uses' || q.by === 'docs') state.by = q.by;
   if (q.palette && PALETTES[q.palette]) state.palette = q.palette;
+  if (ARM_CHOICES.includes(+q.arms)) state.arms = +q.arms;
+  if (q.font && FONTS[q.font]) state.font = q.font;
   $('wg-year').textContent = state.year;
   $('wg-hint').dataset.normal = $('wg-hint').textContent;
   document.querySelectorAll('#wg-custom input').forEach(i => { i.checked = String(state[i.name]) === i.value; });
@@ -295,7 +305,7 @@ function init() {
   $('wg-sample').addEventListener('click', mapSample);
   $('wg-custom').addEventListener('change', e => {
     const i = e.target; if (!i.name) return;
-    state[i.name] = i.name === 'top' ? +i.value : i.value;
+    state[i.name] = i.name === 'top' || i.name === 'arms' ? +i.value : i.value;
     draw(false);
   });
   bindTipDismiss($('wg-art'), '.wg-star');
