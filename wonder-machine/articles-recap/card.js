@@ -64,7 +64,7 @@ const num = (n) => Math.round(n).toLocaleString('en-US');
 const compact = (n) => n >= 100000 ? Math.round(n / 1000) + 'k' : n >= 10000 ? (Math.round(n / 100) / 10) + 'k' : num(n);
 
 /* MagickOS 98 window: pearl bevel, gradient title bar, dark monitor inside */
-function retroFrame(ctx, year) {
+function retroFrame(ctx, title, W = 1080, H = 1350) {
   ctx.fillStyle = '#e8e3f1'; ctx.fillRect(0, 0, W, H);
   const bevel = (x, y, w, h, up) => {
     ctx.fillStyle = up ? '#ffffff' : '#4a4360'; ctx.fillRect(x, y, w, 3); ctx.fillRect(x, y, 3, h);
@@ -74,7 +74,7 @@ function retroFrame(ctx, year) {
   ctx.fillStyle = grad(ctx, 14, 0, W - 14, 0, ['#3b2585', '#8c54e8', '#d7609f', '#66e8f2']);
   ctx.fillRect(14, 14, W - 28, 58);
   ctx.font = '700 28px ' + F.mono; ctx.fillStyle = '#fff'; ctx.textBaseline = 'middle';
-  ctx.fillText('My_' + year + '_in_Articles.exe', 32, 44);
+  ctx.fillText(title, 32, 44);
   ['_', '□', '×'].forEach((c, i) => {
     const x = W - 14 - 12 - (3 - i) * 50 + 6;
     ctx.fillStyle = '#e8e3f1'; ctx.fillRect(x, 24, 42, 38); bevel(x, 24, 42, 38, true);
@@ -84,36 +84,38 @@ function retroFrame(ctx, year) {
   bevel(14, 84, W - 28, H - 98, false);
 }
 
+/* The night sky behind both pictures: gradient, glows, fixed stars, scanlines. */
+function sky(ctx, T, W, H) {
+  ctx.fillStyle = grad(ctx, 0, 0, W * 0.4, H, T.bg); ctx.fillRect(0, 0, W, H);
+  const glow = (x, y, r, c) => { const g = ctx.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, c); g.addColorStop(1, 'rgba(0,0,0,0)'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H); };
+  glow(120, 60, 620, T.glowA); glow(W - 60, 300, 560, T.glowB); glow(W * 0.5, H + 120, 700, T.glowA);
+  let s = 7;
+  const rnd = () => ((s = (s * 16807) % 2147483647) / 2147483647);
+  ctx.fillStyle = 'rgba(255,255,255,.55)';
+  for (let i = 0; i < 90; i++) { const x = rnd() * W, y = rnd() * H, r = rnd() * 1.6 + 0.3; ctx.globalAlpha = 0.25 + rnd() * 0.6; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill(); }
+  ctx.globalAlpha = 1;
+  ctx.fillStyle = 'rgba(255,255,255,.025)';
+  for (let y = 0; y < H; y += 4) ctx.fillRect(0, y, W, 1);
+}
+function holoFrame(ctx, T, W, H) {
+  ctx.lineWidth = 6; ctx.strokeStyle = grad(ctx, 0, 0, W, H, T.holo);
+  rr(ctx, 22, 22, W - 44, H - 44, 38); ctx.stroke();
+  ctx.lineWidth = 1.5; ctx.strokeStyle = 'rgba(255,255,255,.18)';
+  rr(ctx, 36, 36, W - 72, H - 72, 30); ctx.stroke();
+}
+
 export function drawCard(canvas, data, { theme = 'aurora', name = '', handle = '', retro = false, site = 'magickmica.github.io/wonder-machine/articles-recap' } = {}) {
   const T = THEMES[theme] || THEMES.aurora;
   F = retro ? F_RETRO : F_COSMIC;
   const ctx = canvas.getContext('2d');
   canvas.width = W; canvas.height = H;
   if (retro) {
-    retroFrame(ctx, data.year);
+    retroFrame(ctx, 'My_' + data.year + '_in_Articles.exe');
     ctx.save(); ctx.beginPath(); ctx.rect(17, 87, W - 34, H - 104); ctx.clip();
   }
 
-  // background
-  ctx.fillStyle = grad(ctx, 0, 0, W * 0.4, H, T.bg); ctx.fillRect(0, 0, W, H);
-  const glow = (x, y, r, c) => { const g = ctx.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, c); g.addColorStop(1, 'rgba(0,0,0,0)'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H); };
-  glow(120, 60, 620, T.glowA); glow(W - 60, 300, 560, T.glowB); glow(W * 0.5, H + 120, 700, T.glowA);
-  // stars (fixed pattern so every card looks the same)
-  let s = 7;
-  const rnd = () => ((s = (s * 16807) % 2147483647) / 2147483647);
-  ctx.fillStyle = 'rgba(255,255,255,.55)';
-  for (let i = 0; i < 90; i++) { const x = rnd() * W, y = rnd() * H, r = rnd() * 1.6 + 0.3; ctx.globalAlpha = 0.25 + rnd() * 0.6; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill(); }
-  ctx.globalAlpha = 1;
-  // scanlines
-  ctx.fillStyle = 'rgba(255,255,255,.025)';
-  for (let y = 0; y < H; y += 4) ctx.fillRect(0, y, W, 1);
-  // holographic frame (the retro window has its own)
-  if (!retro) {
-  ctx.lineWidth = 6; ctx.strokeStyle = grad(ctx, 0, 0, W, H, T.holo);
-  rr(ctx, 22, 22, W - 44, H - 44, 38); ctx.stroke();
-  ctx.lineWidth = 1.5; ctx.strokeStyle = 'rgba(255,255,255,.18)';
-  rr(ctx, 36, 36, W - 72, H - 72, 30); ctx.stroke();
-  }
+  sky(ctx, T, W, H);
+  if (!retro) holoFrame(ctx, T, W, H);
 
   const holo = grad(ctx, PAD, 0, W - PAD, 0, T.holo);
   let y = PAD + 40 + (retro ? 46 : 0);
@@ -233,6 +235,57 @@ export function drawCard(canvas, data, { theme = 'aurora', name = '', handle = '
   // footer
   ctx.font = '400 21px ' + F.mono; ctx.fillStyle = 'rgba(255,255,255,.55)'; ctx.textAlign = 'center';
   ctx.fillText('Make yours ✦ ' + site, W / 2, H - 62);
+  ctx.textAlign = 'left';
+  if (retro) ctx.restore();
+  return canvas;
+}
+
+/* The awards strip: the four award cards side by side, 1600×900. */
+export const STRIP_W = 1600, STRIP_H = 900;
+export function drawAwardsStrip(canvas, data, { theme = 'aurora', name = '', handle = '', retro = false, site = 'magickmica.github.io/wonder-machine/articles-recap' } = {}) {
+  const T = THEMES[theme] || THEMES.aurora, W = STRIP_W, H = STRIP_H, P = 72;
+  F = retro ? F_RETRO : F_COSMIC;
+  const ctx = canvas.getContext('2d');
+  canvas.width = W; canvas.height = H;
+  if (retro) { retroFrame(ctx, 'My_' + data.year + '_Awards.exe', W, H); ctx.save(); ctx.beginPath(); ctx.rect(17, 87, W - 34, H - 104); ctx.clip(); }
+  sky(ctx, T, W, H);
+  if (!retro) holoFrame(ctx, T, W, H);
+  const holo = grad(ctx, P, 0, W - P, 0, T.holo);
+
+  let y = P + 40 + (retro ? 46 : 0);
+  ctx.textAlign = 'left'; ctx.font = '400 26px ' + F.pixel; ctx.fillStyle = T.accent;
+  ctx.fillText('🏆 MY ' + data.year + ' ARTICLE AWARDS', P, y);
+  ctx.textAlign = 'right'; ctx.font = '400 22px ' + F.mono; ctx.fillStyle = 'rgba(255,255,255,.6)';
+  ctx.fillText(handle ? '@' + handle : '', W - P, y); ctx.textAlign = 'left';
+  y += 66;
+  ctx.fillStyle = holo;
+  ctx.fillText(fitText(ctx, name || 'A Substack writer', W - P * 2, '700 {s}px ' + F.display, 56, 30), P, y);
+
+  const list = data.awards.slice(0, 4), n = Math.max(1, list.length), gap = 24;
+  const top = y + 44, bottom = H - (retro ? 110 : 120), cw = (W - P * 2 - gap * (n - 1)) / n, ch = bottom - top;
+  if (!list.length) {
+    ctx.font = '500 30px ' + F.body; ctx.fillStyle = '#f4eefb';
+    ctx.fillText('The trophies are still in their boxes.', P, top + 80);
+  }
+  list.forEach((a, i) => {
+    const x = P + i * (cw + gap);
+    rr(ctx, x, top, cw, ch, 26); ctx.fillStyle = 'rgba(255,255,255,.07)'; ctx.fill();
+    ctx.lineWidth = 2; ctx.strokeStyle = 'rgba(255,255,255,.16)'; ctx.stroke();
+    ctx.save(); rr(ctx, x, top, cw, ch, 26); ctx.clip(); ctx.fillStyle = holo; ctx.fillRect(x, top, cw, 7); ctx.restore();
+    const ix = x + 30, iw = cw - 60;
+    ctx.font = '700 21px ' + F.mono; ctx.fillStyle = T.accent;
+    ctx.fillText(fitText(ctx, a.emoji + ' ' + a.label.toUpperCase(), iw, '700 {s}px ' + F.mono, 21, 15), ix, top + 58);
+    ctx.font = '700 ' + (n > 2 ? 32 : 40) + 'px ' + F.display; ctx.fillStyle = '#fff';
+    const lh = n > 2 ? 42 : 52;
+    wrapLines(ctx, a.post.title, iw, 5).forEach((l, k) => ctx.fillText(l, ix, top + 120 + k * lh));
+    ctx.font = '700 46px ' + F.display; ctx.fillStyle = grad(ctx, ix, 0, ix + iw, 0, T.holo);
+    ctx.fillText(fitText(ctx, num(a.value) + ' ' + a.unit, iw, '700 {s}px ' + F.display, 46, 24), ix, top + ch - 74);
+    ctx.font = '400 20px ' + F.body; ctx.fillStyle = 'rgba(255,255,255,.6)';
+    ctx.fillText(fitText(ctx, new Date(a.post.date).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' }), iw, '400 {s}px ' + F.body, 20, 14), ix, top + ch - 32);
+  });
+
+  ctx.font = '400 21px ' + F.mono; ctx.fillStyle = 'rgba(255,255,255,.55)'; ctx.textAlign = 'center';
+  ctx.fillText('Make yours ✦ ' + site, W / 2, H - (retro ? 50 : 60));
   ctx.textAlign = 'left';
   if (retro) ctx.restore();
   return canvas;
