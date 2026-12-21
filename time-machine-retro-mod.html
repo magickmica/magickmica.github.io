@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>The Substack Time Travel Machine · Mod Pop (1960s)</title>
+<meta name="description" content="A swinging 1960s edition: pop art dots, mod targets, hot pink and electric blue, and the day's best note in a comic speech bubble. Type any Substack handle and a date, and travel back to that day's notes. Free, by Magick Mica.">
+<meta name="theme-color" content="#ff2e88">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Magick Mica">
+<meta property="og:title" content="The Substack Time Travel Machine · Mod Pop">
+<meta property="og:description" content="Type any Substack handle and a date. Travel back and read every note from that day, 1960s style.">
+<meta property="og:url" content="https://magickmica.github.io/time-machine-retro-mod.html">
+<meta property="og:image" content="https://magickmica.github.io/og-card.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://magickmica.github.io/time-machine-retro-mod.html">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@700&family=Bangers&family=Work+Sans:ital,wght@0,400;0,600;0,800;1,600&display=swap">
+<link rel="stylesheet" href="time-machine-retro/base.css?v=2">
+<style>
+/* Mod Pop · 1960s. Shared layout and workings: time-machine-retro/base.css + engine.js */
+:root {
+  --bg: #ff2e88; --ink: #111; --pearl: #000; --muted: #4a4a5a;
+  --accent: #1f5fff; --accent2: #e8222e; --gold: #ffd400; --sticker-ink: #111; --sticker-shadow: #1f5fff;
+  --line: rgba(0, 0, 0, .22); --line2: rgba(0, 0, 0, .5);
+  --panel: #fffdf4; --panel-border: 4px solid #111; --panel-shadow: 10px 10px 0 #111;
+  --r: 0px; --r-sm: 0px; --r-pill: 999px;
+  --field: #fff; --field-border: 3px solid #111; --field-ink: #111;
+  --chip: #ffd400; --chip-hover: #ffe55a; --chip-ink: #111; --chip-border: 3px solid #111;
+  --btn: #e8222e; --btn-ink: #fff; --btn-shadow: 5px 5px 0 #111;
+  --etch: linear-gradient(#ffd400, #ffd400); --heat: linear-gradient(90deg, #1f5fff, #ff2e88, #e8222e, #ffd400);
+  --pressed: #1f5fff; --pressed-ink: #fff; --tile-bg: #ffd400;
+  --f-display: "Bangers", "Impact", sans-serif; --f-serif: "Work Sans", sans-serif; --f-sans: "Work Sans", sans-serif;
+  --label-track: .08em;
+  --dial-face: #fff; --dial-track: #ffd400; --dial-line: #111; --dial-hand: #111; --dial-hub: #e8222e;
+}
+/* hot pink with Ben-Day dots, and mod targets in two corners */
+.backdrop {
+  background:
+    radial-gradient(circle at 104% 96%, #1f5fff 0 7vmax, #fff 7vmax 12vmax, #e8222e 12vmax 17vmax, #111 17vmax 17.6vmax, transparent 17.6vmax),
+    radial-gradient(circle at -4% 6%, #e8222e 0 5vmax, #fff 5vmax 9vmax, #1f5fff 9vmax 13vmax, #111 13vmax 13.6vmax, transparent 13.6vmax),
+    radial-gradient(circle, rgba(255, 255, 255, .32) 0 4px, transparent 4.5px) 0 0 / 18px 18px,
+    radial-gradient(circle, rgba(170, 0, 80, .22) 0 4px, transparent 4.5px) 9px 9px / 18px 18px,
+    #ff2e88;
+}
+.eras label { font-size: 16px; color: #fff; text-shadow: 2px 2px 0 #111; }
+.eras a { background: #fff; color: #111; border: 2px solid #111; padding: 3px 10px; box-shadow: 3px 3px 0 #111; text-decoration: none; }
+.book { font-family: "Bangers", sans-serif; font-size: 24px; letter-spacing: .06em; color: #fff; text-shadow: 2px 2px 0 #111; }
+.book span.sub { font-family: "Work Sans", sans-serif; font-weight: 600; font-size: 13px; letter-spacing: .04em; color: #fff; text-shadow: 1px 1px 0 #111; }
+.head { border-bottom: 4px solid #111; }
+.machine { text-align: center; justify-items: center; }
+.machine h1, .date h1 { font-family: "Bangers", sans-serif; font-weight: 400; letter-spacing: .03em; line-height: 1; }
+.machine h1 { font-size: clamp(48px, 9vw, 112px); color: #fff; -webkit-text-stroke: 3px #111; paint-order: stroke fill; text-shadow: 6px 6px 0 #111; }
+.machine h1 .etch { color: #ffd400; background: none; -webkit-background-clip: initial; background-clip: initial; -webkit-text-fill-color: #ffd400; }
+.machine .lede { background: #fff; color: #111; border: 3px solid #111; box-shadow: 6px 6px 0 #1f5fff; padding: 14px 20px; font-size: 18px; max-width: 40rem; }
+.machine .lede em { color: #e8222e; font-family: "Work Sans", sans-serif; font-weight: 800; font-style: italic; font-size: 19px; }
+.dial { text-align: left; justify-self: stretch; max-width: none; }
+.date { text-align: center; } .dateline { justify-content: center; }
+.date h1 { color: #ffd400; -webkit-text-fill-color: #ffd400; background: none; -webkit-background-clip: initial; background-clip: initial; -webkit-text-stroke: 2px #111; paint-order: stroke fill; text-shadow: 5px 5px 0 #111; }
+.readout b { font-family: "Bangers", sans-serif; font-weight: 400; letter-spacing: .04em; color: #e8222e; background: none; -webkit-background-clip: initial; background-clip: initial; }
+.label, .field label, fieldset.field legend { font-family: "Bangers", sans-serif; font-weight: 400; font-size: 20px; letter-spacing: .06em; color: #111; }
+.tile { border-radius: 50%; background: #ffd400; border: 3px solid #111; }
+.btn { font-family: "Bangers", sans-serif; font-weight: 400; font-size: 24px; letter-spacing: .08em; }
+.btn:active { box-shadow: 1px 1px 0 #111; transform: translate(4px, 4px); }
+.years button { font-family: "Bangers", sans-serif; font-weight: 400; font-size: 22px; letter-spacing: .05em; }
+.years button[aria-pressed="true"] { box-shadow: 4px 4px 0 #111; }
+.dest { background: #fff; border: 3px dashed #1f5fff; } .dest b { color: #1f5fff; }
+.panel:nth-of-type(3n+2) { box-shadow: 10px 10px 0 #1f5fff; }
+.panel:nth-of-type(3n) { box-shadow: 10px 10px 0 #ffd400, 10px 10px 0 3px #111; }
+/* the day's best note in a comic speech bubble */
+.saying { text-align: left; }
+.saying blockquote { position: relative; background: #fff; border: 4px solid #111; border-radius: 34px; padding: 22px 26px 22px 26px; margin: 8px 0 26px; font-family: "Work Sans", sans-serif; font-weight: 800; font-style: normal; color: #111; box-shadow: 6px 6px 0 #ff2e88; }
+.saying blockquote::before { content: ""; position: absolute; left: 46px; bottom: -30px; top: auto; width: 0; height: 0; border: 15px solid transparent; border-top: 16px solid #111; border-left: 15px solid #111; }
+.saying blockquote::after { content: ""; position: absolute; left: 51px; bottom: -19px; width: 0; height: 0; border: 9px solid transparent; border-top: 10px solid #fff; border-left: 9px solid #fff; }
+.saying .attrib a { color: #1f5fff; }
+.plate .frame { border: 4px solid #111; border-radius: 50%; box-shadow: 0 0 0 8px #fff, 0 0 0 12px #e8222e, 0 0 0 16px #111, 8px 8px 0 16px #1f5fff; overflow: hidden; }
+.plate figcaption { font-family: "Work Sans", sans-serif; font-weight: 600; text-align: center; }
+.hours li { background: #fff; border: 3px solid #111; }
+.hours li:nth-child(4n+1) { box-shadow: 5px 5px 0 #ff2e88; } .hours li:nth-child(4n+2) { box-shadow: 5px 5px 0 #1f5fff; } .hours li:nth-child(4n+3) { box-shadow: 5px 5px 0 #ffd400; } .hours li:nth-child(4n) { box-shadow: 5px 5px 0 #e8222e; }
+.hours time { background: #111; color: #ffd400; font-family: "Bangers", sans-serif; font-weight: 400; letter-spacing: .06em; font-size: 16px; }
+.cday { background: #fff; color: #111; border-radius: 50%; }
+.cday.hot span { color: #fff; }
+.foot.panel, .onward { background: #111; color: #fff; } .onward .label { color: #ffd400; } .foot > span a { color: #ffd400; }
+.turn button { background: #fff; color: #111; border: 3px solid #111; }
+</style>
+</head>
+<body class="era-mod">
+<script>
+window.TM_THEME = {
+  slug: 'mod', badge: '🎯', title: 'The Substack Time Travel Machine', sub: 'Mod Pop edition · swinging since 1966',
+  h1: 'Zap back to <span class="etch">any day!</span>',
+  lede: 'Type a Substack handle, pick a year, a month and a day, then hit the big red button. Pow! The machine zooms back through their notes and lands on that day: <em>every note they posted, hour by hour.</em>',
+  icons: { who: '😎', year: '🎯', month: '🌙', day: '⭐', saying: '💬', plates: '📺', notes: '📻', cal: '🗓️', onward: '🛵', blank: '🎨', go: '💥' },
+  words: { who: 'Who\'s the gear cat?', year: 'Pick a year', go: 'Pow! Let\'s go', saying: 'Said it out loud', plates: 'Pop art', plate: 'PANEL', notes: 'All the happenings', save: 'Print a pop card 💥', saveHint: 'a picture of this day to post on Substack', plateSave: '⤓ Save', passing: 'ZOOM ZOOM, NOW PASSING', onward: 'Keep swinging' },
+  quick: [['y1', '🎂 One year ago today'], ['m6', '🌗 Six months ago'], ['m1', '🌙 A month ago'], ['w1', '⭐ A week ago'], ['rand', '🎲 Surprise me']],
+  dial: { ring: ['#1f5fff', '#ff2e88', '#e8222e', '#ffd400'], numerals: 'arabic', linecap: 'butt' },
+  card: {
+    bg: '#ff2e88',
+    backdrop: function (g, W, H) {
+      g.fillStyle = '#ff2e88'; g.fillRect(0, 0, W, H);
+      /* Ben-Day dots */
+      for (var y = 0; y < H; y += 18) for (var x = (y / 18 % 2) * 9; x < W; x += 18) { g.fillStyle = 'rgba(255,255,255,0.3)'; g.beginPath(); g.arc(x, y, 4, 0, 7); g.fill(); }
+      /* mod targets peeking out of two corners */
+      function target(cx, cy, r, a, b) { [[r, '#111'], [r * .96, a], [r * .68, '#fff'], [r * .4, b]].forEach(function (c) { g.fillStyle = c[1]; g.beginPath(); g.arc(cx, cy, c[0], 0, 7); g.fill(); }); }
+      target(W + 20, H + 20, 250, '#e8222e', '#1f5fff'); target(-30, -30, 190, '#1f5fff', '#e8222e');
+      /* the panel's hard comic shadow */
+      g.fillStyle = '#111'; g.fillRect(58, 58, W - 88, H - 88);
+    },
+    panel: { fill: '#fffdf4', stroke: '#111', width: 8, radius: 0, inset: 44 },
+    panelDecor: function (g, W, H) {
+      g.save();
+      /* a strip of halftone across the top and bottom of the panel, in yellow */
+      g.fillStyle = '#ffd400'; g.fillRect(48, 48, W - 96, 28); g.fillRect(48, H - 76, W - 96, 28);
+      g.fillStyle = '#111'; g.fillRect(48, 76, W - 96, 4); g.fillRect(48, H - 80, W - 96, 4);
+      for (var x = 58; x < W - 52; x += 16) { g.fillStyle = 'rgba(232,34,46,0.55)'; g.beginPath(); g.arc(x, 62, 4, 0, 7); g.fill(); g.beginPath(); g.arc(x + 8, H - 62, 4, 0, 7); g.fill(); }
+      g.restore();
+    },
+    head: '#111', title: ['#e8222e', '#ff2e88', '#1f5fff'], text: '#111', muted: '#4a4a5a', link: '#1f5fff', accent: '#e8222e',
+    chip: { fill: '#ffd400', stroke: '#111', text: '#111', radius: 23 },
+    frame: { fill: '#fff', stroke: '#111', radius: 0, pad: 12, shadow: '#1f5fff', blur: 0, dx: 12, dy: 12, width: 6, tilt: 1 },
+    fonts: { display: '"Bangers", Impact, sans-serif', title: '"Bangers", Impact, sans-serif', serif: '"Work Sans", sans-serif', sans: '"Work Sans", sans-serif' },
+    quote: '800', titleWeight: '400', headCase: true,
+    /* the quote sits in a speech bubble, the way the page shows it */
+    quoteBox: { pad: 44, top: 96, bottom: 124, draw: function (g, x, y, w, h, o) {
+      h -= 44;   /* the tail hangs in the last 44px */
+      function bubble() { var r = 44; g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r);
+        g.lineTo(x + 140, y + h); g.lineTo(x + 76, y + h + 44); g.lineTo(x + 96, y + h); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); }
+      g.save(); g.translate(10, 10); bubble(); g.fillStyle = '#1f5fff'; g.fill(); g.restore();
+      bubble(); g.fillStyle = '#fff'; g.fill(); g.lineWidth = 6; g.strokeStyle = '#111'; g.stroke();
+      /* the caption box, pinned to the top corner */
+      g.font = '400 30px ' + o.F.display; var lw = g.measureText(o.label).width + 40;
+      g.fillStyle = '#ffd400'; g.fillRect(x - 14, y - 22, lw, 56); g.lineWidth = 4; g.strokeRect(x - 14, y - 22, lw, 56);
+      g.fillStyle = '#111'; g.textAlign = 'left'; g.fillText(o.label, x + 6, y + 17);
+      g.fillStyle = '#4a4a5a'; g.font = '600 24px ' + o.F.sans; g.fillText(o.meta, x + 44, y + h - 30);
+    } }
+  }
+};
+</script>
+<script src="wrapped-data.js?v=6"></script>
+<script src="time-machine-retro/engine.js?v=7"></script>
+<script src="mm-nav.js?v=3" defer></script>
+<script src="/mm-advent-eggs.js?v=2" defer></script>
+</body>
+</html>
