@@ -7,7 +7,7 @@ import { saveBlob, canvasToPngBlob, safeFilename, EXPORT_MESSAGES } from '../sha
 import { buildShareUrl, readShareParams, copyText } from '../shared/share.js';
 import { readArticles, defaultYear, validYear } from './articles-source.js?v=3';
 import { analyze, titleIdeas, fmtHours, MONTHS, MONTHS_LONG, DAYS, BOOKS, READ_WPM } from './recap.js';
-import { drawCard, fontsReady } from './card.js';
+import { drawCard, drawAwardsStrip, fontsReady } from './card.js?v=4';
 
 const $ = (id) => document.getElementById(id);
 function node(tag, cls, text) { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; }
@@ -219,6 +219,7 @@ function drawCalendar(d) {
 
 function drawAwards(d) {
   const box = $('ar-awards'); box.replaceChildren();
+  $('ar-aw-save').hidden = $('ar-aw-png-top').hidden = !d.awards.length; $('ar-aw-status').textContent = '';
   if (!d.awards.length) { box.append(node('p', 'ar-block__lead', 'No likes, comments or word counts were listed for these posts yet, so the trophies are still in their boxes.')); return; }
   d.awards.forEach(a => {
     const card = node('article', 'ar-award ar-award--' + a.key);
@@ -295,6 +296,17 @@ async function savePng() {
     st.textContent = r.ok ? (r.method === 'share' ? 'Shared ✓' : 'Saved ✓') : '';
   } catch (e) { st.textContent = EXPORT_MESSAGES[e.kind] || EXPORT_MESSAGES.failed; }
 }
+async function saveAwards() {
+  const st = $('ar-aw-status');
+  try {
+    await fontsReady();
+    const p = state.who.profile, c = document.createElement('canvas');
+    drawAwardsStrip(c, state.data, { theme: state.theme, name: p.name || p.handle, handle: p.handle, retro: document.body.classList.contains('retro') });
+    const blob = await canvasToPngBlob(c);
+    const r = await saveBlob(blob, safeFilename('articles-awards-' + (p.handle || 'recap') + '-' + state.data.year, 'png'), { title: 'My ' + state.data.year + ' article awards' });
+    st.textContent = r.ok ? (r.method === 'share' ? 'Shared ✓' : 'Saved to your downloads ✓') : '';
+  } catch (e) { st.textContent = EXPORT_MESSAGES[e.kind] || EXPORT_MESSAGES.failed; }
+}
 async function copyLink() {
   const st = $('ar-export-status');
   const u = state.sample ? buildShareUrl(ROUTE, {}, { allow: [] }) : location.href;
@@ -312,6 +324,8 @@ function init() {
   $('ar-form').addEventListener('submit', (e) => { e.preventDefault(); run($('ar-handle').value); });
   $('ar-sample').addEventListener('click', runSample);
   $('ar-png').addEventListener('click', savePng);
+  $('ar-aw-png').addEventListener('click', saveAwards);
+  $('ar-aw-png-top').addEventListener('click', saveAwards);
   $('ar-link').addEventListener('click', copyLink);
   $('ar-again').addEventListener('click', () => { $('ar-result').hidden = true; showNote(''); history.replaceState(null, '', ROUTE); $('ar-handle').value = ''; $('ar-handle').focus(); window.scrollTo({ top: 0 }); });
   $('ar-shuffle').addEventListener('click', () => { state.ideaSeed++; drawIdeas(); $('ar-idea-status').textContent = ''; });

@@ -1,5 +1,9 @@
 # The Wonder Machine · Changelog
 
+## Articles Recap: save the awards strip (21 Dec 2026)
+
+- Mica asked for a clear way to save the awards strip. A "Save this strip" button sits beside the heading and a "Save your awards" bar under the cards; both save a 1600×900 PNG of the four awards (card colors and Cosmic / Retro look carried over).
+
 ## My Word Butterfly: one of each word, handle in file names (16 Dec 2026)
 
 - Each word appears once on the wings. The two most used words face each other on the upper wings (before, the top word was repeated on both). An odd word out stays in the list so the wings still match.
