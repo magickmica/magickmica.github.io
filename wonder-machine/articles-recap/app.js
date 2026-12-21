@@ -7,7 +7,7 @@ import { saveBlob, canvasToPngBlob, safeFilename, EXPORT_MESSAGES } from '../sha
 import { buildShareUrl, readShareParams, copyText } from '../shared/share.js';
 import { readArticles, defaultYear, validYear } from './articles-source.js?v=4';
 import { analyze, titleIdeas, fmtHours, MONTHS, MONTHS_LONG, DAYS, BOOKS, READ_WPM } from './recap.js';
-import { drawCard, drawAwardsStrip, fontsReady } from './card.js?v=4';
+import { drawCard, drawAwardsStrip, fontsReady } from './card.js?v=5';
 
 const $ = (id) => document.getElementById(id);
 function node(tag, cls, text) { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; }
@@ -313,7 +313,7 @@ async function saveAwards() {
   try {
     await fontsReady();
     const p = state.who.profile, c = document.createElement('canvas');
-    drawAwardsStrip(c, state.data, { theme: state.theme, name: p.name || p.handle, handle: p.handle, retro: document.body.classList.contains('retro') });
+    drawAwardsStrip(c, state.data, { name: p.name || p.handle, handle: p.handle, retro: document.body.classList.contains('retro') });
     const blob = await canvasToPngBlob(c);
     const r = await saveBlob(blob, safeFilename('articles-awards-' + (p.handle || 'recap') + '-' + state.data.year, 'png'), { title: 'My ' + state.data.year + ' article awards' });
     st.textContent = r.ok ? (r.method === 'share' ? 'Shared ✓' : 'Saved to your downloads ✓') : '';
