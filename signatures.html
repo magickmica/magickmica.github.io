@@ -323,7 +323,7 @@ body.shared .makeown{display:block}
 </section>
 
 <footer>
-  <div class="tools">More free tools: <a href="senior.html" id="foot-senior">Senior Page</a> · <a href="constellation.html" id="foot-con">Word Constellation</a></div>
+  <div class="tools">More free tools: <a href="senior.html" id="foot-senior">Senior Page</a> · <a href="constellation.html" id="foot-con">Word Constellation</a> · <a href="time-machine.html" id="foot-tm">Time Machine</a></div>
   <div class="tools">The story behind it: <a href="https://magickmicaart.substack.com/p/the-substack-yearbook-class-of-2026" target="_blank" rel="noopener">The Substack Yearbook, Class of 2026</a> on Magick Mica Art</div>
   <div>made by <a href="https://magickmica.substack.com" target="_blank" rel="noopener">Magick Mica TV</a> ✦ not affiliated with Substack</div>
 </footer>
@@ -654,12 +654,14 @@ body.shared .makeown{display:block}
         '<div class="tally" id="tallybox"></div><div id="supbox"></div>' +
         '<div class="share more"><button class="btn" id="save2" type="button">Save my signatures card ✦</button>' +
           '<a class="btn ghost" href="senior.html' + query(handle) + '">Senior Page →</a>' +
+        '<a class="btn ghost" href="' + tmLink(handle) + '" title="Read their notes from this day a year ago">⏳ Their notes a year ago →</a>' +
           '<button class="btn ghost" id="again" type="button">Sign another yearbook</button></div>' +
         '<p class="note-small" id="notebox"></p>' +
         '<a class="storycard" href="https://magickmicaart.substack.com/p/the-substack-yearbook-class-of-2026" target="_blank" rel="noopener"><span class="k">✦ the story behind the yearbook ✦</span><span class="t">The Substack Yearbook: Class of ' + YEAR + '</span><span class="d">Why I made it, and the other pages in the book. On Magick Mica Art, my art newsletter.</span><span class="go">Read it &amp; subscribe →</span></a>';
       out.querySelectorAll('.owner img').forEach(function (im) { im.onerror = function () { im.remove(); }; });
       if ($('foot-senior')) $('foot-senior').href = 'senior.html' + query(handle);
       if ($('foot-con')) $('foot-con').href = 'constellation.html' + query(handle);
+      if ($('foot-tm')) $('foot-tm').href = tmLink(handle);
       /* every "save" label (price tag, sticker, both yellow buttons) saves the same card */
       var cardBtns = ['save', 'save2', 'sticker', 'tagsave'];
       var saveCard = function (e) {
@@ -1037,6 +1039,13 @@ body.shared .makeown{display:block}
   function say(msg, err) { var s = $('status'); s.textContent = msg; s.className = err ? 'err' : ''; }
   function meter(p) { var m = $('meter'); m.style.display = p == null ? 'none' : 'block'; m.firstChild.style.width = Math.max(4, Math.min(100, p || 0)) + '%'; }
   function query(h) { return '?u=' + encodeURIComponent(h) + (YEAR !== new Date().getFullYear() ? '&year=' + YEAR : ''); }
+  /* Time Machine: this person's notes on this day a year back (or this day in an older yearbook year) */
+  function tmLink(h) {
+    var d = new Date(), p = function (n) { return (n < 10 ? '0' : '') + n; };
+    d.setFullYear(YEAR < d.getFullYear() ? YEAR : d.getFullYear() - 1);
+    return 'time-machine.html?u=' + encodeURIComponent(h) + '&d=' + d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate());
+  }
+
 
   /* ── yearbook memory: a finished year is saved on Cloudflare for a day, so anyone
      who opens the same handle gets it instantly. If the memory is missing, slow or
