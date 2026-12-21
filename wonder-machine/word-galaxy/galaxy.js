@@ -100,13 +100,15 @@ const CHAR_W = 0.6;   // label width estimate per character, as a share of font 
  * Place stars on spiral arms. Biggest words sit near the bright core.
  * Returns { stars: [{ word, value, uses, docs, rank, x, y, r, fs, tier, labelY, box }], hidden, dust, field, arms }
  */
-export function layout(words, seed, { arms = 3, fsMin = 13, fsMax = 44, charW = CHAR_W } = {}) {
+export function layout(words, seed, { arms = 3, fsMin = 13, fsMax = 44, charW = CHAR_W, h = SIZE } = {}) {
   const R = createRandom(hashString(String(seed)));
+  /* h > SIZE makes a tall sky for phones: the spiral stretches down the screen. */
+  const CY = h / 2, yk = 0.92 * h / SIZE;
   const C = SIZE / 2, twist = 2.3 + R() * 0.5, spin = R() * Math.PI * 2;
   const max = words.length ? words[0].value : 1, min = words.length ? words[words.length - 1].value : 0;
   const scale = v => max === min ? 0.6 : Math.sqrt((v - min) / (max - min));
   const stars = [], boxes = [], hidden = [];
-  const fits = b => b.x0 >= 18 && b.x1 <= SIZE - 18 && b.y0 >= 18 && b.y1 <= SIZE - 18 &&
+  const fits = b => b.x0 >= 18 && b.x1 <= SIZE - 18 && b.y0 >= 18 && b.y1 <= h - 18 &&
     boxes.every(o => b.x1 + 8 < o.x0 || b.x0 - 8 > o.x1 || b.y1 + 4 < o.y0 || b.y0 - 4 > o.y1);
 
   /* Phones show the sky small, so compact mode uses bigger type (fsMin 24+); then the
@@ -125,7 +127,7 @@ export function layout(words, seed, { arms = 3, fsMin = 13, fsMax = 44, charW = 
       let dist = i === 0 ? t * 3 : want * (0.85 + R() * 0.3) + (R() - 0.5) * 30 * spread;
       dist = Math.max(0, Math.min(440, dist));
       const theta = spin + arm * (Math.PI * 2 / arms) + twist * Math.log(1 + dist / 60) + (R() - 0.5) * 0.35 * spread;
-      const x = C + Math.cos(theta) * dist, y = C + Math.sin(theta) * dist * 0.92;
+      const x = C + Math.cos(theta) * dist, y = CY + Math.sin(theta) * dist * yk;
       const labelY = y + r + fs * 0.95;
       const box = { x0: x - halfW, x1: x + halfW, y0: y - r - 3, y1: labelY + fs * 0.25 };
       if (fits(box)) placed = { x: +x.toFixed(1), y: +y.toFixed(1), labelY: +labelY.toFixed(1), box };
@@ -140,12 +142,12 @@ export function layout(words, seed, { arms = 3, fsMin = 13, fsMax = 44, charW = 
   for (let k = 0; k < 900; k++) {
     const arm = k % arms, d = 30 + Math.pow(R(), 0.8) * 430;
     const theta = spin + arm * (Math.PI * 2 / arms) + twist * Math.log(1 + d / 60) + (R() - 0.5) * (0.5 + 60 / (d + 30));
-    dust.push({ x: +(C + Math.cos(theta) * d).toFixed(1), y: +(C + Math.sin(theta) * d * 0.92).toFixed(1),
+    dust.push({ x: +(C + Math.cos(theta) * d).toFixed(1), y: +(CY + Math.sin(theta) * d * yk).toFixed(1),
       r: +(0.4 + R() * 1.3).toFixed(2), o: +(0.15 + R() * 0.55).toFixed(2), arm });
   }
   const field = [];
-  for (let k = 0; k < 160; k++) field.push({ x: +(R() * SIZE).toFixed(1), y: +(R() * SIZE).toFixed(1), r: +(0.3 + R() * 1.1).toFixed(2), o: +(0.2 + R() * 0.6).toFixed(2) });
-  return { stars, hidden, dust, field, arms, spin, twist };
+  for (let k = 0; k < Math.round(160 * h / SIZE); k++) field.push({ x: +(R() * SIZE).toFixed(1), y: +(R() * h).toFixed(1), r: +(0.3 + R() * 1.1).toFixed(2), o: +(0.2 + R() * 0.6).toFixed(2) });
+  return { stars, hidden, dust, field, arms, spin, twist, h };
 }
 
 /* ── SVG (on screen, and the SVG download) ─────────────── */
@@ -158,7 +160,7 @@ export function describeStar(s, countBy) {
 }
 
 export function renderSVG(L, palette, { title = 'My Word Galaxy', desc = '', countBy = 'docs', interactive = true, font = 'clean' } = {}) {
-  const P = PALETTES[palette] || PALETTES.aurora, FT = fontOf(font);
+  const P = PALETTES[palette] || PALETTES.aurora, FT = fontOf(font), H = L.h || SIZE;
   const dust = L.dust.map(d => '<circle cx="' + d.x + '" cy="' + d.y + '" r="' + d.r + '" fill="' + P.arms[d.arm % P.arms.length] + '" opacity="' + d.o + '"/>').join('');
   const field = L.field.map(d => '<circle cx="' + d.x + '" cy="' + d.y + '" r="' + d.r + '" fill="#fff" opacity="' + d.o + '"/>').join('');
   const stars = L.stars.map((s, i) => {
@@ -170,15 +172,15 @@ export function renderSVG(L, palette, { title = 'My Word Galaxy', desc = '', cou
       '<text x="' + s.x + '" y="' + s.labelY + '" font-size="' + s.fs + '" fill="' + (s.tier < 2 ? P.label : P.dim) + '" text-anchor="middle" font-family="' + esc(FT.family) + '" font-weight="' + (s.tier === 0 ? FT.w[0] : FT.w[1]) + '">' + esc(s.word) + '</text></g>';
   }).join('');
   const glows = P.stars.map((c, t) => '<radialGradient id="wg-glow-' + t + '"><stop offset="0" stop-color="' + c + '" stop-opacity=".55"/><stop offset="1" stop-color="' + c + '" stop-opacity="0"/></radialGradient>').join('');
-  return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + SIZE + ' ' + SIZE + '" class="wg-svg" role="group" aria-labelledby="wg-svg-title wg-svg-desc">' +
+  return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + SIZE + ' ' + H + '" class="wg-svg" role="group" aria-labelledby="wg-svg-title wg-svg-desc">' +
     '<title id="wg-svg-title">' + esc(title) + '</title><desc id="wg-svg-desc">' + esc(desc) + '</desc>' +
     '<defs><radialGradient id="wg-bg" cx="50%" cy="50%" r="70%"><stop offset="0" stop-color="' + P.bg0 + '"/><stop offset="1" stop-color="' + P.bg1 + '"/></radialGradient>' +
     '<radialGradient id="wg-core"><stop offset="0" stop-color="' + P.core + '" stop-opacity=".85"/><stop offset=".25" stop-color="' + P.arms[1] + '" stop-opacity=".35"/><stop offset="1" stop-color="' + P.arms[0] + '" stop-opacity="0"/></radialGradient>' +
     glows + '</defs>' +
-    '<rect width="' + SIZE + '" height="' + SIZE + '" fill="url(#wg-bg)"/>' +
+    '<rect width="' + SIZE + '" height="' + H + '" fill="url(#wg-bg)"/>' +
     '<g class="wg-field">' + field + '</g>' +
     '<g class="wg-dust">' + dust + '</g>' +
-    '<circle cx="500" cy="500" r="190" fill="url(#wg-core)"/>' +
+    '<circle cx="500" cy="' + H / 2 + '" r="190" fill="url(#wg-core)"/>' +
     '<g class="wg-stars">' + stars + '</g></svg>';
 }
 
@@ -195,17 +197,17 @@ function hexA(hex, a) {
 
 /** Draw the galaxy square onto a 2D context at (ox, oy), size px wide. Same layout, same colors as the SVG. */
 export function drawGalaxy(g, L, palette, ox, oy, size, font = 'clean') {
-  const P = PALETTES[palette] || PALETTES.aurora, k = size / SIZE, FT = fontOf(font);
+  const P = PALETTES[palette] || PALETTES.aurora, k = size / SIZE, FT = fontOf(font), H = L.h || SIZE, CY = H / 2;
   g.save(); g.translate(ox, oy); g.scale(k, k);
-  const bg = g.createRadialGradient(500, 500, 0, 500, 500, 700);
+  const bg = g.createRadialGradient(500, CY, 0, 500, CY, 700 * Math.max(1, H / SIZE));
   bg.addColorStop(0, P.bg0); bg.addColorStop(1, P.bg1);
-  g.fillStyle = bg; g.fillRect(0, 0, SIZE, SIZE);
+  g.fillStyle = bg; g.fillRect(0, 0, SIZE, H);
   L.field.forEach(d => { g.globalAlpha = d.o; g.fillStyle = '#fff'; g.beginPath(); g.arc(d.x, d.y, d.r, 0, Math.PI * 2); g.fill(); });
   L.dust.forEach(d => { g.globalAlpha = d.o; g.fillStyle = P.arms[d.arm % P.arms.length]; g.beginPath(); g.arc(d.x, d.y, d.r, 0, Math.PI * 2); g.fill(); });
   g.globalAlpha = 1;
-  const core = g.createRadialGradient(500, 500, 0, 500, 500, 190);
+  const core = g.createRadialGradient(500, CY, 0, 500, CY, 190);
   core.addColorStop(0, hexA(P.core, 0.85)); core.addColorStop(0.25, hexA(P.arms[1], 0.35)); core.addColorStop(1, hexA(P.arms[0], 0));
-  g.fillStyle = core; g.beginPath(); g.arc(500, 500, 190, 0, Math.PI * 2); g.fill();
+  g.fillStyle = core; g.beginPath(); g.arc(500, CY, 190, 0, Math.PI * 2); g.fill();
   g.textAlign = 'center'; g.textBaseline = 'alphabetic';
   L.stars.forEach(s => {
     glow(g, s.x, s.y, s.r * 3.2, P.stars[s.tier], 0.55);
@@ -219,25 +221,26 @@ export function drawGalaxy(g, L, palette, ox, oy, size, font = 'clean') {
 
 /** The 1080 x 1350 share card: title, galaxy, top words, honest counts, a small credit. */
 export function drawCard(canvas, L, palette, info) {
-  const W = 1080, H = 1350, P = PALETTES[palette] || PALETTES.aurora;
+  /* a tall phone sky makes a tall card (about story size); dy moves everything under the galaxy down */
+  const W = 1080, dy = Math.round(W * ((L.h || SIZE) - SIZE) / SIZE), H = 1350 + dy, P = PALETTES[palette] || PALETTES.aurora;
   canvas.width = W; canvas.height = H;
   const g = canvas.getContext('2d');
   g.fillStyle = P.bg1; g.fillRect(0, 0, W, H);
   drawGalaxy(g, L, palette, 0, 120, W, info.font);
   // soft fades where the galaxy meets the bands
   let f = g.createLinearGradient(0, 120, 0, 220); f.addColorStop(0, P.bg1); f.addColorStop(1, hexA(P.bg1, 0)); g.fillStyle = f; g.fillRect(0, 120, W, 100);
-  f = g.createLinearGradient(0, 1100, 0, 1200); f.addColorStop(0, hexA(P.bg1, 0)); f.addColorStop(1, P.bg1); g.fillStyle = f; g.fillRect(0, 1100, W, 100);
+  f = g.createLinearGradient(0, 1100 + dy, 0, 1200 + dy); f.addColorStop(0, hexA(P.bg1, 0)); f.addColorStop(1, P.bg1); g.fillStyle = f; g.fillRect(0, 1100 + dy, W, 100);
   g.textAlign = 'center';
   g.fillStyle = P.arms[0]; g.font = "700 22px 'Space Mono', monospace"; g.fillText('MY WORD GALAXY · ' + info.year, W / 2, 60);
   g.fillStyle = P.label; g.font = "700 44px 'Unbounded', 'Space Grotesk', sans-serif";
   fitText(g, info.title, W - 120, 44, "'Unbounded', 'Space Grotesk', sans-serif", '700'); g.fillText(info.title, W / 2, 112);
   g.font = "500 30px " + FONT; g.fillStyle = P.label;
   const top = info.top.slice(0, 5).map(w => w.word).join('  ·  ');
-  fitText(g, top, W - 120, 30, FONT, '500'); g.fillText(top, W / 2, 1210);
+  fitText(g, top, W - 120, 30, FONT, '500'); g.fillText(top, W / 2, 1210 + dy);
   g.font = "400 22px 'Space Mono', monospace"; g.fillStyle = P.dim;
-  g.fillText(info.line, W / 2, 1256);
+  g.fillText(info.line, W / 2, 1256 + dy);
   g.font = "400 18px 'Space Mono', monospace"; g.fillStyle = hexA(P.dim, 0.8);
-  g.fillText('Made with Magick Mica TV', W / 2, 1310);
+  g.fillText('Made with Magick Mica TV', W / 2, 1310 + dy);
   return canvas;
 }
 function fitText(g, text, maxW, size, family, weight) {

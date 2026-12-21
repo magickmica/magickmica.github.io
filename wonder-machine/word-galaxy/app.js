@@ -25,7 +25,8 @@ const state = {
 
 /* Phones see the sky small: fewer, bigger words keep every label readable. */
 const isCompact = () => Math.min(window.innerWidth, document.documentElement.clientWidth || 9999) < 640;
-const SIZES = { normal: { fsMin: 13, fsMax: 44 }, compact: { fsMin: 26, fsMax: 60 } };
+/* Phones get a tall sky (1000 x 1530) so more words fit at a readable size; the PNG becomes story-shaped. */
+const SIZES = { normal: { fsMin: 13, fsMax: 44 }, compact: { fsMin: 26, fsMax: 60, h: 1530 } };
 
 const fmt = n => Number(n || 0).toLocaleString('en-US');
 const day = d => d ? new Date(d).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : '';
@@ -160,6 +161,11 @@ function draw(fresh) {
     'Bigger, brighter stars are words used ' + (state.by === 'docs' ? 'in more notes' : 'more often') + '.';
   hideTip($('wg-art'));
   $('wg-art').innerHTML = renderSVG(L, state.palette, { title: F.title, desc, countBy: state.by, font: state.font });
+  $('wg-art').classList.toggle('is-tall', !!(L.h && L.h > 1000));
+  const fit = $('wg-fit');
+  fit.hidden = !L.hidden.length;
+  fit.textContent = L.hidden.length ? L.stars.length + ' of ' + A.words.length + ' words fit in this sky without overlapping. The rest are in the full word list below' +
+    (state.compact ? '. A bigger screen fits more.' : '. Try fewer stars or another word style to fit them all.') : '';
   bindStars();
 
   // stats: the counts that were actually analysed
