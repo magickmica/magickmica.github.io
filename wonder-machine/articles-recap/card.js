@@ -240,10 +240,62 @@ export function drawCard(canvas, data, { theme = 'aurora', name = '', handle = '
   return canvas;
 }
 
-/* The awards strip: the four award cards side by side, 1600×900. */
+/* The awards strip: the four award cards side by side, 1600×900.
+   It wears the page's own look (navy sky, glassy tiles, holo top edge),
+   whatever card colors are picked, so the saved picture matches what's on screen. */
 export const STRIP_W = 1600, STRIP_H = 900;
-export function drawAwardsStrip(canvas, data, { theme = 'aurora', name = '', handle = '', retro = false, site = 'magickmica.github.io/wonder-machine/articles-recap' } = {}) {
-  const T = THEMES[theme] || THEMES.aurora, W = STRIP_W, H = STRIP_H, P = 72;
+const SITE = {
+  bg: ['#0b0d24', '#05060f', '#140b26'], glowA: 'rgba(255,209,166,.13)', glowB: 'rgba(196,163,230,.16)',
+  holo: ['#ffd1a6', '#ffa6e1', '#c4a3e6', '#8fe9ff'], accent: '#ffd1a6',
+  tile: ['rgba(47,47,112,.55)', 'rgba(19,28,63,.62)', 'rgba(110,48,120,.42)'], line: 'rgba(213,194,220,.34)', faint: '#958ea8'
+};
+/** A four-point twinkle. */
+function sparkle(ctx, x, y, r, color) {
+  ctx.save(); ctx.translate(x, y); ctx.fillStyle = color; ctx.shadowColor = color; ctx.shadowBlur = r * 1.6;
+  ctx.beginPath();
+  for (let k = 0; k < 4; k++) { const a = k * Math.PI / 2; ctx.lineTo(Math.cos(a) * r, Math.sin(a) * r); ctx.lineTo(Math.cos(a + Math.PI / 4) * r * 0.22, Math.sin(a + Math.PI / 4) * r * 0.22); }
+  ctx.closePath(); ctx.fill(); ctx.restore();
+}
+/** A glowing medal: a holo ring with the award's emoji inside, on a ribbon. */
+function medal(ctx, cx, cy, r, emoji, holo) {
+  ctx.save();
+  // ribbon tails
+  [[-1, holo[1]], [1, holo[3]]].forEach(([d, c]) => {
+    ctx.beginPath(); ctx.moveTo(cx + d * r * 0.25, cy); ctx.lineTo(cx + d * r * 0.95, cy + r * 1.45); ctx.lineTo(cx + d * r * 0.55, cy + r * 1.25);
+    ctx.lineTo(cx + d * r * 0.2, cy + r * 1.5); ctx.lineTo(cx + d * r * -0.15, cy + r * 0.2); ctx.closePath();
+    ctx.fillStyle = c; ctx.globalAlpha = 0.85; ctx.fill(); ctx.globalAlpha = 1;
+  });
+  const g = ctx.createRadialGradient(cx, cy, r * 0.4, cx, cy, r * 2.4);
+  g.addColorStop(0, 'rgba(255,166,225,.38)'); g.addColorStop(1, 'rgba(255,166,225,0)');
+  ctx.fillStyle = g; ctx.fillRect(cx - r * 2.4, cy - r * 2.4, r * 4.8, r * 4.8);
+  ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2);
+  ctx.fillStyle = grad(ctx, cx - r, cy - r, cx + r, cy + r, holo); ctx.fill();
+  ctx.beginPath(); ctx.arc(cx, cy, r * 0.8, 0, Math.PI * 2);
+  ctx.fillStyle = grad(ctx, cx, cy - r, cx, cy + r, ['#2a2466', '#120f33']); ctx.fill();
+  ctx.lineWidth = 1.5; ctx.strokeStyle = 'rgba(255,255,255,.35)'; ctx.stroke();
+  ctx.font = Math.round(r * 0.95) + 'px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(emoji, cx, cy + r * 0.05);
+  ctx.restore();
+}
+/** A big soft trophy shape drawn behind the heading. */
+function trophyGlow(ctx, x, y, s, holo) {
+  ctx.save(); ctx.globalAlpha = 0.22; ctx.fillStyle = grad(ctx, x - s, y - s, x + s, y + s, holo);
+  ctx.beginPath();
+  ctx.moveTo(x - s * 0.62, y - s * 0.9); ctx.lineTo(x + s * 0.62, y - s * 0.9);
+  ctx.bezierCurveTo(x + s * 0.62, y - s * 0.1, x + s * 0.3, y + s * 0.18, x + s * 0.1, y + s * 0.25);
+  ctx.lineTo(x + s * 0.1, y + s * 0.6); ctx.lineTo(x + s * 0.42, y + s * 0.7); ctx.lineTo(x + s * 0.42, y + s * 0.88);
+  ctx.lineTo(x - s * 0.42, y + s * 0.88); ctx.lineTo(x - s * 0.42, y + s * 0.7); ctx.lineTo(x - s * 0.1, y + s * 0.6);
+  ctx.lineTo(x - s * 0.1, y + s * 0.25);
+  ctx.bezierCurveTo(x - s * 0.3, y + s * 0.18, x - s * 0.62, y - s * 0.1, x - s * 0.62, y - s * 0.9);
+  ctx.closePath(); ctx.fill();
+  ctx.lineWidth = s * 0.09; ctx.strokeStyle = ctx.fillStyle;
+  ctx.beginPath(); ctx.arc(x - s * 0.62, y - s * 0.55, s * 0.28, Math.PI * 0.5, Math.PI * 1.5); ctx.stroke();
+  ctx.beginPath(); ctx.arc(x + s * 0.62, y - s * 0.55, s * 0.28, Math.PI * 1.5, Math.PI * 0.5); ctx.stroke();
+  ctx.restore();
+}
+
+export function drawAwardsStrip(canvas, data, { name = '', handle = '', retro = false, site = 'magickmica.github.io/wonder-machine/articles-recap' } = {}) {
+  const T = SITE, W = STRIP_W, H = STRIP_H, P = 72;
   F = retro ? F_RETRO : F_COSMIC;
   const ctx = canvas.getContext('2d');
   canvas.width = W; canvas.height = H;
@@ -251,6 +303,11 @@ export function drawAwardsStrip(canvas, data, { theme = 'aurora', name = '', han
   sky(ctx, T, W, H);
   if (!retro) holoFrame(ctx, T, W, H);
   const holo = grad(ctx, P, 0, W - P, 0, T.holo);
+  if (!retro) {
+    trophyGlow(ctx, 1080, 158, 112, T.holo);
+    [[940, 80, 16, T.holo[0]], [1230, 222, 12, T.holo[3]], [905, 214, 8, T.holo[1]], [1200, 70, 9, T.holo[2]], [720, 128, 10, T.holo[1]], [1440, 200, 7, T.holo[3]]]
+      .forEach(([sx, sy, r, c]) => sparkle(ctx, sx, sy, r, c));
+  }
 
   let y = P + 40 + (retro ? 46 : 0);
   ctx.textAlign = 'left'; ctx.font = '400 26px ' + F.pixel; ctx.fillStyle = T.accent;
@@ -261,27 +318,39 @@ export function drawAwardsStrip(canvas, data, { theme = 'aurora', name = '', han
   ctx.fillStyle = holo;
   ctx.fillText(fitText(ctx, name || 'A Substack writer', W - P * 2, '700 {s}px ' + F.display, 56, 30), P, y);
 
-  const list = data.awards.slice(0, 4), n = Math.max(1, list.length), gap = 24;
-  const top = y + 44, bottom = H - (retro ? 110 : 120), cw = (W - P * 2 - gap * (n - 1)) / n, ch = bottom - top;
+  const list = data.awards.slice(0, 4), n = Math.max(1, list.length), gap = 28;
+  const cw = (W - P * 2 - gap * (n - 1)) / n, iw = cw - 68;
   if (!list.length) {
     ctx.font = '500 30px ' + F.body; ctx.fillStyle = '#f4eefb';
-    ctx.fillText('The trophies are still in their boxes.', P, top + 80);
+    ctx.fillText('The trophies are still in their boxes.', P, y + 120);
   }
+  // Cards are as tall as their words (like the page), not stretched to the bottom.
+  const tSize = n > 2 ? 34 : 42, lh = Math.round(tSize * 1.25);
+  ctx.font = '700 ' + tSize + 'px ' + F.display;
+  const titles = list.map(a => wrapLines(ctx, a.post.title, iw, 4));
+  const most = Math.max(1, ...titles.map(t => t.length));
+  const ch = 122 + most * lh + 44 + 50 + 44 + 40;
+  const zoneTop = y + 40, zoneBottom = H - (retro ? 100 : 112);
+  const top = Math.round(zoneTop + Math.max(0, (zoneBottom - zoneTop - ch) / 2));
+
   list.forEach((a, i) => {
     const x = P + i * (cw + gap);
-    rr(ctx, x, top, cw, ch, 26); ctx.fillStyle = 'rgba(255,255,255,.07)'; ctx.fill();
-    ctx.lineWidth = 2; ctx.strokeStyle = 'rgba(255,255,255,.16)'; ctx.stroke();
-    ctx.save(); rr(ctx, x, top, cw, ch, 26); ctx.clip(); ctx.fillStyle = holo; ctx.fillRect(x, top, cw, 7); ctx.restore();
-    const ix = x + 30, iw = cw - 60;
-    ctx.font = '700 21px ' + F.mono; ctx.fillStyle = T.accent;
-    ctx.fillText(fitText(ctx, a.emoji + ' ' + a.label.toUpperCase(), iw, '700 {s}px ' + F.mono, 21, 15), ix, top + 58);
-    ctx.font = '700 ' + (n > 2 ? 32 : 40) + 'px ' + F.display; ctx.fillStyle = '#fff';
-    const lh = n > 2 ? 42 : 52;
-    wrapLines(ctx, a.post.title, iw, 5).forEach((l, k) => ctx.fillText(l, ix, top + 120 + k * lh));
-    ctx.font = '700 46px ' + F.display; ctx.fillStyle = grad(ctx, ix, 0, ix + iw, 0, T.holo);
-    ctx.fillText(fitText(ctx, num(a.value) + ' ' + a.unit, iw, '700 {s}px ' + F.display, 46, 24), ix, top + ch - 74);
-    ctx.font = '400 20px ' + F.body; ctx.fillStyle = 'rgba(255,255,255,.6)';
-    ctx.fillText(fitText(ctx, new Date(a.post.date).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' }), iw, '400 {s}px ' + F.body, 20, 14), ix, top + ch - 32);
+    ctx.save(); ctx.shadowColor = 'rgba(0,0,0,.45)'; ctx.shadowBlur = 40; ctx.shadowOffsetY = 18;
+    rr(ctx, x, top, cw, ch, 28); ctx.fillStyle = '#0c1030'; ctx.fill(); ctx.restore();
+    rr(ctx, x, top, cw, ch, 28); ctx.fillStyle = grad(ctx, x, top, x + cw * 0.55, top + ch, T.tile); ctx.fill();
+    ctx.lineWidth = 2; ctx.strokeStyle = T.line; ctx.stroke();
+    ctx.save(); rr(ctx, x, top, cw, ch, 28); ctx.clip(); ctx.fillStyle = holo; ctx.fillRect(x, top, cw, 6); ctx.restore();
+    const ix = x + 34;
+    if (!retro) medal(ctx, x + cw - 62, top + 58, 28, a.emoji, T.holo);
+    ctx.font = '700 20px ' + F.mono; ctx.fillStyle = T.accent;
+    ctx.fillText(fitText(ctx, (retro ? a.emoji + ' ' : '') + a.label.toUpperCase(), retro ? iw : iw - 70, '700 {s}px ' + F.mono, 20, 13), ix, top + 62);
+    ctx.font = '700 ' + tSize + 'px ' + F.display; ctx.fillStyle = '#fff';
+    titles[i].forEach((l, k) => ctx.fillText(l, ix, top + 122 + tSize + k * lh));
+    const vy = top + 122 + most * lh + 44 + 40;
+    ctx.fillStyle = grad(ctx, ix, 0, ix + iw, 0, T.holo);
+    ctx.fillText(fitText(ctx, num(a.value) + ' ' + a.unit, iw, '700 {s}px ' + F.display, 46, 24), ix, vy);
+    ctx.font = '400 21px ' + F.body; ctx.fillStyle = T.faint;
+    ctx.fillText(fitText(ctx, new Date(a.post.date).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' }), iw, '400 {s}px ' + F.body, 21, 14), ix, vy + 44);
   });
 
   ctx.font = '400 21px ' + F.mono; ctx.fillStyle = 'rgba(255,255,255,.55)'; ctx.textAlign = 'center';
