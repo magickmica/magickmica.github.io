@@ -102,8 +102,9 @@ const CHAR_W = 0.6;   // label width estimate per character, as a share of font 
  */
 export function layout(words, seed, { arms = 3, fsMin = 13, fsMax = 44, charW = CHAR_W, h = SIZE } = {}) {
   const R = createRandom(hashString(String(seed)));
-  /* h > SIZE makes a tall sky for phones: the spiral stretches down the screen. */
-  const CY = h / 2, yk = 0.92 * h / SIZE;
+  /* h > SIZE makes a tall sky for phones. The spiral stays round in the middle; words that
+     don't fit on its arms become wandering stars in the open sky above and below it. */
+  const CY = h / 2, yk = 0.92;
   const C = SIZE / 2, twist = 2.3 + R() * 0.5, spin = R() * Math.PI * 2;
   const max = words.length ? words[0].value : 1, min = words.length ? words[words.length - 1].value : 0;
   const scale = v => max === min ? 0.6 : Math.sqrt((v - min) / (max - min));
@@ -122,12 +123,20 @@ export function layout(words, seed, { arms = 3, fsMin = 13, fsMax = 44, charW = 
     const arm = i % arms;
     const want = i === 0 ? 0 : 90 + (i / Math.max(1, words.length - 1)) * reach;   // distance from the core
     let placed = null;
-    for (let t = 0; t < 260 && !placed; t++) {
+    const tries = h > SIZE && tier < 2 ? 900 : 260;               // in a tall sky, the brightest words get every chance to stay on the arms
+    for (let t = 0; t < tries && !placed; t++) {
       const spread = 1 + t / 40;
       let dist = i === 0 ? t * 3 : want * (0.85 + R() * 0.3) + (R() - 0.5) * 30 * spread;
       dist = Math.max(0, Math.min(440, dist));
       const theta = spin + arm * (Math.PI * 2 / arms) + twist * Math.log(1 + dist / 60) + (R() - 0.5) * 0.35 * spread;
       const x = C + Math.cos(theta) * dist, y = CY + Math.sin(theta) * dist * yk;
+      const labelY = y + r + fs * 0.95;
+      const box = { x0: x - halfW, x1: x + halfW, y0: y - r - 3, y1: labelY + fs * 0.25 };
+      if (fits(box)) placed = { x: +x.toFixed(1), y: +y.toFixed(1), labelY: +labelY.toFixed(1), box };
+    }
+    for (let t = 0; t < 400 && !placed && h > SIZE; t++) {
+      const x = 40 + R() * (SIZE - 80), y = 120 + R() * (h - 160);   // clear of the Customize button
+      if (Math.abs(y - CY) < 440) continue;                          // only above and below the round spiral
       const labelY = y + r + fs * 0.95;
       const box = { x0: x - halfW, x1: x + halfW, y0: y - r - 3, y1: labelY + fs * 0.25 };
       if (fits(box)) placed = { x: +x.toFixed(1), y: +y.toFixed(1), labelY: +labelY.toFixed(1), box };

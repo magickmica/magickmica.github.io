@@ -25,7 +25,7 @@ const state = {
 
 /* Phones see the sky small: fewer, bigger words keep every label readable. */
 const isCompact = () => Math.min(window.innerWidth, document.documentElement.clientWidth || 9999) < 640;
-/* Phones get a tall sky (1000 x 1530) so more words fit at a readable size; the PNG becomes story-shaped. */
+/* Phones with 60+ stars get a tall sky (1000 x 1530): a round spiral with extra room above and below, and a story-shaped PNG. */
 const SIZES = { normal: { fsMin: 13, fsMax: 44 }, compact: { fsMin: 26, fsMax: 60, h: 1530 } };
 
 const fmt = n => Number(n || 0).toLocaleString('en-US');
@@ -150,7 +150,8 @@ function draw(fresh) {
   const seed = (src.handle || 'paste') + ':' + A.words.slice(0, 3).map(w => w.word).join('|');
   const F = findings(A, seed);
   state.compact = isCompact();
-  const L = layout(A.words, seed, { ...(state.compact ? SIZES.compact : SIZES.normal), arms: state.arms, charW: fontOf(state.font).cw });
+  const sz = state.compact ? { ...SIZES.compact, h: state.top > 40 ? SIZES.compact.h : 1000 } : SIZES.normal;   // tall only when the words need the room
+  const L = layout(A.words, seed, { ...sz, arms: state.arms, charW: fontOf(state.font).cw });
   state.current = { A, F, L };
 
   $('wg-r-who').textContent = src.kind === 'paste' ? 'A galaxy from your pasted writing'
