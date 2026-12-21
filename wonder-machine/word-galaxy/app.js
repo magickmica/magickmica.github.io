@@ -9,19 +9,21 @@ import { FETCH_MESSAGES } from '../shared/fetch-guard.js';
 import { saveBlob, svgToBlob, canvasToPngBlob, safeFilename, EXPORT_MESSAGES } from '../shared/export.js';
 import { buildShareUrl, readShareParams, copyText } from '../shared/share.js';
 import { readNotes, defaultYear, validYear } from './notes-source.js';
+import { createOrbit } from './orbit.js?v=1';
 import { analyse, findings, layout, renderSVG, drawCard, describeStar, TOP_CHOICES, ARM_CHOICES, PALETTES, FONTS, fontOf } from './galaxy.js';
 
 const $ = id => document.getElementById(id);
-const SHARE_KEYS = ['u', 'top', 'by', 'palette', 'arms', 'font', 'year'];
+const SHARE_KEYS = ['u', 'top', 'by', 'palette', 'arms', 'font', 'year', 'view'];
 const ROUTE = '/wonder-machine/word-galaxy/';
 const MAX_PASTE_WORDS = 60000;
 
 const state = {
   source: null,        // { kind: 'notes' | 'paste' | 'sample', label, handle, texts, meta }
-  top: 40, by: 'docs', palette: 'aurora', arms: 3, font: 'clean',
+  top: 40, by: 'docs', palette: 'aurora', arms: 3, font: 'clean', view: 'flat',
   year: defaultYear(),
   ctl: null, current: null, compact: false
 };
+let orbit = null;   // the 3D view, made the first time someone opens it
 
 /* Phones see the sky small: fewer, bigger words keep every label readable. */
 const isCompact = () => Math.min(window.innerWidth, document.documentElement.clientWidth || 9999) < 640;
@@ -152,7 +154,7 @@ function draw(fresh) {
   state.compact = isCompact();
   const sz = state.compact ? { ...SIZES.compact, h: state.top > 40 ? SIZES.compact.h : 1000 } : SIZES.normal;   // tall only when the words need the room
   const L = layout(A.words, seed, { ...sz, arms: state.arms, charW: fontOf(state.font).cw });
-  state.current = { A, F, L };
+  state.current = { A, F, L, seed };
 
   $('wg-r-who').textContent = src.kind === 'paste' ? 'A galaxy from your pasted writing'
     : (src.kind === 'sample' ? 'Sample galaxy · ' : 'The ' + state.year + ' word galaxy of ') + src.label + (src.handle ? ' · @' + src.handle : '');
@@ -161,13 +163,15 @@ function draw(fresh) {
   const desc = 'A spiral galaxy of ' + L.stars.length + ' words. The brightest star is "' + F.signature.word + '". ' +
     'Bigger, brighter stars are words used ' + (state.by === 'docs' ? 'in more notes' : 'more often') + '.';
   hideTip($('wg-art'));
-  $('wg-art').innerHTML = renderSVG(L, state.palette, { title: F.title, desc, countBy: state.by, font: state.font });
+  const oldSvg = $('wg-art').querySelector(':scope > svg'); if (oldSvg) oldSvg.remove();   // keeps the 3D canvas, if open
+  $('wg-art').insertAdjacentHTML('afterbegin', renderSVG(L, state.palette, { title: F.title, desc, countBy: state.by, font: state.font }));
   $('wg-art').classList.toggle('is-tall', !!(L.h && L.h > 1000));
   const fit = $('wg-fit');
   fit.hidden = !L.hidden.length;
   fit.textContent = L.hidden.length ? L.stars.length + ' of ' + A.words.length + ' words fit in this sky without overlapping. The rest are in the full word list below' +
     (state.compact ? '. A bigger screen fits more.' : '. Try fewer stars or another word style to fit them all.') : '';
   bindStars();
+  if (orbit && state.view === '3d') orbit.setData(orbitData());
 
   // stats: the counts that were actually analysed
   const C = A.count, unit = src.kind === 'paste' ? 'Pieces of writing' : 'Notes read';
@@ -216,7 +220,8 @@ function draw(fresh) {
   result.hidden = false;
   if (src.kind === 'notes') history.replaceState(null, '', shareUrl());
   if (fresh) {
-    $('wg-detail').textContent = 'Tap or tab to a star to read it.';
+    if (state.view !== '3d') $('wg-detail').textContent = 'Tap or tab to a star to read it.';
+    if (state.view === '3d') setView('3d', { force: true });
     result.focus({ preventScroll: true });
     result.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
   }
@@ -238,12 +243,35 @@ function bindStars() {
   });
 }
 
+/* ── flat or 3D ───────────────────────────────────────────── */
+function orbitData() {
+  const { A, F, L, seed } = state.current;
+  return { L, A, F, seed, palette: state.palette, font: state.font, countBy: state.by, unit: state.source.kind === 'paste' ? 'pieces' : 'notes' };
+}
+function setView(v, { force = false } = {}) {
+  if (v === state.view && !force) return;
+  state.view = v === '3d' ? '3d' : 'flat';
+  document.querySelectorAll('.wg-view__b').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.view === state.view)));
+  const art = $('wg-art');
+  art.classList.toggle('is-3d', state.view === '3d');
+  hideTip(art);
+  if (state.view === '3d' && state.current) {
+    if (!orbit) orbit = createOrbit(art, { say: t => { $('wg-detail').textContent = t; } });
+    orbit.setData(orbitData());
+    orbit.show();
+  } else {
+    if (orbit) orbit.hide();
+    $('wg-detail').textContent = 'Tap or tab to a star to read it.';
+  }
+  if (state.source && state.source.kind === 'notes') history.replaceState(null, '', shareUrl());
+}
+
 /* ── saving and sharing ───────────────────────────────────── */
 function shareUrl() {
   const src = state.source;
   return buildShareUrl(ROUTE, { u: src.handle, top: state.top !== 40 ? state.top : null, by: state.by !== 'docs' ? state.by : null,
     palette: state.palette !== 'aurora' ? state.palette : null,
-    arms: state.arms !== 3 ? state.arms : null, font: state.font !== 'clean' ? state.font : null, year: state.year !== defaultYear() ? state.year : null },
+    arms: state.arms !== 3 ? state.arms : null, font: state.font !== 'clean' ? state.font : null, view: state.view === '3d' ? '3d' : null, year: state.year !== defaultYear() ? state.year : null },
     { allow: SHARE_KEYS, origin: location.origin.startsWith('http') ? location.origin : undefined });
 }
 function exportSay(msg) { $('wg-export-status').textContent = msg; }
@@ -294,6 +322,7 @@ function init() {
   if (q.palette && PALETTES[q.palette]) state.palette = q.palette;
   if (ARM_CHOICES.includes(+q.arms)) state.arms = +q.arms;
   if (q.font && FONTS[q.font]) state.font = q.font;
+  if (q.view === '3d') state.view = '3d';
   $('wg-year').textContent = state.year;
   $('wg-hint').dataset.normal = $('wg-hint').textContent;
   document.querySelectorAll('#wg-custom input').forEach(i => { i.checked = String(state[i.name]) === i.value; });
@@ -309,6 +338,8 @@ function init() {
     draw(false);
   });
   bindTipDismiss($('wg-art'), '.wg-star');
+  document.querySelectorAll('.wg-view__b').forEach(b => b.addEventListener('click', () => setView(b.dataset.view)));
+  document.querySelectorAll('.wg-view__b').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.view === state.view)));
   $('wg-png').addEventListener('click', savePNG);
   $('wg-svgbtn').addEventListener('click', saveSVG);
   $('wg-link').addEventListener('click', copyLink);
