@@ -17,7 +17,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@700&family=VT323&family=IBM+Plex+Mono:ital,wght@0,400;0,600;1,400&display=swap">
-<link rel="stylesheet" href="time-machine-retro/base.css?v=2">
+<link rel="stylesheet" href="time-machine-retro/base.css?v=3">
 <style>
 /* VHS Night · 1990s. Shared layout and workings: time-machine-retro/base.css + engine.js */
 :root {
@@ -65,6 +65,17 @@ body::before { content: ""; position: fixed; left: 0; right: 0; height: 120px; t
 .osd b { color: #ff3b3b; font-weight: 400; animation: blink 1s steps(1) infinite; }
 @keyframes blink { 50% { opacity: 0; } }
 @media (max-width: 640px) { .osd { display: none; } }
+/* ---- empty-day scene ---- */
+/* empty day: scanlines, a tracking bar rolling down the tube and blinking static */
+.blank { --hop-cue: #ffb000; --hop-bg: rgba(0, 0, 0, .6); --sky: radial-gradient(90% 90% at 50% 50%, rgba(57, 255, 122, .1), transparent 70%); }
+.blank .sky::before { background: repeating-linear-gradient(0deg, rgba(0, 0, 0, .35) 0 2px, transparent 2px 4px); animation: crFlick .18s steps(2) infinite; }
+.blank .sky::after { inset: auto 0 auto 0; top: 0; height: 60px; background: linear-gradient(180deg, transparent, rgba(185, 255, 207, .14) 40%, rgba(57, 255, 122, .22) 50%, transparent); animation: crTrack 4.5s linear infinite; }
+.blank .sky i { --g: "▓"; font: 18px/1 "VT323", monospace; color: rgba(57, 255, 122, .7); text-shadow: 0 0 6px #39ff7a; animation: crStatic .9s steps(1) var(--d) infinite; }
+.blank .sky i:nth-child(n) { --y: 12%; } .blank .sky i:nth-child(odd) { --g: "░"; --y: 46%; } .blank .sky i:nth-child(3) { --g: "▶▶"; --y: 6%; --x: 86%; color: #ffb000; }
+@keyframes crFlick { 50% { opacity: .75; } }
+@keyframes crTrack { 0% { transform: translateY(-80px); } 100% { transform: translateY(520px); } }
+@keyframes crStatic { 0% { opacity: .9; } 30% { opacity: 0; } 55% { opacity: .6; } 80% { opacity: 0; } }
+/* ---- end empty-day scene ---- */
 </style>
 </head>
 <body class="era-crt">
@@ -74,7 +85,7 @@ window.TM_THEME = {
   h1: 'REWIND TO <span class="etch">ANY DAY</span>_',
   lede: 'Type a Substack handle, pick a year, month and day, then press play. The tape rewinds through their notes and stops on that day: <em>every note they posted, hour by hour.</em>',
   icons: { who: '📺', year: '📼', month: '📅', day: '🔢', saying: '📢', plates: '🎞️', notes: '⏱️', cal: '📅', onward: '⏩', blank: '📺', go: '' },
-  words: { who: 'CHANNEL (whose notes?)', year: 'TAPE YEAR', go: 'PLAY', saying: 'Now showing', plates: 'Freeze frames', plate: 'FRAME', notes: 'The whole tape', save: 'Record a card 📼', saveHint: 'a still of this day to post on Substack', plateSave: '⤓ Save', passing: '◀◀ REWINDING', onward: 'Fast forward' },
+  words: { who: 'CHANNEL (whose notes?)', year: 'TAPE YEAR', go: 'PLAY', saying: 'Now showing', plates: 'Freeze frames', plate: 'FRAME', notes: 'The whole tape', save: 'Record a card 📼', saveHint: 'a still of this day to post on Substack', plateSave: '⤓ Save', passing: '◀◀ REWINDING', onward: 'Fast forward', hopCue: '📼 Fast-forward to a day with notes' },
   quick: [['y1', '◀◀ One year ago'], ['m6', '◀◀ Six months'], ['m1', '◀◀ A month'], ['w1', '◀◀ A week'], ['rand', '⏏ Random tape']],
   dial: { ring: ['#0a5', '#39ff7a', '#ffb000'], numerals: 'arabic', linecap: 'butt' },
   decor: '<div class="osd" aria-hidden="true">PLAY ▶ <b>●</b> SP</div>',
@@ -93,7 +104,7 @@ window.TM_THEME = {
 };
 </script>
 <script src="wrapped-data.js?v=7"></script>
-<script src="time-machine-retro/engine.js?v=8"></script>
+<script src="time-machine-retro/engine.js?v=9"></script>
 <script src="mm-nav.js?v=3" defer></script>
 <script src="/mm-advent-eggs.js?v=2" defer></script>
 </body>

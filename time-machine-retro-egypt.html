@@ -17,7 +17,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@700&family=Cinzel+Decorative:wght@700;900&family=Marcellus&family=Cormorant+Garamond:ital,wght@0,600;0,700;1,500&display=swap">
-<link rel="stylesheet" href="time-machine-retro/base.css?v=2">
+<link rel="stylesheet" href="time-machine-retro/base.css?v=3">
 <style>
 /* Ancient Egypt · 1300 BC. Shared layout and workings: time-machine-retro/base.css + engine.js */
 :root {
@@ -74,6 +74,16 @@
 .cday { box-shadow: inset 0 0 0 1px rgba(138, 100, 32, .3); }
 .cday.hot span { color: #f6e7c1; }
 .turn button { background: #eedcae; color: #2a1c0c; border: 1px solid #d4a83a; }
+/* ---- empty-day scene ---- */
+/* empty day: a gold sheen across the papyrus, ankhs and stars drifting up like incense */
+.blank { --hop-cue: #8a5a00; --hop-bg: #f3e2b4; }
+.blank .sky::before { background: linear-gradient(105deg, transparent 35%, rgba(255, 236, 170, .75) 48%, rgba(212, 168, 58, .35) 52%, transparent 65%); background-size: 260% 100%; animation: egSheen 5.5s ease-in-out infinite; }
+.blank .sky::after { background: radial-gradient(1.5px 1.5px at 10% 20%, #b8862b 50%, transparent 51%), radial-gradient(2px 2px at 30% 70%, #b8862b 50%, transparent 51%), radial-gradient(1.5px 1.5px at 55% 35%, #1f8a8a 50%, transparent 51%), radial-gradient(2px 2px at 75% 80%, #b8862b 50%, transparent 51%), radial-gradient(1.5px 1.5px at 90% 15%, #1f8a8a 50%, transparent 51%);
+  background-size: 220px 160px; opacity: .7; animation: tmPulse 3s ease-in-out infinite; }
+.blank .sky i { --g: "☥"; font-size: 26px; color: #b8862b; text-shadow: 0 0 10px rgba(226, 184, 74, .9); animation-duration: 8s; }
+.blank .sky i:nth-child(even) { --g: "✦"; font-size: 18px; color: #1f8a8a; text-shadow: 0 0 8px rgba(31, 138, 138, .7); }
+@keyframes egSheen { 0% { background-position: 130% 0; } 60%, 100% { background-position: -30% 0; } }
+/* ---- end empty-day scene ---- */
 </style>
 </head>
 <body class="era-egypt">
@@ -83,7 +93,7 @@ window.TM_THEME = {
   h1: 'Unroll the scroll to <span class="etch">any day</span>',
   lede: 'Write a Substack name in the cartouche, then pick a year, a month and a day. The scribes unroll the papyrus and read the whole day back: <em>every note they posted, hour by hour.</em>',
   icons: { who: '👁️', year: '☀️', month: '🌙', day: '🪶', saying: '📜', plates: '💎', notes: '⏳', cal: '📅', onward: '🐪', blank: '🏜️', go: '' },
-  words: { who: 'The name in the cartouche (a handle)', year: 'Year of the reign', go: 'Open the tomb', saying: 'Carved on the wall', plates: 'Treasures of the tomb', plate: 'Relic', notes: 'The scroll', save: 'Save a papyrus card 📜', saveHint: 'a picture of this day to post on Substack', plateSave: '⤓ Save', passing: 'THE SCRIBES ARE READING', onward: 'Onward along the Nile' },
+  words: { who: 'The name in the cartouche (a handle)', year: 'Year of the reign', go: 'Open the tomb', saying: 'Carved on the wall', plates: 'Treasures of the tomb', plate: 'Relic', notes: 'The scroll', save: 'Save a papyrus card 📜', saveHint: 'a picture of this day to post on Substack', plateSave: '⤓ Save', passing: 'THE SCRIBES ARE READING', onward: 'Onward along the Nile', hopCue: '☥ Sail down the Nile to a day with notes' },
   quick: [['y1', 'One flood ago (a year)'], ['m6', 'Half a year past'], ['m1', 'A moon past'], ['w1', 'A week past'], ['rand', 'A random scroll']],
   dial: { ring: ['#1f8a8a', '#d4a83a'], numerals: 'roman', linecap: 'butt' },
   card: {
@@ -128,7 +138,7 @@ window.TM_THEME = {
 };
 </script>
 <script src="wrapped-data.js?v=7"></script>
-<script src="time-machine-retro/engine.js?v=8"></script>
+<script src="time-machine-retro/engine.js?v=9"></script>
 <script src="mm-nav.js?v=3" defer></script>
 <script src="/mm-advent-eggs.js?v=2" defer></script>
 </body>

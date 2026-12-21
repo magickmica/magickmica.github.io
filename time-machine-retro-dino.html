@@ -17,7 +17,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@700&family=Rubik+Dirt&family=Rubik:ital,wght@0,500;0,700;0,800;1,500&display=swap">
-<link rel="stylesheet" href="time-machine-retro/base.css?v=2">
+<link rel="stylesheet" href="time-machine-retro/base.css?v=3">
 <style>
 /* Dinosaur Times · 66 million BC. Shared layout and workings: time-machine-retro/base.css + engine.js */
 :root {
@@ -77,6 +77,17 @@
 .hours time { background: #2e2b25; border: 0; color: #ffd27a; font-weight: 800; }
 .cday { box-shadow: inset 0 0 0 2px rgba(0, 0, 0, .25); }
 .turn button { background: #57534a; color: #fff8e6; border: 2px solid #2e2b25; }
+/* ---- empty-day scene ---- */
+/* empty day: lava glow, rising embers, falling meteors */
+.blank { --hop-cue: #ffd27a; --hop-bg: rgba(30, 24, 18, .55); --sky: linear-gradient(160deg, #6f6a5f, #57534a 40%, #5e3d26 70%, #4a463e, #6b3b1f); }
+.blank .sky::before { background: radial-gradient(70% 60% at 88% 115%, rgba(255, 120, 30, .7), transparent 70%), radial-gradient(40% 40% at 5% 110%, rgba(255, 90, 20, .45), transparent 70%); animation: tmPulse 2.8s ease-in-out infinite; }
+.blank .sky i { width: 6px; height: 6px; border-radius: 50%; background: #ffc061; box-shadow: 0 0 8px 3px rgba(255, 110, 20, .9); animation-duration: 4.6s; }
+.blank .sky i:nth-child(2), .blank .sky i:nth-child(4) { width: 4px; height: 4px; }
+.blank .sky i:nth-child(5), .blank .sky i:nth-child(6) { --y: 4%; width: 170px; height: 4px; border-radius: 99px; box-shadow: 0 0 12px rgba(255, 120, 30, .9);
+  background: linear-gradient(90deg, #fff6c8, #ffb347 18%, rgba(240, 80, 20, .6) 50%, transparent); animation: tmStreak 6.5s linear infinite; }
+.blank .sky i:nth-child(5) { --x: 58%; animation-delay: 1s; }
+.blank .sky i:nth-child(6) { --x: 90%; --y: 18%; animation-delay: 4.2s; width: 120px; }
+/* ---- end empty-day scene ---- */
 </style>
 </head>
 <body class="era-dino">
@@ -87,7 +98,7 @@ window.TM_THEME = {
   h1: 'Stomp back to <span class="etch">any day</span>',
   lede: 'Carve a Substack name into the stone, then pick a year, a month and a day. The ground rumbles and the whole day comes back, fossil by fossil: <em>every note they posted, hour by hour.</em>',
   icons: { who: '🦴', year: '🌋', month: '🌿', day: '🥚', saying: '🦖', plates: '🪨', notes: '🐾', cal: '🗿', onward: '☄️', blank: '🥚', go: '' },
-  words: { who: 'Whose tracks? (a handle)', year: 'The year', go: 'Roar!', saying: 'Fossil of the day', plates: 'Preserved in amber', plate: 'Specimen', notes: 'Footprints', save: 'Save a fossil card 🦖', saveHint: 'a picture of this day to post on Substack', plateSave: '⤓ Save', passing: 'DIGGING THROUGH THE LAYERS', onward: 'Keep exploring' },
+  words: { who: 'Whose tracks? (a handle)', year: 'The year', go: 'Roar!', saying: 'Fossil of the day', plates: 'Preserved in amber', plate: 'Specimen', notes: 'Footprints', save: 'Save a fossil card 🦖', saveHint: 'a picture of this day to post on Substack', plateSave: '⤓ Save', passing: 'DIGGING THROUGH THE LAYERS', onward: 'Keep exploring', hopCue: '🦖 Stomp over to a day with tracks' },
   quick: [['y1', 'A year ago'], ['m6', 'Six moons back'], ['m1', 'A moon back'], ['w1', 'A week back'], ['rand', 'Random dig site']],
   dial: { ring: ['#7cc243', '#f08a24'], numerals: 'arabic', linecap: 'round' },
   card: {
@@ -108,7 +119,7 @@ window.TM_THEME = {
 };
 </script>
 <script src="wrapped-data.js?v=7"></script>
-<script src="time-machine-retro/engine.js?v=8"></script>
+<script src="time-machine-retro/engine.js?v=9"></script>
 <script src="mm-nav.js?v=3" defer></script>
 <script src="/mm-advent-eggs.js?v=2" defer></script>
 </body>

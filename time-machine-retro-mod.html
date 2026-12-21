@@ -17,7 +17,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@700&family=Bangers&family=Work+Sans:ital,wght@0,400;0,600;0,800;1,600&display=swap">
-<link rel="stylesheet" href="time-machine-retro/base.css?v=2">
+<link rel="stylesheet" href="time-machine-retro/base.css?v=3">
 <style>
 /* Mod Pop · 1960s. Shared layout and workings: time-machine-retro/base.css + engine.js */
 :root {
@@ -83,6 +83,19 @@
 .cday.hot span { color: #fff; }
 .foot.panel, .onward { background: #111; color: #fff; } .onward .label { color: #ffd400; } .foot > span a { color: #ffd400; }
 .turn button { background: #fff; color: #111; border: 3px solid #111; }
+/* ---- empty-day scene ---- */
+/* empty day: pop art dots drifting, a mod target pulsing and stars bouncing */
+.blank { --hop-cue: #e8222e; }
+.blank .sky::before { opacity: .16; background: radial-gradient(circle, #ff2e88 32%, transparent 34%) 0 0 / 16px 16px, radial-gradient(circle, #1f5fff 32%, transparent 34%) 8px 8px / 16px 16px; animation: mdDots 10s linear infinite; }
+.blank .sky::after { inset: auto -70px -70px auto; width: 220px; height: 220px; border-radius: 50%; opacity: .5;
+  background: radial-gradient(circle, #e8222e 0 14%, #fff 14% 28%, #1f5fff 28% 42%, #fff 42% 56%, #e8222e 56% 70%, transparent 70%); animation: mdPulse 1.6s ease-in-out infinite; }
+.blank .sky i { --g: "★"; font-size: 26px; color: #ffd400; -webkit-text-stroke: 1.5px #111; animation: mdBounce 2.2s ease-in-out var(--d) infinite; opacity: 1; }
+.blank .sky i:nth-child(even) { color: #1f5fff; font-size: 18px; }
+.blank .sky i:nth-child(n) { --y: 14%; }
+@keyframes mdDots { to { background-position: 32px 32px, 40px 40px; } }
+@keyframes mdPulse { 50% { transform: scale(1.12); } }
+@keyframes mdBounce { 0%, 100% { transform: translateY(0) rotate(0); } 50% { transform: translateY(-14px) rotate(20deg); } }
+/* ---- end empty-day scene ---- */
 </style>
 </head>
 <body class="era-mod">
@@ -92,7 +105,7 @@ window.TM_THEME = {
   h1: 'Zap back to <span class="etch">any day!</span>',
   lede: 'Type a Substack handle, pick a year, a month and a day, then hit the big red button. Pow! The machine zooms back through their notes and lands on that day: <em>every note they posted, hour by hour.</em>',
   icons: { who: '😎', year: '🎯', month: '🌙', day: '⭐', saying: '💬', plates: '📺', notes: '📻', cal: '🗓️', onward: '🛵', blank: '🎨', go: '💥' },
-  words: { who: 'Who\'s the gear cat?', year: 'Pick a year', go: 'Pow! Let\'s go', saying: 'Said it out loud', plates: 'Pop art', plate: 'PANEL', notes: 'All the happenings', save: 'Print a pop card 💥', saveHint: 'a picture of this day to post on Substack', plateSave: '⤓ Save', passing: 'ZOOM ZOOM, NOW PASSING', onward: 'Keep swinging' },
+  words: { who: 'Who\'s the gear cat?', year: 'Pick a year', go: 'Pow! Let\'s go', saying: 'Said it out loud', plates: 'Pop art', plate: 'PANEL', notes: 'All the happenings', save: 'Print a pop card 💥', saveHint: 'a picture of this day to post on Substack', plateSave: '⤓ Save', passing: 'ZOOM ZOOM, NOW PASSING', onward: 'Keep swinging', hopCue: '💥 Zap! Jump to a day with notes' },
   quick: [['y1', '🎂 One year ago today'], ['m6', '🌗 Six months ago'], ['m1', '🌙 A month ago'], ['w1', '⭐ A week ago'], ['rand', '🎲 Surprise me']],
   dial: { ring: ['#1f5fff', '#ff2e88', '#e8222e', '#ffd400'], numerals: 'arabic', linecap: 'butt' },
   card: {
@@ -138,7 +151,7 @@ window.TM_THEME = {
 };
 </script>
 <script src="wrapped-data.js?v=7"></script>
-<script src="time-machine-retro/engine.js?v=8"></script>
+<script src="time-machine-retro/engine.js?v=9"></script>
 <script src="mm-nav.js?v=3" defer></script>
 <script src="/mm-advent-eggs.js?v=2" defer></script>
 </body>

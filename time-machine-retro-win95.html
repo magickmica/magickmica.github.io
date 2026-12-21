@@ -17,7 +17,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@700&family=Silkscreen:wght@400;700&display=swap">
-<link rel="stylesheet" href="time-machine-retro/base.css?v=2">
+<link rel="stylesheet" href="time-machine-retro/base.css?v=3">
 <style>
 /* Desktop 95 · 1995. Shared layout and workings: time-machine-retro/base.css + engine.js */
 :root {
@@ -83,6 +83,18 @@ body { font-size: 15px; -webkit-font-smoothing: none; }
 .taskbar i { font-style: normal; height: 26px; padding: 4px 10px; box-shadow: inset 1px 1px #0a0a0a, inset -1px -1px #fff; background: #d4d0c8; }
 .taskbar span { margin-left: auto; height: 26px; padding: 4px 10px; box-shadow: inset 1px 1px #808080, inset -1px -1px #fff; }
 .wrap { padding-bottom: 110px; }
+/* ---- empty-day scene ---- */
+/* empty day: little four-colour flags flying across the window like an old screensaver */
+.blank { --hop-cue: #000080; }
+.blank .sky { top: 28px; border-radius: 0; }
+.blank .sky::before { opacity: .12; background: repeating-conic-gradient(#808080 0 25%, transparent 0 50%) 0 0 / 4px 4px; }
+.blank .sky i { --y: 20%; width: 24px; height: 20px; opacity: 1; transform: skewY(-8deg);
+  background: conic-gradient(from 90deg at 50% 50%, #00a800 0 25%, #fcd200 0 50%, #2050e0 0 75%, #e02020 0); animation: w9Fly 6s linear var(--d) infinite; }
+.blank .sky i:nth-child(2) { --y: 70%; } .blank .sky i:nth-child(3) { --y: 40%; } .blank .sky i:nth-child(4) { --y: 85%; } .blank .sky i:nth-child(5) { --y: 8%; } .blank .sky i:nth-child(6) { --y: 55%; }
+.blank .sky i:nth-child(n) { left: -40px; width: 30px; height: 26px; }
+.blank .sky i:nth-child(1) { --d: 0s; } .blank .sky i:nth-child(2) { --d: -1s; } .blank .sky i:nth-child(3) { --d: -2s; } .blank .sky i:nth-child(4) { --d: -3s; } .blank .sky i:nth-child(5) { --d: -4s; } .blank .sky i:nth-child(6) { --d: -5s; }
+@keyframes w9Fly { 0% { left: -40px; transform: skewY(-8deg) scale(.6); opacity: 0; } 6% { opacity: .9; } 94% { opacity: .9; } 100% { left: 100%; transform: translateY(-40px) skewY(-8deg) scale(1.2); opacity: 0; } }
+/* ---- end empty-day scene ---- */
 </style>
 </head>
 <body class="era-win95">
@@ -92,7 +104,7 @@ window.TM_THEME = {
   h1: 'Travel back to <span class="etch">any day</span>',
   lede: 'Type a Substack handle, then pick a year, month and day and click OK. The program scans back through their notes and opens that day: <em>every note they posted, hour by hour.</em>',
   icons: { who: '👤', year: '📁', month: '📅', day: '🔢', saying: '📝', plates: '🖼️', notes: '📋', cal: '📅', onward: '🖱️', blank: '🗑️', go: '' },
-  words: { who: 'User name:', year: 'Year:', go: 'OK', saying: 'Quote of the day', plates: 'Pictures', plate: 'IMG', notes: 'All notes', save: 'Save As... 💾', saveHint: 'a picture of this day to post on Substack', plateSave: '⤓ Save', passing: 'Please wait...', onward: 'More options' },
+  words: { who: 'User name:', year: 'Year:', go: 'OK', saying: 'Quote of the day', plates: 'Pictures', plate: 'IMG', notes: 'All notes', save: 'Save As... 💾', saveHint: 'a picture of this day to post on Substack', plateSave: '⤓ Save', passing: 'Please wait...', onward: 'More options', hopCue: '💾 Double-click a day with notes' },
   quick: [['y1', '📁 1 year ago'], ['m6', '📁 6 months ago'], ['m1', '📁 1 month ago'], ['w1', '📁 1 week ago'], ['rand', '🎲 Random']],
   dial: { ring: ['#000080', '#1084d0'], numerals: 'arabic', linecap: 'butt' },
   decor: '<div class="taskbar" aria-hidden="true"><b>🪟 Start</b><i>⏳ Time Machine</i><span>' + new Date().toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }) + '</span></div>',
@@ -129,7 +141,7 @@ window.TM_THEME = {
 };
 </script>
 <script src="wrapped-data.js?v=7"></script>
-<script src="time-machine-retro/engine.js?v=8"></script>
+<script src="time-machine-retro/engine.js?v=9"></script>
 <script src="mm-nav.js?v=3" defer></script>
 <script src="/mm-advent-eggs.js?v=2" defer></script>
 </body>

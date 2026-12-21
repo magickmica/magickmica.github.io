@@ -42,7 +42,7 @@
     lede: 'Type a Substack handle, then pick a year, month and day. The machine winds back through their notes and opens that day: <em>every note they posted, hour by hour.</em>',
     icons: { who: '🧚', year: '🔮', month: '🌙', day: '⭐', saying: '💬', plates: '🖼️', notes: '🕰️', cal: '🗓️', onward: '🚀', blank: '🌌', go: '🚀' },
     words: { who: 'Whose notes?', year: 'Which year?', go: 'Pull the lever', saying: 'The saying for the day', plates: 'Plates', plate: 'PLATE', notes: 'Every note',
-      save: 'Save as a card 📸', saveHint: 'a picture of this day to post on Substack', plateSave: '⤓ Save', passing: 'NOW PASSING', onward: 'Keep travelling' },
+      save: 'Save as a card 📸', saveHint: 'a picture of this day to post on Substack', plateSave: '⤓ Save', passing: 'NOW PASSING', onward: 'Keep travelling', hopCue: '✨ Tap a day below to travel there' },
     quick: [['y1', '🎂 One year ago today'], ['m6', '🌗 Six months ago'], ['m1', '🌙 A month ago'], ['w1', '✨ A week ago'], ['rand', '🎲 Surprise me']],
     dial: { ring: ['#f7b8e4', '#9fe9f2', '#f2dc9b', '#b9a7f5', '#ff4fb1'], numerals: 'roman', linecap: 'round' },
     decor: '',
@@ -246,11 +246,17 @@
       else if (got.capped) msg = 'The machine ran out of road before reaching this day. Try a date a little closer to now.';
       else if (rs.length) msg = 'None of @' + esc(handle) + '&rsquo;s own notes went out on ' + long(day) + ', but they restacked ' + plural(rs.length, 'note') + ' that day. Here they are.';
       else msg = 'No notes went out from @' + esc(handle) + ' on ' + long(day) + '. The page is kept blank.';
-      h += '<div class="blank panel"><span class="emoji" aria-hidden="true">' + I.blank + '</span>' + msg + '<div class="ledger" style="margin-top:18px">' +
-        (got.before ? '<button type="button" data-go="' + iso(new Date(got.before)) + '">&#9666; ' + long(iso(new Date(got.before))) + '<span>the nearest earlier day with notes</span></button>' : '') +
-        (got.after ? '<button type="button" data-go="' + iso(new Date(got.after)) + '">' + long(iso(new Date(got.after))) + ' &#9656;<span>the nearest later day with notes</span></button>' : '') +
-        (got.first && new Date(got.first) > parse(day) ? '<button type="button" data-go="' + iso(new Date(got.first)) + '">' + long(iso(new Date(got.first))) + ' &#9656;<span>their very first note</span></button>' : '') +
-        '</div></div>' + (rs.length ? restackPanel(rs) : '') + '<div style="max-width:32rem">' + calendar() + '</div>';
+      /* the empty day: each era paints its own moving scene in .sky, and the jumps are lit up as buttons */
+      var hop = function (when, back, hint) {
+        return '<button type="button" class="hop" data-go="' + iso(new Date(when)) + '"><b>' + long(iso(new Date(when))) + '</b>' +
+          '<span>' + hint + '</span><i class="go" aria-hidden="true">' + (back ? '&larr;' : '&rarr;') + '</i></button>';
+      };
+      var hops = (got.before ? hop(got.before, true, 'the nearest earlier day with notes') : '') +
+        (got.after ? hop(got.after, false, 'the nearest later day with notes') : '') +
+        (got.first && new Date(got.first) > parse(day) ? hop(got.first, false, 'their very first note') : '');
+      h += '<div class="blank panel"><div class="sky" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>' +
+        '<span class="emoji" aria-hidden="true">' + I.blank + '</span><p class="blank-msg">' + msg + '</p>' +
+        (hops ? '<p class="hop-cue">' + Wd.hopCue + '</p><div class="ledger hops">' + hops + '</div>' : '') + '</div>' + (rs.length ? restackPanel(rs) : '') + '<div style="max-width:32rem">' + calendar() + '</div>';
       return paint(h);
     }
 

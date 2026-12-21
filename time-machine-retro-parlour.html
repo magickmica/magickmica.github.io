@@ -17,7 +17,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@700&family=IM+Fell+English+SC&family=IM+Fell+English:ital@0;1&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap">
-<link rel="stylesheet" href="time-machine-retro/base.css?v=2">
+<link rel="stylesheet" href="time-machine-retro/base.css?v=3">
 <style>
 /* Victorian Parlour · 1880s. Shared layout and workings: time-machine-retro/base.css + engine.js */
 :root {
@@ -75,6 +75,16 @@
 .hours time { background: transparent; border: 1px solid #8a6a2a; font-family: "Cormorant Garamond", serif; font-weight: 700; font-style: italic; }
 .cday { box-shadow: inset 0 0 0 1px rgba(110, 82, 28, .25); }
 .cday.hot span { color: #fbf3df; }
+/* ---- empty-day scene ---- */
+/* empty day: a flickering gaslight glow and gold dust motes in the lamplight */
+.blank { --hop-cue: #8e2b34; --hop-bg: #f8f0dc; }
+.blank .sky::before { background: radial-gradient(60% 85% at 50% -10%, rgba(255, 186, 72, .75), transparent 72%), radial-gradient(30% 50% at 96% 100%, rgba(142, 43, 52, .14), transparent 70%); animation: prFlicker 3.2s steps(1) infinite; }
+.blank .sky::after { background: repeating-linear-gradient(90deg, transparent 0 36px, rgba(201, 161, 74, .08) 36px 38px); }
+.blank .sky i { width: 8px; height: 8px; border-radius: 50%; background: #d9a640; box-shadow: 0 0 12px 4px rgba(230, 170, 60, .75); animation: prMote 9s ease-in-out var(--d) infinite; }
+.blank .sky i:nth-child(odd) { width: 5px; height: 5px; }
+@keyframes prFlicker { 0%, 100% { opacity: 1; } 9% { opacity: .8; } 12% { opacity: .95; } 40% { opacity: .85; } 43% { opacity: 1; } 71% { opacity: .78; } 74% { opacity: .96; } }
+@keyframes prMote { 0% { opacity: 0; transform: translate(0, 0); } 20% { opacity: .9; } 50% { transform: translate(28px, -70px); } 80% { opacity: .8; } 100% { opacity: 0; transform: translate(-12px, -150px); } }
+/* ---- end empty-day scene ---- */
 </style>
 </head>
 <body class="era-parlour">
@@ -84,7 +94,7 @@ window.TM_THEME = {
   h1: 'Draw the curtains on <span class="etch">any day</span>',
   lede: 'Leave a Substack calling card at the door, then name the year, the month and the day. The gas lamps are turned up and the day is read aloud in the parlour: <em>every note they posted, hour by hour.</em>',
   icons: { who: '🎩', year: '📜', month: '🕯️', day: '🪶', saying: '🫖', plates: '🖼️', notes: '🕰️', cal: '📅', onward: '🚂', blank: '🕯️', go: '' },
-  words: { who: 'Calling card (a handle)', year: 'In the year of', go: 'Ring for the butler', saying: 'Overheard in the parlour', plates: 'Cameo portraits', plate: 'No.', notes: 'The day, read aloud', save: 'Save a parlour card 🫖', saveHint: 'a picture of this day to post on Substack', plateSave: '⤓ Save', passing: 'TRIMMING THE GAS LAMPS', onward: 'Pray, continue' },
+  words: { who: 'Calling card (a handle)', year: 'In the year of', go: 'Ring for the butler', saying: 'Overheard in the parlour', plates: 'Cameo portraits', plate: 'No.', notes: 'The day, read aloud', save: 'Save a parlour card 🫖', saveHint: 'a picture of this day to post on Substack', plateSave: '⤓ Save', passing: 'TRIMMING THE GAS LAMPS', onward: 'Pray, continue', hopCue: '🕯️ Step through to a day with letters' },
   quick: [['y1', 'A twelvemonth ago'], ['m6', 'Half a year past'], ['m1', 'A month past'], ['w1', 'A se\u2019nnight past'], ['rand', 'A day at random']],
   dial: { ring: ['#c9b98d', '#8e2b34'], numerals: 'roman', linecap: 'round' },
   card: {
@@ -105,7 +115,7 @@ window.TM_THEME = {
 };
 </script>
 <script src="wrapped-data.js?v=7"></script>
-<script src="time-machine-retro/engine.js?v=8"></script>
+<script src="time-machine-retro/engine.js?v=9"></script>
 <script src="mm-nav.js?v=3" defer></script>
 <script src="/mm-advent-eggs.js?v=2" defer></script>
 </body>
