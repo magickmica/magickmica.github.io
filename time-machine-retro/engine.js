@@ -216,6 +216,16 @@
     return { loved: loved, lead: lead };
   }
 
+  /* a day with none of their own notes can still have restacks: other people's notes they passed on that day */
+  function restackPanel(rs) {
+    return '<section class="panel notes-panel"><h2 class="label"><span class="tile" aria-hidden="true">🔁</span>Restacked that day <em class="count">' + rs.length + '</em></h2><ol class="hours">' + rs.map(function (n) {
+      var t = n.text.trim(), cut = t.length >= 595;
+      return '<li><time>🔁</time>' + (t ? '<p>' + esc(t) + (cut ? '…' : '') + '</p>' : '<p class="pic">a picture, no words</p>') +
+        (n.image ? '<img class="thumb" src="' + esc(n.image) + '" alt="" loading="lazy" decoding="async">' : '') +
+        '<span class="meta"><span>a note by @' + esc(n.handle) + '</span><span>💗 ' + n.likes + '</span>' +
+        '<a href="' + esc(n.url) + '" target="_blank" rel="noopener">open &#8599;</a></span></li>';
+    }).join('') + '</ol></section>';
+  }
   function render(got, day) {
     var p = got.profile, handle = String(p.handle || ''), notes = got.notes;
     cur = day; who = handle; last = got; calY = parse(day).getFullYear(); calM = parse(day).getMonth();
@@ -229,16 +239,18 @@
       '<span>⏳ ' + ago(day) + '</span><span class="moon">' + m.svg + m.name + ', ' + m.lit + '% lit</span>' +
       '<span>💌 ' + plural(notes.length, 'note') + '</span>' + (got.archive ? '<span>📚 from the Magick Mica archive</span>' : got.memory ? '<span>⚡ opened from the yearbook memory</span>' : '') + '</p></header>';
 
+    var rs = got.restacks || [];
     if (!notes.length) {
       var msg;
       if (got.first && new Date(got.first) > parse(day)) msg = 'This is before ' + esc(p.name || '@' + handle) + '&rsquo;s first public note. The machine found the earliest one on ' + long(iso(new Date(got.first))) + '.';
       else if (got.capped) msg = 'The machine ran out of road before reaching this day. Try a date a little closer to now.';
+      else if (rs.length) msg = 'None of @' + esc(handle) + '&rsquo;s own notes went out on ' + long(day) + ', but they restacked ' + plural(rs.length, 'note') + ' that day. Here they are.';
       else msg = 'No notes went out from @' + esc(handle) + ' on ' + long(day) + '. The page is kept blank.';
       h += '<div class="blank panel"><span class="emoji" aria-hidden="true">' + I.blank + '</span>' + msg + '<div class="ledger" style="margin-top:18px">' +
         (got.before ? '<button type="button" data-go="' + iso(new Date(got.before)) + '">&#9666; ' + long(iso(new Date(got.before))) + '<span>the nearest earlier day with notes</span></button>' : '') +
         (got.after ? '<button type="button" data-go="' + iso(new Date(got.after)) + '">' + long(iso(new Date(got.after))) + ' &#9656;<span>the nearest later day with notes</span></button>' : '') +
         (got.first && new Date(got.first) > parse(day) ? '<button type="button" data-go="' + iso(new Date(got.first)) + '">' + long(iso(new Date(got.first))) + ' &#9656;<span>their very first note</span></button>' : '') +
-        '</div></div>' + '<div style="max-width:32rem">' + calendar() + '</div>';
+        '</div></div>' + (rs.length ? restackPanel(rs) : '') + '<div style="max-width:32rem">' + calendar() + '</div>';
       return paint(h);
     }
 
@@ -701,6 +713,11 @@
       $('passing').textContent = 'Today'; $('passN').textContent = 'winding the hands back to ' + long(day) + '…';
       var got = (isMica(input) && await fromArchive(day)) || await fromMemory(input, day);
       if (!got) { got = await W.travel(input, day, { say: function () {}, meter: meter, progress: passing }); saveYear(input, got); }
+      /* none of their own notes that day: look for what they restacked instead */
+      if (!got.notes.length && !got.archive && !got.capped && got.profile && got.profile.id != null && W.restacks) {
+        $('passN').textContent = 'no notes of their own that day, so looking for restacks…';
+        try { got = Object.assign({}, got, { restacks: await W.restacks(got.profile, day) }); } catch (e) {}
+      }
       meter(100); say('');
       render(got, day);
       if (scroll !== false) dayEl.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });

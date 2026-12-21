@@ -644,5 +644,37 @@
     };
   }
 
-  window.MMWrapped = { YEAR: YEAR, MONTHS: MONTHS, DAYS: DAYS, load: load, relayReport: relayReport, loader: loader, travel: travel };
+  /* Restacks on a day: on a day with none of their own notes, what they restacked instead.
+     The feed is in order of when things happened, and every "next page" cursor carries the
+     time of the last thing on the page, so a cursor written for the end of the day lands
+     there, and each page's next cursor says how far back it reached. A page that ends inside
+     the day is all from the day; on the page that crosses into the day before, only notes
+     written on the day itself are certainly restacked on it, so only those are kept. */
+  async function restacksOn(profile, day) {
+    var uid = String(profile.id), b = dayBounds(day), out = [], seen = {};
+    var stamp = function (t) { return btoa(JSON.stringify({ before_timestamp: new Date().toISOString(), entity_key: 'c-1', pinned_entity_keys: null,
+      context_timestamp: new Date(t).toISOString(), prepended_post_ids: null, page_number: 0 })); };
+    var clock = function (cur) { try { var j = JSON.parse(atob(String(cur))); return Date.parse(j.context_timestamp) || null; } catch (e) { return null; } };
+    var url0 = 'https://substack.com/api/v1/reader/feed/profile/' + uid + '?types%5B%5D=note&types%5B%5D=comment&types%5B%5D=restack&limit=50', cursor = stamp(b.to.getTime());
+    for (var page = 0; page < 8 && cursor != null; page++) {
+      var data = await getJSON(url0 + '&cursor=' + encodeURIComponent(cursor));
+      var items = data.items || [], next = data.nextCursor != null ? data.nextCursor : data.next_cursor, reach = clock(next);
+      if (!items.length) break;
+      var whole = reach != null && reach >= b.from.getTime();
+      items.forEach(function (it) {
+        var c = it.comment || it;
+        if (!c || c.id == null || !c.date || seen[c.id] || String(c.user_id) === uid || !(c.body || (c.attachments || []).length)) return;
+        if (!whole && !(Date.parse(c.date) >= b.from.getTime())) return;
+        seen[c.id] = 1;
+        var img = null; (c.attachments || []).forEach(function (a) { if (!img && a.type === 'image' && a.imageUrl) img = a.imageUrl; });
+        out.push({ id: c.id, date: c.date, text: c.body || '', likes: c.reaction_count || 0, image: img, name: c.name || c.handle || '', handle: String(c.handle || ''),
+          url: 'https://substack.com/@' + encodeURIComponent(String(c.handle || '')) + '/note/c-' + c.id });
+      });
+      if (!whole || reach == null) break;
+      cursor = next;
+    }
+    return out;
+  }
+
+  window.MMWrapped = { restacks: restacksOn, YEAR: YEAR, MONTHS: MONTHS, DAYS: DAYS, load: load, relayReport: relayReport, loader: loader, travel: travel };
 })();
