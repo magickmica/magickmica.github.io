@@ -17,7 +17,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@700&family=Rubik+Bubbles&family=Syncopate:wght@400;700&family=Quicksand:wght@400;500;600;700&display=swap">
-<link rel="stylesheet" href="time-machine-retro/base.css?v=2">
+<link rel="stylesheet" href="time-machine-retro/base.css?v=3">
 <style>
 /* Y2K Chrome · 2000. Shared layout and workings: time-machine-retro/base.css + engine.js */
 :root {
@@ -58,6 +58,16 @@
 .hours time { background: linear-gradient(#fff, #e3ecff); color: #3d7bff; }
 .cday { background: rgba(255, 255, 255, .7); color: #1b1f45; border-radius: 50%; }
 .eras select { color: #1b1f45; }
+/* ---- empty-day scene ---- */
+/* empty day: an iridescent chrome shimmer, sparkles and bubbles */
+.blank { --hop-cue: #3d7bff; --sky: linear-gradient(120deg, rgba(255, 255, 255, .7), rgba(198, 247, 255, .8), rgba(255, 200, 240, .7), rgba(220, 210, 255, .8), rgba(255, 255, 255, .7)); }
+.blank .sky::before { background: linear-gradient(110deg, transparent 38%, rgba(255, 255, 255, .95) 48%, transparent 58%); background-size: 280% 100%; animation: y2Shine 4.5s ease-in-out infinite; }
+.blank .sky i { --g: "✦"; font-size: 32px; color: #ff5ec4; text-shadow: 0 0 10px #fff, 0 0 4px #ff5ec4; animation: tmTwinkle 2.2s ease-in-out var(--d) infinite; }
+.blank .sky i:nth-child(n) { --y: 12%; } .blank .sky i:nth-child(3n) { color: #3d7bff; --y: 70%; }
+.blank .sky i:nth-child(2), .blank .sky i:nth-child(5) { --g: ""; --y: 80%; width: 22px; height: 22px; border-radius: 50%; animation: tmRise 6s linear var(--d) infinite;
+  background: radial-gradient(circle at 30% 30%, #fff 0 18%, rgba(198, 247, 255, .6) 30%, rgba(255, 94, 196, .35) 70%, rgba(61, 123, 255, .5)); box-shadow: inset 0 0 4px rgba(255, 255, 255, .9); }
+@keyframes y2Shine { 0% { background-position: 120% 0; } 55%, 100% { background-position: -20% 0; } }
+/* ---- end empty-day scene ---- */
 </style>
 </head>
 <body class="era-y2k">
@@ -67,7 +77,7 @@ window.TM_THEME = {
   h1: 'Zoom back to <span class="etch">any day</span> ✧',
   lede: 'Type a Substack handle, pick a year, month and day, and click go. The machine downloads their notes all the way back and loads that day: <em>every note they posted, hour by hour.</em>',
   icons: { who: '💖', year: '💿', month: '🌙', day: '✨', saying: '💬', plates: '📸', notes: '📟', cal: '📅', onward: '🛸', blank: '🫧', go: '✧' },
-  words: { who: 'Screen name', year: 'Pick a year', go: 'Download day', saying: 'Away message of the day', plates: 'Pics', plate: 'PIC', notes: 'Every note', save: 'Save my card 💿', saveHint: 'a picture of this day to post on Substack', plateSave: '⤓ Save', passing: 'DOWNLOADING', onward: 'Keep surfing' },
+  words: { who: 'Screen name', year: 'Pick a year', go: 'Download day', saying: 'Away message of the day', plates: 'Pics', plate: 'PIC', notes: 'Every note', save: 'Save my card 💿', saveHint: 'a picture of this day to post on Substack', plateSave: '⤓ Save', passing: 'DOWNLOADING', onward: 'Keep surfing', hopCue: '💿 Bling! Skip to a day with notes' },
   quick: [['y1', '🎂 One year ago'], ['m6', '🌗 Six months ago'], ['m1', '🌙 A month ago'], ['w1', '✨ A week ago'], ['rand', '🔮 Surprise me']],
   dial: { ring: ['#a9ecff', '#c7a8ff', '#ff9fdc'], numerals: 'arabic', linecap: 'round' },
   card: {
@@ -85,7 +95,7 @@ window.TM_THEME = {
 };
 </script>
 <script src="wrapped-data.js?v=7"></script>
-<script src="time-machine-retro/engine.js?v=8"></script>
+<script src="time-machine-retro/engine.js?v=9"></script>
 <script src="mm-nav.js?v=3" defer></script>
 <script src="/mm-advent-eggs.js?v=2" defer></script>
 </body>
