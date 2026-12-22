@@ -4,15 +4,15 @@
    Without WebGL the page is still complete: the list below the stage has every link. */
 import * as T from './vendor/three.js';
 import { RIDES } from './rides.js';
-import { MODELS, mesh, std, brass, glow, halo, canvasTex, dotTex, points, rng } from './models.js';
+import { MODELS, mesh, std, brass, glow, halo, canvasTex, points } from './models.js';
+import { backdrop } from './backdrop.js';
+import { LILAC, CORAL, ORANGE, BUTTER, BROWN, INK } from './palette.js';
 
 const TAU = Math.PI * 2, N = RIDES.length, STEP = TAU / N;
 const $ = (id) => document.getElementById(id);
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
 const PREVIEW = document.documentElement.hasAttribute('data-preview');
 const R_RIDE = 7, R_FLOOR = 8.9, R_ROOF = 9.1, Y_ROOF = 5.7;
-/* Mica's palette. INK is the brown taken darker, for words and deep shade. */
-const LILAC = '#ebe0f0', CORAL = '#f47858', ORANGE = '#fca556', BUTTER = '#f5d475', BROWN = '#7f5944', INK = '#4b3024';
 const STRIPES = [CORAL, LILAC, BUTTER, LILAC, ORANGE, LILAC, BROWN, LILAC];
 
 const stage = $('stage'), canvas = $('scene');
@@ -25,16 +25,16 @@ async function start() {
   try { await Promise.race([document.fonts.load('64px "Sedgwick Ave Display"'), new Promise((r) => setTimeout(r, 2500))]); } catch (e) {}
 
   renderer.toneMapping = T.NeutralToneMapping; renderer.toneMappingExposure = 1.08;
-  const scene = new T.Scene(); scene.fog = new T.Fog(CORAL, 26, 130);
-  const camera = new T.PerspectiveCamera(30, 1, .1, 300);
+  const scene = new T.Scene(); scene.fog = new T.Fog('#e6cdd8', 34, 140);
+  const camera = new T.PerspectiveCamera(30, 1, .5, 420);
   scene.environment = makeEnv(); scene.environmentIntensity = .75;
 
   scene.add(new T.HemisphereLight('#e6e2ff', '#b09aa8', 1.3));
   const key = new T.DirectionalLight('#f6f4ff', 2.1); key.position.set(7, 11, 16); scene.add(key);
   const rim = new T.DirectionalLight(ORANGE, 1.4); rim.position.set(-9, 4, -14); scene.add(rim);
-  const lamp = new T.PointLight('#ffc873', 90, 22, 1.8); lamp.position.set(0, 4.7, 4.4); scene.add(lamp);
+  const lamp = new T.PointLight('#fff0dc', 62, 22, 1.8); lamp.position.set(0, 4.7, 4.4); scene.add(lamp);
 
-  const twinkle = backdrop(scene);
+  const around = backdrop(scene);
   const wheel = new T.Group(); scene.add(wheel);
   const bulbs = buildCarousel(scene, wheel);
   const mounts = RIDES.map((ride, i) => mount(ride, i, wheel));
@@ -143,7 +143,7 @@ async function start() {
     if (side) { const back = Math.max(1, 1.7 / a); home.set(0, 4.6, 31 * back); look.set(0, 4.0, 0); }
     else { home.set(0, 5, 31 - tall * 1.5); look.set(0, 2.5 + tall * .35 - low * 1.5, 0); }
     if (side) camera.setViewOffset(w, h, -Math.min(205, w * .14), 0, w, h); else camera.clearViewOffset();
-    camera.updateProjectionMatrix();
+    camera.updateProjectionMatrix(); around.frame(side, tall);
   }
   let quality = 1, slow = 0;
   new ResizeObserver(() => { frame(); wake(); }).observe(stage);
@@ -186,7 +186,7 @@ async function start() {
       m.lift.position.z = front * .7; m.model.group.rotation.y = still ? 0 : Math.sin(clock * .6 + i) * .16;
       if (Math.abs(off) < 2 || (clock * 60 | 0) % 3 === 0) m.model.tick(clock + i * 3);
     });
-    bulbs(clock, still); twinkle(clock);
+    bulbs(clock, still); around.tick(clock);
 
     eye.copy(home); aim.copy(look);
     if (!still) { eye.x += lean.x * 2.2; eye.y -= lean.y * .9; }
@@ -243,13 +243,13 @@ function mount(ride, i, wheel) {
 function buildCarousel(scene, wheel) {
   const b = brass(), cream = std('#fff1e2', { roughness: .5 });
   /* the still base it turns on */
-  mesh(new T.CylinderGeometry(9.7, 10.1, .5, 72), std(BROWN, { roughness: .5 }), scene, 0, -1.0);
+  mesh(new T.CylinderGeometry(9.7, 10.1, .5, 72), std(LILAC, { roughness: .5 }), scene, 0, -1.0);
   mesh(new T.TorusGeometry(9.7, .07, 10, 120).rotateX(Math.PI / 2), b, scene, 0, -.75);
   /* the floor, planked like sun rays */
   const planks = canvasTex(1024, 1024, (g) => {
     g.translate(512, 512);
-    for (let i = 0; i < 48; i++) { g.fillStyle = ['#f08a62', '#ec7c58', '#f39a68', '#ee8259'][i % 4]; g.beginPath(); g.moveTo(0, 0); g.arc(0, 0, 512, i / 48 * TAU, (i + 1.03) / 48 * TAU); g.fill(); }
-    [[498, 14, BUTTER], [300, 5, BUTTER]].forEach(([r, w, c]) => { g.strokeStyle = c; g.lineWidth = w; g.beginPath(); g.arc(0, 0, r, 0, TAU); g.stroke(); });
+    for (let i = 0; i < 48; i++) { g.fillStyle = [BUTTER, '#f0cb66', '#f8dc88', '#eec562'][i % 4]; g.beginPath(); g.moveTo(0, 0); g.arc(0, 0, 512, i / 48 * TAU, (i + 1.03) / 48 * TAU); g.fill(); }
+    [[498, 14, CORAL], [300, 6, CORAL]].forEach(([r, w, c]) => { g.strokeStyle = c; g.lineWidth = w; g.beginPath(); g.arc(0, 0, r, 0, TAU); g.stroke(); });
   });
   const floor = mesh(new T.CircleGeometry(R_FLOOR, 72).rotateX(-Math.PI / 2), std('#fff', { map: planks, roughness: .32 }), wheel, 0, -.3); floor.position.y = -.3;
   const skirt = canvasTex(2048, 64, (g, w, h) => { for (let i = 0; i < 48; i++) { g.fillStyle = STRIPES[i % 8]; g.fillRect(i * w / 48, 0, w / 48 + 1, h); } });
@@ -257,7 +257,7 @@ function buildCarousel(scene, wheel) {
   [-.3, -.72].forEach((y) => mesh(new T.TorusGeometry(R_FLOOR, .06, 10, 120).rotateX(Math.PI / 2), b, wheel, 0, y));
 
   /* the mirrored middle */
-  const mirror = std('#a5735a', { roughness: .07, metalness: 1 });
+  const mirror = std('#b79bcb', { roughness: .07, metalness: 1 });
   mesh(new T.CylinderGeometry(2.5, 2.5, Y_ROOF + .4, N, 1, true), mirror, wheel, 0, Y_ROOF / 2 - .1).rotation.y = STEP / 2; mirror.flatShading = true;
   for (let i = 0; i < N; i++) { const a = (i + .5) * STEP; mesh(new T.CylinderGeometry(.09, .09, Y_ROOF + .4, 10), b, wheel, Math.sin(a) * 2.52, Y_ROOF / 2 - .1, Math.cos(a) * 2.52); }
   [0, 2.7, Y_ROOF - .25].forEach((y) => mesh(new T.TorusGeometry(2.55, .13, 12, 60).rotateX(Math.PI / 2), b, wheel, 0, y));
@@ -309,54 +309,6 @@ function buildCarousel(scene, wheel) {
   return (t, still) => {
     for (let i = 0; i < L.length; i++) { const on = still ? .9 : .45 + .55 * Math.pow(.5 + .5 * Math.sin(L[i][3] * TAU / 3 - t * 3.2), 2); c.setXYZ(i, on, on * .74, on * .36); }
     c.needsUpdate = true;
-  };
-}
-
-/* ── a fairground at golden hour ── */
-function backdrop(scene) {
-  const hue = (c) => ({ value: new T.Color(c) });
-  mesh(new T.SphereGeometry(140, 32, 32), new T.ShaderMaterial({
-    side: T.BackSide, depthWrite: false, fog: false, uniforms: { a: hue(CORAL), b: hue(ORANGE), c: hue(BUTTER), e: hue(LILAC) },
-    vertexShader: 'varying vec3 d; void main(){ d = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }',
-    fragmentShader: `varying vec3 d; uniform vec3 a, b, c, e;
-      void main(){ float h = d.y;
-        vec3 k = mix(a, b, smoothstep(.0,.08,h)); k = mix(k, c, smoothstep(.06,.16,h)); k = mix(k, e, smoothstep(.13,.3,h));
-        gl_FragColor = vec4(k, 1.);
-        #include <colorspace_fragment>
-      }` }), scene).renderOrder = -10;
-  const r = rng(77), stars = [];
-  for (let i = 0; i < 900; i++) { const a = r() * TAU, y = .16 + r() * .84, s = Math.sqrt(1 - y * y); stars.push([Math.cos(a) * s * 120, y * 120, Math.sin(a) * s * 120, ['#ffffff', '#ffe3c2', '#d8c8ff'][i % 3]]); }
-  const field = points(stars, 1.15, scene); field.material.fog = false;
-
-  /* hills, tents and a far-off Ferris wheel */
-  const far = canvasTex(4096, 512, (g, w, h) => {
-    const hill = (c, base, amp, n, seed) => { g.fillStyle = c; g.beginPath(); g.moveTo(0, h); for (let x = 0; x <= w; x += 8) { const a = x / w * TAU; g.lineTo(x, base + Math.sin(a * n + seed) * amp + Math.sin(a * (n * 2 + 1) + seed * 3) * amp * .5); } g.lineTo(w, h); g.fill(); };
-    hill('#e0694f', 330, 32, 5, 1); 
-    const wheelAt = (x, y, q) => { g.strokeStyle = '#d99160'; g.lineWidth = 6; g.beginPath(); g.arc(x, y, q, 0, TAU); g.stroke(); g.lineWidth = 3; g.beginPath(); g.arc(x, y, q * .82, 0, TAU); for (let i = 0; i < 12; i++) { const a = i / 12 * TAU; g.moveTo(x, y); g.lineTo(x + Math.cos(a) * q, y + Math.sin(a) * q); } g.moveTo(x, y); g.lineTo(x - q * .5, 430); g.moveTo(x, y); g.lineTo(x + q * .5, 430); g.stroke(); for (let i = 0; i < 24; i++) { const a = i / 24 * TAU; g.fillStyle = i % 2 ? BUTTER : LILAC; g.beginPath(); g.arc(x + Math.cos(a) * q, y + Math.sin(a) * q, 4.5, 0, TAU); g.fill(); } };
-    [.09, .33, .58, .83].forEach((k, i) => wheelAt(w * k, 235 + i % 2 * 24, 112 - i % 2 * 24));
-    hill('#a8644c', 392, 16, 9, 2);
-    for (let i = 0; i < 26; i++) { const x = (i + .3 + r() * .4) / 26 * w, s = 34 + r() * 34, y = 412; g.fillStyle = BROWN; g.beginPath(); g.moveTo(x - s, y); g.quadraticCurveTo(x - s * .2, y - s * .6, x, y - s * 1.35); g.quadraticCurveTo(x + s * .2, y - s * .6, x + s, y); g.lineTo(x + s * .9, h); g.lineTo(x - s * .9, h); g.fill(); g.fillStyle = BUTTER; g.fillRect(x - 5, y + 6, 10, 16); }
-    g.fillStyle = BROWN; g.fillRect(0, 436, w, 80);
-    for (let i = 0; i < 240; i++) { g.fillStyle = [BUTTER, ORANGE, LILAC][i % 3]; g.globalAlpha = .5 + r() * .5; g.beginPath(); g.arc(r() * w, 405 + r() * 50, 1.4 + r() * 2.2, 0, TAU); g.fill(); } g.globalAlpha = 1;
-  });
-  mesh(new T.CylinderGeometry(78, 78, 32, 64, 1, true), glow('#fff', { map: far, side: T.BackSide, transparent: true, fog: false, depthWrite: false, toneMapped: false }), scene, 0, 9.4).renderOrder = -5;
-
-  /* the ground, lit by the carousel */
-  const pool = canvasTex(1024, 1024, (g) => {
-    g.fillStyle = BROWN; g.fillRect(0, 0, 1024, 1024);
-    const q = g.createRadialGradient(512, 512, 60, 512, 512, 330); q.addColorStop(0, BUTTER); q.addColorStop(.28, ORANGE); q.addColorStop(.6, CORAL); q.addColorStop(1, 'rgba(127,89,68,0)');
-    g.fillStyle = q; g.fillRect(0, 0, 1024, 1024);
-  });
-  mesh(new T.CircleGeometry(80, 64).rotateX(-Math.PI / 2), glow('#fff', { map: pool, fog: false, toneMapped: false }), scene, 0, -1.25).renderOrder = -4;
-
-  /* drifting sparkles in the warm air */
-  const motes = [], seeds = [];
-  for (let i = 0; i < 130; i++) { motes.push([(r() - .5) * 34, r() * 13 - 1, (r() - .4) * 26, ['#ffd98a', '#ffb0d0', '#a8f0e0'][i % 3]]); seeds.push(r() * TAU); }
-  const m = points(motes, .22, scene), p = m.geometry.attributes.position;
-  return (t) => {
-    field.rotation.y = t * .004;
-    for (let i = 0; i < p.count; i++) { p.setY(i, (motes[i][1] + 1 + t * .16) % 13 - 1); p.setX(i, motes[i][0] + Math.sin(t * .5 + seeds[i]) * .5); }
-    p.needsUpdate = true;
   };
 }
 

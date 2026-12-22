@@ -6,7 +6,9 @@ A 3D merry-go-round where every ride is one of the tools: <https://magickmica.gi
 |---|---|
 | `rides.js` | The rides: name, link, colour, button words. |
 | `models.js` | One small 3D model per ride, all drawn in code. |
-| `carousel.js` | The carousel, lights, fairground, turning, tapping and the music box. |
+| `carousel.js` | The carousel, lights, turning, tapping and the music box. |
+| `backdrop.js` | The sky, planet, mountains, balloons, trees, tents and Ferris wheel. |
+| `palette.js` | The five palette colours. `carousel.css` has the same ones at the top. |
 | `index.html` | The page, and the plain list of links under the stage. |
 | `vendor/three.js` | The parts of three.js the carousel uses. |
 
