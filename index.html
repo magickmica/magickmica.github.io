@@ -1242,6 +1242,28 @@ a.xg-card:hover,a.xg-card:focus-visible{transform:translateY(-4px) rotate(-.3deg
 @media(prefers-reduced-motion:reduce){.xg-card{transition:none}a.xg-card:hover{transform:none}}
 .xg-card.gal{--c:#ff6fb5;--c2:#7a3cff;--t:rgba(255,111,181,.18)}
 @media(min-width:901px){.xg-card.tree{grid-column:1/-1;align-items:center;padding:16px 20px}.xg-card.tree .xg-art{width:clamp(110px,10vw,128px)}.xg-card.tree b{font-size:clamp(17px,1.6vw,21px)}.xg-card.tree .xg-t>span:not(.xg-k):not(.xg-go){max-width:68ch;font-size:13px}}
+/* top section polish (Dec 22 2026): bolder countdown, readable snowman tip, swipeable gifts on phones */
+.xev-live{display:inline-flex;align-items:center;gap:14px;margin:16px 0 0;padding:10px 20px 10px 12px;border-radius:16px;border:1.5px solid rgba(255,206,92,.55);
+  background:linear-gradient(180deg,rgba(255,206,92,.12),rgba(0,0,0,.35));box-shadow:0 0 30px -12px rgba(255,206,92,.7);text-align:left;color:#fff;letter-spacing:.08em}
+.xev-live:not(:has(.xl-n)){padding:10px 18px;color:#ffce5c}
+.xl-n{display:grid;place-items:center;min-width:54px;height:54px;padding:0 8px;border-radius:12px;font:900 30px/1 Orbitron,sans-serif;color:#120418;
+  background:linear-gradient(145deg,#ffce5c,#ff7a59);box-shadow:inset 0 -3px 0 rgba(0,0,0,.18),0 8px 18px -8px rgba(255,122,89,.9)}
+.xl-t{display:flex;flex-direction:column;gap:5px}
+.xl-t b{font:700 clamp(14px,1.3vw,16px)/1.15 Orbitron,sans-serif;letter-spacing:.02em;color:#ffce5c}
+.xl-t span{font:400 10.5px/1.3 Silkscreen,monospace;letter-spacing:.1em;color:rgba(255,255,255,.8)}
+.xev-sm-tip{color:rgba(255,255,255,.8);font-size:10px}
+.xg-hint{display:none}
+@media(max-width:760px){
+  .xev-sm{width:70px;margin-bottom:26px}
+  .xev-live{gap:11px;padding:8px 14px 8px 8px}
+  .xl-n{min-width:44px;height:44px;font-size:24px;border-radius:10px}
+  .xl-t b{font-size:13.5px}.xl-t span{font-size:9.5px}
+  .xg-grid{display:flex;max-width:none;gap:12px;margin:0 -4vw;padding:12px 4vw 6px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding:0 4vw;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+  .xg-grid::-webkit-scrollbar{display:none}
+  .xg-card{flex:0 0 84%;scroll-snap-align:start;flex-direction:column;gap:10px}
+  .xg-card .xg-art{width:56px}
+  .xg-hint{display:block;margin:8px 0 0;text-align:center;font:400 9.5px/1 Silkscreen,monospace;letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,.6)}}
+@media(max-width:760px) and (prefers-reduced-motion:reduce){.xg-grid{scroll-behavior:auto}}
 </style>
 <style>
 .xmas-badge{display:inline-flex;align-items:center;gap:6px;padding:6px 11px 6px 9px;border-radius:999px;font:700 10px/1 "IBM Plex Mono",monospace;letter-spacing:.08em;text-transform:uppercase;white-space:nowrap;
@@ -1313,6 +1335,7 @@ a.xg-card:hover,a.xg-card:focus-visible{transform:translateY(-4px) rotate(-.3deg
 <span class="xg-art" aria-hidden="true"><span class="xg-seal"><svg viewBox="0 0 60 60"><g fill="none" stroke="#fff" stroke-width="1.8"><circle cx="31" cy="31" r="19"/><path d="M31 31 V18 M31 31 L22 37" stroke-linecap="round"/></g><circle cx="31" cy="31" r="14.5" fill="none" stroke="#7ee8d0" stroke-width="1.4" stroke-dasharray="1.5 4"/><path d="M6 21 A27 27 0 0 1 17 7" fill="none" stroke="#7ee8d0" stroke-width="1.8" stroke-linecap="round"/><path d="M6 21 l-1-6 M6 21 l6-1.5" stroke="#7ee8d0" stroke-width="1.8" stroke-linecap="round"/><circle cx="31" cy="31" r="2.6" fill="#7ee8d0"/></svg></span></span>
 <span class="xg-t"><span class="xg-k">⏳ A book of days</span><b>The Substack Time Travel Machine</b><span>Type any Substack handle and a date, and travel back to that day: every note they posted, laid out like a page from a book of days.</span><span class="xg-go"><a class="xev-go" href="time-machine.html">Travel back →</a><a class="xev-go alt" href="time-machine-retro.html">📼 14 retro eras →</a></span></span></div>
 </div>
+<p class="xg-hint" aria-hidden="true">Swipe for more gifts →</p>
 </div>
 <a class="xev-more" href="#tune-in">Or step into the full Magick Mica TV ↓</a>
 </div>
@@ -1332,7 +1355,7 @@ var live=document.getElementById('xev-live');
 s.querySelectorAll('.xev-door').forEach(function(a){var mx=+a.getAttribute('data-max'),i=a.querySelector('.xev-num i'),go=a.querySelector('.xev-go');
  if(m===11){i.textContent=Math.min(d,mx);if(d>mx)go.textContent=go.textContent.replace("today's door","the calendar")}
  else{i.textContent=m===10?'1':'★';go.textContent=go.textContent.replace("today's door",m===10?'the calendar':'every door')}});
-if(m===11&&d<25){var left=25-d;live.textContent='Tonight: door '+d+' is open · '+left+(left===1?' sleep':' sleeps')+' until Christmas'}
+if(m===11&&d<25){var left=25-d;live.innerHTML='<span class="xl-n">'+left+'</span><span class="xl-t"><b>'+(left===1?'sleep':'sleeps')+' until Christmas</b><span>Door '+d+' is open tonight</span></span>'}
 else if(m===11&&d===25){live.textContent='Merry Christmas! The final door is open'}
 else if(m===11){live.textContent='Every door is open now. Catch up on all of them'}
 else if(m===10){live.textContent='Door 1 opens December 1'}
