@@ -39,7 +39,7 @@ The third mode reads a person's **public** notes for one year through `word-gala
 
 ## Privacy
 
-Pasted and typed text lives only in memory (`state` in `app.js`). They cause no fetch, XHR, beacon, storage, cookies or IndexedDB. The address bar and the link carry only `style`, `common` and `look`, plus `u` and `year` in Substack mode. Start over clears the boxes, the art and the analysis. `tests.html` checks all of this against the real page in a frame. The page still loads Google Fonts and the site nav like every other Wonder Machine page; those requests never contain the visitor's words.
+Pasted and typed text lives only in memory (`state` in `app.js`). They cause no fetch, XHR, beacon, storage, cookies or IndexedDB use. The address bar and the link carry only `style`, `common` and `look`, plus `u` and `year` in Substack mode. Start over clears the boxes, the art and the analysis. `tests.html` checks all of this against the real page in a frame. The page still loads Google Fonts and the site nav like every other Wonder Machine page; those requests never contain the visitor's words.
 
 ## Export
 
