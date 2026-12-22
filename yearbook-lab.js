@@ -85,14 +85,14 @@
   async function findProfile(input) {
     var c = cleanHandle(input), api = 'https://substack.com/api/v1/user/';
     if (c.handle) {
-      try { return await getJSON(api + encodeURIComponent(c.handle) + '/public_profile'); }
+      try { return await ask(api + encodeURIComponent(c.handle) + '/public_profile'); }
       catch (e) { if (!e.notFound) throw e; }
     }
     var sub = c.sub || c.handle, arch = null;
     if (/^[\w-]+$/.test(sub)) { try { arch = await getJSON('https://' + sub + '.substack.com/api/v1/archive?sort=new'); } catch (e) {} }
     var posts = Array.isArray(arch) ? arch : arch && arch.posts;
     var by = posts && posts[0] && posts[0].publishedBylines && posts[0].publishedBylines[0];
-    if (by && by.handle) return await getJSON(api + encodeURIComponent(by.handle) + '/public_profile');
+    if (by && by.handle) return await ask(api + encodeURIComponent(by.handle) + '/public_profile');
     var nf = new Error('not found'); nf.notFound = true; throw nf;
   }
   function mentionsIn(doc) {
@@ -175,8 +175,10 @@
     spots.slice().sort(function (a, b) { return a[0] - b[0]; }).forEach(function (s) {
       var lo = Math.max(s[0], last); if (s[1] > lo) { read += s[1] - lo; last = s[1]; }
       var had = {}; when.forEach(function (t) { if (t >= s[0] - 1 && t <= s[1]) had[new Date(t).toDateString()] = 1; });
-      var d0 = new Date(s[0]), d1 = new Date(s[1]); d0.setHours(12, 0, 0, 0); d1.setHours(12, 0, 0, 0);
-      all += Math.round((d1 - d0) / day) + 1; on += Object.keys(had).length;
+      /* a day without notes only counts as missed when all of it was read */
+      var d = new Date(s[0]), quiet = 0; d.setHours(24, 0, 0, 0);
+      for (; +d + day <= s[1]; d.setDate(d.getDate() + 1)) if (!had[d.toDateString()]) quiet++;
+      on += Object.keys(had).length; all += Object.keys(had).length + quiet;
     });
     var days = Math.round((to - from) / day), n = notes.length * (to - from) / Math.max(1, read), round = Math.pow(10, Math.max(0, Math.floor(Math.log10(Math.max(1, n))) - 1));
     return { notes: Math.max(notes.length, Math.round(n / round) * round), days: Math.round(days * Math.min(1, on / Math.max(1, all))), span: days };
@@ -196,16 +198,16 @@
   /* the feed's bookmark is plain JSON in base64 with a date inside, so the feed can be opened at any day of the year */
   function bookmarkDate(c) { try { var t = Date.parse(JSON.parse(atob(c)).context_timestamp); return t > 0 ? t : null; } catch (e) { return null; } }
   function bookmarkAt(ms) { var d = new Date(ms).toISOString(); return btoa(JSON.stringify({ before_timestamp: d, entity_key: 'c-1', pinned_entity_keys: [], context_timestamp: d, prepended_post_ids: null, page_number: 1 })); }
-  /* one page of the feed. When Substack says "slow down", wait a moment and ask the same relay
+  /* ask Substack for something. When Substack says "slow down", wait a moment and ask the same relay
      again: that is much quicker than working through the backups, which are kept for real trouble */
-  async function feedPage(id, cursor) {
-    var url = 'https://substack.com/api/v1/reader/feed/profile/' + encodeURIComponent(id) + (cursor != null ? '?cursor=' + encodeURIComponent(cursor) : '');
+  async function ask(url) {
     for (var i = 0; i < 14 && !stopRequested; i++) {
       try { return await tryFetch(url, RELAYS[0]); }
-      catch (e) { if (!e.busy) break; await sleep(Math.min(3000, 900 + i * 300) + Math.random() * 400); }
+      catch (e) { if (e.notFound) throw e; if (!e.busy) break; await sleep(Math.min(3000, 900 + i * 300) + Math.random() * 400); }
     }
     return getJSON(url);
   }
+  function feedPage(id, cursor) { return ask('https://substack.com/api/v1/reader/feed/profile/' + encodeURIComponent(id) + (cursor != null ? '?cursor=' + encodeURIComponent(cursor) : '')); }
   /* a few hands working down one list of jobs; a job that fails is counted, not fatal */
   async function hands(jobs, work) {
     var next = 0, failed = 0;
@@ -213,7 +215,7 @@
     await Promise.all([hand(), hand(), hand()]);
     return failed + jobs.length - next;
   }
-  var QUICK = 60, SPOTS = 40;      /* a year longer than QUICK pages is read at SPOTS places spread across it */
+  var QUICK = 60, SPOTS = 40, ENOUGH = 14, PATIENCE = 45000;      /* a year longer than QUICK pages is read at up to SPOTS places spread across it; on a slow day ENOUGH of them will do */
   async function readYear(profile, onPage, every) {
     var rd = newReader(profile), t0 = Date.now(), from = +new Date(YEAR + '-01-01'), to = Math.min(t0, +new Date((YEAR + 1) + '-01-01')), span = to - from, page = 0, cursor = null, spot = to, data;
     async function turn(c) { var d = await feedPage(profile.id, c); page++; rd.add(d.items || []); return d; }
@@ -251,10 +253,12 @@
     for (var k = 0; k < SPOTS; k++) spots.push(Math.min(spot, from + (end - from) * (k + .7) / SPOTS + ((k * .618) % 1 - .5) * day));
     spots = spots.map(function (at, k) { return [(k * .618) % 1, at]; }).sort(function (a, b) { return a[0] - b[0]; }).map(function (x) { return x[1]; });
     rd.spots.push([spot, to]);
+    var began = Date.now();
     await hands(spots, async function (at) {
+      if (seen >= ENOUGH && Date.now() - began > PATIENCE) return;
       var d = await turn(bookmarkAt(at)), c = d.nextCursor != null ? d.nextCursor : d.next_cursor;
       rd.spots.push([Math.max(from, c != null && bookmarkDate(c) || from), at]); seen++;
-      onPage(rd, { f: seen / SPOTS, page: page, spots: seen });
+      onPage(rd, { f: Math.max(seen / SPOTS, Math.min(seen / ENOUGH, (Date.now() - began) / PATIENCE)), page: page, spots: seen });
     });
     if (seen < 6) return rd.book(true);
     var b = rd.book(true); b.pages = pages; b.pace = (Date.now() - t0) / page; return b;
@@ -1204,7 +1208,7 @@
       var b = await loadBook(input, function (rd, at) {
         var gone = at.t0 ? Date.now() - at.t0 : 0;
         meter(at.f * 100); $('early').hidden = at.page < 3;
-        say(at.spots ? 'Big year! Dipping into ' + YEAR + ' at ' + SPOTS + ' spots: ' + at.spots + ' done…' : 'Reading ' + YEAR + ': ' + pct(Math.min(1, at.f)) + (at.every && at.f > .1 ? ', ' + minutes(gone * (1 - at.f) / at.f) + ' left' : '…'));
+        say(at.spots ? 'Big year! Picking notes from all over ' + YEAR + ': ' + pct(Math.min(1, at.f)) + '…' : 'Reading ' + YEAR + ': ' + pct(Math.min(1, at.f)) + (at.every && at.f > .1 ? ', ' + minutes(gone * (1 - at.f) / at.f) + ' left' : '…'));
         if (!drawn && (at.spots >= 8 || at.every && at.page > 7)) { var snap = rd.book(true); if (snap.notes.length) { drawn = true; useBook(snap); } }      /* something to look at while the rest loads */
       }, every);
       if (!b.notes.length && !b.list.length) { say('No public notes from ' + YEAR + ' for that handle yet.', true); return; }
