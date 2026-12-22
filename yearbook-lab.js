@@ -349,7 +349,7 @@
     var g = c.getContext('2d'); hits = [];
     g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, W, H); g.save();
     PAGES[cur].draw(g); g.restore();
-    cv.classList.toggle('hot', hits.length > 0 || cur === 'neck');
+    cv.classList.toggle('hot', hits.length > 0 || cur === 'neck' || cur === 'locker');
   }
   function refresh() { panel(); redraw(); }
   function panel() {
@@ -360,7 +360,10 @@
       $('body').innerHTML = '<div class="box"><p>Type a handle at the top and this page fills in.</p></div>';
       $('save').disabled = $('copy').disabled = true;
     } else P.panel($('body'));
-    $('save').onclick = function () { savePicture(cv, cur); };
+    $('save').onclick = function () {
+      if (cur !== 'locker') return savePicture(cv, cur);
+      var c = document.createElement('canvas'); c.width = W; c.height = H; PAGES.locker.draw(c.getContext('2d'), true); savePicture(c, cur);
+    };
     $('copy').onclick = function () { copy(P.caption()); };
     cv.setAttribute('aria-label', P.title + (me ? ' for ' + me.profile.name : ''));
   }
@@ -778,68 +781,177 @@
   })();
   function flash() { var f = $('flash'); f.classList.remove('go'); void f.offsetWidth; f.classList.add('go'); }
 
-  /* ═════════════ 6. CLASS PHOTO (made-up newsletters until real ones say yes) ═════════════ */
-  var CLASS = [['The Moth Report', 'lives for porch lights'], ['Soup Weather', 'brought soup'], ['Margin Notes', 'reading during the photo'], ['Tiny Haunted Things', 'was here before the school'], ['Second Coffee', 'blinked'], ['Field Guide to Mondays', 'wore pajamas'],
-    ['Letters From a Lighthouse', 'waves at ships'], ['Glitter Forecast', 'responsible for the carpet'], ['The Long Way Home', 'nearly missed it'], ['Overheard in Aisle 9', 'told everyone your secret'], ['Pocket Universe', 'made the backdrop'], ['Small Brave Things', 'held your hand'],
-    ['Midnight Typewriter', 'came straight from last night'], ['Garden of Tabs', '147 open'], ['The Polite Alien', 'practised smiling'], ['Slow Thunder', 'very tall, very quiet'], ['Paper Boats', 'folded the programme']];
-  var SKIN = ['#F6CBA8', '#8D5A3B', '#D99F73', '#5B3825', '#EBB48D'], HAIR = ['#2B1A12', '#7A3E1D', '#D9A441', '#E9557F', '#4B2A7B', '#1FA59A'], TOPS = ['#D8344F', '#2C5C88', '#F2A02E', '#1E7F74', '#7B4BA0', '#F08AA8'];
-  function kid(g, x, y, k, sd, mood, who) {
-    var r = seeded(sd), skin = pick(SKIN, r), hair = pick(HAIR, r), top = pick(TOPS, r), style = Math.floor(r() * 4);
-    if (/Alien/.test(sd)) skin = '#A9D8B8';
-    g.save(); g.translate(x, y); g.scale(k, k);
-    g.fillStyle = top; g.beginPath(); g.moveTo(-74, 190); g.quadraticCurveTo(-78, 68, 0, 62); g.quadraticCurveTo(78, 68, 74, 190); g.closePath(); g.fill();
-    if (!who) {
-      if (style === 1) { g.fillStyle = hair; rr(g, -62, -52, 124, 130, 50); g.fill(); }
-      g.fillStyle = skin; g.fillRect(-14, 40, 28, 32); g.beginPath(); g.arc(0, 0, 50, 0, 7); g.fill();
-      g.fillStyle = hair; g.beginPath(); g.arc(0, -6, 53, Math.PI * 1.02, Math.PI * 1.98); g.quadraticCurveTo(10, -30, -50, -8); g.fill();
-      if (style === 2) { g.beginPath(); g.arc(-46, -42, 21, 0, 7); g.arc(46, -42, 21, 0, 7); g.fill(); }
-      if (style === 3) { for (var i = -2; i < 3; i++) { g.beginPath(); g.moveTo(i * 20 - 13, -42); g.lineTo(i * 22, -84); g.lineTo(i * 20 + 13, -42); g.fill(); } }
-      g.strokeStyle = g.fillStyle = '#2B1240'; g.lineWidth = 5; g.lineCap = 'round';
-      if (mood === 1) { [-18, 18].forEach(function (e) { g.beginPath(); g.moveTo(e - 8, 6); g.lineTo(e + 8, 6); g.stroke(); }); }
-      else if (mood === 2) { g.beginPath(); g.arc(-18, 5, 6, 0, 7); g.fill(); g.beginPath(); g.moveTo(10, 6); g.lineTo(26, 6); g.stroke(); }
-      else { g.beginPath(); g.arc(-18, 5, 6, 0, 7); g.arc(18, 5, 6, 0, 7); g.fill(); }
-      g.beginPath();
-      if (mood === 3) { g.ellipse(0, 26, 11, 13, 0, 0, 7); g.fill(); }
-      else if (mood === 2) { g.arc(0, 18, 16, .1, Math.PI - .1); g.fillStyle = '#D8344F'; g.fill(); }
-      else { g.arc(0, 14, 18, .25, Math.PI - .25); g.stroke(); }
-    } else face(g, who, 0, 2, 54, '#F5C044');
-    g.restore();
+  /* ═════════════ 6. MY LOCKER ═════════════ */
+  var DULL = new Set(('about above after again against almost along also although always another anyone anything around away back became because become been before being belong belongs below best better between both bring call came cannot come coming could days didn does doesn doing done don down during each else enough even ever every everyone everything find first five four from full gets getting give given goes going gone good great guess have haven having hear help here hers high himself hope into isn itself just keep kind knew know last least left less lets life like little live long look looking lots made make makes making many maybe mean middle might mine more most much must myself near need never next nice nothing once ones only onto other others ours over part people person place please post posted posts probably pretty quite read ready really right said same says seen self send several shall share shared should show side since some someone something soon sort still stuff such sure take taking talk tell than thank thanks that thats their them themselves then there these they thing things think this those though thought three through time times today together told tomorrow tonight took tried true trying turn under until upon used using very want wanted wasn week well went were what whatever when where which while whole whose will wish with within without word words work working would wouldn year years yes yesterday your yours yourself here’s it’s that’s there’s what’s http https www com substack note notes subscribe newsletter link check click').split(' '));
+  function topWords(b) {
+    if (b.words) return b.words;
+    var n = {}, skip = {}, names = [b.profile.name, b.profile.handle].concat(b.list.map(function (p) { return p.name + ' ' + p.handle; })).join(' ').normalize('NFKC').toLowerCase();
+    (names.match(/\p{L}+/gu) || []).forEach(function (w) { skip[w] = 1; });
+    b.notes.forEach(function (x) {      /* counted once a note, so one chant doesn't fill the locker */
+      var once = {}, t = x.text.normalize('NFKC').toLowerCase().replace(/https?:\S+|\S+\.(com|app|io|net|org)\S*|@[\w.-]+/g, ' ').replace(/['’](s|t|re|ve|ll|d|m)\b/g, '');
+      (t.match(/\p{L}{4,14}/gu) || []).forEach(function (w) { if (!once[w] && !skip[w] && !DULL.has(w)) { once[w] = 1; n[w] = (n[w] || 0) + 1; } });
+    });
+    return b.words = Object.keys(n).sort(function (x, y) { return n[y] - n[x] || (x < y ? -1 : 1); }).slice(0, 40);
   }
-  PAGES.photo = {
-    tab: 'Class Photo', title: 'Class Photo', needsBook: false,
-    blurb: 'Every newsletter in one group picture. Say cheese to take it again, and tap anyone to see who they are.',
-    init: function () { st.photo = { take: 1, sel: null }; },
-    draw: function (g) {
-      var s = st.photo;
-      var sky = g.createLinearGradient(0, 0, 0, 900); sky.addColorStop(0, '#5E8FC7'); sky.addColorStop(1, '#CFE3EE'); g.fillStyle = sky; g.fillRect(0, 0, W, H);
-      var r = seeded('backdrop'); for (var i = 0; i < 26; i++) { g.fillStyle = 'rgba(255,255,255,.13)'; g.beginPath(); g.ellipse(r() * W, r() * 760, 90 + r() * 130, 26 + r() * 50, r(), 0, 7); g.fill(); }
-      g.fillStyle = '#B9782F'; g.fillRect(0, 900, W, H - 900); g.fillStyle = 'rgba(80,40,8,.25)'; for (i = 930; i < H; i += 44) g.fillRect(0, i, W, 3);
-      var mood = seeded('take' + s.take), rows = [[6, 338, '#8A5A2B'], [6, 526, '#A56D35'], [6, 714, '#C08444']], n = 0;
-      rows.forEach(function (row, ri) {
-        for (var c = 0; c < row[0]; c++) {
-          var mine = ri === 2 && c === 2, d = mine ? null : CLASS[n++], x = 118 + c * 169 + (ri === 1 ? 0 : 0) + (mood() * 10 - 5), y = row[1] + (ri % 2 ? 14 : 0) + mood() * 16, m = Math.floor(mood() * 5);
-          kid(g, x, y, 1.02, d ? d[0] : 'me', m > 3 ? 0 : m, mine ? owner() : null);
-          if (d && s.sel === n - 1) { g.strokeStyle = '#F5C044'; g.lineWidth = 9; g.beginPath(); g.arc(x, y, 66, 0, 7); g.stroke(); }
-          if (d) (function (k) { tap(x - 70, y - 70, 140, 190, function () { s.sel = k; refresh(); }); })(n - 1);
+  var PAINT = { teal: ['Teal', '#1E9A91', '#137069', '#0C4A46'], pink: ['Pink', '#E9608A', '#B83A63', '#74203E'], blue: ['Blue', '#3D74C4', '#294F8C', '#19325C'], yellow: ['Yellow', '#F0B02E', '#C4841A', '#7C500D'], purple: ['Purple', '#8A5BB8', '#643C8C', '#3E2259'] };
+  var INKED = ['#E9557F', '#1FA59A', '#F2A02E', '#3E63DD', '#7B4BA0', '#D8344F'];
+  PAGES.locker = {
+    tab: 'My Locker', title: 'My Locker', needsBook: true,
+    blurb: 'Stickers made from the words they use most, and their closest Substack friends as magnets. Tap the door to open it, then drag everything around.',
+    init: function () {
+      var old = st.locker, h = me.profile.handle;
+      if (old && old.h === h && old.touched) return;      /* don't tidy up a locker someone is decorating */
+      st.locker = { h: h, open: old && old.h === h ? old.open : 0, paint: old ? old.paint : 'teal', items: [], sel: null, take: 1, touched: false };
+      this.fill();
+    },
+    fill: function () {
+      var s = st.locker, A = analyze(me), W0 = topWords(me), good = A.top.filter(function (n) { var t = n.text.replace(/https?:\S+/g, '').trim(); return t.length > 14 && t.length < 130; })[0];
+      s.items = [{ k: 'photo' }];
+      if (good) s.items.push({ k: 'note', t: snip(good.text.replace(/https?:\S+/g, ''), 120) });
+      me.list.slice(0, 5).forEach(function (p) { s.items.push({ k: 'pal', p: p }); });
+      W0.slice(0, 7).forEach(function (w) { s.items.push({ k: 'word', t: w }); });
+      A.emojiTop.slice(0, 3).forEach(function (e) { s.items.push({ k: 'emoji', t: e }); });
+      s.items.forEach(function (it, i) { it.look = i; }); s.sel = null; this.arrange();
+    },
+    size: function (it) {
+      var g = cv.getContext('2d'), w, h;
+      if (it.k === 'photo') { w = 270; h = 326; } else if (it.k === 'note') { w = 350; h = 230; } else if (it.k === 'pal') { w = 160; h = 186; } else if (it.k === 'emoji') { w = h = 104; }
+      else { var l = it.look % 4; g.save(); g.font = (l === 1 ? '700 38px ' + MONO : l === 2 ? '46px ' + MARK : '56px ' + TAG); w = g.measureText(l === 1 ? it.t.toUpperCase() : it.t).width + (l === 3 ? 96 : 54); g.restore(); h = l === 1 ? 62 : 86; }
+      return { w: w * (it.s || 1), h: h * (it.s || 1) };
+    },
+    /* each thing tries many spots on the back wall and keeps the least crowded one */
+    arrange: function (only) {
+      var s = st.locker, r = seeded(s.h + 'locker' + s.take + (only ? s.items.length + only.look : '')), self = this, put = only ? s.items.filter(function (i) { return i !== only; }) : [];
+      (only ? [only] : s.items).forEach(function (it) {
+        var z = self.size(it), best = null;
+        for (var t = 0; t < 160; t++) {
+          var x = 96 + z.w / 2 + r() * (888 - z.w), y = 356 + z.h / 2 + r() * (800 - z.h), over = 0;
+          put.forEach(function (o) { var q = self.size(o), dx = (z.w + q.w) / 2 + 6 - Math.abs(x - o.x), dy = (z.h + q.h) / 2 + 6 - Math.abs(y - o.y); if (dx > 0 && dy > 0) over += dx * dy; });
+          if (!best || over < best.over) best = { x: x, y: y, over: over };
+          if (!over) break;
         }
-        g.fillStyle = row[2]; g.fillRect(20, row[1] + 184, W - 40, 28);
+        it.x = best.x; it.y = best.y; it.r = (r() - .5) * (it.k === 'pal' ? .12 : .3); put.push(it);
       });
-      text(g, 'Picture Day', W / 2, 168, { font: TAG, size: 124, color: '#fff', shadow: '#2C5C88' });
-      /* the letter board in front */
-      g.fillStyle = '#17181C'; g.strokeStyle = '#E8D3A8'; g.lineWidth = 12; rr(g, 230, 948, 620, 250, 12); g.fill(); g.stroke();
-      text(g, 'SUBSTACK HIGH', W / 2, 1024, { font: MONO, style: '700', size: 52, color: '#fff' });
-      text(g, 'CLASS OF ' + YEAR, W / 2, 1090, { font: MONO, style: '700', size: 46, color: '#fff' });
-      text(g, 'TAKE ' + s.take + ' · SAMPLE CLASS', W / 2, 1154, { font: MONO, size: 32, color: '#F5C044' });
-      g.fillStyle = '#5C3410'; g.fillRect(0, H - 86, W, 86); credit(g, '#FFE7BF');
     },
+    item: function (g, it, chosen) {
+      var z = this.size(it), w = z.w / (it.s || 1), h = z.h / (it.s || 1), c = INKED[it.look % INKED.length];
+      g.save(); g.translate(it.x, it.y); g.rotate(it.r); g.scale(it.s || 1, it.s || 1);
+      function shade() { g.shadowColor = 'rgba(0,0,0,.42)'; g.shadowOffsetX = 4; g.shadowOffsetY = 7; g.shadowBlur = 9; } function flat() { g.shadowColor = 'transparent'; }
+      function tape(x, y, a) { g.save(); g.translate(x, y); g.rotate(a); g.fillStyle = 'rgba(255,236,170,.82)'; g.fillRect(-46, -15, 92, 30); g.restore(); }
+      if (it.k === 'photo') {
+        shade(); g.fillStyle = '#FFFDF6'; g.fillRect(-w / 2, -h / 2, w, h); flat();
+        var im = photo(owner().photo_url); g.fillStyle = '#D9C8EC'; g.fillRect(-w / 2 + 16, -h / 2 + 16, w - 32, w - 32);
+        if (im) g.drawImage(im, -w / 2 + 16, -h / 2 + 16, w - 32, w - 32); else text(g, initials(owner().name), 0, -20, { font: MONO, style: '700', size: 90, color: '#7B4BA0', base: 'middle' });
+        text(g, shortName(owner().name), 0, h / 2 - 22, { font: HAND, style: '600', size: 40, max: w - 30, color: '#2B1240' }); tape(0, -h / 2, -.05);
+      } else if (it.k === 'note') {
+        shade(); g.fillStyle = '#FFF7C9'; g.fillRect(-w / 2, -h / 2, w, h); flat();
+        g.strokeStyle = 'rgba(62,99,221,.25)'; g.lineWidth = 2; for (var y = -h / 2 + 44; y < h / 2 - 8; y += 36) { g.beginPath(); g.moveTo(-w / 2, y); g.lineTo(w / 2, y); g.stroke(); }
+        para(g, it.t, 0, -h / 2 + 56, { font: HAND, style: '600', size: 36, min: 24, max: w - 44, lines: 5, color: '#24408E', lead: 1.02 }); tape(-w / 2 + 36, -h / 2 + 6, -.6); tape(w / 2 - 36, -h / 2 + 6, .6);
+      } else if (it.k === 'pal') {
+        face(g, it.p, 0, -20, 62, c);
+        g.font = '600 32px ' + HAND; var nm = shortName(it.p.name), tw = Math.min(g.measureText(nm).width, 168) + 22; g.fillStyle = '#fff'; rr(g, -tw / 2, 48, tw, 42, 7); g.fill(); text(g, nm, 0, 79, { font: HAND, style: '600', size: 32, max: 168, color: '#2B1240' });
+      } else if (it.k === 'emoji') { shade(); text(g, it.t, 0, 6, { font: 'sans-serif', size: 88, color: '#000', base: 'middle' }); }
+      else {
+        var l = it.look % 4; shade();
+        if (l === 1) { g.fillStyle = '#17181C'; rr(g, -w / 2, -h / 2, w, h, 6); g.fill(); flat(); text(g, it.t.toUpperCase(), 0, 3, { font: MONO, style: '700', size: 38, color: '#fff', base: 'middle' }); }
+        else if (l === 3) {      /* a pennant */
+          g.fillStyle = c; g.beginPath(); g.moveTo(-w / 2, -h / 2); g.lineTo(w / 2, 0); g.lineTo(-w / 2, h / 2); g.closePath(); g.fill(); flat(); g.fillStyle = '#FFF6DC'; g.fillRect(-w / 2, -h / 2, 12, h);
+          text(g, it.t, -w / 2 + 26, 4, { font: TAG, size: 44, max: w - 96, color: '#fff', align: 'left', base: 'middle' });
+        } else { g.fillStyle = '#fff'; rr(g, -w / 2, -h / 2, w, h, l ? 16 : 43); g.fill(); flat(); g.fillStyle = c; rr(g, -w / 2 + 8, -h / 2 + 8, w - 16, h - 16, l ? 10 : 35); g.fill(); text(g, it.t, 0, l ? 4 : 2, { font: l ? MARK : TAG, size: l ? 44 : 54, max: w - 34, color: c === '#F2A02E' ? '#2B1240' : '#fff', base: 'middle' }); }
+      }
+      if (chosen) { flat(); g.strokeStyle = '#FFE14D'; g.lineWidth = 5; g.setLineDash([14, 9]); rr(g, -w / 2 - 9, -h / 2 - 9, w + 18, h + 18, 14); g.stroke(); g.setLineDash([]); }
+      g.restore();
+    },
+    draw: function (g, clean) {
+      var s = st.locker, C = PAINT[s ? s.paint : 'teal'], i;
+      g.fillStyle = '#E9DDC4'; g.fillRect(0, 0, W, H); g.fillStyle = C[1]; g.fillRect(0, 26, 34, 1230); g.fillRect(W - 34, 26, 34, 1230); g.fillStyle = '#5C4A3A'; g.fillRect(0, 1262, W, 88);
+      g.fillStyle = C[2]; rr(g, 46, 26, W - 92, 1236, 14); g.fill();
+      if (s && s.open > 0) {
+        g.fillStyle = C[3]; g.fillRect(74, 54, W - 148, 1180);
+        var bw = g.createLinearGradient(0, 340, 0, 1230); bw.addColorStop(0, C[2]); bw.addColorStop(.25, C[1]); bw.addColorStop(1, C[1]); g.fillStyle = bw; g.fillRect(92, 330, W - 184, 850);
+        /* the shelf: their words, as schoolbooks */
+        var r = seeded(s.h + 'books'), x = 104, B = topWords(me).slice(7, 18);
+        for (i = 0; i < B.length; i++) {
+          var bt = 58 + r() * 22, bh = 176 + r() * 56; if (x + bt > 760) break;
+          g.fillStyle = INKED[i % 6]; g.fillRect(x, 304 - bh, bt, bh); g.fillStyle = 'rgba(255,255,255,.55)'; g.fillRect(x, 304 - bh + 14, bt, 6); g.fillRect(x, 284, bt, 6); g.fillStyle = 'rgba(0,0,0,.2)'; g.fillRect(x + bt - 6, 304 - bh, 6, bh);
+          g.save(); g.translate(x + bt / 2 - 2, 304 - bh / 2 + 6); g.rotate(-Math.PI / 2); text(g, B[i], 0, 2, { font: MONO, style: '700', size: 31, max: bh - 52, color: i % 6 === 2 ? '#2B1240' : '#fff', base: 'middle' }); g.restore(); x += bt + 3;
+        }
+        text(g, '🍎', Math.max(x + 74, 820), 256, { font: 'sans-serif', size: 92, color: '#000', base: 'middle' }); text(g, '🥤', 932, 238, { font: 'sans-serif', size: 118, color: '#000', base: 'middle' });
+        g.fillStyle = C[2]; g.fillRect(74, 304, W - 148, 30); g.fillStyle = 'rgba(255,255,255,.22)'; g.fillRect(74, 304, W - 148, 6);
+        g.fillStyle = C[2]; g.fillRect(74, 1180, W - 148, 54); text(g, shortName(owner().name) + '’s locker, ' + YEAR, W / 2, 1219, { font: MONO, style: '700', size: 32, max: 880, color: '#fff' });
+        for (i = 0; i < s.items.length; i++) this.item(g, s.items[i], !clean && s.sel === s.items[i]);
+      }
+      if (!s || s.open < 1) {
+        /* the door, swinging on its left hinge */
+        var k = s ? Math.cos(s.open * Math.PI / 2) : 1;
+        g.save(); g.translate(60, 0); g.scale(k, 1);
+        var dg = g.createLinearGradient(0, 0, 960, 0); dg.addColorStop(0, C[2]); dg.addColorStop(.12, C[1]); dg.addColorStop(.9, C[1]); dg.addColorStop(1, C[2]); g.fillStyle = dg; rr(g, 0, 40, 960, 1208, 12); g.fill(); g.strokeStyle = C[3]; g.lineWidth = 5; g.stroke();
+        g.fillStyle = C[3]; for (i = 0; i < 5; i++) { rr(g, 290, 104 + i * 34, 380, 15, 7); g.fill(); rr(g, 290, 1064 + i * 34, 380, 15, 7); g.fill(); }
+        g.fillStyle = '#F4EFE2'; rr(g, 380, 316, 200, 84, 10); g.fill(); text(g, String(YEAR), 480, 376, { font: MONO, style: '700', size: 58, color: '#2B1240' });
+        g.save(); g.translate(480, 560); g.rotate(-.04); g.fillStyle = '#FFFDF6'; g.shadowColor = 'rgba(0,0,0,.35)'; g.shadowOffsetY = 6; g.fillRect(-300, -72, 600, 144); g.shadowColor = 'transparent'; text(g, s ? shortName(owner().name) : 'Whose locker?', 0, 30, { font: TAG, size: 88, max: 540, color: '#D8344F' }); g.restore();
+        g.fillStyle = '#C9CFD8'; rr(g, 806, 640, 62, 240, 18); g.fill(); g.fillStyle = '#8D96A3'; rr(g, 822, 664, 30, 150, 12); g.fill();
+        g.save(); g.translate(690, 770); g.rotate(s ? s.open * 5 : 0); g.beginPath(); g.arc(0, 0, 92, 0, 7); g.fillStyle = '#23262D'; g.fill(); g.lineWidth = 8; g.strokeStyle = '#C9CFD8'; g.stroke(); g.strokeStyle = '#fff'; g.lineWidth = 4; for (i = 0; i < 40; i++) { var a = i / 20 * Math.PI, q = i % 5 ? 76 : 64; g.beginPath(); g.moveTo(Math.cos(a) * q, Math.sin(a) * q); g.lineTo(Math.cos(a) * 85, Math.sin(a) * 85); g.stroke(); } g.beginPath(); g.arc(0, 0, 32, 0, 7); g.fillStyle = '#C9CFD8'; g.fill(); g.restore();
+        if (s) text(g, 'tap to open', 300, 790, { font: HAND, style: '600', size: 62, color: '#fff' });
+        g.restore();
+        if (s && !s.open) tap(0, 0, W, H, function () { PAGES.locker.swing(1); });
+      }
+      credit(g, '#F1E3C6');
+    },
+    swing: function (to) {
+      var s = st.locker, from = s.open, t0 = performance.now(); s.sel = null;
+      if (matchMedia('(prefers-reduced-motion:reduce)').matches) { s.open = to; return refresh(); }
+      (function step(t) { var k = Math.max(0, Math.min(1, (t - t0) / 800)); s.open = from + (to - from) * k * k * (3 - 2 * k); if (k < 1 && cur === 'locker' && st.locker === s) { redraw(); requestAnimationFrame(step); } else { s.open = to; if (cur === 'locker') refresh(); } })(t0);
+    },
+    /* topmost thing under the finger */
+    under: function (x, y) {
+      var s = st.locker; if (!s || s.open < 1) return null;
+      for (var i = s.items.length - 1; i >= 0; i--) { var it = s.items[i], z = this.size(it), dx = x - it.x, dy = y - it.y, c = Math.cos(-it.r), n = Math.sin(-it.r); if (Math.abs(dx * c - dy * n) < z.w / 2 + 8 && Math.abs(dx * n + dy * c) < z.h / 2 + 8) return it; }
+      return null;
+    },
+    grab: function (it) { var s = st.locker; s.items.splice(s.items.indexOf(it), 1); s.items.push(it); s.sel = it; s.touched = true; redraw(); },
+    name: function (it) { return it.k === 'photo' ? 'Your photo' : it.k === 'note' ? 'Your note' : it.k === 'pal' ? shortName(it.p.name) : it.t; },
+    add: function (it) { var s = st.locker; it.look = Math.floor(Math.random() * 24); s.items.push(it); this.arrange(it); s.sel = it; s.touched = true; refresh(); },
     panel: function (el) {
-      var s = st.photo, d = s.sel != null && CLASS[s.sel];
-      el.innerHTML = '<div class="box"><div class="row" style="margin:0"><button class="btn" id="cheese" type="button">Say cheese! 📸</button></div>' + (d ? '<h3 style="margin-top:14px">' + esc(d[0]) + '</h3><p>' + esc(d[1]) + '.</p>' : '<p style="margin-top:12px">' + (me ? esc(shortName(me.profile.name)) + ' is front and center.' : 'Type a handle at the top to stand in the front row.') + '</p>') + '</div>' +
-        '<p class="small" style="margin-top:12px">These newsletters are made up. The real picture would use people who said yes.</p>';
-      on('cheese', function () { var b = $('cheese'), k = 3; b.disabled = true; (function tick() { if (!b.isConnected) return; if (k) { b.textContent = k-- + '…'; setTimeout(tick, 550); } else { s.take++; s.sel = null; flash(); refresh(); } })(); });
+      var s = st.locker, self = this, it = s.sel, has = function (k, v) { return s.items.some(function (x) { return x.k === k && (k === 'pal' ? x.p.id === v : x.t === v); }); };
+      if (s.open < 1) { el.innerHTML = '<div class="box"><button class="btn" id="swing" type="button">Open the locker</button></div><div class="box"><h3>Paint</h3>' + paints() + '</div>'; on('swing', function () { self.swing(1); }); return onPaint(); }
+      function paints() { return chips(Object.keys(PAINT).map(function (k) { return [k, PAINT[k][0]]; }), s.paint, 'paint'); }
+      function onPaint() { onChips(el, 'paint', function (k) { s.paint = k; refresh(); }); }
+      var words = topWords(me).filter(function (w) { return !has('word', w); }).slice(0, 10), pals = me.list.filter(function (p) { return !has('pal', p.id); }).slice(0, 8);
+      el.innerHTML = '<div class="box">' + (it ? '<h3>' + esc(this.name(it)) + '</h3><div class="chips"><button type="button" data-do="big">Bigger</button><button type="button" data-do="small">Smaller</button><button type="button" data-do="left">Tilt left</button><button type="button" data-do="right">Tilt right</button>' + (it.k === 'word' ? '<button type="button" data-do="look">New style</button>' : '') + '<button type="button" data-do="off">Take it down</button></div>'
+        : '<h3>Decorate it</h3><p>Drag anything on the locker. Tap it to resize it, tilt it or take it down.</p>') +
+        '<div class="row"><button class="btn ghost" id="shuffle" type="button">Rearrange everything</button><button class="btn ghost" id="shut" type="button">Close the door</button></div></div>' +
+        '<div class="box"><h3>Add a sticker</h3>' + (words.length ? chips(words.map(function (w) { return [w, w]; }), null, 'w') : '') + '<form class="row" id="ownform"><input class="txt" id="own" maxlength="18" placeholder="your own word or emoji" aria-label="Your own sticker" style="flex:1 1 180px;width:auto"><button class="btn ghost" type="submit">Stick it on</button></form></div>' +
+        (pals.length ? '<div class="box"><h3>Add a friend</h3>' + chips(pals.map(function (p) { return [p.id, shortName(p.name)]; }), null, 'f') + '</div>' : '') + '<div class="box"><h3>Paint</h3>' + paints() + '</div>';
+      onPaint();
+      onChips(el, 'do', function (d) {
+        s.touched = true;
+        if (d === 'big' || d === 'small') it.s = Math.max(.5, Math.min(2.2, (it.s || 1) * (d === 'big' ? 1.2 : 1 / 1.2)));
+        else if (d === 'left' || d === 'right') it.r += d === 'left' ? -.12 : .12;
+        else if (d === 'look') it.look++;
+        else { s.items.splice(s.items.indexOf(it), 1); s.sel = null; return refresh(); }
+        redraw();
+      });
+      onChips(el, 'w', function (w) { self.add({ k: 'word', t: w }); });
+      onChips(el, 'f', function (id) { self.add({ k: 'pal', p: me.list.filter(function (p) { return p.id === id; })[0] }); });
+      on('ownform', function (e) { e.preventDefault(); var v = $('own').value.trim(); if (v) self.add({ k: /^\p{Extended_Pictographic}/u.test(v) && !/[\p{L}\p{N}]/u.test(v) && (v.match(EMOJI) || []).length === 1 ? 'emoji' : 'word', t: v }); }, 'onsubmit');
+      on('shuffle', function () { s.take++; s.sel = null; s.touched = true; self.arrange(); refresh(); });
+      on('shut', function () { self.swing(0); });
     },
-    caption: function () { return 'Picture day! The Substack class of ' + YEAR + ' ' + link(); }
+    caption: function () { var pals = st.locker.items.filter(function (i) { return i.k === 'pal'; }).map(function (i) { return at(i.p); }); return 'I decorated my Substack locker' + (pals.length ? '. On the magnets: ' + pals.join(', ') : '') + '. Open yours: ' + link(); }
   };
+  (function () {      /* dragging things around the locker */
+    var it = null, off = null, L = PAGES.locker;
+    function X(e) { var r = cv.getBoundingClientRect(); return { x: (e.clientX - r.left) / r.width * W, y: (e.clientY - r.top) / r.height * H }; }
+    /* a finger on a sticker moves the sticker; a finger on bare wall still scrolls the page */
+    cv.addEventListener('touchstart', function (e) { if (cur === 'locker' && e.touches.length === 1) { var q = X(e.touches[0]); if (L.under(q.x, q.y)) e.preventDefault(); } }, { passive: false });
+    cv.addEventListener('pointerdown', function (e) {
+      if (cur !== 'locker' || !st.locker || st.locker.open < 1) return;
+      var q = X(e); it = L.under(q.x, q.y);
+      if (it) { off = { x: it.x - q.x, y: it.y - q.y }; L.grab(it); cv.setPointerCapture(e.pointerId); } else if (st.locker.sel) { st.locker.sel = null; refresh(); }
+    });
+    cv.addEventListener('pointermove', function (e) { if (!it) return; var q = X(e); it.x = Math.max(80, Math.min(W - 80, q.x + off.x)); it.y = Math.max(110, Math.min(1190, q.y + off.y)); redraw(); });
+    ['pointerup', 'pointercancel'].forEach(function (n) { cv.addEventListener(n, function () { if (it) { it = null; refresh(); } }); });
+  })();
 
   /* ═════════════ 7. TIME CAPSULE ═════════════
      No server keeps the letter: it is packed into the link itself, after the #,
@@ -927,7 +1039,7 @@
   };
 
   /* ───────────── tabs, form, start ───────────── */
-  var ORDER = ['super', 'lunch', 'report', 'pass', 'neck', 'photo', 'capsule'];
+  var ORDER = ['super', 'locker', 'lunch', 'report', 'pass', 'neck', 'capsule'];
   function open(id, quiet) {
     cur = ORDER.indexOf(id) >= 0 ? id : 'super';
     $('tabs').querySelectorAll('button').forEach(function (b) {
