@@ -52,6 +52,7 @@
     ]},
     { name: 'Play', items: [
       ['arcade.html', 'The Arcade'],
+      ['carousel/', 'The Cosmic Carousel'],
       ['time-capsule/', '2026 Time Capsule'],
       ['emoji/', 'Super Magick Emoji'],
       ['cosmic-clown-splash.html', 'Cosmic Clown Splash'],
