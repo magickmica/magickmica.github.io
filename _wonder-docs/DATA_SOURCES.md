@@ -48,4 +48,4 @@ Wonder Machine pages load Google Fonts (Unbounded, Space Grotesk, Space Mono, Si
 
 ## Saved Signatures books
 
-`yearbook-saved/` holds finished Yearbook Signatures for people whose year takes too long to read live (first: @samillingworth, 22 Dec 2026). A file has names, handles, public photo links and counts. It never has the text of anyone's notes, so the short quote on a person's card is left out. `signatures.html` uses it only when the 24-hour Yearbook Memory has nothing, and "Read it fresh" skips it.
+`yearbook-saved/` holds finished Yearbook Signatures for people whose year takes too long to read live (@samillingworth and @benfordtalentalchemy, 22 Dec 2026). A file has names, handles, public photo links and counts. It never has the text of anyone's notes, so the short quote on a person's card is left out. `signatures.html` uses it only when the 24-hour Yearbook Memory has nothing, and "Read it fresh" skips it.
