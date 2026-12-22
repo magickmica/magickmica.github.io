@@ -85,14 +85,14 @@
   async function findProfile(input) {
     var c = cleanHandle(input), api = 'https://substack.com/api/v1/user/';
     if (c.handle) {
-      try { return await getJSON(api + encodeURIComponent(c.handle) + '/public_profile'); }
+      try { return await ask(api + encodeURIComponent(c.handle) + '/public_profile'); }
       catch (e) { if (!e.notFound) throw e; }
     }
     var sub = c.sub || c.handle, arch = null;
     if (/^[\w-]+$/.test(sub)) { try { arch = await getJSON('https://' + sub + '.substack.com/api/v1/archive?sort=new'); } catch (e) {} }
     var posts = Array.isArray(arch) ? arch : arch && arch.posts;
     var by = posts && posts[0] && posts[0].publishedBylines && posts[0].publishedBylines[0];
-    if (by && by.handle) return await getJSON(api + encodeURIComponent(by.handle) + '/public_profile');
+    if (by && by.handle) return await ask(api + encodeURIComponent(by.handle) + '/public_profile');
     var nf = new Error('not found'); nf.notFound = true; throw nf;
   }
   function mentionsIn(doc) {
@@ -164,8 +164,24 @@
         if (oldest && (!reach || oldest < reach)) reach = oldest;
         return oldest;
       },
-      book: function (partial) { return { profile: slimProfile(profile), list: rank(people), T: T, notes: notes.slice(), partial: partial, reach: reach }; }
+      spots: [],      /* the stretches of time that were read, when a busy year is only dipped into */
+      book: function (partial) { return { profile: slimProfile(profile), list: rank(people), T: T, notes: notes.slice(), partial: partial, reach: reach, est: this.spots.length > 5 ? estimate(this.spots, notes) : null }; }
     };
+  }
+  /* what the whole year probably holds, going by the stretches that were read */
+  function estimate(spots, notes) {
+    var day = 864e5, from = +new Date(YEAR + '-01-01'), to = Math.min(Date.now(), +new Date((YEAR + 1) + '-01-01')), read = 0, last = 0, on = 0, all = 0;
+    var when = notes.map(function (n) { return +new Date(n.date); });
+    spots.slice().sort(function (a, b) { return a[0] - b[0]; }).forEach(function (s) {
+      var lo = Math.max(s[0], last); if (s[1] > lo) { read += s[1] - lo; last = s[1]; }
+      var had = {}; when.forEach(function (t) { if (t >= s[0] - 1 && t <= s[1]) had[new Date(t).toDateString()] = 1; });
+      /* a day without notes only counts as missed when all of it was read */
+      var d = new Date(s[0]), quiet = 0; d.setHours(24, 0, 0, 0);
+      for (; +d + day <= s[1]; d.setDate(d.getDate() + 1)) if (!had[d.toDateString()]) quiet++;
+      on += Object.keys(had).length; all += Object.keys(had).length + quiet;
+    });
+    var days = Math.round((to - from) / day), n = notes.length * (to - from) / Math.max(1, read), round = Math.pow(10, Math.max(0, Math.floor(Math.log10(Math.max(1, n))) - 1));
+    return { notes: Math.max(notes.length, Math.round(n / round) * round), days: Math.round(days * Math.min(1, on / Math.max(1, all))), span: days };
   }
   function rank(people) {
     return Object.keys(people).map(function (k) {
@@ -179,18 +195,87 @@
   function slimProfile(p) { return { id: p.id, handle: String(p.handle || '').slice(0, 64), name: String(p.name || '').slice(0, 120), photo_url: safeImg(p.photo_url) }; }
   function safeImg(u) { return typeof u === 'string' && /^https:\/\/([\w-]+\.)*(substack\.com|substackcdn\.com|s3\.amazonaws\.com)\//.test(u) ? u : null; }
 
-  async function readYear(profile, onPage) {
-    var rd = newReader(profile), cursor = null, partial = false, start = YEAR + '-01-01', page = 0, t0 = Date.now();
+  /* the feed's bookmark is plain JSON in base64 with a date inside, so the feed can be opened at any day of the year */
+  function bookmarkDate(c) { try { var t = Date.parse(JSON.parse(atob(c)).context_timestamp); return t > 0 ? t : null; } catch (e) { return null; } }
+  function bookmarkAt(ms) { var d = new Date(ms).toISOString(); return btoa(JSON.stringify({ before_timestamp: d, entity_key: 'c-1', pinned_entity_keys: [], context_timestamp: d, prepended_post_ids: null, page_number: 1 })); }
+  /* ask Substack for something. When Substack says "slow down", wait a moment and ask the same relay
+     again: that is much quicker than working through the backups, which are kept for real trouble */
+  async function ask(url) {
+    for (var i = 0; i < 14 && !stopRequested; i++) {
+      try { return await tryFetch(url, RELAYS[0]); }
+      catch (e) { if (e.notFound) throw e; if (!e.busy) break; await sleep(Math.min(3000, 900 + i * 300) + Math.random() * 400); }
+    }
+    return getJSON(url);
+  }
+  function feedPage(id, cursor) { return ask('https://substack.com/api/v1/reader/feed/profile/' + encodeURIComponent(id) + (cursor != null ? '?cursor=' + encodeURIComponent(cursor) : '')); }
+  /* a few hands working down one list of jobs; a job that fails is counted, not fatal */
+  async function hands(jobs, work) {
+    var next = 0, failed = 0;
+    async function hand() { while (next < jobs.length && !stopRequested) { var j = jobs[next++]; try { await work(j); } catch (e) { failed++; } await sleep(120); } }
+    await Promise.all([hand(), hand(), hand()]);
+    return failed + jobs.length - next;
+  }
+  var QUICK = 60, SPOTS = 40, ENOUGH = 14, PATIENCE = 45000;      /* a year longer than QUICK pages is read at up to SPOTS places spread across it; on a slow day ENOUGH of them will do */
+  async function readYear(profile, onPage, every) {
+    var rd = newReader(profile), t0 = Date.now(), from = +new Date(YEAR + '-01-01'), to = Math.min(t0, +new Date((YEAR + 1) + '-01-01')), span = to - from, page = 0, cursor = null, spot = to, data;
+    async function turn(c) { var d = await feedPage(profile.id, c); page++; rd.add(d.items || []); return d; }
+    if (YEAR < new Date().getFullYear()) cursor = bookmarkAt(to);
+    /* the first few pages show how busy the year is */
+    while (page < 4) {
+      if (stopRequested) return rd.book(true);
+      data = await turn(cursor); cursor = data.nextCursor != null ? data.nextCursor : data.next_cursor;
+      if (!(data.items || []).length || cursor == null) return rd.book(false);
+      spot = bookmarkDate(cursor);
+      if (spot == null) return readOn(profile, rd, cursor, onPage);
+      if (spot < from) return rd.book(false);
+      onPage(rd, { f: (to - spot) / span, page: page });
+    }
+    var pages = Math.ceil(page * span / Math.max(1, to - spot)), left;
+    if (pages <= QUICK || every) {
+      /* all of it: cut what's left into stretches and read several at once */
+      var n = Math.max(3, Math.min(60, Math.ceil(pages / 6))), cut = (spot - from) / n, jobs = [], done = 0;
+      for (var i = 0; i < n; i++) jobs.push({ hi: spot - i * cut, lo: spot - (i + 1) * cut, c: i ? null : cursor });
+      left = await hands(jobs, async function (j) {
+        var c = j.c || bookmarkAt(j.hi), at = j.hi;
+        while (true) {
+          if (stopRequested || page >= MAX_PAGES) throw new Error('stopped');
+          var d = await turn(c); c = d.nextCursor != null ? d.nextCursor : d.next_cursor;
+          var was = at; at = c == null || !(d.items || []).length ? j.lo : Math.max(j.lo, bookmarkDate(c) || j.lo); done += was - at;
+          onPage(rd, { f: (to - spot + done) / span, page: page, t0: t0, every: true });
+          if (at <= j.lo) return;
+          await sleep(120);
+        }
+      });
+      return rd.book(left > 0);
+    }
+    /* a very busy year: open it at spots spread over every season and every hour of the day */
+    var spots = [], seen = 0, day = 864e5, end = Math.floor(spot / day) * day;
+    for (var k = 0; k < SPOTS; k++) spots.push(Math.min(spot, from + (end - from) * (k + .7) / SPOTS + ((k * .618) % 1 - .5) * day));
+    spots = spots.map(function (at, k) { return [(k * .618) % 1, at]; }).sort(function (a, b) { return a[0] - b[0]; }).map(function (x) { return x[1]; });
+    rd.spots.push([spot, to]);
+    var began = Date.now();
+    await hands(spots, async function (at) {
+      if (seen >= ENOUGH && Date.now() - began > PATIENCE) return;
+      var d = await turn(bookmarkAt(at)), c = d.nextCursor != null ? d.nextCursor : d.next_cursor;
+      rd.spots.push([Math.max(from, c != null && bookmarkDate(c) || from), at]); seen++;
+      onPage(rd, { f: Math.max(seen / SPOTS, Math.min(seen / ENOUGH, (Date.now() - began) / PATIENCE)), page: page, spots: seen });
+    });
+    if (seen < 6) return rd.book(true);
+    var b = rd.book(true); b.pages = pages; b.pace = (Date.now() - t0) / page; return b;
+  }
+  /* the plain way, one page after another, for the day the bookmarks change shape */
+  async function readOn(profile, rd, cursor, onPage) {
+    var partial = false, start = YEAR + '-01-01', page = 4, t0 = Date.now();
     while (page < MAX_PAGES) {
       if (stopRequested) { partial = true; break; }
       page++;
       var data;
-      try { data = await getJSON('https://substack.com/api/v1/reader/feed/profile/' + encodeURIComponent(profile.id) + (cursor != null ? '?cursor=' + encodeURIComponent(cursor) : '')); }
-      catch (e) { if (page === 1) throw e; partial = true; break; }   /* keep what was read */
+      try { data = await feedPage(profile.id, cursor); }
+      catch (e) { partial = true; break; }   /* keep what was read */
       var items = data.items || [];
       if (!items.length) break;
       var oldest = rd.add(items);
-      onPage(rd, page, t0);
+      onPage(rd, { f: oldest ? (Date.now() - new Date(oldest)) / (Date.now() - new Date(start)) : 0, page: page, t0: t0, every: true });
       cursor = data.nextCursor != null ? data.nextCursor : data.next_cursor;
       if (cursor == null || (oldest && oldest < start)) break;
       await sleep(120);
@@ -231,9 +316,9 @@
       }) };
   }
   var books = {};
-  async function loadBook(input, onPage) {
+  async function loadBook(input, onPage, every) {
     var h = cleanHandle(input).handle || '';
-    if (books[h]) return books[h];
+    if (books[h] && !(every && books[h].partial)) return books[h];
     if (DEMO) {
       if (DEMO.books[h]) return books[h] = DEMO.books[h];
       var d = new Error('demo'); d.demo = true; throw d;
@@ -242,7 +327,7 @@
       var recs = await Promise.all([memGet('notes', h), memGet('sign', h)]);
       if (recs[0] && !recs[0].partial && Array.isArray(recs[0].notes) && recs[1] && recs[1].got && Array.isArray(recs[1].got.list)) return books[h] = fromMemory(recs[0], recs[1]);
     }
-    var profile = await findProfile(input), b = await readYear(profile, onPage);
+    var profile = await findProfile(input), b = await readYear(profile, onPage, every);
     h = String(profile.handle || h).toLowerCase();
     books[h] = b;
     if (!b.partial) {
@@ -286,6 +371,7 @@
     var ds = Object.keys(A.days).sort(), run = 0, prev = null; A.streak = 0; A.dayCount = ds.length;
     ds.forEach(function (d) { var t = Date.parse(d + 'T12:00Z'); run = prev && t - prev < 1.5 * 864e5 ? run + 1 : 1; prev = t; A.streak = Math.max(A.streak, run); });
     A.span = ds.length ? Math.round((Date.parse(ds[ds.length - 1]) - Date.parse(ds[0])) / 864e5) + 1 : 0;
+    if (b.est) { A.streak = 0; A.dayCount = b.est.days; A.span = b.est.span; }      /* a dipped-into year can't show a streak */
     A.peak = A.hours.reduce(function (m, l, i) { return l.length > A.hours[m].length ? i : m; }, 0);
     return b.A = A;
   }
@@ -411,24 +497,25 @@
     /* how far above a typical feed this habit is; "typical" is a rough guess, it only decides the order */
     function add(id, icon, title, value, typical, why, note) { if (value > 0) out.push({ id: id, icon: icon, title: title, score: value / typical, why: why, note: note }); }
     function share(k) { return F[k].length / n; }
+    function count(k, one, many) { return b.est ? pct(share(k)) + ' of notes' : plural(F[k].length, one || 'note', many); }
     var late = [0, 1, 2, 3, 4].reduce(function (m, h) { return A.hours[h].length > A.hours[m].length ? h : m; }, 0), E = A.emojiTop[0];
-    add('night', '🌙', 'Most Likely to Post at ' + hourName(late), share('night'), .1, plural(F.night.length, 'note') + ' after midnight', bestOf(F.night));
-    add('early', '🌅', 'Most Likely to Beat the Bell', share('early'), .12, plural(F.early.length, 'note') + ' before 8 AM', bestOf(F.early));
-    add('poet', '🪶', 'Class Poet', share('poet'), .12, plural(F.poet.length, 'note') + ' that read like a poem', bestOf(F.poet));
+    add('night', '🌙', 'Most Likely to Post at ' + hourName(late), share('night'), .1, count('night') + ' after midnight', bestOf(F.night));
+    add('early', '🌅', 'Most Likely to Beat the Bell', share('early'), .12, count('early') + ' before 8 AM', bestOf(F.early));
+    add('poet', '🪶', 'Class Poet', share('poet'), .12, count('poet') + ' that read like a poem', bestOf(F.poet));
     add('loud', '📣', 'Loudest in the Hallway', share('loud'), .35, pct(share('loud')) + ' of notes have a !', bestOf(F.loud));
-    add('curious', '✋', 'Always Has a Hand Up', share('curious'), .25, plural(F.curious.length, 'question') + ' asked', bestOf(F.curious));
-    if (E) add('emoji', E, 'Speaks Fluent Emoji', A.emojiN / n, 1, fmt(A.emojiN) + ' used, mostly ' + E, bestOf(b.notes.filter(function (x) { return x.text.indexOf(E) >= 0; })));
-    add('clown', '🤡', 'Class Clown', share('clown'), .06, plural(F.clown.length, 'note') + ' with a laugh in it', bestOf(F.clown));
-    add('kind', '💐', 'Nicest to Everyone', share('kind'), .1, plural(F.kind.length, 'thank-you and congrats', 'thank-yous and congrats'), bestOf(F.kind));
-    add('novel', '📚', 'Future Novelist', A.words / n, 45, fmt(A.words) + ' words in notes', A.long[0]);
-    add('brief', '🤐', 'Fewest Words Spoken', share('brief'), .25, plural(F.brief.length, 'note') + ' of five words or less', bestOf(F.brief));
-    add('spirit', '🎉', 'Most School Spirit', (b.T.restacks + b.T.quotes) / n, .3, fmt(b.T.restacks + b.T.quotes) + ' restacks and quotes', null);
-    add('friend', '🧃', 'Friends With Everybody', b.list.length / n, .2, plural(b.list.length, 'person', 'people') + ' lifted up', null);
+    add('curious', '✋', 'Always Has a Hand Up', share('curious'), .25, b.est ? count('curious') + ' ask a question' : plural(F.curious.length, 'question') + ' asked', bestOf(F.curious));
+    if (E) add('emoji', E, 'Speaks Fluent Emoji', A.emojiN / n, 1, (b.est ? (A.emojiN / n).toFixed(1) + ' a note, mostly ' : fmt(A.emojiN) + ' used, mostly ') + E, bestOf(b.notes.filter(function (x) { return x.text.indexOf(E) >= 0; })));
+    add('clown', '🤡', 'Class Clown', share('clown'), .06, count('clown') + ' with a laugh in it', bestOf(F.clown));
+    add('kind', '💐', 'Nicest to Everyone', share('kind'), .1, b.est ? count('kind') + ' say thanks or congrats' : plural(F.kind.length, 'thank-you and congrats', 'thank-yous and congrats'), bestOf(F.kind));
+    add('novel', '📚', 'Future Novelist', A.words / n, 45, b.est ? Math.round(A.words / n) + ' words a note' : fmt(A.words) + ' words in notes', A.long[0]);
+    add('brief', '🤐', 'Fewest Words Spoken', share('brief'), .25, count('brief') + ' of five words or less', bestOf(F.brief));
+    add('spirit', '🎉', 'Most School Spirit', (b.T.restacks + b.T.quotes) / n, .3, fmt(b.T.restacks + b.T.quotes) + (b.est ? '+' : '') + ' restacks and quotes', null);
+    add('friend', '🧃', 'Friends With Everybody', b.list.length / n, .2, (b.est ? fmt(b.list.length) + '+ people' : plural(b.list.length, 'person', 'people')) + ' lifted up', null);
     add('attend', '📅', 'Perfect Attendance', A.streak >= 5 ? A.dayCount / A.span : 0, .75, A.streak + ' days in a row', null);
-    add('art', '🎨', 'Most Artistic', share('img'), .5, plural(F.img.length, 'picture') + ' pinned up', bestOf(F.img));
+    add('art', '🎨', 'Most Artistic', share('img'), .5, b.est ? count('img') + ' have a picture' : plural(F.img.length, 'picture') + ' pinned up', bestOf(F.img));
     add('weekend', '🛼', 'Weekend Legend', share('weekend'), .32, pct(share('weekend')) + ' of notes on weekends', bestOf(F.weekend));
     if (A.top[0] && A.top[0].likes >= 5) add('royal', '👑', 'Homecoming Royalty', Math.log(1 + A.top[0].likes), Math.log(60), fmt(A.top[0].likes) + ' likes on one note', A.top[0]);
-    add('love', '💘', 'Biggest Heart', share('love'), .12, plural(F.love.length, 'note') + ' with love in it', bestOf(F.love));
+    add('love', '💘', 'Biggest Heart', share('love'), .12, count('love') + ' with love in it', bestOf(F.love));
     return out.sort(function (x, y) { return y.score - x.score; });
   }
   var RIB = ['#E9557F', '#1FA59A', '#7B4BA0', '#F0572A', '#3E63DD', '#C93A86'];
@@ -489,13 +576,13 @@
   function subjectsFor(b) {
     var A = analyze(b), n = Math.max(1, A.n), F = A.found, night = F.night.length / n, wk = Math.max(1, A.span / 7);
     return [
-      ['Attendance', gradeOf(A.dayCount / Math.max(1, A.span), [.9, .7, .5, .33, .15]), A.dayCount + ' of ' + A.span + ' days'],
-      ['Homework', gradeOf(n / wk, [14, 7, 4, 2, 1]), fmt(n) + ' notes turned in'],
+      ['Attendance', gradeOf(A.dayCount / Math.max(1, A.span), [.9, .7, .5, .33, .15]), (b.est ? 'about ' : '') + A.dayCount + ' of ' + A.span + ' days'],
+      ['Homework', gradeOf((b.est ? b.est.notes : n) / wk, [14, 7, 4, 2, 1]), (b.est ? 'about ' + fmt(b.est.notes) : fmt(n)) + ' notes turned in'],
       ['Creative Writing', gradeOf(A.words / n, [45, 28, 18, 10, 5]), Math.round(A.words / n) + ' words a note'],
       ['Art', gradeOf(F.img.length / n, [.6, .4, .25, .12, .04]), pct(F.img.length / n) + ' with pictures'],
-      ['Class Discussion', gradeOf(A.replies / n, [4, 2, 1, .5, .2]), fmt(A.replies) + ' replies started'],
-      ['Plays Well With Others', gradeOf((b.T.restacks + b.T.quotes + b.T.mentions) / n, [.6, .35, .2, .1, .04]), plural(b.list.length, 'person', 'people') + ' lifted up'],
-      ['Bedtime', gradeOf(1 - night, [.98, .94, .88, .8, .7]), F.night.length ? fmt(F.night.length) + ' notes after midnight' : 'lights out on time']
+      ['Class Discussion', gradeOf(A.replies / n, [4, 2, 1, .5, .2]), b.est ? (A.replies / n).toFixed(1) + ' replies a note' : fmt(A.replies) + ' replies started'],
+      ['Plays Well With Others', gradeOf((b.T.restacks + b.T.quotes + b.T.mentions) / n, [.6, .35, .2, .1, .04]), (b.est ? fmt(b.list.length) + '+ people' : plural(b.list.length, 'person', 'people')) + ' lifted up'],
+      ['Bedtime', gradeOf(1 - night, [.98, .94, .88, .8, .7]), F.night.length ? (b.est ? pct(night) + ' of' : fmt(F.night.length)) + ' notes after midnight' : 'lights out on time']
     ].map(function (s) { return { name: s[0], g: s[1], why: s[2], up: false }; });
   }
   var TEACHERS = [
@@ -511,7 +598,7 @@
     init: function () { st.report = { subs: subjectsFor(me), t: 0, sign: '' }; },
     facts: function () {
       var A = analyze(me), late = [0, 1, 2, 3, 4].reduce(function (m, h) { return A.hours[h].length > A.hours[m].length ? h : m; }, 0);
-      return { name: shortName(me.profile.name).split(' ')[0], n: fmt(A.n), days: A.dayCount, night: A.found.night.length > 2, late: hourName(late), bff: me.list[0] && shortName(me.list[0].name), fav: A.emojiTop[0] || 'a full stop' };
+      return { name: shortName(me.profile.name).split(' ')[0], n: me.est ? 'about ' + fmt(me.est.notes) : fmt(A.n), days: me.est ? 'about ' + A.dayCount : A.dayCount, night: A.found.night.length > 2, late: hourName(late), bff: me.list[0] && shortName(me.list[0].name), fav: A.emojiTop[0] || 'a full stop' };
     },
     draw: function (g) {
       var s = st.report, o = owner();
@@ -683,8 +770,9 @@
     },
     caption: function () { return 'You can sit with us. My ' + YEAR + ' Substack lunch table: ' + st.lunch.seats.map(at).join(', ') + '. Who’s at yours? ' + link(); }
   };
+  function times(n, b) { return b && b.est ? n + '+ times' : plural(n, 'time'); }      /* a dipped-into year has seen at least this many */
   function why(p) {
-    var b = []; if (p.restacks) b.push('restacked ' + plural(p.restacks, 'time')); if (p.quotes) b.push('quoted ' + plural(p.quotes, 'time')); if (p.mentions) b.push('tagged ' + plural(p.mentions, 'time'));
+    var b = []; if (p.restacks) b.push('restacked ' + times(p.restacks, me)); if (p.quotes) b.push('quoted ' + times(p.quotes, me)); if (p.mentions) b.push('tagged ' + times(p.mentions, me));
     return b.join(', ');
   }
 
@@ -732,8 +820,8 @@
     },
     lines: function (p) {
       var a = shortName(me.profile.name).split(' ')[0], b = shortName(p.name).split(' ')[0], back = this.back(), out = [];
-      if (p.total) out.push(a + ' passed ' + b + ' along ' + plural(p.total, 'time'));
-      if (back) out.push(back.total ? b + ' passed ' + a + ' along ' + plural(back.total, 'time') : b + ' owes ' + a + ' a restack');
+      if (p.total) out.push(a + ' passed ' + b + ' along ' + times(p.total, me));
+      if (back) out.push(back.total ? b + ' passed ' + a + ' along ' + times(back.total, st.neck.them) : st.neck.them.partial ? 'no restacks from ' + b + ' spotted yet' : b + ' owes ' + a + ' a restack');
       if (back) { var mine = {}, n = 0; me.list.forEach(function (x) { mine[x.id] = 1; }); st.neck.them.list.forEach(function (x) { if (mine[x.id]) n++; }); if (n) out.push(plural(n, 'friend') + ' in common'); }
       else if (p.first && !me.partial) out.push('since ' + new Date(p.first).toLocaleDateString('en-US', { month: 'long', day: 'numeric' }));
       return out;
@@ -761,7 +849,7 @@
       if (busy) return m('Still reading the first handle. Try again when it’s done.');
       busy = true; stopRequested = false; m('Reading their notes…');
       try {
-        var b = await loadBook(h, function (rd, page) { m('Reading their notes, page ' + page + '…'); if (page >= 40) stopRequested = true; });   /* a friend's side is only read about 40 pages back */
+        var b = await loadBook(h, function (rd, at) { m('Reading their notes, page ' + at.page + '…'); if (at.page >= 60) stopRequested = true; });   /* a friend's side is only read about 60 pages deep */
         var known = me.list.filter(function (p) { return p.id === String(b.profile.id); })[0];
         s.guest = known || { id: String(b.profile.id), name: b.profile.name, handle: b.profile.handle, photo: b.profile.photo_url, total: 0 };
         s.id = s.guest.id; s.them = b; s.gap = 150;
@@ -879,7 +967,7 @@
       var q = 130, top = -h / 2 + 14, im = p && photo(p.photo); g.fillStyle = '#E7DAF5'; g.fillRect(-q / 2, top, q, q);
       if (im) g.drawImage(im, -q / 2, top, q, q); else text(g, p ? initials(p.name) : '+', 0, top + q / 2 + 3, { font: MONO, style: '700', size: p ? 52 : 80, color: '#7B4BA0', base: 'middle' });
       if (p) {
-        var n = '↻ ' + fmt(p.restacks); g.font = '700 23px ' + MONO; var nw = g.measureText(n).width + 16; g.fillStyle = '#17181C'; g.fillRect(q / 2 - nw, top + q - 32, nw, 32); text(g, n, q / 2 - nw / 2, top + q - 9, { font: MONO, style: '700', size: 23, color: '#fff' });
+        var n = '↻ ' + fmt(p.restacks) + (me.est ? '+' : ''); g.font = '700 23px ' + MONO; var nw = g.measureText(n).width + 16; g.fillStyle = '#17181C'; g.fillRect(q / 2 - nw, top + q - 32, nw, 32); text(g, n, q / 2 - nw / 2, top + q - 9, { font: MONO, style: '700', size: 23, color: '#fff' });
         text(g, shortName(p.name), 0, h / 2 - 20, { font: HAND, style: '600', size: 34, min: 20, max: w - 22, color: dark ? '#2B1240' : '#fff' });
       } else text(g, 'pick one', 0, h / 2 - 20, { font: HAND, style: '600', size: 32, color: dark ? '#2B1240' : '#fff' });
       if (chosen) { g.strokeStyle = '#FFE14D'; g.lineWidth = 6; g.setLineDash([14, 9]); rr(g, -w / 2 - 7, -h / 2 - 7, w + 14, h + 14, 16); g.stroke(); g.setLineDash([]); }
@@ -903,7 +991,7 @@
       $('names').innerHTML = L.slice(0, 200).map(function (p) {
         var on = s.shelf.indexOf(p), src = p.photo ? (/^data:/.test(p.photo) ? p.photo : 'https://substackcdn.com/image/fetch/w_88,h_88,c_fill,f_png/' + encodeURIComponent(p.photo)) : '';
         return '<button type="button" data-put="' + esc(p.id) + '" aria-pressed="' + (on === s.slot) + '">' + (src ? '<img src="' + esc(src) + '" alt="" loading="lazy">' : '<i>' + esc(initials(p.name)) + '</i>') +
-          '<span><b>' + esc(shortName(p.name)) + '</b>' + (on >= 0 ? '<small>in frame ' + (on + 1) + '</small>' : '') + '</span><em>↻ ' + fmt(p.restacks) + '</em></button>';
+          '<span><b>' + esc(shortName(p.name)) + '</b>' + (on >= 0 ? '<small>in frame ' + (on + 1) + '</small>' : '') + '</span><em>↻ ' + fmt(p.restacks) + (me.est ? '+' : '') + '</em></button>';
       }).join('') || '<p class="small">Nobody by that name in the restacks.</p>';
       onChips($('names'), 'put', function (id) { self.put(id); });
     },
@@ -1019,7 +1107,7 @@
     init: function () { var old = st.capsule; if (old && (old.t || old.sealed)) return; st.capsule = { t: '', sealed: null, open: false, dig: 1 }; },
     facts: function () {
       if (!me) return [];
-      var A = analyze(me), f = [plural(A.n, 'note') + (me.partial ? ' read so far' : ' written')];
+      var A = analyze(me), f = [me.est ? 'about ' + fmt(me.est.notes) + ' notes written' : plural(A.n, 'note') + (me.partial ? ' read so far' : ' written')];
       if (me.list[0]) f.push('best friend: ' + shortName(me.list[0].name));
       if (A.emojiTop[0]) f.push('favorite emoji: ' + A.emojiTop[0]); return f;
     },
@@ -1110,21 +1198,23 @@
   }
   function useBook(b) { me = b; ORDER.forEach(function (k) { PAGES[k].init(); }); refresh(); }
   var busy = false;
-  async function run(input) {
+  function minutes(ms) { var m = Math.round(ms / 6e4); return m < 1 ? 'under a minute' : 'about ' + plural(m, 'minute'); }
+  /* every: read each page of a very busy year instead of dipping into it */
+  async function run(input, every) {
     input = String(input || '').trim(); if (busy || !input) return;
-    busy = true; stopRequested = false; $('go').disabled = true; meter(3); say('Looking up ' + input + '…');
-    var drawn = false;
+    busy = true; stopRequested = false; $('go').disabled = true; $('all').hidden = true; meter(3); say('Looking up ' + input + '…');
+    var drawn = every;
     try {
-      var b = await loadBook(input, function (rd, page, t0) {
-        var snap = rd.book(true), end = Math.min(Date.now(), new Date(YEAR + 1, 0, 1)), span = end - new Date(YEAR, 0, 1), f = snap.reach ? Math.max(0, Math.min(1, (end - new Date(snap.reach)) / span)) : 0;
-        var left = page > 4 && f > .02 ? (Date.now() - t0) / 1000 * (1 - f) / f : null;
-        meter(f * 100); $('early').hidden = page < 3;
-        say('Reading back to ' + new Date(snap.reach || end).toLocaleDateString('en-US', { month: 'long', day: 'numeric' }) + (left == null ? '…' : left < 60 ? ', under a minute left' : ', about ' + plural(Math.round(left / 60), 'minute') + ' left'));
-        if (!drawn && page >= 3 && snap.notes.length) { drawn = true; useBook(snap); }      /* something to look at while the rest loads */
-      });
+      var b = await loadBook(input, function (rd, at) {
+        var gone = at.t0 ? Date.now() - at.t0 : 0;
+        meter(at.f * 100); $('early').hidden = at.page < 3;
+        say(at.spots ? 'Big year! Picking notes from all over ' + YEAR + ': ' + pct(Math.min(1, at.f)) + '…' : 'Reading ' + YEAR + ': ' + pct(Math.min(1, at.f)) + (at.every && at.f > .1 ? ', ' + minutes(gone * (1 - at.f) / at.f) + ' left' : '…'));
+        if (!drawn && (at.spots >= 8 || at.every && at.page > 7)) { var snap = rd.book(true); if (snap.notes.length) { drawn = true; useBook(snap); } }      /* something to look at while the rest loads */
+      }, every);
       if (!b.notes.length && !b.list.length) { say('No public notes from ' + YEAR + ' for that handle yet.', true); return; }
       useBook(b);
-      say(b.note || (b.partial ? 'Made from notes back to ' + new Date(b.reach).toLocaleDateString('en-US', { month: 'long', day: 'numeric' }) + '.' : 'All ' + fmt(b.notes.length) + ' notes from ' + YEAR + ' are in.'));
+      say(b.note || (b.est ? 'Made from ' + fmt(b.notes.length) + ' notes picked from across ' + YEAR + ', out of about ' + fmt(b.est.notes) + '. Totals are estimates.' : b.partial ? 'Made from the ' + fmt(b.notes.length) + ' notes read so far.' : 'All ' + fmt(b.notes.length) + ' notes from ' + YEAR + ' are in.'));
+      if (b.pages && b.pages < MAX_PAGES * .9) { $('all').textContent = 'Read every note (' + minutes(b.pages * b.pace) + ')'; $('all').hidden = false; $('all').onclick = function () { run(b.profile.handle, true); }; }
       if (!DEMO) try { var q = new URLSearchParams(location.search); q.set('u', b.profile.handle); history.replaceState(null, '', '?' + q + location.hash); } catch (e) {}
     } catch (e) {
       if (window.console && !e.demo && !e.notFound) console.error(e);
