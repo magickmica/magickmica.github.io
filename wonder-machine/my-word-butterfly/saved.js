@@ -2,5 +2,6 @@
 export const SAVED = Object.freeze([
   'magickmica-2026',
   'milaiswriting-2026',
-  'pamelaanderson-2026'
+  'pamelaanderson-2026',
+  'samillingworth-2026'
 ]);
