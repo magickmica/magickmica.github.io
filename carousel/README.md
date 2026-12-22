@@ -8,6 +8,7 @@ A 3D merry-go-round where every ride is one of the tools: <https://magickmica.gi
 | `models.js` | One small 3D model per ride, all drawn in code. |
 | `carousel.js` | The carousel, lights, turning, tapping and the music box. |
 | `backdrop.js` | The sky, planet, mountains, balloons, trees, tents, Ferris wheel and fireworks, by day and by night. |
+| `sky.js` | The dream sky seen from the seat after "Climb on": galaxy, northern lights, moon, star whales, lanterns, shooting stars and a constellation for every ride (`SIGNS`). A new ride needs a drawing there too. |
 | `world.js` | The tiny world: a little planet with a building for every ride. Loaded only when someone goes there. |
 | `name.js` | The name booth: films a lap of the carousel with a visitor's name on the roof. |
 | `letters.js` | The bubble letters for that name, in neon or gold. |
