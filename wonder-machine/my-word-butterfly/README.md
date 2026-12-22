@@ -31,11 +31,15 @@ Shared modules used as they are: `text-analysis.js`, `stopwords.js`, `seeded-ran
 
 ## Substack notes
 
-The third mode reads a person's **public** notes for one year through `word-galaxy/notes-source.js` (Magick Mica's own relay only, same as Word Galaxy and the Garden; Magick Mica's own notes come from `explore/notes-data.js`). Each note is one piece, so the table shows how many notes use each word. The public handle and year go in the address and the link so a butterfly can be shared; pasted words never do.
+The third mode reads a person's **public** notes for one year through `word-galaxy/notes-source.js` (Magick Mica's own relay, same as Word Galaxy and the Garden; Magick Mica's own notes come from `explore/notes-data.js`). Each note is one piece, so the table shows how many notes use each word. The public handle and year go in the address and the link so a butterfly can be shared; pasted words never do.
 
 ### Saved copies
 
-`node tools/save_butterfly.mjs handle [year]` reads a person's public notes once and writes their word counts (never the text) to `saved/`. The page opens those people from the site itself, says when the copy was made, and offers "Read the newest notes". Run it again to refresh a copy. Everyone else is read through the relay as before.
+`node tools/save_butterfly.mjs handle [year]` reads a person's public notes once and writes their word counts (never the text) to `saved/`. The page opens those people from the site itself, says when the copy was made, and offers "Read the newest notes". Run it again to refresh a copy; for a very busy account, `--more` carries on from where it stopped.
+
+### Yearbook Memory
+
+Anyone else is looked up in Magick Mica's Yearbook Memory first (`memory.js`), then read through the relay. A finished read is kept there for 24 hours and shared with the Senior Page, Constellation and Signatures. Partial reads are not kept.
 
 ## Privacy
 

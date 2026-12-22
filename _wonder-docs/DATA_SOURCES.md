@@ -6,7 +6,7 @@ What each machine reads, where it comes from, what is kept, and the rules every 
 
 1. **Your relay only.** Live Substack data may only be read through Magick Mica's own Cloudflare relay, `https://wrapped-relay.magickmica.workers.dev`. Every request goes through `guardedFetch` with `allowedOrigins` set to that origin, so any other host is refused before anything is sent.
 2. **No public CORS proxies.** No allorigins, codetabs, corsproxy.io or similar, ever, including as a fallback.
-3. **No Yearbook Memory.** New machines do not read from or write to `yearbook-memory.magickmica.workers.dev`.
+3. **No Yearbook Memory.** New machines do not read from or write to `yearbook-memory.magickmica.workers.dev`. *Exception, approved by Mica on 22 Dec 2026: My Word Butterfly, for finished reads of public notes, kept 24 hours.*
 4. **No hidden saving.** Source text (notes, pasted writing) is not stored, uploaded or put in share links. Share links carry settings only (`share.js` drops any key not on the project's allow-list).
 5. **No analytics, tracking, accounts, API keys or paid services.**
 6. **Honest copy.** Never call a source official, complete or permanent. Describe what was actually read (for example "312 notes from 2026, back to 3 March").
@@ -22,7 +22,7 @@ What each machine reads, where it comes from, what is kept, and the rules every 
 | My Word Galaxy (Paste) | Beta | Text the visitor pastes | The visitor | Never leaves the browser; gone when the tab closes |
 | My Word Galaxy (Sample) | Beta | `word-galaxy/sample-notes.json`: 400 of Magick Mica's own public 2026 notes | This repository | Static file |
 | My Vocabulary Garden | Beta | Same as Word Galaxy (Notes, Paste, Sample) | Same relay-only reader (`word-galaxy/notes-source.js` via `shared/notes-input.js`) | Same as Word Galaxy |
-| My Word Butterfly | Beta | Same as Word Galaxy (Notes, Paste), or a saved copy: word counts only, never note text, for the people listed in `my-word-butterfly/saved.js` | Same relay-only reader. Saved copies are static files made by `tools/save_butterfly.mjs`, which reads Substack directly, once | Saved copies stay in this repository until deleted. Otherwise the same as Vocabulary Garden |
+| My Word Butterfly | Beta | Same as Word Galaxy (Notes, Paste), or a saved copy: word counts only, never note text, for the people listed in `my-word-butterfly/saved.js` | Same relay-only reader. Saved copies are static files made by `tools/save_butterfly.mjs`, which reads Substack directly, once | Saved copies stay in this repository until deleted. Other finished reads of public notes are kept in the Yearbook Memory for 24 hours. Pasted words are never kept |
 | My Year in Words | Beta | Public notes with their dates (no paste mode, because months need dates) or the sample | Same relay-only reader | Same as Word Galaxy |
 | My Creator Arcade Card | Beta | Public notes (or pasted writing, or the sample). Stats use only counts: question marks, “!”/emoji, distinct words, number of notes, longest daily streak | Same relay-only reader | Same as Word Galaxy |
 | Our Constellation | Beta | Two people's public notes (either side can be pasted instead). The page asks visitors to compare only with people who'd enjoy it | Same relay-only reader, once per handle | Same as Word Galaxy. Share link holds only the two handles |
