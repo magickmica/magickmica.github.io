@@ -1,0 +1,5 @@
+/* Written by tools/save_butterfly.mjs. People whose word counts are kept in saved/. */
+export const SAVED = Object.freeze([
+  'magickmica-2026',
+  'pamelaanderson-2026'
+]);

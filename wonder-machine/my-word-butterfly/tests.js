@@ -5,6 +5,8 @@ import { PALETTES, contrast, getPalette } from './palette.js';
 import { svgToPngBlob, saveBlob, ExportError } from '../shared/export.js';
 import { buildShareUrl } from '../shared/share.js';
 import { SAMPLE } from './sample.js';
+import { SAVED } from './saved.js';
+import { packSaved, openSaved } from './saved-format.js';
 window.__SAMPLE = SAMPLE;
 
 const results = [];
@@ -432,6 +434,40 @@ test('Page', 'Substack notes: a bad handle gets a kind message, no request', asy
   d.getElementById('mwb-handle').value = 'nobodyhere'; d.getElementById('mwb-go').click();
   await until(() => !d.getElementById('mwb-error').hidden);
   ok(/couldn’t find/.test(d.getElementById('mwb-error-title').textContent));
+  f.remove();
+});
+
+/* ── saved copies ── */
+test('Saved', 'a saved butterfly is the same butterfly, without the text', () => {
+  const A = analyzeText('', { pieces: ['Moonlight on glitter. Pink moonlight.', 'NASA coffee and pink moonlight, extraordinary'] });
+  const file = JSON.parse(JSON.stringify(packSaved(A, { handle: 'testwriter', name: 'T', year: 2026, notes: 2 })));
+  const back = openSaved(file, 'testwriter', 2026);
+  eq(JSON.stringify(Object.entries(back.A).sort()), JSON.stringify(Object.entries(A).sort()));
+  ok(!/Pink moonlight\.|glitter\. /.test(JSON.stringify(file)), 'no sentences in the file');
+  eq(openSaved(file, 'someoneelse', 2026), null); eq(openSaved(file, 'testwriter', 2025), null); eq(openSaved(null, 'testwriter', 2026), null);
+});
+test('Saved', 'every person on the list has a readable file', async () => {
+  ok(SAVED.length > 0);
+  for (const who of SAVED) {
+    const m = who.match(/^(.+)-(20\d\d)$/), s = openSaved(await (await fetch('saved/' + who + '.json')).json(), m[1], +m[2]);
+    ok(s && s.A.words.length && s.source.savedAt, who);
+  }
+});
+test('Saved', 'a saved handle opens with no relay request, then can be read fresh', async () => {
+  const m = SAVED[0].match(/^(.+)-(20\d\d)$/);
+  const f = await loadFrame(); const w = f.contentWindow, d = w.document;
+  await until(() => d.querySelector('#mwb-moods input'));
+  const asked = [], of = w.fetch;
+  w.fetch = async (u, o) => { u = String(u); asked.push(u); return /^saved\//.test(u) ? of.call(w, u, o) : new w.Response('', { status: 404 }); };
+  d.getElementById('mwb-handle').value = m[1]; d.getElementById('mwb-year').value = m[2]; d.getElementById('mwb-year').dispatchEvent(new w.Event('change'));
+  d.getElementById('mwb-go').click();
+  await until(() => !d.getElementById('mwb-result').hidden && d.querySelector('#mwb-art svg'));
+  eq(asked.join(), 'saved/' + SAVED[0] + '.json', 'only the saved file');
+  ok(!d.getElementById('mwb-saved').hidden && /Saved copy from/.test(d.getElementById('mwb-saved').textContent));
+  d.getElementById('mwb-fresh').click();
+  await until(() => asked.some(u => u.startsWith('https://wrapped-relay.magickmica.workers.dev/')));
+  await until(() => !d.getElementById('mwb-error').hidden);
+  ok(!d.getElementById('mwb-result').hidden, 'the saved butterfly stays if Substack does not answer');
   f.remove();
 });
 
