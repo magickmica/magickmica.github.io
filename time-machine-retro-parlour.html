@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>The Substack Time Travel Machine · Victorian Parlour (1880s)</title>
-<meta name="description" content="A gaslit Victorian parlour in bottle green and gilt, with cameo portraits and calling cards. Type any Substack handle and a date, and travel back to that day's notes. Free, by Magick Mica.">
-<meta name="theme-color" content="#13251c">
+<meta name="description" content="A cosy gaslit Victorian parlour with claret damask wallpaper, velvet curtains, a crackling fire, cameo portraits and calling cards. Type any Substack handle and a date, and travel back to that day's notes. Free, by Magick Mica.">
+<meta name="theme-color" content="#4b1823">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Magick Mica">
 <meta property="og:title" content="The Substack Time Travel Machine · Victorian Parlour">
@@ -21,7 +21,7 @@
 <style>
 /* Victorian Parlour · 1880s. Shared layout and workings: time-machine-retro/base.css + engine.js */
 :root {
-  --bg: #13251c; --ink: #f1e6cc; --pearl: #fbf3df; --muted: #c2b28a;
+  --bg: #4b1823; --ink: #f1e6cc; --pearl: #fbf3df; --muted: #c2b28a;
   --accent: #c9a14a; --accent2: #8e2b34; --gold: #c9a14a; --sticker-ink: #13251c; --sticker-shadow: #8e2b34;
   --line: rgba(201, 161, 74, .3); --line2: rgba(201, 161, 74, .6);
   --panel: #f4ead2; --panel-border: 1px solid #8a6a2a; --panel-shadow: 0 0 0 6px #c9a14a, 0 0 0 7px #6e521c, 0 14px 30px rgba(0, 0, 0, .45);
@@ -35,17 +35,28 @@
   --label-track: .14em;
   --dial-face: #fbf6e6; --dial-track: #e3d5ad; --dial-line: #6e521c; --dial-hand: #2a1d12; --dial-hub: #8e2b34;
 }
+/* the room itself: claret flocked damask, mahogany wainscot under a gilt dado rail,
+   velvet curtains drawn back at either side, the lamp, the fire and the portraits */
 .backdrop {
   background:
-    radial-gradient(ellipse at 50% 0%, rgba(255, 214, 140, .22), transparent 55%),
-    radial-gradient(circle at 50% 50%, rgba(201, 161, 74, .09) 0 7px, transparent 8px) 0 0 / 46px 46px,
-    radial-gradient(circle at 50% 50%, rgba(201, 161, 74, .06) 0 3px, transparent 4px) 23px 23px / 46px 46px,
-    linear-gradient(180deg, #172d22, #0f1e16);
+    radial-gradient(ellipse 120% 90% at 50% 38%, transparent 45%, rgba(12, 3, 6, .62) 100%),
+    radial-gradient(ellipse 70% 45% at 50% 0%, rgba(255, 196, 110, .2), transparent 70%),
+    url("time-machine-retro/parlour-drape-l.svg") left top / var(--drape) 100% no-repeat,
+    url("time-machine-retro/parlour-drape-r.svg") right top / var(--drape) 100% no-repeat,
+    url("time-machine-retro/parlour-room.svg") var(--room-x) bottom / auto var(--room-h) no-repeat,
+    url("time-machine-retro/parlour-wainscot.svg") left bottom / auto 30% repeat-x,
+    linear-gradient(180deg, rgba(20, 4, 8, .45), transparent 30%),
+    url("time-machine-retro/parlour-damask.svg") center top / 160px 220px repeat,
+    #4b1823;
+  --drape: clamp(48px, 9vw, 180px); --room-x: center; --room-h: 100%;
 }
+@media (max-width: 760px) { .backdrop { --drape: 40px; --room-x: 88%; --room-h: 58%; } }
+/* words that sit straight on the wallpaper get a little lamplit plaque so they stay easy to read */
+.eras { width: fit-content; max-width: 100%; padding: 6px 12px; border-radius: 6px; background: rgba(24, 8, 12, .72); border: 1px solid rgba(201, 161, 74, .45); }
+.head { position: relative; padding: 12px 18px; background: rgba(24, 8, 12, .7); border: 1px solid rgba(201, 161, 74, .5); border-radius: 6px; box-shadow: 0 0 0 3px rgba(24, 8, 12, .5); }
 /* inside the cream panels the ink turns dark, like a calling card */
 /* panels */
 .panel { color: #2a1d12; --ink: #2a1d12; --pearl: #1d140c; --muted: #6b573a; --line: rgba(110, 82, 28, .3); --line2: rgba(110, 82, 28, .6); }
-.head { border-bottom: 1px solid #c9a14a; padding-bottom: 12px; }
 .book { font-family: "IM Fell English SC", serif; font-weight: 400; font-size: 22px; letter-spacing: .08em; color: #f1e6cc; }
 .book span.sub { font-family: "Cormorant Garamond", serif; font-style: italic; font-size: 15px; letter-spacing: .04em; text-transform: none; color: #c2b28a; }
 .machine { text-align: center; justify-items: center; }
@@ -54,6 +65,8 @@
 .machine h1 .etch { text-shadow: none; filter: drop-shadow(0 2px 0 rgba(0, 0, 0, .55)); }
 .machine .lede { font-family: "Cormorant Garamond", serif; font-size: 21px; color: #f1e6cc; max-width: 40rem; }
 .machine .lede em { color: #f6dd96; }
+.machine h1 { text-shadow: 0 2px 0 rgba(0, 0, 0, .6), 0 0 24px rgba(20, 4, 8, .9); }
+.machine .lede { text-shadow: 0 1px 2px rgba(10, 2, 4, .9); background: rgba(24, 8, 12, .74); padding: 14px 24px; border-radius: 8px; border: 1px solid rgba(201, 161, 74, .5); box-shadow: inset 0 0 0 4px rgba(24, 8, 12, .6), inset 0 0 0 5px rgba(201, 161, 74, .3); }
 .dial { text-align: left; justify-self: stretch; max-width: none; }
 .date { text-align: center; }
 .date h1 { font-family: "IM Fell English SC", serif; font-weight: 400; }
@@ -98,8 +111,8 @@ window.TM_THEME = {
   quick: [['y1', 'A twelvemonth ago'], ['m6', 'Half a year past'], ['m1', 'A month past'], ['w1', 'A se\u2019nnight past'], ['rand', 'A day at random']],
   dial: { ring: ['#c9b98d', '#8e2b34'], numerals: 'roman', linecap: 'round' },
   card: {
-    bg: '#13251c',
-    backdrop: function (g, W, H) { g.save(); for (var y = 0; y < H; y += 46) for (var x = (y / 46 % 2) * 23; x < W; x += 46) { g.fillStyle = 'rgba(201,161,74,0.10)'; g.beginPath(); g.arc(x, y, 7, 0, Math.PI * 2); g.fill(); } g.restore(); },
+    bg: '#4b1823',
+    backdrop: function (g, W, H) { g.save(); for (var y = 0; y < H; y += 70) for (var x = (y / 70 % 2) * 40; x < W; x += 80) { g.fillStyle = 'rgba(122,47,60,0.6)'; g.beginPath(); g.ellipse(x, y, 16, 24, 0, 0, Math.PI * 2); g.fill(); g.fillStyle = 'rgba(201,161,74,0.28)'; g.beginPath(); g.arc(x + 40, y, 3, 0, Math.PI * 2); g.fill(); } g.restore(); },
     panel: { fill: '#f4ead2', stroke: '#c9a14a', width: 8, radius: 10, inset: 44 },
     panelDecor: function (g, W, H) {
       g.save(); g.strokeStyle = '#6e521c'; g.lineWidth = 2; g.strokeRect(62, 62, W - 124, H - 124);
