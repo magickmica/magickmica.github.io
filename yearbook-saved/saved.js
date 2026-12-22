@@ -4,7 +4,7 @@
    counts, never the text of anyone's notes. To forget someone, delete their
    file and their line below. */
 window.MMSavedYears = (function () {
-  var HAVE = ['sign:2026:samillingworth'];
+  var HAVE = ['sign:2026:benfordtalentalchemy', 'sign:2026:samillingworth'];
   return {
     get: async function (key) {
       if (HAVE.indexOf(key) < 0) return null;
