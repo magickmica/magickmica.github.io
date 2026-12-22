@@ -38,24 +38,42 @@
   var MEM = 'https://yearbook-memory.magickmica.workers.dev/m';
   var MAX_PAGES = 700, stopRequested = false;
 
+  /* the same ways in as signatures.html, tried in the same order */
+  var RELAYS = [
+    { name: 'magick relay', wrap: function (u) { return RELAY + encodeURIComponent(u); } },
+    { name: 'direct', wrap: function (u) { return u; } },
+    { name: 'allorigins', wrap: function (u) { return 'https://api.allorigins.win/raw?url=' + encodeURIComponent(u); } },
+    { name: 'codetabs', wrap: function (u) { return 'https://api.codetabs.com/v1/proxy/?quest=' + encodeURIComponent(u); } },
+    { name: 'corsproxy', wrap: function (u) { return 'https://corsproxy.io/?url=' + encodeURIComponent(u); } }
+  ];
+  var relayIdx = 0, relayFails = {};
+  async function tryFetch(url, R) {
+    var t;
+    try {
+      var r = await Promise.race([fetch(R.wrap(url), { credentials: 'omit' }),
+        new Promise(function (_, rej) { t = setTimeout(function () { rej(new Error('timed out')); }, 15000); })]);
+      if (r.status === 404) { var nf = new Error('not found'); nf.notFound = true; throw nf; }
+      if (!r.ok) { var bad = new Error('HTTP ' + r.status); bad.busy = r.status === 429; throw bad; }
+      return JSON.parse(await r.text());
+    } finally { clearTimeout(t); }
+  }
+  /* Substack often refuses the relay for a few seconds and then answers again,
+     so each round waits a little longer before the next */
   async function getJSON(url) {
-    var waits = [2000, 8000, 20000], last;
+    var waits = [2000, 4000, 7000, 12000, 20000], last, busy = false;
     for (var i = 0; i <= waits.length; i++) {
-      var t;
-      try {
-        var r = await Promise.race([fetch(RELAY + encodeURIComponent(url), { credentials: 'omit' }),
-          new Promise(function (_, rej) { t = setTimeout(function () { rej(new Error('timed out')); }, 20000); })]);
-        if (r.status === 404) { var nf = new Error('not found'); nf.notFound = true; throw nf; }
-        if (!r.ok) { var bad = new Error('HTTP ' + r.status); bad.busy = r.status === 429; throw bad; }
-        return JSON.parse(await r.text());
-      } catch (e) {
-        if (e.notFound) throw e;
-        last = e;
-        if (stopRequested) break;
-        if (i < waits.length) { if (e.busy) say('Substack asked us to slow down. Waiting a moment…'); await sleep(waits[i]); }
-      } finally { clearTimeout(t); }
+      for (var k = 0; k < RELAYS.length; k++) {
+        var n = (relayIdx + k) % RELAYS.length, R = RELAYS[n];
+        if (n && relayFails[R.name] >= 3) continue;      /* a dead way in is dropped; the magick relay never is */
+        try { var j = await tryFetch(url, R); relayIdx = n; relayFails[R.name] = 0; return j; }
+        catch (e) { if (e.notFound) throw e; last = e; busy = busy || e.busy; relayFails[R.name] = (relayFails[R.name] || 0) + 1; }
+      }
+      relayIdx = 0;
+      if (stopRequested || i === waits.length) break;
+      if (busy) say('Substack is busy. Trying again in a moment…');
+      await sleep(waits[i]);
     }
-    throw last;
+    last.busy = busy; throw last;
   }
   function cleanHandle(v) {
     v = String(v || '').trim();
