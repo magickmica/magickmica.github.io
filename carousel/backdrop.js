@@ -2,7 +2,7 @@
    mountains, hot-air balloons, and a fairground with tents, trees and a Ferris wheel. */
 import * as T from './vendor/three.js';
 import { mesh, std, brass, glow, canvasTex, points, rng } from './models.js';
-import { LILAC, CORAL, ORANGE, BUTTER, BROWN } from './palette.js';
+import { LILAC, CORAL, ORANGE, BUTTER, BROWN, CANDY } from './palette.js';
 
 const TAU = Math.PI * 2, GROUND = -1.25;
 const mix = (a, b, k) => '#' + new T.Color(a).lerp(new T.Color(b), k).getHexString();
@@ -113,34 +113,42 @@ export function backdrop(scene) {
     return b;
   });
 
-  /* ── the ground: warm light spilling from the carousel, with a ring path ── */
-  const land = canvasTex(2048, 2048, (g, w) => {
-    const c = w / 2, u = c / 100;                                  /* u = one metre of the scene */
-    g.fillStyle = BROWN; g.fillRect(0, 0, w, w);
-    const q = g.createRadialGradient(c, c, 6 * u, c, c, 62 * u); q.addColorStop(0, ORANGE); q.addColorStop(.16, mix(ORANGE, BROWN, .55)); q.addColorStop(.4, mix(BROWN, ORANGE, .12)); q.addColorStop(1, 'rgba(127,89,68,0)');
-    g.fillStyle = q; g.fillRect(0, 0, w, w);
-    for (let i = 0; i < 2600; i++) { const a = r() * TAU, d = (12 + r() * r() * 80) * u; g.fillStyle = [BUTTER, CORAL, BROWN, LILAC][i % 4]; g.globalAlpha = .05 + r() * .12; g.beginPath(); g.ellipse(c + Math.cos(a) * d, c + Math.sin(a) * d, (1 + r() * 3) * u * .5, (.3 + r()) * u * .5, 0, 0, TAU); g.fill(); }
-    g.globalAlpha = 1; g.lineWidth = 3.4 * u; g.strokeStyle = mix(BUTTER, LILAC, .55); g.beginPath(); g.arc(c, c, 13.4 * u, 0, TAU); g.stroke();
-    for (let i = 0; i < 7; i++) { const a = i / 7 * TAU + .2; g.lineWidth = 2.6 * u; g.beginPath(); g.moveTo(c + Math.cos(a) * 14 * u, c + Math.sin(a) * 14 * u); g.quadraticCurveTo(c + Math.cos(a + .2) * 30 * u, c + Math.sin(a + .2) * 30 * u, c + Math.cos(a - .05) * 52 * u, c + Math.sin(a - .05) * 52 * u); g.stroke(); }
-    const sh = g.createRadialGradient(c, c, 9.6 * u, c, c, 12.2 * u); sh.addColorStop(0, 'rgba(75,48,36,.6)'); sh.addColorStop(1, 'rgba(75,48,36,0)'); g.fillStyle = sh; g.beginPath(); g.arc(c, c, 12.2 * u, 0, TAU); g.fill();
+  /* ── the ground: black and white honeycomb tiles. One tile in three is black, so
+     every black one sits in a ring of white. The picture repeats every 3 tiles across, 2 rows up. ── */
+  const HEX = .88, WIDE = Math.sqrt(3) * HEX, perX = WIDE * 3, perY = HEX * 3;   /* sizes in metres of the scene */
+  const comb = canvasTex(1536, Math.round(1536 * perY / perX), (g, w) => {
+    const u = w / perX; g.fillStyle = '#17131a'; g.fillRect(0, 0, w, w);
+    for (let row = -1; row <= 3; row++) for (let q = -4; q <= 5; q++) {
+      if (((q - row) % 3 + 3) % 3 === 0) continue;
+      const x = WIDE * (q + row / 2) * u, y = HEX * 1.5 * row * u; g.beginPath();
+      for (let k = 0; k < 6; k++) { const a = (k + .5) / 6 * TAU; g[k ? 'lineTo' : 'moveTo'](x + Math.cos(a) * HEX * .91 * u, y + Math.sin(a) * HEX * .91 * u); }
+      g.closePath(); g.fillStyle = '#fffdfb'; g.fill();
+    }
   });
-  mesh(new T.CircleGeometry(100, 96).rotateX(-Math.PI / 2), glow('#fff', { map: land, fog: false, toneMapped: false }), scene, 0, GROUND).renderOrder = -8;
+  comb.wrapS = comb.wrapT = T.RepeatWrapping; comb.anisotropy = 16;
+  const land = new T.CircleGeometry(100, 96).rotateX(-Math.PI / 2), lp = land.attributes.position, lu = land.attributes.uv;
+  for (let i = 0; i < lp.count; i++) lu.setXY(i, lp.getX(i) / perX, -lp.getZ(i) / perY);
+  mesh(land, glow('#fff', { map: comb, fog: false, toneMapped: false }), scene, 0, GROUND).renderOrder = -8;
+  /* the carousel's shadow, and a lilac haze far away */
+  const shade = canvasTex(1024, 1024, (g) => {
+    const u = 5.12, ring = (a, b, stops) => { const q = g.createRadialGradient(512, 512, a * u, 512, 512, b * u); stops.forEach(([k, c]) => q.addColorStop(k, c)); g.fillStyle = q; g.fillRect(0, 0, 1024, 1024); };
+    ring(24, 100, [[0, 'rgba(230,211,242,0)'], [.45, 'rgba(230,211,242,.75)'], [1, 'rgba(230,211,242,1)']]);
+    ring(9.4, 14, [[0, 'rgba(23,19,26,.6)'], [.4, 'rgba(23,19,26,.25)'], [1, 'rgba(23,19,26,0)']]);
+  });
+  mesh(new T.CircleGeometry(100, 64).rotateX(-Math.PI / 2), glow('#fff', { map: shade, transparent: true, depthWrite: false, fog: false, toneMapped: false }), scene, 0, GROUND + .02).renderOrder = -7;
 
   /* many copies of one shape in one go: list of [x, y, z, size, stretch] */
   const o = new T.Object3D(), many = (geo, mat, list) => { const m = new T.InstancedMesh(geo, mat, list.length); list.forEach(([x, y, z, s, k = 1], i) => { o.position.set(x, y, z); o.scale.set(s, s * k, s); o.rotation.y = x * 3; o.updateMatrix(); m.setMatrixAt(i, o.matrix); }); m.frustumCulled = false; scene.add(m); };
 
-  /* round trees and flowers, kept off the paths */
+  /* cotton candy trees: a heap of soft puffs on a paper-cone trunk */
   const trees = [];
   for (let i = 0; i < 90; i++) { const a = r() * TAU, d = 19 + Math.sqrt(r()) * 55; trees.push([Math.cos(a) * d, Math.sin(a) * d, .8 + r() * .9 + d * .012]); }
   const near = trees.filter(([, z]) => z < 6);
-  many(new T.CylinderGeometry(.1, .16, 1.6, 7), std(BROWN), near.map(([x, z, s]) => [x, GROUND + .8 * s, z, s]));
-  [mix(CORAL, BROWN, .12), ORANGE, mix(BUTTER, ORANGE, .4)].forEach((c, k) => {
+  many(new T.CylinderGeometry(.3, .07, 1.9, 10), std('#fffaf2', { roughness: .8 }), near.map(([x, z, s]) => [x, GROUND + .95 * s, z, s]));
+  const puffs = [[0, 2.35, 0, .82], [.62, 2.0, .12, .56], [-.6, 2.05, .16, .58], [.3, 2.85, .1, .54], [-.32, 2.8, .05, .56], [.05, 1.85, .45, .54], [.02, 3.2, 0, .4], [.72, 2.5, .05, .42], [-.74, 2.5, 0, .4]];
+  CANDY.forEach((c, k) => {
     const mine = near.filter((_, i) => i % 3 === k);
-    many(new T.SphereGeometry(1, 14, 9), std(c, { roughness: .9 }), mine.flatMap(([x, z, s]) => [[x, GROUND + 2.1 * s, z, s * .95], [x + .6 * s, GROUND + 1.75 * s, z + .2, s * .62], [x - .55 * s, GROUND + 1.8 * s, z + .25, s * .66]]));
-  });
-  [LILAC, CORAL, '#fff7ef', BUTTER].forEach((c) => {
-    const bed = []; for (let i = 0; i < 130; i++) { const a = r() * TAU, d = 15.6 + r() * r() * 26; bed.push([Math.cos(a) * d, GROUND + .1, Math.sin(a) * d, .07 + r() * .1]); }
-    many(new T.SphereGeometry(1, 6, 5), std(c, { roughness: .8 }), bed);
+    many(new T.SphereGeometry(1, 12, 8), std(c, { roughness: 1, emissive: c, emissiveIntensity: .22, fog: false }), mine.flatMap(([x, z, s]) => puffs.map(([a, b, d, q]) => [x + a * s, GROUND + b * s, z + d * s, q * s])));
   });
 
   /* ── striped tents with flags ── */
