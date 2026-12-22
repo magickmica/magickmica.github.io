@@ -11,7 +11,9 @@ const $ = (id) => document.getElementById(id);
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
 const PREVIEW = document.documentElement.hasAttribute('data-preview');
 const R_RIDE = 7, R_FLOOR = 8.9, R_ROOF = 9.1, Y_ROOF = 5.7;
-const STRIPES = ['#e9557f', '#fff1e2', '#f7b928', '#fff1e2', '#1fa59a', '#fff1e2', '#8a58c0', '#fff1e2'];
+/* Mica's palette. INK is the brown taken darker, for words and deep shade. */
+const LILAC = '#ebe0f0', CORAL = '#f47858', ORANGE = '#fca556', BUTTER = '#f5d475', BROWN = '#7f5944', INK = '#4b3024';
+const STRIPES = [CORAL, LILAC, BUTTER, LILAC, ORANGE, LILAC, BROWN, LILAC];
 
 const stage = $('stage'), canvas = $('scene');
 let renderer;
@@ -23,13 +25,13 @@ async function start() {
   try { await Promise.race([document.fonts.load('64px "Sedgwick Ave Display"'), new Promise((r) => setTimeout(r, 2500))]); } catch (e) {}
 
   renderer.toneMapping = T.NeutralToneMapping; renderer.toneMappingExposure = 1.08;
-  const scene = new T.Scene(); scene.fog = new T.Fog('#6b2450', 24, 95);
+  const scene = new T.Scene(); scene.fog = new T.Fog(CORAL, 26, 130);
   const camera = new T.PerspectiveCamera(30, 1, .1, 300);
   scene.environment = makeEnv(); scene.environmentIntensity = .75;
 
-  scene.add(new T.HemisphereLight('#ffd9ec', '#4a1a4a', 1.1));
-  const key = new T.DirectionalLight('#fff0dc', 2.1); key.position.set(7, 11, 16); scene.add(key);
-  const rim = new T.DirectionalLight('#ff8a5c', 1.6); rim.position.set(-9, 4, -14); scene.add(rim);
+  scene.add(new T.HemisphereLight('#e6e2ff', '#b09aa8', 1.3));
+  const key = new T.DirectionalLight('#f6f4ff', 2.1); key.position.set(7, 11, 16); scene.add(key);
+  const rim = new T.DirectionalLight(ORANGE, 1.4); rim.position.set(-9, 4, -14); scene.add(rim);
   const lamp = new T.PointLight('#ffc873', 90, 22, 1.8); lamp.position.set(0, 4.7, 4.4); scene.add(lamp);
 
   const twinkle = backdrop(scene);
@@ -212,8 +214,8 @@ async function start() {
 
   function makeEnv() {
     const s = new T.Scene(), g = new T.PMREMGenerator(renderer);
-    mesh(new T.SphereGeometry(20, 24, 16), glow('#54204f', { side: T.BackSide }), s);
-    [['#ffe2b8', 0, 14, 6, 12, 1, 8, 6], ['#ff8fae', -14, 3, 4, 1, 9, 9, 3], ['#8fb0ff', 14, 4, 2, 1, 9, 9, 3], ['#ffb469', 0, 0, -15, 24, 4, 1, 4], ['#fff4e2', 4, 7, 14, 6, 4, 1, 5]].forEach(([c, x, y, z, w, h, d, k]) => {
+    mesh(new T.SphereGeometry(20, 24, 16), glow('#a58478', { side: T.BackSide }), s);
+    [['#f3ecff', 0, 14, 6, 12, 1, 8, 6], ['#f47858', -14, 3, 4, 1, 9, 9, 3], ['#ebe0f0', 14, 4, 2, 1, 9, 9, 3], ['#ffb469', 0, 0, -15, 24, 4, 1, 4], ['#fff4e2', 4, 7, 14, 6, 4, 1, 5]].forEach(([c, x, y, z, w, h, d, k]) => {
       const m = glow(c); m.color.multiplyScalar(k); mesh(new T.BoxGeometry(w, h, d), m, s, x, y, z);
     });
     const t = g.fromScene(s, .03).texture; g.dispose();
@@ -241,13 +243,13 @@ function mount(ride, i, wheel) {
 function buildCarousel(scene, wheel) {
   const b = brass(), cream = std('#fff1e2', { roughness: .5 });
   /* the still base it turns on */
-  mesh(new T.CylinderGeometry(9.7, 10.1, .5, 72), std('#5b1f5e', { roughness: .5 }), scene, 0, -1.0);
+  mesh(new T.CylinderGeometry(9.7, 10.1, .5, 72), std(BROWN, { roughness: .5 }), scene, 0, -1.0);
   mesh(new T.TorusGeometry(9.7, .07, 10, 120).rotateX(Math.PI / 2), b, scene, 0, -.75);
   /* the floor, planked like sun rays */
   const planks = canvasTex(1024, 1024, (g) => {
     g.translate(512, 512);
-    for (let i = 0; i < 48; i++) { g.fillStyle = ['#8f3f78', '#7d3370', '#9a4a80', '#84386f'][i % 4]; g.beginPath(); g.moveTo(0, 0); g.arc(0, 0, 512, i / 48 * TAU, (i + 1.03) / 48 * TAU); g.fill(); }
-    [[498, 14, '#f5c044'], [300, 5, '#f5c044']].forEach(([r, w, c]) => { g.strokeStyle = c; g.lineWidth = w; g.beginPath(); g.arc(0, 0, r, 0, TAU); g.stroke(); });
+    for (let i = 0; i < 48; i++) { g.fillStyle = ['#f08a62', '#ec7c58', '#f39a68', '#ee8259'][i % 4]; g.beginPath(); g.moveTo(0, 0); g.arc(0, 0, 512, i / 48 * TAU, (i + 1.03) / 48 * TAU); g.fill(); }
+    [[498, 14, BUTTER], [300, 5, BUTTER]].forEach(([r, w, c]) => { g.strokeStyle = c; g.lineWidth = w; g.beginPath(); g.arc(0, 0, r, 0, TAU); g.stroke(); });
   });
   const floor = mesh(new T.CircleGeometry(R_FLOOR, 72).rotateX(-Math.PI / 2), std('#fff', { map: planks, roughness: .32 }), wheel, 0, -.3); floor.position.y = -.3;
   const skirt = canvasTex(2048, 64, (g, w, h) => { for (let i = 0; i < 48; i++) { g.fillStyle = STRIPES[i % 8]; g.fillRect(i * w / 48, 0, w / 48 + 1, h); } });
@@ -255,7 +257,7 @@ function buildCarousel(scene, wheel) {
   [-.3, -.72].forEach((y) => mesh(new T.TorusGeometry(R_FLOOR, .06, 10, 120).rotateX(Math.PI / 2), b, wheel, 0, y));
 
   /* the mirrored middle */
-  const mirror = std('#a85f96', { roughness: .07, metalness: 1 });
+  const mirror = std('#a5735a', { roughness: .07, metalness: 1 });
   mesh(new T.CylinderGeometry(2.5, 2.5, Y_ROOF + .4, N, 1, true), mirror, wheel, 0, Y_ROOF / 2 - .1).rotation.y = STEP / 2; mirror.flatShading = true;
   for (let i = 0; i < N; i++) { const a = (i + .5) * STEP; mesh(new T.CylinderGeometry(.09, .09, Y_ROOF + .4, 10), b, wheel, Math.sin(a) * 2.52, Y_ROOF / 2 - .1, Math.cos(a) * 2.52); }
   [0, 2.7, Y_ROOF - .25].forEach((y) => mesh(new T.TorusGeometry(2.55, .13, 12, 60).rotateX(Math.PI / 2), b, wheel, 0, y));
@@ -272,18 +274,18 @@ function buildCarousel(scene, wheel) {
   }
   const roof = new T.BufferGeometry(); roof.setAttribute('position', new T.Float32BufferAttribute(P, 3)); roof.setAttribute('color', new T.Float32BufferAttribute(C, 3)); roof.computeVertexNormals();
   mesh(roof, std('#fff', { vertexColors: true, roughness: .6, side: T.DoubleSide }), wheel);
-  mesh(new T.CircleGeometry(R_ROOF, 72).rotateX(Math.PI / 2), std('#7a3a86', { roughness: .7, emissive: '#5a2350', emissiveIntensity: .6 }), wheel, 0, Y_ROOF);
+  mesh(new T.CircleGeometry(R_ROOF, 72).rotateX(Math.PI / 2), std(ORANGE, { roughness: .7, emissive: CORAL, emissiveIntensity: .3 }), wheel, 0, Y_ROOF);
   for (let i = 0; i < N; i++) { const a = i * STEP, m = mesh(new T.BoxGeometry(.12, .12, R_ROOF - 2.5), b, wheel, Math.sin(a) * 5.8, Y_ROOF - .08, Math.cos(a) * 5.8); m.rotation.y = a; }
-  mesh(new T.SphereGeometry(.42, 24, 16), b, wheel, 0, Y_ROOF + 4.35); mesh(new T.ConeGeometry(.14, 1.1, 16), b, wheel, 0, Y_ROOF + 5.2); halo('#ffd98a', 3.4, wheel, 0, Y_ROOF + 4.5, 0, .5);
+  mesh(new T.SphereGeometry(.42, 24, 16), b, wheel, 0, Y_ROOF + 4.35); mesh(new T.ConeGeometry(.14, 1.1, 16), b, wheel, 0, Y_ROOF + 5.2); halo('#ffd98a', 3, wheel, 0, Y_ROOF + 4.5, 0, .3);
 
   /* a name board above every ride */
   RIDES.forEach((ride, i) => {
     const tex = canvasTex(768, 192, (g, w, h) => {
-      const bg = g.createLinearGradient(0, 0, 0, h); bg.addColorStop(0, '#4c1c6b'); bg.addColorStop(1, '#2b1040'); g.fillStyle = bg; g.fillRect(0, 0, w, h);
+      const bg = g.createLinearGradient(0, 0, 0, h); bg.addColorStop(0, '#6a4634'); bg.addColorStop(1, INK); g.fillStyle = bg; g.fillRect(0, 0, w, h);
       g.strokeStyle = ride.color; g.lineWidth = 8; g.beginPath(); g.roundRect(26, 22, w - 52, h - 44, 60); g.stroke();
       g.textAlign = 'center'; g.textBaseline = 'middle'; let s = 104; const f = () => { g.font = `${s}px "Sedgwick Ave Display", cursive`; }; f();
       while (g.measureText(ride.sign).width > w - 130 && s > 40) { s -= 4; f(); }
-      g.fillStyle = ride.color; g.fillText(ride.sign, w / 2 + 4, h / 2 + 8); g.fillStyle = '#fff6ec'; g.fillText(ride.sign, w / 2, h / 2 + 4);
+      g.fillStyle = CORAL; g.fillText(ride.sign, w / 2 + 4, h / 2 + 8); g.fillStyle = '#fffafc'; g.fillText(ride.sign, w / 2, h / 2 + 4);
     });
     mesh(new T.CylinderGeometry(R_ROOF, R_ROOF, 1.15, 12, 1, true, (i - .5) * STEP, STEP), std('#fff', { map: tex, roughness: .5, emissive: '#ffffff', emissiveMap: tex, emissiveIntensity: .35 }), wheel, 0, Y_ROOF + .45);
     const a = (i + .5) * STEP; mesh(new T.CylinderGeometry(.16, .16, 1.35, 14), b, wheel, Math.sin(a) * R_ROOF, Y_ROOF + .45, Math.cos(a) * R_ROOF);
@@ -310,17 +312,16 @@ function buildCarousel(scene, wheel) {
   };
 }
 
-/* ── a fairground at dusk ── */
+/* ── a fairground at golden hour ── */
 function backdrop(scene) {
+  const hue = (c) => ({ value: new T.Color(c) });
   mesh(new T.SphereGeometry(140, 32, 32), new T.ShaderMaterial({
-    side: T.BackSide, depthWrite: false, fog: false,
+    side: T.BackSide, depthWrite: false, fog: false, uniforms: { a: hue(CORAL), b: hue(ORANGE), c: hue(BUTTER), e: hue(LILAC) },
     vertexShader: 'varying vec3 d; void main(){ d = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }',
-    fragmentShader: `varying vec3 d;
+    fragmentShader: `varying vec3 d; uniform vec3 a, b, c, e;
       void main(){ float h = d.y;
-        vec3 a = vec3(.98,.50,.27), b = vec3(.80,.20,.36), c = vec3(.30,.07,.33), e = vec3(.055,.022,.15);
-        vec3 k = mix(a, b, smoothstep(-.02,.10,h)); k = mix(k, c, smoothstep(.07,.25,h)); k = mix(k, e, smoothstep(.2,.6,h));
-        k += vec3(.35,.16,.04) * exp(-pow(d.x*2.2,2.)) * smoothstep(.2,0.,abs(h)) ;
-        gl_FragColor = vec4(k*k*.55 + k*.45, 1.);
+        vec3 k = mix(a, b, smoothstep(.0,.08,h)); k = mix(k, c, smoothstep(.06,.16,h)); k = mix(k, e, smoothstep(.13,.3,h));
+        gl_FragColor = vec4(k, 1.);
         #include <colorspace_fragment>
       }` }), scene).renderOrder = -10;
   const r = rng(77), stars = [];
@@ -330,23 +331,23 @@ function backdrop(scene) {
   /* hills, tents and a far-off Ferris wheel */
   const far = canvasTex(4096, 512, (g, w, h) => {
     const hill = (c, base, amp, n, seed) => { g.fillStyle = c; g.beginPath(); g.moveTo(0, h); for (let x = 0; x <= w; x += 8) { const a = x / w * TAU; g.lineTo(x, base + Math.sin(a * n + seed) * amp + Math.sin(a * (n * 2 + 1) + seed * 3) * amp * .5); } g.lineTo(w, h); g.fill(); };
-    hill('#8c2c5c', 330, 32, 5, 1); 
-    const wheelAt = (x, y, q) => { g.strokeStyle = '#571c50'; g.lineWidth = 6; g.beginPath(); g.arc(x, y, q, 0, TAU); g.stroke(); g.lineWidth = 3; g.beginPath(); g.arc(x, y, q * .82, 0, TAU); for (let i = 0; i < 12; i++) { const a = i / 12 * TAU; g.moveTo(x, y); g.lineTo(x + Math.cos(a) * q, y + Math.sin(a) * q); } g.moveTo(x, y); g.lineTo(x - q * .5, 430); g.moveTo(x, y); g.lineTo(x + q * .5, 430); g.stroke(); for (let i = 0; i < 24; i++) { const a = i / 24 * TAU; g.fillStyle = i % 2 ? '#ffd98a' : '#ff9fc4'; g.beginPath(); g.arc(x + Math.cos(a) * q, y + Math.sin(a) * q, 4.5, 0, TAU); g.fill(); } };
+    hill('#e0694f', 330, 32, 5, 1); 
+    const wheelAt = (x, y, q) => { g.strokeStyle = '#d99160'; g.lineWidth = 6; g.beginPath(); g.arc(x, y, q, 0, TAU); g.stroke(); g.lineWidth = 3; g.beginPath(); g.arc(x, y, q * .82, 0, TAU); for (let i = 0; i < 12; i++) { const a = i / 12 * TAU; g.moveTo(x, y); g.lineTo(x + Math.cos(a) * q, y + Math.sin(a) * q); } g.moveTo(x, y); g.lineTo(x - q * .5, 430); g.moveTo(x, y); g.lineTo(x + q * .5, 430); g.stroke(); for (let i = 0; i < 24; i++) { const a = i / 24 * TAU; g.fillStyle = i % 2 ? BUTTER : LILAC; g.beginPath(); g.arc(x + Math.cos(a) * q, y + Math.sin(a) * q, 4.5, 0, TAU); g.fill(); } };
     [.09, .33, .58, .83].forEach((k, i) => wheelAt(w * k, 235 + i % 2 * 24, 112 - i % 2 * 24));
-    hill('#571c50', 392, 16, 9, 2);
-    for (let i = 0; i < 26; i++) { const x = (i + .3 + r() * .4) / 26 * w, s = 34 + r() * 34, y = 412; g.fillStyle = '#3f1343'; g.beginPath(); g.moveTo(x - s, y); g.quadraticCurveTo(x - s * .2, y - s * .6, x, y - s * 1.35); g.quadraticCurveTo(x + s * .2, y - s * .6, x + s, y); g.lineTo(x + s * .9, h); g.lineTo(x - s * .9, h); g.fill(); g.fillStyle = '#ffc56b'; g.fillRect(x - 5, y + 6, 10, 16); }
-    g.fillStyle = '#3a1140'; g.fillRect(0, 436, w, 80);
-    for (let i = 0; i < 240; i++) { g.fillStyle = ['#ffd98a', '#ff9fc4', '#fff'][i % 3]; g.globalAlpha = .5 + r() * .5; g.beginPath(); g.arc(r() * w, 405 + r() * 50, 1.4 + r() * 2.2, 0, TAU); g.fill(); } g.globalAlpha = 1;
+    hill('#a8644c', 392, 16, 9, 2);
+    for (let i = 0; i < 26; i++) { const x = (i + .3 + r() * .4) / 26 * w, s = 34 + r() * 34, y = 412; g.fillStyle = BROWN; g.beginPath(); g.moveTo(x - s, y); g.quadraticCurveTo(x - s * .2, y - s * .6, x, y - s * 1.35); g.quadraticCurveTo(x + s * .2, y - s * .6, x + s, y); g.lineTo(x + s * .9, h); g.lineTo(x - s * .9, h); g.fill(); g.fillStyle = BUTTER; g.fillRect(x - 5, y + 6, 10, 16); }
+    g.fillStyle = BROWN; g.fillRect(0, 436, w, 80);
+    for (let i = 0; i < 240; i++) { g.fillStyle = [BUTTER, ORANGE, LILAC][i % 3]; g.globalAlpha = .5 + r() * .5; g.beginPath(); g.arc(r() * w, 405 + r() * 50, 1.4 + r() * 2.2, 0, TAU); g.fill(); } g.globalAlpha = 1;
   });
-  mesh(new T.CylinderGeometry(78, 78, 32, 64, 1, true), glow('#fff', { map: far, side: T.BackSide, transparent: true, fog: false, depthWrite: false }), scene, 0, 9.4).renderOrder = -5;
+  mesh(new T.CylinderGeometry(78, 78, 32, 64, 1, true), glow('#fff', { map: far, side: T.BackSide, transparent: true, fog: false, depthWrite: false, toneMapped: false }), scene, 0, 9.4).renderOrder = -5;
 
   /* the ground, lit by the carousel */
   const pool = canvasTex(1024, 1024, (g) => {
-    g.fillStyle = '#3a1140'; g.fillRect(0, 0, 1024, 1024);
-    const q = g.createRadialGradient(512, 512, 60, 512, 512, 330); q.addColorStop(0, '#e08a55'); q.addColorStop(.3, '#a8406a'); q.addColorStop(.65, '#5e1f55'); q.addColorStop(1, 'rgba(58,17,64,0)');
+    g.fillStyle = BROWN; g.fillRect(0, 0, 1024, 1024);
+    const q = g.createRadialGradient(512, 512, 60, 512, 512, 330); q.addColorStop(0, BUTTER); q.addColorStop(.28, ORANGE); q.addColorStop(.6, CORAL); q.addColorStop(1, 'rgba(127,89,68,0)');
     g.fillStyle = q; g.fillRect(0, 0, 1024, 1024);
   });
-  mesh(new T.CircleGeometry(80, 64).rotateX(-Math.PI / 2), glow('#fff', { map: pool, fog: false }), scene, 0, -1.25).renderOrder = -4;
+  mesh(new T.CircleGeometry(80, 64).rotateX(-Math.PI / 2), glow('#fff', { map: pool, fog: false, toneMapped: false }), scene, 0, -1.25).renderOrder = -4;
 
   /* drifting sparkles in the warm air */
   const motes = [], seeds = [];
