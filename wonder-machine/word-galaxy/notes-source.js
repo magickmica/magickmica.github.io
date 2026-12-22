@@ -102,11 +102,14 @@ export function collectNotes(items, profile, year, seen = new Set()) {
   for (const it of items || []) {
     const c = it && (it.comment || it);
     if (!c || c.id == null || typeof c.date !== 'string') continue;
-    if (!oldest || c.date < oldest) oldest = c.date;
     const mine = String(c.user_id) === String(profile.id) || String(c.handle || '').toLowerCase() === profile.handle;
+    // Restacks of other people's notes carry their own old dates: they say nothing about how far back we are.
+    if (mine && (!oldest || c.date < oldest)) oldest = c.date;
     if (!mine || seen.has(String(c.id)) || c.date < start || c.date >= end) continue;
     seen.add(String(c.id));
-    out.push({ id: String(c.id), date: c.date, text: String(c.body || '').slice(0, NOTE_TEXT_MAX) });
+    const img = (c.attachments || []).find(a => a && a.type === 'image' && a.imageUrl);
+    out.push({ id: String(c.id), date: c.date, text: String(c.body || '').slice(0, NOTE_TEXT_MAX),
+      likes: +c.reaction_count || 0, restacks: +c.restacks || 0, replies: +c.children_count || 0, image: img ? img.imageUrl : null });
   }
   return { notes: out, oldest };
 }

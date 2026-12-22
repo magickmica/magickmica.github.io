@@ -7,6 +7,8 @@ import { buildShareUrl } from '../shared/share.js';
 import { SAMPLE } from './sample.js';
 import { SAVED } from './saved.js';
 import { packSaved, openSaved } from './saved-format.js';
+import { MEMORY, recall, remember } from './memory.js';
+import { collectNotes } from '../word-galaxy/notes-source.js';
 window.__SAMPLE = SAMPLE;
 
 const results = [];
@@ -411,7 +413,7 @@ test('Page', 'Substack notes: a handle becomes a butterfly, one piece per note',
   d.getElementById('mwb-handle').value = '@testwriter';
   d.getElementById('mwb-go').click();
   await until(() => !d.getElementById('mwb-result').hidden && d.querySelector('#mwb-art svg'));
-  ok(asked.every(u => u.startsWith('https://wrapped-relay.magickmica.workers.dev/')), 'relay only: ' + asked.join(' '));
+  ok(asked.every(u => u.startsWith('https://wrapped-relay.magickmica.workers.dev/') || u.startsWith(MEMORY)), 'relay and memory only: ' + asked.join(' '));
   const A = w.__mwb.state.A;
   eq(A.pieces, 2, 'one piece per note, even with a blank line inside');
   eq(A.words[0].word, 'moonlight'); eq(A.words[0].uses, 3); eq(A.words[0].docs, 2);
@@ -469,6 +471,52 @@ test('Saved', 'a saved handle opens with no relay request, then can be read fres
   await until(() => !d.getElementById('mwb-error').hidden);
   ok(!d.getElementById('mwb-result').hidden, 'the saved butterfly stays if Substack does not answer');
   f.remove();
+});
+
+/* ── yearbook memory ── */
+const gz = o => new Response(new Blob([JSON.stringify(o)]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer();
+const YEAR = new Date().getFullYear();
+const rec = (over = {}) => ({ v: 1, year: YEAR, handle: 'testwriter', partial: false, profile: { id: 77, handle: 'testwriter', name: 'Test Writer' },
+  notes: [{ id: 1, date: YEAR + '-03-01T10:00:00Z', text: 'Moonlight on glitter', likes: 4 }, { id: 2, date: YEAR + '-02-01T10:00:00Z', text: 'Pink moonlight', likes: 1 }], ...over });
+test('Memory', 'a remembered handle opens with no Substack request, then can be read fresh', async () => {
+  const f = await loadFrame(); const w = f.contentWindow, d = w.document;
+  await until(() => d.querySelector('#mwb-moods input'));
+  const asked = [], body = await gz(rec());
+  w.fetch = async u => { u = String(u); asked.push(u); return u.startsWith(MEMORY) ? new w.Response(body, { status: 200, headers: { 'X-Saved-At': String(Date.now()) } }) : new w.Response('', { status: 404 }); };
+  d.getElementById('mwb-handle').value = 'testwriter'; d.getElementById('mwb-go').click();
+  await until(() => !d.getElementById('mwb-result').hidden && d.querySelector('#mwb-art svg'));
+  eq(asked.length, 1); ok(asked[0].startsWith(MEMORY)); eq(w.__mwb.state.A.words[0].word, 'moonlight');
+  ok(!d.getElementById('mwb-saved').hidden);
+  d.getElementById('mwb-fresh').click();
+  await until(() => asked.length > 1); ok(asked[1].startsWith('https://wrapped-relay.'), 'fresh skips the memory');
+  f.remove();
+});
+test('Memory', 'a finished live read is kept with hearts; other reads are not', async () => {
+  const of = window.fetch, sent = [];
+  window.fetch = async (u, o) => { sent.push([u, o]); return new Response('{}'); };
+  try {
+    const { notes } = collectNotes([{ comment: { id: 5, date: YEAR + '-03-01T10:00:00Z', user_id: 77, body: 'hello', reaction_count: 9, restacks: 2, children_count: 1, attachments: [{ type: 'image', imageUrl: 'https://substackcdn.com/x.png' }] } }], { id: 77, handle: 'testwriter' }, YEAR);
+    const r = { profile: { id: 77, handle: 'testwriter', name: 'T', photo: null }, notes, partial: false };
+    ok(await remember(r, YEAR)); eq(sent.length, 1); eq(sent[0][1].method, 'POST');
+    const got = JSON.parse(await new Response(new Blob([sent[0][1].body]).stream().pipeThrough(new DecompressionStream('gzip'))).text());
+    eq(got.notes[0].likes, 9); eq(got.notes[0].restacks, 2); eq(got.notes[0].replies, 1); eq(got.notes[0].image, 'https://substackcdn.com/x.png');
+    ok(!await remember({ ...r, partial: true }, YEAR)); ok(!await remember({ ...r, notes: [{ id: '1', date: 'x', text: 'no hearts' }] }, YEAR));
+    eq(sent.length, 1);
+  } finally { window.fetch = of; }
+});
+test('Memory', 'a wrong or broken record is ignored', async () => {
+  const of = window.fetch; let body;
+  window.fetch = async () => new Response(body);
+  try {
+    body = await gz(rec()); ok(await recall('testwriter', YEAR));
+    body = await gz(rec({ handle: 'other' })); eq(await recall('testwriter', YEAR), null);
+    body = await gz(rec({ notes: [] })); eq(await recall('testwriter', YEAR), null);
+    body = 'nope'; eq(await recall('testwriter', YEAR), null);
+  } finally { window.fetch = of; }
+});
+test('Memory', 'an old note by someone else does not end the read early', () => {
+  const r = collectNotes([{ comment: { id: 1, date: YEAR + '-05-01T00:00:00Z', user_id: 77, body: 'mine' } }, { comment: { id: 2, date: '2021-01-01T00:00:00Z', user_id: 9, body: 'restacked' } }], { id: 77, handle: 'testwriter' }, YEAR);
+  eq(r.oldest, YEAR + '-05-01T00:00:00Z');
 });
 
 /* ── run ── */

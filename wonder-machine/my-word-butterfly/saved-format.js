@@ -2,7 +2,7 @@
    A saved butterfly holds word COUNTS only (never the text of a note), in the
    order analysis.js ranked them. packSaved writes one; openSaved turns it back
    into the same analysis the page would have made from the notes. */
-import { distinctiveWords } from './analysis.js?v=6';
+import { distinctiveWords } from './analysis.js?v=7';
 
 export function packSaved(A, source) {
   return { v: 1, ...source,
@@ -21,6 +21,6 @@ export function openSaved(d, handle, year) {
   return {
     A: { mode: 'paste', includeCommon: false, ...d.totals, uniqueWords: words.length, words,
       distinctive: distinctiveWords(words), phrases: (d.phrases || []).map(([phrase, uses]) => ({ phrase, uses })) },
-    source: { handle: d.handle, name: d.name, year: d.year, notes: d.notes, partial: false, oldest: d.oldest, newest: d.newest, savedAt: d.savedAt }
+    source: { handle: d.handle, name: d.name, year: d.year, notes: d.notes, partial: !!d.partial, oldest: d.oldest, newest: d.newest, savedAt: d.savedAt }
   };
 }
