@@ -274,6 +274,15 @@ body.shared .makeown{display:block}
 </style>
 </head>
 <body>
+<script>
+/* hopped off the Cosmic Carousel? Show the way back. Other visitors see nothing. */
+(function () {
+  var came = false;
+  try { came = /^https?:\/\/[^\/]+\/carousel\/(index\.html)?([?#].*)?$/.test(document.referrer) && document.referrer.indexOf(location.origin + '/') === 0;
+    if (came) sessionStorage.setItem('mmRider', '1'); came = came || sessionStorage.getItem('mmRider') === '1'; } catch (e) {}
+  if (came) document.write('<a href="carousel/" style="position:relative;z-index:5;display:block;padding:13px 16px;text-align:center;font:700 14px/1.3 system-ui,sans-serif;color:#2b0a52;background:linear-gradient(#ff9cec,#ff4fc4);text-decoration:none">\u2039 Back to the Cosmic Carousel</a>');
+})();
+</script>
 <div id="stars"></div>
 <div class="holo-bar"></div>
 
