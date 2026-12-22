@@ -45,3 +45,7 @@ What each machine reads, where it comes from, what is kept, and the rules every 
 ## Fonts
 
 Wonder Machine pages load Google Fonts (Unbounded, Space Grotesk, Space Mono, Silkscreen), as the rest of the site does. That means the visitor's browser contacts Google's font servers. No other third-party requests are made by the home page or toolkit.
+
+## Saved Signatures books
+
+`yearbook-saved/` holds finished Yearbook Signatures for people whose year takes too long to read live (first: @samillingworth, 22 Dec 2026). A file has names, handles, public photo links and counts. It never has the text of anyone's notes, so the short quote on a person's card is left out. `signatures.html` uses it only when the 24-hour Yearbook Memory has nothing, and "Read it fresh" skips it.
