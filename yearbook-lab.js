@@ -797,18 +797,26 @@
   var INKED = ['#E9557F', '#1FA59A', '#F2A02E', '#3E63DD', '#7B4BA0', '#D8344F'];
   PAGES.locker = {
     tab: 'My Locker', title: 'My Locker', needsBook: true,
-    blurb: 'Stickers made from the words they use most, and their closest Substack friends as magnets. Tap the door to open it, then drag everything around.',
+    blurb: 'The people they restack most are framed on the top shelf. Tap a frame to put someone else in it, and drag the stickers and magnets around.',
     init: function () {
       var old = st.locker, h = me.profile.handle;
-      if (old && old.h === h && old.touched) return;      /* don't tidy up a locker someone is decorating */
-      st.locker = { h: h, open: old && old.h === h ? old.open : 0, paint: old ? old.paint : 'teal', items: [], sel: null, take: 1, touched: false };
+      if (old && old.h === h && old.touched) {      /* don't tidy up a locker someone is decorating, only bring its counts up to date */
+        var now = {}; me.list.forEach(function (p) { now[p.id] = p; });
+        old.items.forEach(function (it) { if (it.p) it.p = now[it.p.id] || it.p; });
+        old.shelf = old.mine ? old.shelf.map(function (p) { return p && (now[p.id] || p); }) : this.restacked().slice(0, 5);
+        return;
+      }
+      st.locker = { h: h, shelf: this.restacked().slice(0, 5), mine: false, slot: null, q: '', open: old && old.h === h ? old.open : 0, paint: old ? old.paint : 'teal', items: [], sel: null, take: 1, touched: false };
       this.fill();
     },
+    /* everyone they restacked this year, most first */
+    restacked: function () { return me.list.filter(function (p) { return p.restacks > 0; }).sort(function (a, b) { return b.restacks - a.restacks || b.score - a.score; }); },
     fill: function () {
       var s = st.locker, A = analyze(me), W0 = topWords(me), good = A.top.filter(function (n) { var t = n.text.replace(/https?:\S+/g, '').trim(); return t.length > 14 && t.length < 130; })[0];
       s.items = [{ k: 'photo' }];
       if (good) s.items.push({ k: 'note', t: snip(good.text.replace(/https?:\S+/g, ''), 120) });
-      me.list.slice(0, 5).forEach(function (p) { s.items.push({ k: 'pal', p: p }); });
+      /* the magnets are the next closest friends, so nobody hangs in the locker twice */
+      me.list.filter(function (p) { return s.shelf.indexOf(p) < 0; }).slice(0, 5).forEach(function (p) { s.items.push({ k: 'pal', p: p }); });
       W0.slice(0, 7).forEach(function (w) { s.items.push({ k: 'word', t: w }); });
       A.emojiTop.slice(0, 3).forEach(function (e) { s.items.push({ k: 'emoji', t: e }); });
       s.items.forEach(function (it, i) { it.look = i; }); s.sel = null; this.arrange();
@@ -862,6 +870,43 @@
       if (chosen) { flat(); g.strokeStyle = '#FFE14D'; g.lineWidth = 5; g.setLineDash([14, 9]); rr(g, -w / 2 - 9, -h / 2 - 9, w + 18, h + 18, 14); g.stroke(); g.setLineDash([]); }
       g.restore();
     },
+    frame: function (g, p, i, chosen) {
+      var w = 158, h = 206, x = 169 + i * 185.5, y = 304 - h / 2, c = ['#D9A02B', '#E9608A', '#F4EFE2', '#8A5BB8', '#3D74C4'][i], dark = i === 0 || i === 2;
+      if (!p && this.restacked().length <= i) return;      /* nobody left to frame */
+      g.save(); g.translate(x, y); g.rotate([-.03, .02, 0, -.02, .03][i]);
+      g.shadowColor = 'rgba(0,0,0,.5)'; g.shadowOffsetX = 5; g.shadowOffsetY = 6; g.shadowBlur = 10; g.fillStyle = c; rr(g, -w / 2, -h / 2, w, h, 12); g.fill(); g.shadowColor = 'transparent';
+      g.strokeStyle = 'rgba(255,255,255,.5)'; g.lineWidth = 3; rr(g, -w / 2 + 5, -h / 2 + 5, w - 10, h - 10, 8); g.stroke();
+      var q = 130, top = -h / 2 + 14, im = p && photo(p.photo); g.fillStyle = '#E7DAF5'; g.fillRect(-q / 2, top, q, q);
+      if (im) g.drawImage(im, -q / 2, top, q, q); else text(g, p ? initials(p.name) : '+', 0, top + q / 2 + 3, { font: MONO, style: '700', size: p ? 52 : 80, color: '#7B4BA0', base: 'middle' });
+      if (p) {
+        var n = '↻ ' + fmt(p.restacks); g.font = '700 23px ' + MONO; var nw = g.measureText(n).width + 16; g.fillStyle = '#17181C'; g.fillRect(q / 2 - nw, top + q - 32, nw, 32); text(g, n, q / 2 - nw / 2, top + q - 9, { font: MONO, style: '700', size: 23, color: '#fff' });
+        text(g, shortName(p.name), 0, h / 2 - 20, { font: HAND, style: '600', size: 34, min: 20, max: w - 22, color: dark ? '#2B1240' : '#fff' });
+      } else text(g, 'pick one', 0, h / 2 - 20, { font: HAND, style: '600', size: 32, color: dark ? '#2B1240' : '#fff' });
+      if (chosen) { g.strokeStyle = '#FFE14D'; g.lineWidth = 6; g.setLineDash([14, 9]); rr(g, -w / 2 - 7, -h / 2 - 7, w + 14, h + 14, 16); g.stroke(); g.setLineDash([]); }
+      g.restore();
+      if (st.locker.open === 1) tap(x - w / 2 - 8, y - h / 2 - 14, w + 16, h + 20, function () { PAGES.locker.choose(i); });
+    },
+    choose: function (i) {
+      var s = st.locker; s.slot = s.slot === i ? null : i; s.sel = null; s.q = ''; refresh();
+      var b = $('picker'); if (b && innerWidth <= 820) b.scrollIntoView({ block: 'end', behavior: 'smooth' });
+    },
+    /* put someone in the chosen frame; if they already have one, the two trade places */
+    put: function (id) {
+      var s = st.locker, p = me.list.filter(function (x) { return x.id === id; })[0], had = s.shelf.findIndex(function (x) { return x && x.id === id; }), top = $('names').scrollTop;
+      if (had === s.slot) return;
+      if (had >= 0) s.shelf[had] = s.shelf[s.slot];
+      s.shelf[s.slot] = p; s.mine = s.touched = true; refresh(); $('names').scrollTop = top;
+    },
+    names: function () {
+      var s = st.locker, all = this.restacked(), q = s.q.trim().replace(/^@/, '').toLowerCase(), self = this;
+      var L = q ? all.filter(function (p) { return (p.name.normalize('NFKC') + ' ' + p.handle).toLowerCase().indexOf(q) >= 0; }) : all;
+      $('names').innerHTML = L.slice(0, 200).map(function (p) {
+        var on = s.shelf.indexOf(p), src = p.photo ? (/^data:/.test(p.photo) ? p.photo : 'https://substackcdn.com/image/fetch/w_88,h_88,c_fill,f_png/' + encodeURIComponent(p.photo)) : '';
+        return '<button type="button" data-put="' + esc(p.id) + '" aria-pressed="' + (on === s.slot) + '">' + (src ? '<img src="' + esc(src) + '" alt="" loading="lazy">' : '<i>' + esc(initials(p.name)) + '</i>') +
+          '<span><b>' + esc(shortName(p.name)) + '</b>' + (on >= 0 ? '<small>in frame ' + (on + 1) + '</small>' : '') + '</span><em>↻ ' + fmt(p.restacks) + '</em></button>';
+      }).join('') || '<p class="small">Nobody by that name in the restacks.</p>';
+      onChips($('names'), 'put', function (id) { self.put(id); });
+    },
     draw: function (g, clean) {
       var s = st.locker, C = PAINT[s ? s.paint : 'teal'], i;
       g.fillStyle = '#E9DDC4'; g.fillRect(0, 0, W, H); g.fillStyle = C[1]; g.fillRect(0, 26, 34, 1230); g.fillRect(W - 34, 26, 34, 1230); g.fillStyle = '#5C4A3A'; g.fillRect(0, 1262, W, 88);
@@ -869,15 +914,10 @@
       if (s && s.open > 0) {
         g.fillStyle = C[3]; g.fillRect(74, 54, W - 148, 1180);
         var bw = g.createLinearGradient(0, 340, 0, 1230); bw.addColorStop(0, C[2]); bw.addColorStop(.25, C[1]); bw.addColorStop(1, C[1]); g.fillStyle = bw; g.fillRect(92, 330, W - 184, 850);
-        /* the shelf: their words, as schoolbooks */
-        var r = seeded(s.h + 'books'), x = 104, B = topWords(me).slice(7, 18);
-        for (i = 0; i < B.length; i++) {
-          var bt = 58 + r() * 22, bh = 176 + r() * 56; if (x + bt > 760) break;
-          g.fillStyle = INKED[i % 6]; g.fillRect(x, 304 - bh, bt, bh); g.fillStyle = 'rgba(255,255,255,.55)'; g.fillRect(x, 304 - bh + 14, bt, 6); g.fillRect(x, 284, bt, 6); g.fillStyle = 'rgba(0,0,0,.2)'; g.fillRect(x + bt - 6, 304 - bh, 6, bh);
-          g.save(); g.translate(x + bt / 2 - 2, 304 - bh / 2 + 6); g.rotate(-Math.PI / 2); text(g, B[i], 0, 2, { font: MONO, style: '700', size: 31, max: bh - 52, color: i % 6 === 2 ? '#2B1240' : '#fff', base: 'middle' }); g.restore(); x += bt + 3;
-        }
-        text(g, '🍎', Math.max(x + 74, 820), 256, { font: 'sans-serif', size: 92, color: '#000', base: 'middle' }); text(g, '🥤', 932, 238, { font: 'sans-serif', size: 118, color: '#000', base: 'middle' });
+        /* the shelf: framed photos, each one can be changed */
+        for (i = 0; i < 5; i++) this.frame(g, s.shelf[i], i, !clean && s.slot === i);
         g.fillStyle = C[2]; g.fillRect(74, 304, W - 148, 30); g.fillStyle = 'rgba(255,255,255,.22)'; g.fillRect(74, 304, W - 148, 6);
+        text(g, s.mine ? 'picked from my restacks' : 'most restacked, ' + YEAR, W / 2, 329, { font: MONO, style: '700', size: 22, color: '#fff' });
         g.fillStyle = C[2]; g.fillRect(74, 1180, W - 148, 54); text(g, shortName(owner().name) + '’s locker, ' + YEAR, W / 2, 1219, { font: MONO, style: '700', size: 32, max: 880, color: '#fff' });
         for (i = 0; i < s.items.length; i++) this.item(g, s.items[i], !clean && s.sel === s.items[i]);
       }
@@ -898,7 +938,7 @@
       credit(g, '#F1E3C6');
     },
     swing: function (to) {
-      var s = st.locker, from = s.open, t0 = performance.now(); s.sel = null;
+      var s = st.locker, from = s.open, t0 = performance.now(); s.sel = s.slot = null;
       if (matchMedia('(prefers-reduced-motion:reduce)').matches) { s.open = to; return refresh(); }
       (function step(t) { var k = Math.max(0, Math.min(1, (t - t0) / 800)); s.open = from + (to - from) * k * k * (3 - 2 * k); if (k < 1 && cur === 'locker' && st.locker === s) { redraw(); requestAnimationFrame(step); } else { s.open = to; if (cur === 'locker') refresh(); } })(t0);
     },
@@ -908,21 +948,30 @@
       for (var i = s.items.length - 1; i >= 0; i--) { var it = s.items[i], z = this.size(it), dx = x - it.x, dy = y - it.y, c = Math.cos(-it.r), n = Math.sin(-it.r); if (Math.abs(dx * c - dy * n) < z.w / 2 + 8 && Math.abs(dx * n + dy * c) < z.h / 2 + 8) return it; }
       return null;
     },
-    grab: function (it) { var s = st.locker; s.items.splice(s.items.indexOf(it), 1); s.items.push(it); s.sel = it; s.touched = true; redraw(); },
+    grab: function (it) { var s = st.locker; s.items.splice(s.items.indexOf(it), 1); s.items.push(it); s.sel = it; s.slot = null; s.touched = true; redraw(); },
     name: function (it) { return it.k === 'photo' ? 'Your photo' : it.k === 'note' ? 'Your note' : it.k === 'pal' ? shortName(it.p.name) : it.t; },
-    add: function (it) { var s = st.locker; it.look = Math.floor(Math.random() * 24); s.items.push(it); this.arrange(it); s.sel = it; s.touched = true; refresh(); },
+    add: function (it) { var s = st.locker; it.look = Math.floor(Math.random() * 24); s.items.push(it); this.arrange(it); s.sel = it; s.slot = null; s.touched = true; refresh(); },
     panel: function (el) {
       var s = st.locker, self = this, it = s.sel, has = function (k, v) { return s.items.some(function (x) { return x.k === k && (k === 'pal' ? x.p.id === v : x.t === v); }); };
       if (s.open < 1) { el.innerHTML = '<div class="box"><button class="btn" id="swing" type="button">Open the locker</button></div><div class="box"><h3>Paint</h3>' + paints() + '</div>'; on('swing', function () { self.swing(1); }); return onPaint(); }
       function paints() { return chips(Object.keys(PAINT).map(function (k) { return [k, PAINT[k][0]]; }), s.paint, 'paint'); }
       function onPaint() { onChips(el, 'paint', function (k) { s.paint = k; refresh(); }); }
       var words = topWords(me).filter(function (w) { return !has('word', w); }).slice(0, 10), pals = me.list.filter(function (p) { return !has('pal', p.id); }).slice(0, 8);
-      el.innerHTML = '<div class="box">' + (it ? '<h3>' + esc(this.name(it)) + '</h3><div class="chips"><button type="button" data-do="big">Bigger</button><button type="button" data-do="small">Smaller</button><button type="button" data-do="left">Tilt left</button><button type="button" data-do="right">Tilt right</button>' + (it.k === 'word' ? '<button type="button" data-do="look">New style</button>' : '') + '<button type="button" data-do="off">Take it down</button></div>'
+      var all = this.restacked(), fp = s.slot != null && s.shelf[s.slot], shelf = '';
+      if (all.length) shelf = s.slot == null
+        ? '<div class="box"><h3>The top shelf</h3><p>Tap a frame to choose who goes in it.</p><div style="margin-top:10px">' + chips([0, 1, 2, 3, 4].filter(function (i) { return i < all.length; }).map(function (i) { return [i, s.shelf[i] ? shortName(s.shelf[i].name) : 'Empty']; }), null, 'slot') + '</div>' + (s.mine ? '<div class="row"><button class="btn ghost" id="top5" type="button">Back to the most restacked</button></div>' : '') + '</div>'
+        : '<div class="box" id="picker"><h3>Frame ' + (s.slot + 1) + (fp ? ': ' + esc(shortName(fp.name)) : '') + '</h3>' + (fp && fp.sample ? '<p class="quote">' + esc(fp.sample.text) + '</p>' : '') +
+          '<label for="find" style="margin-top:14px">Pick from ' + plural(all.length, 'person', 'people') + ' they restacked</label><input class="txt" id="find" placeholder="search a name" autocapitalize="off" spellcheck="false" value="' + esc(s.q) + '"><div id="names" class="names"></div><div class="row"><button class="btn ghost" id="doneslot" type="button">Done</button></div></div>';
+      el.innerHTML = (it ? '' : shelf) + '<div class="box">' + (it ? '<h3>' + esc(this.name(it)) + '</h3><div class="chips"><button type="button" data-do="big">Bigger</button><button type="button" data-do="small">Smaller</button><button type="button" data-do="left">Tilt left</button><button type="button" data-do="right">Tilt right</button>' + (it.k === 'word' ? '<button type="button" data-do="look">New style</button>' : '') + '<button type="button" data-do="off">Take it down</button></div>'
         : '<h3>Decorate it</h3><p>Drag anything on the locker. Tap it to resize it, tilt it or take it down.</p>') +
         '<div class="row"><button class="btn ghost" id="shuffle" type="button">Rearrange everything</button><button class="btn ghost" id="shut" type="button">Close the door</button></div></div>' +
-        '<div class="box"><h3>Add a sticker</h3>' + (words.length ? chips(words.map(function (w) { return [w, w]; }), null, 'w') : '') + '<form class="row" id="ownform"><input class="txt" id="own" maxlength="18" placeholder="your own word or emoji" aria-label="Your own sticker" style="flex:1 1 180px;width:auto"><button class="btn ghost" type="submit">Stick it on</button></form></div>' +
+        (it ? shelf : '') + '<div class="box"><h3>Add a sticker</h3>' + (words.length ? chips(words.map(function (w) { return [w, w]; }), null, 'w') : '') + '<form class="row" id="ownform"><input class="txt" id="own" maxlength="18" placeholder="your own word or emoji" aria-label="Your own sticker" style="flex:1 1 180px;width:auto"><button class="btn ghost" type="submit">Stick it on</button></form></div>' +
         (pals.length ? '<div class="box"><h3>Add a friend</h3>' + chips(pals.map(function (p) { return [p.id, shortName(p.name)]; }), null, 'f') + '</div>' : '') + '<div class="box"><h3>Paint</h3>' + paints() + '</div>';
       onPaint();
+      onChips(el, 'slot', function (i) { self.choose(+i); });
+      on('top5', function () { s.shelf = all.slice(0, 5); s.mine = false; refresh(); });
+      on('doneslot', function () { s.slot = null; refresh(); if (innerWidth <= 820) $('card').scrollIntoView({ block: 'center', behavior: 'smooth' }); });
+      if ($('names')) { this.names(); on('find', function (e) { s.q = e.target.value; self.names(); }, 'oninput'); }
       onChips(el, 'do', function (d) {
         s.touched = true;
         if (d === 'big' || d === 'small') it.s = Math.max(.5, Math.min(2.2, (it.s || 1) * (d === 'big' ? 1.2 : 1 / 1.2)));
@@ -934,10 +983,10 @@
       onChips(el, 'w', function (w) { self.add({ k: 'word', t: w }); });
       onChips(el, 'f', function (id) { self.add({ k: 'pal', p: me.list.filter(function (p) { return p.id === id; })[0] }); });
       on('ownform', function (e) { e.preventDefault(); var v = $('own').value.trim(); if (v) self.add({ k: /^\p{Extended_Pictographic}/u.test(v) && !/[\p{L}\p{N}]/u.test(v) && (v.match(EMOJI) || []).length === 1 ? 'emoji' : 'word', t: v }); }, 'onsubmit');
-      on('shuffle', function () { s.take++; s.sel = null; s.touched = true; self.arrange(); refresh(); });
+      on('shuffle', function () { s.take++; s.sel = s.slot = null; s.touched = true; self.arrange(); refresh(); });
       on('shut', function () { self.swing(0); });
     },
-    caption: function () { var pals = st.locker.items.filter(function (i) { return i.k === 'pal'; }).map(function (i) { return at(i.p); }); return 'I decorated my Substack locker' + (pals.length ? '. On the magnets: ' + pals.join(', ') : '') + '. Open yours: ' + link(); }
+    caption: function () { var pals = st.locker.items.filter(function (i) { return i.k === 'pal'; }).map(function (i) { return at(i.p); }); var top = st.locker.shelf.filter(Boolean).map(at); return 'I decorated my Substack locker' + (top.length ? '. On the top shelf, from my restacks: ' + top.join(', ') : '') + (pals.length ? '. On the magnets: ' + pals.join(', ') : '') + '. Open yours: ' + link(); }
   };
   (function () {      /* dragging things around the locker */
     var it = null, off = null, L = PAGES.locker;
