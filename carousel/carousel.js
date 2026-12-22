@@ -8,6 +8,7 @@ import * as T from './vendor/three.js';
 import { RIDES } from './rides.js';
 import { MODELS, mesh, std, brass, glow, halo, canvasTex, points, signTex, unicorn } from './models.js';
 import { backdrop } from './backdrop.js';
+import { dreamSky } from './sky.js';
 import { nameSign } from './letters.js';
 import { nameBooth } from './name.js';
 import { LILAC, CORAL, ORANGE, BUTTER, BROWN } from './palette.js';
@@ -44,6 +45,9 @@ async function start() {
   const mounts = RIDES.map((ride, i) => mount(ride, i, wheel));
   const targets = mounts.map((m) => m.hit);
   const sign = nameSign(scene);
+  /* the sky from the seat: made when someone reaches for "Climb on", so nobody else has to load it up */
+  let dream = null;
+  const paintSky = () => { if (dream) return; dream = dreamSky(scene, RIDES.map((x) => x.id)); dream.night(night.k); renderer.compile(scene, camera); };
 
   /* ── turning ── */
   let rot = 0, goal = 0, vel = 0, spin = null, current = -1, drag = null, dive = null, clock = 0, hover = -1;
@@ -123,7 +127,7 @@ async function start() {
       fill.intensity = 1.3 - k * .75; mix(fill, '#e6e2ff', '#8a6cff'); key.intensity = 2.1 - k * 1.6; mix(key, '#f6f4ff', '#a99bff');
       rim.intensity = 1.4 + k * 1.8; mix(rim, ORANGE, '#ff2bd6'); lamp.intensity = 62 + k * 70; mix(lamp, '#fff0dc', '#ffd9a0');
       scene.environmentIntensity = .75 - k * .4; scene.fog.color.set('#e6cdd8').lerp(tint.set('#2c1262'), k); boards.forEach((m) => { m.emissiveIntensity = .35 + k * .6; });
-      around.night(k); if (world.it) world.it.night(k);
+      around.night(k); if (dream) dream.night(k); if (world.it) world.it.night(k);
     }
   };
   const tint = new T.Color();
@@ -134,12 +138,12 @@ async function start() {
     on: false, k: 0, seat: 0, yaw: 0, pitch: 0, tune: false,
     set(on) {
       if (on === this.on || dive || world.on) return;
-      if (on) { secret.hide(); this.seat = indexAt(rot); this.yaw = this.pitch = 0; spin = null; vel = 0; this.tune = music.start(); } else { if (this.tune) music.stop(); turnTo((indexAt(rot) + 1) % N); }
+      if (on) { secret.hide(); this.seat = indexAt(rot); this.yaw = this.pitch = 0; paintSky(); spin = null; vel = 0; this.tune = music.start(); } else { if (this.tune) music.stop(); turnTo((indexAt(rot) + 1) % N); }
       this.on = on; if (calm.matches) this.k = on ? 1 : 0;
       stage.classList.toggle('riding', on); (on ? $('off') : $('climb')).focus({ preventScroll: true });
     }
   };
-  $('climb').addEventListener('click', () => ride.set(true)); $('off').addEventListener('click', () => ride.set(false));
+  ['pointerenter', 'focus'].forEach((e) => $('climb').addEventListener(e, paintSky)); $('climb').addEventListener('click', () => ride.set(true)); $('off').addEventListener('click', () => ride.set(false));
   addEventListener('keydown', (e) => { if (e.key === 'Escape') ride.set(false); });
 
   /* ── the tiny world, built the first time someone goes there ── */
@@ -269,8 +273,9 @@ async function start() {
     const r = ease(ride.k); around.riding(r > .6);
     if (r) {
       const a = ride.seat * STEP + rot, way = a - .95 - lens.tall * .33 + ride.yaw; tmp.set(Math.sin(a) * 6.9, 2.35 + (still ? 0 : Math.sin(clock * 1.5) * .28), Math.cos(a) * 6.9);
-      eye.lerp(tmp, r); tmp.x += Math.sin(way) * 9; tmp.z += Math.cos(way) * 9; tmp.y += .5 + Math.tan(ride.pitch) * 9; aim.lerp(tmp, r);
+      eye.lerp(tmp, r); tmp.x += Math.sin(way) * 9; tmp.z += Math.cos(way) * 9; tmp.y += 1.5 + Math.tan(ride.pitch) * 9; aim.lerp(tmp, r);
     }
+    if (dream) dream.tick(clock, dt, r, still, ride.seat * STEP + rot - .95 - lens.tall * .33 + ride.yaw, canvas.height);
     mounts.forEach((m, i) => { m.model.group.visible = !(r > .75 && i === ride.seat); });   /* you're sitting where that one was */
     zoom(r);
     if (dive) {
@@ -308,7 +313,7 @@ async function start() {
     found: () => !!secret.beast,
     start(size) {
       cancelAnimationFrame(raf); raf = 0; ride.set(false); ride.k = 0; this.was = { rot, clock, size: secret.k }; spin = null; vel = 0;
-      night.k = night.to; night.tick(0); around.riding(false); around.frame(false, 0); sign.size(1);
+      night.k = night.to; night.tick(0); around.riding(false); if (dream) dream.tick(0, 0, 0); around.frame(false, 0); sign.size(1);
       renderer.setPixelRatio(1); renderer.setSize(size, size, false); camera.aspect = 1; camera.fov = 36; camera.clearViewOffset(); camera.updateProjectionMatrix();
       camera.position.set(0, 5.4, 31.5); camera.lookAt(0, 5.0, 0);
     },
