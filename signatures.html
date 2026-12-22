@@ -298,7 +298,7 @@ body.shared .makeown{display:block}
       <div class="at"><span>@</span><input id="handle" type="text" placeholder="yourhandle" autocapitalize="off" spellcheck="false" aria-label="Substack handle"></div>
       <button class="btn" id="go" type="submit">Pass it around ✦</button>
     </div>
-    <p class="fine">Your handle, or a profile link like substack.com/@you. Only public notes are read, right here in your browser, and nothing is saved. Busy accounts take a few minutes: watch the signatures arrive, or bind the book early.</p>
+    <p class="fine">Your handle, or a profile link like substack.com/@you. Only public notes are read, right here in your browser. A book is kept for a day so it opens faster next time. Busy accounts take a few minutes: watch the signatures arrive, or bind the book early.</p>
     <div class="meter" id="meter"><i></i></div>
     <div id="status" role="status" aria-live="polite"></div>
 </form>
@@ -377,13 +377,25 @@ body.shared .makeown{display:block}
       throw e;
     } finally { clearTimeout(t); }
   }
+  /* A refusal from the magick relay usually passes in seconds, so it gets one more
+     try before a backup steps in, and after a few pages on a backup we go back to it. */
+  var backupPages = 0;
   async function getJSON(url) {
     var last;
+    if (relayIdx !== 0 && ++backupPages > 8) { relayIdx = 0; backupPages = 0; relayFails[RELAYS[0].name] = 0; }
     for (var round = 0; round < 2; round++) {
       for (var k = 0; k < RELAYS.length; k++) {
         var i = (relayIdx + k) % RELAYS.length, R = RELAYS[i];
         if ((relayFails[R.name] || 0) >= 3 && round === 0) continue;
-        try { var j = await tryFetch(url, R); relayIdx = i; relayFails[R.name] = 0; return j; }
+        try {
+          var j;
+          try { j = await tryFetch(url, R); }
+          catch (e1) {
+            if (i !== 0 || e1.message !== 'HTTP 429' || stopRequested) throw e1;
+            await sleep(2500); j = await tryFetch(url, R);
+          }
+          relayIdx = i; relayFails[R.name] = 0; return j;
+        }
         catch (e) { last = e; if (e.notFound) throw e; relayFails[R.name] = (relayFails[R.name] || 0) + 1; relayNotes[R.name] = e.message; }
       }
       await sleep(1500);
@@ -425,12 +437,54 @@ body.shared .makeown{display:block}
     return out;
   }
 
+  /* ── unfinished reads: a long year is noted down in this browser every few pages,
+     so a refresh or a closed tab picks up where it left off (kept for a day) ── */
+  function progressDB() {
+    return new Promise(function (res, rej) {
+      var r = indexedDB.open('mmSignProgress', 1);
+      r.onupgradeneeded = function () { r.result.createObjectStore('reads'); };
+      r.onsuccess = function () { res(r.result); }; r.onerror = function () { rej(r.error); };
+    });
+  }
+  async function progress(mode, act) {
+    try {
+      var db = await progressDB();
+      return await new Promise(function (res, rej) {
+        var tx = db.transaction('reads', mode), rq = act(tx.objectStore('reads'));
+        tx.oncomplete = function () { db.close(); res(rq && rq.result); }; tx.onerror = tx.onabort = function () { db.close(); rej(tx.error); };
+      });
+    } catch (e) { return null; }   /* private windows may refuse: then it just reads from the start */
+  }
+  function progressGet(id) {
+    if (FRESH) return Promise.resolve(null);
+    return progress('readonly', function (s) { return s.get(YEAR + ':' + id); }).then(function (p) { return p && p.v === 1 && p.cursor != null && Date.now() - p.t < 864e5 ? p : null; });
+  }
+  function progressPut(id, p) { p.v = 1; p.t = Date.now(); return progress('readwrite', function (s) { return s.put(p, YEAR + ':' + id); }); }
+  function progressDone(id) {   /* finished: forget it, and anything older than a day */
+    return progress('readwrite', function (s) {
+      s.delete(YEAR + ':' + id);
+      s.openCursor().onsuccess = function (e) { var c = e.target.result; if (c) { if (!(Date.now() - c.value.t < 864e5)) c.delete(); c.continue(); } };
+    });
+  }
+
   var stopRequested = false;
-  async function readSigners(profile, onPage) {
+  async function readSigners(profile, onPage, prior) {
     var uid = String(profile.id), start = YEAR + '-01-01', end = (YEAR + 1) + '-01-01';
     var people = {}, found = [], mine = [], mineSeen = {}, seen = {}, cursor = null, page = 0, partial = false, oldestSeen = null, notes = 0;
     var T = { restacks: 0, quotes: 0, mentions: 0 };
     var recentCut = new Date(Math.min(Date.now(), new Date(end)) - 90 * 864e5).toISOString();
+    var jump = null, lastKept = 0;
+    if (prior) {   /* first read what's new since last time, then jump to where the last read stopped */
+      people = prior.people; found = prior.found; mine = prior.mine; seen = prior.seen; T = prior.T;
+      oldestSeen = prior.oldest; notes = prior.notes; page = prior.page; jump = prior.cursor;
+      mine.forEach(function (n) { mineSeen[n.id] = 1; });
+      onPage({ page: page, oldest: oldestSeen, people: people, found: found, T: T, start: start, end: end });
+    }
+    function keep() {
+      if (cursor == null || jump != null) return;   /* until the jump, the last kept spot is still the right one */
+      lastKept = page;
+      return progressPut(uid, { people: people, found: found, mine: mine, seen: seen, T: T, oldest: oldestSeen, notes: notes, page: page, cursor: cursor });
+    }
     function person(id, info) {
       id = String(id);
       if (!people[id]) found.push(id);
@@ -458,7 +512,7 @@ body.shared .makeown{display:block}
         await sleep(2500);
         try { data = await getJSON(url); } catch (e2) { partial = true; break; }
       }
-      var items = data.items || [], oldest = null;
+      var items = data.items || [], oldest = null, again = 0;
       if (!items.length) break;
       for (var i = 0; i < items.length; i++) {
         var it = items[i], cx = it.context || {}, c = it.comment;
@@ -467,7 +521,7 @@ body.shared .makeown{display:block}
         if (!oldest || when < oldest) oldest = when;
         if (when < start || when >= end) continue;
         var key = (it.entity_key || '') + '|' + cx.type;
-        if (seen[key]) continue; seen[key] = 1;
+        if (seen[key]) { again++; continue; } seen[key] = 1;
         var ctype = String(cx.type || '');
 
         if (c && /restack/.test(ctype) && String(c.user_id) !== uid) {
@@ -505,10 +559,13 @@ body.shared .makeown{display:block}
       if (oldest && (!oldestSeen || oldest < oldestSeen)) oldestSeen = oldest;
       onPage({ page: page, oldest: oldestSeen, people: people, found: found, T: T, start: start, end: end });
       cursor = data.nextCursor != null ? data.nextCursor : data.next_cursor;
-      if (cursor == null || (oldest && oldest < start)) break;
+      if (jump != null && again * 2 > items.length) { cursor = jump; jump = null; }   /* caught up with last time */
+      else if (cursor == null || (oldest && oldest < start)) break;
+      if (page - lastKept >= 15) await keep();
       if (!RELAYS[relayIdx].fast) await sleep(150);
     }
     if (page >= MAX_PAGES || stopRequested) partial = true;
+    if (partial) await keep(); else progressDone(uid);
     return { list: rank(people), T: T, notes: notes, partial: partial, reach: oldestSeen, mine: mine, complete: !partial && !stopRequested };
   }
   function rank(people) {
@@ -1140,7 +1197,7 @@ body.shared .makeown{display:block}
       var guess = cleanHandle(input).handle;
       if (guess && !FRESH) {
         var c0 = cacheGet(guess);
-        if (c0) { meter(100); say(''); render(c0.profile, c0.got, false); return; }
+        if (c0 && !c0.got.partial) { meter(100); say(''); render(c0.profile, c0.got, false); return; }
         var rec = await memGet('sign', guess);
         if (rec && rec.got && Array.isArray(rec.got.list)) {
           var mp = cleanProfile(rec.profile), mg = cleanSign(rec.got);
@@ -1150,25 +1207,25 @@ body.shared .makeown{display:block}
         }
       }
       var profile = await findProfile(input), h = String(profile.handle || '').toLowerCase();
-      var cached = FRESH ? null : cacheGet(h);
-      if (cached) { meter(100); say(''); render(cached.profile, cached.got, false); return; }
+      var cached = FRESH ? null : cacheGet(h), prior = await progressGet(profile.id);
+      if (cached && !(cached.got.partial && prior)) { meter(100); say(''); render(cached.profile, cached.got, false); return; }
       say('Opening ' + (profile.name || h) + '\'s yearbook…');
-      var t0 = null, lastDraw = 0, eta = null;
+      var t0 = null, lastDraw = 0, eta = null, frac0 = 0;
       var got = await readSigners(profile, function (st) {
         var end = Math.min(Date.now(), new Date(st.end)), span = end - new Date(st.start);
         var frac = st.oldest ? Math.max(0, Math.min(1, (end - new Date(st.oldest)) / span)) : 0;
-        if (t0 == null) t0 = Date.now();
-        if (st.page >= 3 && frac > 0.02) {
-          var secs = (Date.now() - t0) / 1000 * (1 - frac) / frac;
+        if (t0 == null) { t0 = Date.now(); if (prior) frac0 = frac; }
+        if (st.page >= 3 && frac - frac0 > 0.02) {
+          var secs = (Date.now() - t0) / 1000 * (1 - frac) / (frac - frac0);
           eta = eta == null ? secs : eta * 0.6 + secs * 0.4;   /* smoothed, so it doesn't jump around */
         }
         if (st.page === 1 || Date.now() - lastDraw > 1100) {
           lastDraw = Date.now();
-          if (st.page === 1) { meter(null); say(''); }
+          if (!S) { meter(null); say(''); }
           render(profile, { list: rank(st.people), order: st.found.slice(), T: { restacks: st.T.restacks, quotes: st.T.quotes, mentions: st.T.mentions }, partial: true, reach: st.oldest,
             prog: { oldest: st.oldest, page: st.page, eta: eta } }, true);
         }
-      });
+      }, prior);
       shareNotes(profile, got);
       if (got.complete) {
         memPut('notes', h, notesRecord(profile, got.mine, false));
