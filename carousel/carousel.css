@@ -45,14 +45,52 @@ h1 .cut{opacity:0;animation:cut 3.4s steps(1) infinite}
 .quiet:hover,.turn:hover{background:var(--butter)}
 .turn{flex:none;width:52px;height:52px;border-radius:50%;display:grid;place-items:center;background:rgba(246,239,249,.95);border:2px solid var(--brown);color:var(--ink);cursor:pointer;padding:0}
 .turn svg{width:24px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
-#sound{position:absolute;top:22px;right:max(20px,2.4vw);min-height:44px;padding:0 16px;font-size:13px}
-#sound svg{width:18px;height:18px;margin-right:8px;fill:currentColor}
-@media(max-width:1099px){#sound svg{margin:0;width:22px;height:22px}}
+.tools{position:absolute;top:22px;right:max(20px,2.4vw);display:flex;gap:8px;transition:opacity .25s}
+.tools .quiet{min-height:44px;padding:0 16px;font-size:13px}
+.tools svg{width:18px;height:18px;margin-right:8px;fill:currentColor}
+.tools [aria-pressed=true]{background:var(--butter);color:var(--ink)}
+.name{min-height:48px;padding:0 20px 2px;border-radius:99px;border:2px solid #2b0a52;background:#ff1fa8 linear-gradient(#ff6fe0,#ff1fa8);color:#2b0a52;font:400 18px/1 var(--bubble);cursor:pointer;box-shadow:0 0 16px rgba(255,43,214,.55);white-space:nowrap}
+.name:hover{background:#ff4fdc}
 #sound[aria-pressed=false] .on,#sound[aria-pressed=true] .off{display:none}
-#sound[aria-pressed=true]{background:var(--butter)}
 .flash{position:absolute;inset:0;background:var(--ride);opacity:0;pointer-events:none}
 .diving .flash{opacity:1;transition:opacity .4s .45s ease-in}
-.diving header,.diving .ride,.diving #sound{opacity:0;transition:opacity .25s}
+.diving header,.diving .ride,.diving .tools{opacity:0;transition:opacity .25s}
+.swap .flash{opacity:1;background:#fff;transition:opacity .35s}
+
+/* in the seat: just the view, the music button and a way off */
+#off{display:none;position:absolute;left:50%;bottom:26px;transform:translateX(-50%);border:0;min-height:52px;padding:0 30px}
+.riding #off{display:inline-flex}
+.riding header,.riding .ride,.riding #climb,.riding #world{display:none}
+.worldly #climb{display:none}
+/* on a narrow screen a visitor's name takes the title's place */
+@media(max-width:1099px){.named:not(.worldly) header{opacity:0}}
+
+/* night */
+.night{background:linear-gradient(#0d0633,#3a1478 45%,#e0359b 62%,#1a0b30 68%)}
+.night .card,.night .stage header p,.night header p,.night .quiet,.night .turn{background:rgba(35,12,72,.9);color:#f6e9ff;border-color:#b46bff}
+.night .quiet:hover,.night .turn:hover{background:#5a2bb0}
+.night .tools [aria-pressed=true]{background:var(--butter);color:var(--ink)}
+.night .card{box-shadow:0 0 30px rgba(180,107,255,.5)}
+.night .halo{animation-duration:.85s;text-shadow:0 0 .1em #ff2bd6,0 0 .3em #ff2bd6,0 0 .7em #ff2bd6,0 0 1.1em #b026ff}
+.night :focus-visible{outline-color:var(--butter)}
+.found .card{border-color:#ffc928;box-shadow:0 0 34px rgba(255,201,40,.75)}.found .go{background:#ffc928}.found #spin,.found .name{display:none}
+
+/* the name booth */
+dialog{width:min(440px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto;padding:22px 24px 24px;border:3px solid #b46bff;border-radius:24px;background:#230c48;color:#f6e9ff;box-shadow:0 0 50px rgba(255,43,214,.45)}
+dialog::backdrop{background:rgba(20,5,45,.72)}
+dialog :focus-visible{outline-color:var(--butter)}
+dialog h2{font:400 30px/1.05 var(--bubble);color:#ff8fe6;padding-right:56px;margin-bottom:16px}
+dialog .turn{position:absolute;top:14px;right:14px;width:46px;height:46px}
+dialog [hidden]{display:none!important}
+dialog p{margin-top:12px;font-size:17px;line-height:1.3}
+dialog label{display:block;font-size:19px}
+dialog input[type=text]{width:100%;height:54px;margin:4px 0 12px;padding:0 16px;border-radius:14px;border:2px solid #b46bff;background:#fff;color:#2b0a52;font:400 24px/1 var(--bubble)}
+dialog .tick{display:flex;align-items:center;gap:10px;min-height:44px;cursor:pointer}
+dialog .tick input{width:22px;height:22px;accent-color:#ff1fa8;margin:0}
+dialog form .go{border:0;width:100%;margin-top:8px;min-height:52px;font-size:17px}
+#film-view,#gif{display:block;width:100%;height:auto;border-radius:14px;background:#0d0633}
+progress{width:100%;height:12px;margin-top:8px;accent-color:#ff1fa8}
+dialog .acts .quiet{background:transparent;color:inherit;border-color:#b46bff}
 
 .all{padding:56px max(24px,5vw) 40px;background:var(--brown);color:var(--lilac)}
 .all :focus-visible{outline-color:var(--butter)}
@@ -83,12 +121,15 @@ h1 .cut{opacity:0;animation:cut 3.4s steps(1) infinite}
 @media(min-width:1100px) and (max-height:860px){.stage header{top:28px;width:420px}h1{font-size:62px}}
 @media(min-width:1100px) and (max-height:700px){.stage header p{display:none}}
 @media(max-width:1099px){
-  .stage header{top:14px;left:18px;width:calc(100% - 100px)}
+  .stage header{top:14px;left:18px;width:calc(100% - 260px)}
   h1{font-size:clamp(40px,13vw,52px)}
   .stage header p{margin-top:12px;padding:4px 12px 5px;font-size:17px;line-height:1.2}
-  #sound{top:14px;right:14px;width:46px;padding:0;font-size:0}
+  .tools{top:14px;right:14px;gap:6px}
+  .tools .quiet{width:46px;padding:0;font-size:0}.tools svg{margin:0;width:22px;height:22px}
+  .name{position:absolute;left:50%;bottom:calc(100% + 10px);transform:translateX(-50%)}
 }
-@media(min-width:701px) and (max-width:1099px){h1{font-size:58px;white-space:nowrap}}
+@media(min-width:701px) and (max-width:1099px){h1{font-size:54px}}
+@media(min-width:840px) and (max-width:1099px){h1{white-space:nowrap}}
 @media(max-width:700px){
   body{font-size:18px}
   .stage header{width:calc(100% - 84px)}
@@ -96,9 +137,11 @@ h1 .cut{opacity:0;animation:cut 3.4s steps(1) infinite}
   .ride{display:block;bottom:14px;padding-top:60px}
   .card{padding:13px 14px 15px}
   .acts{gap:8px}.go,.acts .quiet{font-size:14px;padding:0 16px}
-  .turn{position:absolute;top:0}
+  .ride .turn{position:absolute;top:0}.name{top:2px;bottom:auto}
+  .tools{flex-direction:column}
   #prev{left:0}#next{right:0}
 }
 @media(max-height:700px){.card{padding-block:10px 12px}.card p{min-height:0}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 @media(max-width:360px),(max-width:1099px) and (max-height:600px){.stage header p{display:none}}
+@media(max-width:360px){.name{padding:0 12px 2px;font-size:15px}}

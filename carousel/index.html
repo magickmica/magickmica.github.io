@@ -30,17 +30,41 @@
       <h1><i class="halo" data-t="The Cosmic Carousel"></i><i class="edge" data-t="The Cosmic Carousel"></i><i class="cyan" data-t="The Cosmic Carousel"></i><i class="lime" data-t="The Cosmic Carousel"></i><span>The Cosmic Carousel</span><i class="cut" data-t="The Cosmic Carousel"></i></h1>
       <p>Twelve free toys for Substack writers. <span>Spin it, pick a ride, hop on.</span></p>
     </header>
-    <button class="quiet" id="sound" type="button" aria-label="Music box" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4.5 20 2v13.5a3.5 3.5 0 1 1-2-3.2V6.6l-7 1.6v9.3a3.5 3.5 0 1 1-2-3.2z"/></svg><span class="off">Music off</span><span class="on">Music on</span></button>
+    <div class="tools">
+      <button class="quiet" id="night" type="button" aria-label="Night mode" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14.6A9 9 0 0 1 9.4 3.5a9 9 0 1 0 11.1 11.1z"/></svg><span>Night</span></button>
+      <button class="quiet" id="climb" type="button" aria-label="Climb on and ride"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.5 2 8v3h3v9H3v2h18v-2h-2v-9h3V8zM7.5 11h3.5v9H7.5zm5.5 0h3.5v9H13z"/></svg><span>Climb on</span></button>
+      <button class="quiet" id="world" type="button" aria-label="Tiny world" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5.5a6.5 6.5 0 0 1 6.100 4.200c2.700-.4 4.5 0 4.900 1.100.6 1.700-2.800 4.400-7.5 6.100a19 19 0 0 1-4.800 1.200 6.5 6.5 0 0 1-4.600-3.300C3.200 15 1.400 14.700 1 13.5c-.5-1.400 1.600-3.400 4.900-5A6.5 6.5 0 0 1 12 5.5z"/></svg><span>Tiny world</span></button>
+      <button class="quiet" id="sound" type="button" aria-label="Music box" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4.5 20 2v13.5a3.5 3.5 0 1 1-2-3.2V6.6l-7 1.6v9.3a3.5 3.5 0 1 1-2-3.2z"/></svg><span class="off">Music off</span><span class="on">Music on</span></button>
+    </div>
+    <button class="go" id="off" type="button">Hop off</button>
     <div class="ride">
       <button class="turn" id="prev" type="button" aria-label="Previous ride"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4 7 12l8 8"/></svg></button>
       <div class="card">
         <div aria-live="polite"><h2 id="ride-name">Sign My Yearbook</h2><p id="ride-blurb">The people you restacked, quoted and tagged all year sign your book.</p></div>
         <div class="acts"><a class="go" id="go" href="../signatures.html"><span>Open the yearbook</span></a><button class="quiet" id="spin" type="button">Surprise me</button></div>
       </div>
+      <button class="name" id="name" type="button">Your name in lights</button>
       <button class="turn" id="next" type="button" aria-label="Next ride"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 4 8 8-8 8"/></svg></button>
     </div>
     <div class="flash" aria-hidden="true"></div>
   </section>
+
+  <dialog id="booth" aria-labelledby="booth-h">
+    <button class="turn" id="booth-close" type="button" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 5 14 14M19 5 5 19"/></svg></button>
+    <h2 id="booth-h">Your name in lights</h2>
+    <form id="name-form">
+      <label for="name-field">Name or newsletter</label>
+      <input id="name-field" type="text" maxlength="22" autocomplete="off" autocapitalize="words" spellcheck="false" required>
+      <label class="tick"><input id="dark" type="checkbox"> Film it at night</label>
+      <label class="tick" id="gold-row" hidden><input id="gold" type="checkbox"> Gold letters, from the 13th ride</label>
+      <button class="go" type="submit">Light it up</button>
+      <p id="name-note">Your name goes up on the carousel and you get a looping GIF to post. It is made on your device and never sent anywhere.</p>
+    </form>
+    <div id="film" hidden><canvas id="film-view" width="480" height="480" aria-hidden="true"></canvas><p id="film-say" role="status"></p><progress id="film-bar" max="1" value="0" aria-label="Filming"></progress></div>
+    <div id="result" hidden><img id="gif" width="480" height="480" alt="">
+      <div class="acts"><a class="go" id="save-gif" download>Save the GIF</a><button class="quiet" id="share-gif" type="button" hidden>Share it</button><button class="quiet" id="again" type="button">Try another name</button></div>
+      <p>If the button does nothing, press and hold the picture (or right-click it) to save it.</p></div>
+  </dialog>
 
   <section class="all" aria-labelledby="all-h">
     <h2 id="all-h">All the rides</h2>

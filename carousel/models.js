@@ -361,4 +361,60 @@ function tree() {
   return { group, tick(t) { top.rotation.y = Math.sin(t * .9) * .7; lights.forEach((l, i) => { l.material.opacity = .4 + Math.sin(t * 2.4 + i * 1.7) * .4; }); } };
 }
 
+/* ── the 13th ride: a cotton candy unicorn on a crescent moon. Fling the carousel hard to find it. ── */
+export function unicorn() {
+  const group = new T.Group(), g = new T.Group(); group.add(g); g.position.y = .35;
+  const coat = std('#fffaff', { roughness: .32, emissive: '#ffd9f2', emissiveIntensity: .15 }), blush = std('#ffc7e0', { roughness: .5 }), gold = brass();
+  const limb = (pts, r0, r1, mat = coat) => {
+    const c = new T.CatmullRomCurve3(pts.map((p) => new T.Vector3(...p))), t = new T.TubeGeometry(c, 20, 1, 14), p = t.attributes.position, v = new T.Vector3();
+    for (let i = 0; i <= 20; i++) { const mid = c.getPointAt(i / 20), r = r0 + (r1 - r0) * i / 20; for (let k = 0; k <= 14; k++) { const n = i * 15 + k; v.fromBufferAttribute(p, n).sub(mid).multiplyScalar(r).add(mid); p.setXYZ(n, v.x, v.y, v.z); } }
+    t.computeVertexNormals(); mesh(t, mat, g); mesh(ball(r1, 14, 10), mat, g, ...pts[pts.length - 1]); return t;
+  };
+  /* body, chest, neck and head, facing right */
+  const body = mesh(new T.CapsuleGeometry(.4, .75, 10, 24).rotateZ(Math.PI / 2 + .14), coat, g, 0, 1.3); body.scale.z = .88;
+  mesh(ball(.43), coat, g, -.42, 1.25).scale.z = .92; mesh(ball(.41), coat, g, .42, 1.38).scale.z = .88;
+  limb([[.5, 1.45, 0], [.78, 1.85, 0], [.86, 2.2, 0]], .33, .2);
+  limb([[.82, 2.24, 0], [1.05, 2.16, 0], [1.27, 1.98, 0]], .22, .135); mesh(ball(.14), blush, g, 1.29, 1.96).scale.z = .9;
+  [-1, 1].forEach((k) => {
+    const ear = mesh(new T.ConeGeometry(.075, .24, 12), coat, g, .76, 2.5, k * .13); ear.rotation.x = k * .22;
+    mesh(ball(.042, 12, 10), std('#2b1240', { roughness: .15 }), g, 1.0, 2.25, k * .19); mesh(ball(.014, 8, 6), glow('#fff'), g, 1.02, 2.27, k * .23);
+    mesh(ball(.06, 12, 8), glow('#ffa6cc', { transparent: true, opacity: .75 }), g, 1.09, 2.13, k * .165).scale.z = .35;
+    /* legs caught mid gallop, with gold hooves */
+    [[[.5, 1.2], [.92, 1.12], [.98, .72]], [[-.5, 1.1], [-.82, .78], [-1.12, .52]]].forEach((leg, n) => {
+      const d = k > 0 ? 0 : (n ? .26 : -.24), pts = leg.map(([x, y], i) => [x + d * i / 2, y, k * .2]); limb(pts, .17, .085);
+      const e = pts[2]; mesh(cyl(.09, .115, .13, 16), gold, g, e[0], e[1] - .08, e[2]).rotation.z = n ? -.7 : .1;
+    });
+  });
+  /* a twisted gold horn */
+  const horn = new T.Group(); horn.position.set(.93, 2.42, 0); horn.rotation.z = -.42; g.add(horn);
+  const hornGold = std('#ffd35a', { roughness: .2, metalness: .7, emissive: '#ff9d2e', emissiveIntensity: .35 }); mesh(new T.ConeGeometry(.085, .72, 20), hornGold, horn, 0, .34);
+  const twist = []; for (let i = 0; i <= 60; i++) { const k = i / 60, a = k * TAU * 4, q = .088 * (1 - k); twist.push(new T.Vector3(Math.cos(a) * q, k * .7 - .02, Math.sin(a) * q)); } mesh(new T.TubeGeometry(new T.CatmullRomCurve3(twist), 90, .014, 6), hornGold, horn);
+  const shine = halo('#fff0b0', 1.1, horn, 0, .72, 0, .8);
+  /* mane and tail of cotton candy */
+  const candy = ['#a6dcf0', '#ffb0d2', '#fdf0a0', '#d9b8ff'].map((c) => std(c, { roughness: 1, emissive: c, emissiveIntensity: .2 })), tail = new T.Group(); tail.position.set(-.8, 1.4, 0); g.add(tail);
+  for (let i = 0; i < 16; i++) { const k = i / 15; mesh(ball(.17 + Math.sin(k * Math.PI) * .07, 16, 12), candy[i % 4], g, .86 - k * .62 - Math.sin(k * Math.PI) * .1, 2.56 - k * .92, (i % 3 - 1) * .13); }
+  mesh(ball(.13, 14, 10), candy[1], g, .97, 2.46, .06); mesh(ball(.11, 14, 10), candy[0], g, 1.02, 2.42, -.07);
+  for (let i = 0; i < 13; i++) { const k = i / 12; mesh(ball(.12 + Math.sin(k * Math.PI) * .15, 16, 12), candy[i % 4], tail, -k * .72, .12 + Math.sin(k * 2.6) * .22 - k * k * .75, (i % 3 - 1) * .1 * (1 + k)); }
+  /* saddle, and the pole every carousel horse needs */
+  const seat = mesh(new T.TorusGeometry(.415, .12, 12, 36, Math.PI * 1.25).rotateY(Math.PI / 2), std('#ff1fa8', { roughness: .4 }), g, -.02, 1.32); seat.rotation.x = -Math.PI * .125;
+  mesh(cyl(.05, .05, 4.6, 14), gold, g, -.02, 2.0);
+  /* the crescent moon it rides on */
+  const moon = new T.Shape(); moon.absarc(0, 0, 1.75, Math.PI * 1.08, Math.PI * 1.92, false); moon.quadraticCurveTo(0, -1.95, Math.cos(Math.PI * 1.08) * 1.75, Math.sin(Math.PI * 1.08) * 1.75);
+  mesh(extrude(moon, .35, .08), std('#ffe9a3', { roughness: .35, emissive: '#ffb52e', emissiveIntensity: .45 }), group, 0, 1.62);
+  halo('#ff8fd8', 6.5, group, 0, 1.6, -.7, .28);
+  const dust = points(Array.from({ length: 60 }, (_, i) => { const a = i * 2.4, q = 1.3 + (i % 7) * .13; return [Math.cos(a) * q, 1.4 + Math.sin(a) * q, (i % 5 - 2) * .22, ['#fff3c4', '#ff9fd6', '#9fe8ff'][i % 3]]; }), .22, group);
+  return { group, tick(t) { g.rotation.z = Math.sin(t * 2.2) * .07; g.position.y = .35 + Math.sin(t * 2.2 + 1) * .07; tail.rotation.z = Math.sin(t * 2.2 + 2) * .16; dust.rotation.z = t * .15; shine.material.opacity = .6 + Math.sin(t * 5) * .3; } };
+}
+
+/* the painted name above a ride */
+export function signTex(ride) {
+  return canvasTex(768, 192, (g, w, h) => {
+    const bg = g.createLinearGradient(0, 0, 0, h); bg.addColorStop(0, '#6a4634'); bg.addColorStop(1, '#4b3024'); g.fillStyle = bg; g.fillRect(0, 0, w, h);
+    g.strokeStyle = ride.color; g.lineWidth = 8; g.beginPath(); g.roundRect(26, 22, w - 52, h - 44, 60); g.stroke();
+    g.textAlign = 'center'; g.textBaseline = 'middle'; let s = 104; const f = () => { g.font = `${s}px ${HAND}`; }; f();
+    while (g.measureText(ride.sign).width > w - 130 && s > 40) { s -= 4; f(); }
+    g.fillStyle = '#f47858'; g.fillText(ride.sign, w / 2 + 4, h / 2 + 8); g.fillStyle = '#fffafc'; g.fillText(ride.sign, w / 2, h / 2 + 4);
+  });
+}
+
 export const MODELS = { signatures, senior, galaxy, butterfly, constellation, time, retro, notes, articles, cursor, chocolate, tree };
