@@ -16,7 +16,7 @@
   var ERAS = [
     { slug: 'dino', name: 'Dinosaur Times', era: '66 million BC', blurb: 'Stone slabs, a smoking volcano and plates set in amber.', icon: '🦕' },
     { slug: 'egypt', name: 'Ancient Egypt', era: '1300 BC', blurb: 'Papyrus, lapis and gold, with pyramids under the stars.', icon: '🏺' },
-    { slug: 'parlour', name: 'Victorian Parlour', era: '1880s', blurb: 'Gaslight, bottle-green damask and gilt cameo frames.', icon: '🕯️' },
+    { slug: 'parlour', name: 'Victorian Parlour', era: '1880s', blurb: 'Claret damask, velvet curtains, a crackling fire and gilt cameo frames.', icon: '🕯️' },
     { slug: 'gazette', name: 'The Daily Gazette', era: '1890s', blurb: 'A Victorian broadsheet in sepia ink.', icon: '📰' },
     { slug: 'jazz', name: 'Jazz Age', era: '1920s', blurb: 'Black and gold art deco, sunbursts and a speakeasy glow.', icon: '🍸' },
     { slug: 'typewriter', name: 'Typewriter', era: '1940s', blurb: 'Clacked out on cream paper with a red ribbon.', icon: '⌨️' },
