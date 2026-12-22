@@ -46,7 +46,7 @@
     { name: 'codetabs', wrap: function (u) { return 'https://api.codetabs.com/v1/proxy/?quest=' + encodeURIComponent(u); } },
     { name: 'corsproxy', wrap: function (u) { return 'https://corsproxy.io/?url=' + encodeURIComponent(u); } }
   ];
-  var relayIdx = 0, relayFails = {};
+  var relayIdx = 0, relayFails = {}, backupPages = 0;
   async function tryFetch(url, R) {
     var t;
     try {
@@ -61,6 +61,7 @@
      so each round waits a little longer before the next */
   async function getJSON(url) {
     var waits = [2000, 4000, 7000, 12000, 20000], last, busy = false;
+    if (relayIdx && ++backupPages > 8) { relayIdx = 0; backupPages = 0; }      /* back to the fast one after a few pages on a backup */
     for (var i = 0; i <= waits.length; i++) {
       for (var k = 0; k < RELAYS.length; k++) {
         var n = (relayIdx + k) % RELAYS.length, R = RELAYS[n];
