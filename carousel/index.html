@@ -18,7 +18,7 @@
 <meta name="theme-color" content="#ebe0f0">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Sedgwick+Ave+Display&family=Bagel+Fat+One&family=Cormorant+Garamond:wght@600&family=Space+Mono:wght@700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Sedgwick+Ave+Display&family=Bagel+Fat+One&family=Caveat:wght@600&family=Cormorant+Garamond:wght@600&family=Space+Mono:wght@700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="carousel.css">
 <link rel="modulepreload" href="vendor/three.js">
 </head>
@@ -66,6 +66,22 @@
       <p>If the button does nothing, press and hold the picture (or right-click it) to save it.</p></div>
   </dialog>
 
+  <section class="sheet" aria-labelledby="extra-h">
+    <div>
+      <h2 id="extra-h"><a href="../yearbook-lab.html"><mark>Extra Credit</mark></a></h2>
+      <p>Finished your yearbook? Turn in seven more pages.</p>
+      <ul>
+        <li><a href="../yearbook-lab.html?p=super"><mark>Superlatives</mark></a> <span>what the class voted you</span></li>
+        <li><a href="../yearbook-lab.html?p=locker"><mark>My Locker</mark></a> <span>decorated, with your friends inside</span></li>
+        <li><a href="../yearbook-lab.html?p=lunch"><mark>Lunch Table</mark></a> <span>who you sit with</span></li>
+        <li><a href="../yearbook-lab.html?p=report"><mark>Report Card</mark></a> <span>your grades are in</span></li>
+        <li><a href="../yearbook-lab.html?p=pass"><mark>Hall Pass</mark></a> <span>signed and stamped</span></li>
+        <li><a href="../yearbook-lab.html?p=neck"><mark>BFF Necklace</mark></a> <span>one half each</span></li>
+        <li><a href="../yearbook-lab.html?p=capsule"><mark>Time Capsule</mark></a> <span>a letter to open later</span></li>
+      </ul>
+    </div>
+  </section>
+
   <section class="all" aria-labelledby="all-h">
     <h2 id="all-h">All the rides</h2>
     <div class="groups">
@@ -94,6 +110,16 @@
   </section>
 </main>
 <script type="module" src="carousel.js"></script>
+<script>
+/* the highlighter runs across the page the first time each part of it is seen */
+(function () {
+  if (!('IntersectionObserver' in window)) return;
+  document.querySelectorAll('.sheet h2,.sheet ul').forEach(function (e) {
+    e.classList.add('swipe');
+    new IntersectionObserver(function (seen, me) { if (seen[seen.length - 1].isIntersecting) { e.classList.add('done'); me.disconnect(); } }, { threshold: .3 }).observe(e);
+  });
+})();
+</script>
 <script src="../mm-nav.js?v=3" defer></script>
 </body>
 </html>

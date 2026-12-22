@@ -14,6 +14,7 @@ A 3D merry-go-round where every ride is one of the tools: <https://magickmica.gi
 | `gif.js` | Writes the GIF. |
 | `palette.js` | The five palette colours. `carousel.css` has the same ones at the top. |
 | `index.html` | The page, and the plain list of links under the stage. |
+| `../yearbook-lab.html` | Extra Credit, the highlighted notebook page under the carousel. `?p=` opens one of its seven tabs. |
 | `vendor/three.js` | The parts of three.js the carousel uses. |
 
 **Add a ride:** add a line to `rides.js`, a model with the same `id` to `models.js`, and a link
