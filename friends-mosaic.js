@@ -353,8 +353,8 @@
     var b = col, sx = (b % 36) * S, sy = (((b / 36) | 0) + 6 * show.tileK[i]) * S, d = D * s;
     x.drawImage(show.atlas, sx, sy, S, S, cx - d / 2, cy - d / 2, d, d);
   }
-  function drawShow(x, t, m, gif) {
-    var ph = phaseAt(t, m, gif), A = show.L[ph.j], i, u;
+  function drawShow(x, t, m, gif, holdJ) {
+    var ph = holdJ != null ? { k: 'hold', j: holdJ } : phaseAt(t, m, gif), A = show.L[ph.j], i, u;
     x.drawImage(bg, 0, 0, W, H);
     if (ph.k === 'hold') {
       for (i = 0; i < T; i++) stamp(x, i, A.col[i], CX[A.pos[i]], CY[A.pos[i]], 1);
@@ -421,16 +421,15 @@
   function loop(now) {
     raf = requestAnimationFrame(loop);
     var dt = last ? Math.min(.1, (now - last) / 1000) : 0; last = now;
-    if (!show || !onScreen && !recording) return;
+    if (!show || !onScreen) return;
     if (playing) tShow += dt;
     var ph = phaseAt(tShow, show.portraits.length, false);
     var key = ph.k === 'hold' ? 'h' + ph.j : playing ? '' : 'p' + tShow;
-    if (key && key === drawnKey && !recording) return;
+    if (key && key === drawnKey) return;
     drawnKey = key;
     drawShow(g, tShow, show.portraits.length, false);
     var j = ph.k === 'morph' && ph.u > .5 ? ph.to : ph.j;
     if (j !== curFace) { curFace = j; $('faces').querySelectorAll('button').forEach(function (b, k) { b.setAttribute('aria-current', String(k === j)); }); }
-    if (recording) recording.tick(tShow);
   }
   if ('IntersectionObserver' in window) new IntersectionObserver(function (es) { onScreen = es[0].isIntersecting; }).observe(cv);
   var REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -465,7 +464,7 @@
         b.onclick = function () { if (recording) return; tShow = holdStart(k); drawnKey = ''; };
         $('faces').appendChild(b);
       });
-      $('controls').hidden = false; $('savebox').hidden = false;
+      $('controls').hidden = false; $('savebox').hidden = false; options(); $('result').hidden = true;
       meter(null); $('handle').blur();
       say(show.stampers.length + ' friends, stamped ' + fmt(T) + ' times. ' + (show.portraits.length > 1 ? 'Watch them become each other ✦' : ''));
       if (!DEMO) try { var q = new URLSearchParams(location.search); q.set('u', show.me.handle || input); history.replaceState(null, '', '?' + q); } catch (e) {}
@@ -490,7 +489,12 @@
     drawnKey = '';
   };
 
-  /* ───────────── saving ───────────── */
+  /* ───────────── saving ─────────────
+     Like the other labs: pick a size before making it, see how big the file came out, then save.
+     Videos are encoded frame by frame in the browser (WebCodecs + mp4-muxer, loaded only when
+     needed), so they come out the same on a slow phone, never drop frames, and keep to a bitrate.
+     Everything saved plays the same loop: the stamps build, visit some friends, come home and
+     un-stamp, so a GIF or a looping video has no jump. */
   async function saveBlob(blob, name) {
     if (window.claude && window.claude.use) {
       var dl = await window.claude.use('downloads');
@@ -504,68 +508,209 @@
     setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 4000);
   }
   function bar(p) { var b = $('bar'); if (p == null) { b.hidden = true; return; } b.hidden = false; b.firstChild.style.width = Math.round(p * 100) + '%'; }
-  function lock(on) { ['video', 'gif', 'png', 'next', 'pause', 'go'].forEach(function (id) { $(id).disabled = on; }); }
-  function fileName(ext) { return 'friend-mosaic-' + (show.me.handle || YEAR) + '.' + ext; }
-  function saved(kind) { toast('<h3>Saved ✓</h3><p class="small">Post the ' + kind + ' in a note and tag a few of the friends in it.</p>'); }
+  function lock(on) { ['make', 'next', 'pause', 'go'].forEach(function (id) { $(id).disabled = on; }); $('savebox').querySelectorAll('.seg button,.chips button').forEach(function (b) { b.disabled = on; }); }
+  function mb(bytes) { var m = bytes / 1048576; return m < .1 ? Math.max(1, Math.round(bytes / 1024)) + ' KB' : (m < 10 ? m.toFixed(1) : Math.round(m)) + ' MB'; }
+  function fileName(ext, who) { return 'friend-mosaic-' + ((who || show.me).handle || show.me.handle || YEAR) + '.' + ext; }
 
-  /* the video is the canvas itself, recorded while it plays from the first stamp */
-  $('video').onclick = async function () {
-    if (!show || recording) return;
+  /* mbps is what we ask the encoder for. A mosaic is thousands of moving dots, so some encoders can't
+     go that low while it moves: floor is the least it has taken, in bytes per pixel of every moving
+     frame, measured on real mosaics. The estimate is whichever is bigger. */
+  var VIDEO = [
+    { id: 'light', label: 'Light', w: 540, h: 676, fps: 15, mbps: 1, floor: .056, why: 'loads fast in a note' },
+    { id: 'standard', label: 'Standard', w: 720, h: 900, fps: 24, mbps: 2.5, floor: .04, why: 'sharp on any phone' },
+    { id: 'best', label: 'Best', w: 1080, h: 1350, fps: 30, mbps: 9, floor: .024, why: 'every stamp crisp, for editing or Instagram' }
+  ];
+  /* k: bytes per pixel of every frame that moves, measured on real mosaics, for the estimate */
+  var GIF = [
+    { id: 'small', label: 'Small', w: 320, fps: 8, colors: 96, k: .28, why: 'quick to load' },
+    { id: 'standard', label: 'Standard', w: 420, fps: 10, colors: 160, k: .3, why: 'a good middle' },
+    { id: 'high', label: 'High', w: 560, fps: 12, colors: 255, k: .29, why: 'big and smooth' }
+  ];
+  var LENGTH = [
+    { id: 'quick', label: 'Quick', m: 2, why: 'you + 1 friend' },
+    { id: 'medium', label: 'Medium', m: 3, why: 'you + 2 friends' },
+    { id: 'long', label: 'Long', m: 6, why: 'you + 5 friends' }
+  ];
+  var PNG = [
+    { id: 'square', label: 'Profile picture', why: 'square, 1000 × 1000, just the face' },
+    { id: 'card', label: 'Card', why: '1080 × 1350, with the name' }
+  ];
+  var FMT = [
+    { id: 'png', label: 'PNG', why: 'every dot exact' },
+    { id: 'jpg', label: 'JPG', why: 'a quarter of the size' }
+  ];
+  var pick = { kind: 'video', video: 'light', gif: 'small', length: 'medium', png: 'square', fmt: 'png' }, made = null;
+  function byId(list, id) { return list.filter(function (x) { return x.id === id; })[0] || list[0]; }
+  function lengthM() { return Math.max(1, Math.min(show ? show.portraits.length : 3, byId(LENGTH, pick.length).m)); }
+  /* moving seconds: the build, the morphs and the un-stamp; holds cost almost nothing in a GIF */
+  function gifEstimate(t, m) { return t.k * t.w * Math.round(t.w * 1.25) * t.fps * movingSeconds(m) + 2e4; }
+  function videoEstimate(t, m) { return Math.max(t.mbps * 1e6 / 8 * gifLength(m), t.floor * t.w * t.h * t.fps * movingSeconds(m) + 1e5); }
+  /* saved loops start on the finished portrait, so the first frame (the thumbnail people see) is a face */
+  function loopT(t, m) { return (t + BUILD) % gifLength(m); }
+  function movingSeconds(m) { return BUILD * .8 + (m < 2 ? 0 : m * MORPH) + UNBUILD; }
+  function chipRow(title, list, key, sub) {
+    return '<div class="opt"><b>' + title + '</b><div class="chips">' + list.map(function (x) {
+      return '<button type="button" data-' + key + '="' + x.id + '" aria-pressed="' + (pick[key] === x.id) + '">' + x.label + '<small>' + sub(x) + '</small></button>';
+    }).join('') + '</div></div>';
+  }
+  function options() {
+    var m = lengthM(), k = pick.kind, html = '', note = '';
+    $('savebox').querySelectorAll('.seg button').forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-kind') === k)); });
+    if (k === 'video') {
+      note = 'MP4 plays everywhere and stays much sharper than a GIF of the same size. Light is made for notes: small enough to start playing before people scroll past.';
+      html = chipRow('Size', VIDEO, 'video', function (t) { return t.w + ' × ' + t.h + ' · about ' + mb(videoEstimate(t, m)); }) + chipRow('Length', LENGTH, 'length', function (l) { return l.why + ' · ' + Math.round(gifLength(Math.min(l.m, show ? show.portraits.length : l.m))) + ' s'; });
+    } else if (k === 'gif') {
+      note = 'A GIF loops anywhere, but every frame is a full picture, so keep it small for notes. Small and Quick load fastest.';
+      html = chipRow('Size', GIF, 'gif', function (t) { return t.w + ' px · ' + t.fps + ' fps · about ' + mb(gifEstimate(t, m)); }) + chipRow('Length', LENGTH, 'length', function (l) { return l.why + ' · ' + Math.round(gifLength(Math.min(l.m, show ? show.portraits.length : l.m))) + ' s'; });
+    } else {
+      note = 'A still of the face on screen. Tap another face above first to save that one.';
+      html = chipRow('Shape', PNG, 'png', function (x) { return x.why; }) + chipRow('File', FMT, 'fmt', function (x) { return x.why; });
+    }
+    $('kindnote').textContent = note; $('opts').innerHTML = html;
+    ['video', 'gif', 'length', 'png', 'fmt'].forEach(function (key) {
+      $('opts').querySelectorAll('[data-' + key + ']').forEach(function (b) { b.onclick = function () { pick[key] = b.getAttribute('data-' + key); options(); }; });
+    });
+    $('make').textContent = k === 'video' ? 'Make the video ✦' : k === 'gif' ? 'Make the GIF ✦' : 'Make the picture ✦';
+  }
+  $('savebox').querySelectorAll('.seg button').forEach(function (b) { b.onclick = function () { pick.kind = b.getAttribute('data-kind'); options(); }; });
+
+  /* what was made, with its real size, and a button to save it (a tap, so phones can open the share sheet) */
+  function deliver(blob, name, kind, detail) {
+    if (made && made.url) URL.revokeObjectURL(made.url);
+    made = { blob: blob, name: name, url: URL.createObjectURL(blob) };
+    var r = $('result'); r.hidden = false; r.innerHTML = '';
+    var el = document.createElement(kind === 'video' ? 'video' : 'img'); el.src = made.url;
+    if (kind === 'video') { el.autoplay = el.loop = el.muted = el.playsInline = true; } else el.alt = 'Your ' + (kind === 'gif' ? 'GIF' : 'picture');
+    r.appendChild(el);
+    var p = document.createElement('p'); p.textContent = detail + ' · ' + mb(blob.size); r.appendChild(p);
+    var b = document.createElement('button'); b.className = 'btn'; b.type = 'button'; b.textContent = 'Save ' + name.split('.').pop().toUpperCase() + ' (' + mb(blob.size) + ')';
+    b.onclick = function () {
+      saveBlob(made.blob, made.name).then(function () { toast('<h3>Saved ✓</h3><p class="small">Post it in a note and tag a few of the friends in it.</p>'); },
+        function (e) { if (!e || e.name !== 'AbortError') toast('<p class="small">It didn’t save here. Long-press the preview to save it instead.</p>'); });
+    };
+    r.appendChild(b);
+  }
+
+  function frameCanvas(w, h, read) {
+    var c = document.createElement('canvas'); c.width = w; c.height = h;
+    var x = c.getContext('2d', read ? { willReadFrequently: true } : undefined); x.setTransform(w / W, 0, 0, h / H, 0, 0);
+    return { c: c, x: x };
+  }
+  var muxerP = null;
+  function loadMuxer() {
+    if (window.Mp4Muxer) return Promise.resolve(window.Mp4Muxer);
+    return muxerP || (muxerP = new Promise(function (res, rej) {
+      var s = document.createElement('script'); s.src = 'vendor/mp4-muxer.js?v=522';
+      s.onload = function () { window.Mp4Muxer ? res(window.Mp4Muxer) : rej(new Error('no muxer')); };
+      s.onerror = function () { muxerP = null; rej(new Error('no muxer')); };
+      document.head.appendChild(s);
+    }));
+  }
+  async function avcConfig(w, h, bitrate, fps) {
+    var list = ['avc1.640028', 'avc1.4d0028', 'avc1.42003e', 'avc1.640033', 'avc1.4d0033'];
+    for (var i = 0; i < list.length; i++) {
+      var cfg = { codec: list[i], width: w, height: h, bitrate: bitrate, framerate: fps, bitrateMode: 'constant' };
+      try { if ((await VideoEncoder.isConfigSupported(cfg)).supported) return cfg; } catch (e) {}
+    }
+    return null;
+  }
+  async function makeMp4(t, m) {
+    var fps = t.fps, len = gifLength(m), N = Math.round(len * fps), bitrate = Math.round(t.mbps * 1e6);
+    var cfg = await avcConfig(t.w, t.h, bitrate, fps), lib = cfg && await loadMuxer().catch(function () { return null; });
+    if (!cfg || !lib) return null;
+    var muxer = new lib.Muxer({ target: new lib.ArrayBufferTarget(), video: { codec: 'avc', width: t.w, height: t.h, frameRate: fps }, fastStart: 'in-memory' });
+    var failure = null, enc = new VideoEncoder({ output: function (ch, meta) { try { muxer.addVideoChunk(ch, meta); } catch (e) { failure = e; } }, error: function (e) { failure = e; } });
+    enc.configure(cfg);
+    var F = frameCanvas(t.w, t.h, false);
+    try {
+      for (var f = 0; f < N; f++) {
+        drawShow(F.x, loopT(f / fps, m), m, true);
+        var vf = new VideoFrame(F.c, { timestamp: Math.round(f * 1e6 / fps), duration: Math.round(1e6 / fps) });
+        enc.encode(vf, { keyFrame: f % (fps * 2) === 0 }); vf.close();
+        while (enc.encodeQueueSize > 6) await sleep(5);
+        if (failure) throw failure;
+        if (f % 4 === 3) { bar(f / N * .97); await sleep(0); }
+      }
+      await enc.flush(); if (failure) throw failure;
+      muxer.finalize();
+      return new Blob([muxer.target.buffer], { type: 'video/mp4' });
+    } finally { try { if (enc.state !== 'closed') enc.close(); } catch (e) {} F.c.width = 0; }
+  }
+  /* for browsers without a video encoder: record the canvas while the loop plays once, in real time */
+  async function recordVideo(t, m) {
     var types = ['video/mp4;codecs=avc1.42E01F', 'video/mp4', 'video/webm;codecs=vp9', 'video/webm'];
     var type = window.MediaRecorder && cv.captureStream && types.filter(function (x) { return MediaRecorder.isTypeSupported(x); })[0];
-    if (!type) { toast('<p class="small">This browser can’t record video. The GIF works everywhere.</p>'); return; }
-    var m = Math.min(show.portraits.length, 6), end = m < 2 ? BUILD + HOLD : holdStart(m - 1) + HOLD;
-    var rec = new MediaRecorder(cv.captureStream(30), { mimeType: type, videoBitsPerSecond: 5e6 }), chunks = [];
+    if (!type) return null;
+    var len = gifLength(m), F = frameCanvas(t.w, t.h, false), stream = F.c.captureStream(t.fps), chunks = [];
+    var rec = new MediaRecorder(stream, { mimeType: type, videoBitsPerSecond: Math.round(t.mbps * 1e6) });
     rec.ondataavailable = function (e) { if (e.data && e.data.size) chunks.push(e.data); };
-    lock(true); toast('<p class="small">Recording from the first stamp. Keep this tab open for ' + Math.ceil(end) + ' seconds…</p>');
-    tShow = 0; playing = true; drawnKey = ''; $('pause').textContent = '❚❚ Pause';
-    var done = new Promise(function (res) { recording = { tick: function (t) { bar(t / end); if (t >= end) res(); } }; });
+    toast('<p class="small">This browser records in real time. Keep this tab open for ' + Math.ceil(len) + ' seconds…</p>');
     rec.start(1000);
-    await done;
+    var t0 = performance.now();
+    await new Promise(function (res) {
+      (function step() { var s = (performance.now() - t0) / 1000; drawShow(F.x, loopT(Math.min(s, len), m), m, true); bar(s / len); if (s >= len) res(); else requestAnimationFrame(step); })();
+    });
     var stopped = new Promise(function (res) { rec.onstop = res; }); rec.stop(); await stopped;
-    recording = null; bar(null); lock(false);
-    var blob = new Blob(chunks, { type: type.split(';')[0] });
-    saveBlob(blob, fileName(/mp4/.test(type) ? 'mp4' : 'webm')).then(function () { saved('video'); }, function (e) { if (!e || e.name !== 'AbortError') toast('<p class="small">The video didn’t save here. Try the GIF.</p>'); });
-  };
-
-  /* the GIF is drawn frame by frame off screen and packed by a worker, so the page keeps playing */
-  var GW = 420, GH = 525, FPS = 10;
-  $('gif').onclick = async function () {
-    if (!show || recording) return;
-    lock(true); bar(0); toast('<p class="small">Making the GIF. The mosaic keeps playing while it packs…</p>');
-    var m = Math.min(show.portraits.length, 3), len = gifLength(m), frames = Math.ceil(len * FPS);
-    var c = document.createElement('canvas'); c.width = GW; c.height = GH;
-    var x = c.getContext('2d', { willReadFrequently: true }); x.setTransform(GW / W, 0, 0, GH / H, 0, 0);
+    return new Blob(chunks, { type: type.split(';')[0] });
+  }
+  async function makeGif(t, m) {
+    var GW = t.w, GH = Math.round(t.w * 1.25 / 2) * 2, fps = t.fps, len = gifLength(m), N = Math.ceil(len * fps);
+    var F = frameCanvas(GW, GH, true);
     var w = new Worker(URL.createObjectURL(new Blob(['(' + gifWorker.toString() + ')()'], { type: 'text/javascript' })));
     var result = new Promise(function (res, rej) { w.onmessage = function (e) { res(e.data); }; w.onerror = rej; });
     try {
       var samples = [];
-      for (var k = 0; k < m; k++) { drawShow(x, holdStart(k) + .1, m, true); samples.push(x.getImageData(0, 0, GW, GH).data.slice()); }
-      w.postMessage({ type: 'init', w: GW, h: GH, samples: samples });
-      for (var f = 0; f < frames; f++) {
-        drawShow(x, f / FPS, m, true);
-        var d = x.getImageData(0, 0, GW, GH).data;
-        w.postMessage({ type: 'frame', data: d.buffer, delay: 100 / FPS }, [d.buffer]);
-        bar(f / frames * .9);
-        if (f % 3 === 2) await sleep(0);      /* let the live mosaic have its turn */
+      for (var k = 0; k < Math.max(1, m); k++) { drawShow(F.x, holdStart(k) + .1, m, true); samples.push(F.x.getImageData(0, 0, GW, GH).data.slice()); }
+      w.postMessage({ type: 'init', w: GW, h: GH, samples: samples, colors: t.colors });
+      for (var f = 0; f < N; f++) {
+        drawShow(F.x, loopT(f / fps, m), m, true);
+        var d = F.x.getImageData(0, 0, GW, GH).data;
+        /* whole hundredths of a second that add up exactly, so the loop doesn't drift slow */
+        w.postMessage({ type: 'frame', data: d.buffer, delay: Math.round((f + 1) * 100 / fps) - Math.round(f * 100 / fps) }, [d.buffer]);
+        bar(f / N * .92);
+        if (f % 3 === 2) await sleep(0);
       }
       w.postMessage({ type: 'finish' });
-      var blob = await result; bar(1);
-      await saveBlob(blob, fileName('gif')).then(function () { saved('GIF'); }, function (e) { if (!e || e.name !== 'AbortError') toast('<p class="small">The GIF didn’t save here. The video might.</p>'); });
-    } catch (e) { if (window.console) console.error(e); toast('<p class="small">The GIF didn’t work in this browser. Try the video.</p>'); }
-    finally { w.terminate(); bar(null); lock(false); }
-  };
-  /* a square still of the face on screen, edge to edge, ready to be a profile picture */
-  $('png').onclick = function () {
+      return await result;
+    } finally { w.terminate(); F.c.width = 0; }
+  }
+  function makePng(which) {
+    var j = Math.max(0, curFace), A = show.L[j], c, x, i;
+    if (which === 'card') {
+      c = document.createElement('canvas'); c.width = W; c.height = H; x = c.getContext('2d');
+      drawShow(x, 0, show.portraits.length, false, j);      /* the card exactly as it holds on screen */
+    } else {
+      c = document.createElement('canvas'); c.width = c.height = SIDE; x = c.getContext('2d');
+      x.fillStyle = '#0B0417'; x.fillRect(0, 0, SIDE, SIDE); x.translate(-OX, -OY);
+      for (i = 0; i < T; i++) stamp(x, i, A.col[i], CX[A.pos[i]], CY[A.pos[i]], 1);
+    }
+    var jpg = pick.fmt === 'jpg';
+    return new Promise(function (res) { c.toBlob(res, jpg ? 'image/jpeg' : 'image/png', .9); }).then(function (b) { return { blob: b, who: show.portraits[j].p, w: c.width, h: c.height, ext: jpg ? 'jpg' : 'png' }; });
+  }
+
+  $('make').onclick = async function () {
     if (!show || recording) return;
-    var j = Math.max(0, curFace), A = show.L[j], c = document.createElement('canvas'); c.width = c.height = SIDE;
-    var x = c.getContext('2d'); x.fillStyle = '#0B0417'; x.fillRect(0, 0, SIDE, SIDE); x.translate(-OX, -OY);
-    for (var i = 0; i < T; i++) stamp(x, i, A.col[i], CX[A.pos[i]], CY[A.pos[i]], 1);
-    var who = show.portraits[j].p;
-    c.toBlob(function (b) {
-      saveBlob(b, 'friend-mosaic-' + (who.handle || show.me.handle || YEAR) + '.png').then(function () { toast('<h3>Saved ✓</h3><p class="small">It’s square, so it works as a profile picture. Tap another face above first to save that one instead.</p>'); },
-        function (e) { if (!e || e.name !== 'AbortError') toast('<p class="small">The picture didn’t save here. A screenshot works too.</p>'); });
-    }, 'image/png');
+    var k = pick.kind, m = lengthM(), t0 = performance.now();
+    recording = true; lock(true); bar(0); toast(''); $('result').hidden = true;
+    try {
+      if (k === 'png') {
+        var r = await makePng(pick.png);
+        deliver(r.blob, fileName(r.ext, r.who), 'png', r.w + ' × ' + r.h + ' ' + r.ext.toUpperCase());
+      } else if (k === 'gif') {
+        var t = byId(GIF, pick.gif), g = await makeGif(t, m);
+        deliver(g, fileName('gif'), 'gif', t.w + ' × ' + Math.round(t.w * 1.25 / 2) * 2 + ' GIF · ' + Math.round(gifLength(m)) + ' s at ' + t.fps + ' fps');
+      } else {
+        var tv = byId(VIDEO, pick.video), v = 'VideoEncoder' in window ? await makeMp4(tv, m).catch(function (e) { if (window.console) console.warn(e); return null; }) : null;
+        if (!v) v = await recordVideo(tv, m);
+        if (!v) { toast('<p class="small">This browser can’t make video. The GIF works everywhere.</p>'); return; }
+        var ext = /mp4/.test(v.type) ? 'mp4' : 'webm';
+        deliver(v, fileName(ext), 'video', tv.w + ' × ' + tv.h + ' ' + ext.toUpperCase() + ' · ' + Math.round(gifLength(m)) + ' s');
+      }
+      if (window.console) console.info('friend mosaic export', k, Math.round(performance.now() - t0) + ' ms');
+    } catch (e) {
+      if (window.console) console.error(e);
+      toast('<p class="small">That didn’t work in this browser. Try ' + (k === 'gif' ? 'the video' : 'the GIF') + '.</p>');
+    } finally { recording = null; drawnKey = ''; lock(false); bar(null); }
   };
   $('copy').onclick = function () {
     var s = 'My Substack friends, stamped ' + fmt(T) + ' times into one face after another ✦ Make yours: ' + SITE;
@@ -577,7 +722,7 @@
      one 255-color palette for the whole GIF (median cut over a few frames),
      and each frame keeps only the box of pixels that changed */
   function gifWorker() {
-    var W, H, pal, lut, prev = null, frames = [];
+    var W, H, pal, lut, prev = null, frames = [], LIMIT = 255;
     function key(r, g, b) { return (r >> 3) << 10 | (g >> 3) << 5 | b >> 3; }
     function makePalette(samples) {
       var hist = new Uint32Array(32768);
@@ -591,7 +736,7 @@
         return { ks: ks, n: n, span: span[axis], axis: axis };
       }
       var boxes = [box(keys)];
-      while (boxes.length < 255) {
+      while (boxes.length < LIMIT) {
         var best = -1, score = 0;
         boxes.forEach(function (b, i) { var s = b.ks.length > 1 ? b.span * Math.sqrt(b.n) : 0; if (s > score) { score = s; best = i; } });
         if (best < 0) break;
@@ -667,7 +812,7 @@
     }
     onmessage = function (e) {
       var m = e.data;
-      if (m.type === 'init') { W = m.w; H = m.h; makePalette(m.samples); }
+      if (m.type === 'init') { W = m.w; H = m.h; LIMIT = Math.max(16, Math.min(255, m.colors || 255)); makePalette(m.samples); }
       else if (m.type === 'frame') frame(new Uint8ClampedArray(m.data), m.delay);
       else if (m.type === 'finish') postMessage(finish());
     };

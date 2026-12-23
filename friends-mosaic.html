@@ -58,6 +58,20 @@ canvas{display:block;width:100%;height:auto;border-radius:16px;box-shadow:7px 7p
 .faces button{padding:0;border:2px solid transparent;border-radius:50%;background:none;cursor:pointer;line-height:0}
 .faces button[aria-current=true]{border-color:var(--gold)}
 .faces img{width:40px;height:40px;border-radius:50%;object-fit:cover;background:#E7DAF5}
+.seg{display:flex;gap:4px;padding:4px;border-radius:14px;background:var(--void);margin-bottom:10px}
+.seg button{flex:1;min-height:44px;border:0;border-radius:11px;font:700 14px/1 var(--f-mono);color:var(--dim);background:none;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--pink);color:#23051a}
+.opt{margin-top:12px}
+.opt>b{display:block;font:700 13px/1.4 var(--f-mono);color:var(--gold);margin-bottom:6px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;font:700 14px/1.2 var(--f-mono);color:var(--cream);background:rgba(183,156,255,.12);border:1.5px solid rgba(183,156,255,.35);border-radius:12px;padding:9px 12px;min-height:44px;cursor:pointer}
+.chips button small{font:400 12px/1.3 var(--f-mono);color:var(--dim)}
+.chips button[aria-pressed=true]{background:var(--lav);color:var(--void);border-color:var(--lav)}
+.chips button[aria-pressed=true] small{color:#2b1550}
+#result{margin-top:14px}
+#result video,#result img{display:block;width:min(100%,320px);border-radius:12px;margin-bottom:10px;background:var(--void)}
+#result p{font:400 13.5px/1.55 var(--f-mono);color:var(--mint);margin-bottom:10px}
+.btn:disabled{opacity:.5;cursor:wait}
 #toast{margin-top:14px}
 #toast:empty{display:none}
 #toast textarea{width:100%;margin-top:8px;font:400 14px/1.5 var(--f-mono);color:var(--cream);background:var(--void);border:1.5px solid var(--line);border-radius:12px;padding:12px}
@@ -106,14 +120,19 @@ footer .btn{display:inline-block;text-decoration:none;margin:5px 6px}
     </div>
     <div class="box" id="savebox" hidden>
       <h3>Share it</h3>
-      <p class="small">The video is sharp and plays everywhere. The GIF is smaller and loops in a note. The PNG is a square still of the face on screen, made for a profile picture.</p>
+      <div class="seg" role="group" aria-label="What to save">
+        <button type="button" data-kind="video" aria-pressed="true">Video</button>
+        <button type="button" data-kind="gif" aria-pressed="false">GIF</button>
+        <button type="button" data-kind="png" aria-pressed="false">Picture</button>
+      </div>
+      <p class="small" id="kindnote"></p>
+      <div id="opts"></div>
       <div class="row">
-        <button class="btn" id="video" type="button">Save video ✦</button>
-        <button class="btn ghost" id="gif" type="button">Save GIF</button>
-        <button class="btn ghost" id="png" type="button">Save PNG</button>
+        <button class="btn" id="make" type="button">Make it ✦</button>
         <button class="btn ghost" id="copy" type="button">Copy a caption</button>
       </div>
       <div class="bar" id="bar" hidden><i></i></div>
+      <div id="result" hidden></div>
     </div>
     <div id="toast" aria-live="polite"></div>
   </section>
@@ -125,6 +144,6 @@ footer .btn{display:inline-block;text-decoration:none;margin:5px 6px}
   <div>Inspired by <a href="https://substack.com/@humzakhalid/note/c-420077003" target="_blank" rel="noopener">Hamza Khalid’s photo-stamp mosaic</a> ✦</div>
   <div>Only public notes are read. Made by <a href="https://magickmica.substack.com/subscribe" target="_blank" rel="noopener">Magick Mica TV</a>, not affiliated with Substack.</div>
 </footer>
-<script src="friends-mosaic.js?v=2" defer></script>
+<script src="friends-mosaic.js?v=3" defer></script>
 </body>
 </html>
