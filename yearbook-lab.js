@@ -1067,6 +1067,7 @@
         var bw = g.createLinearGradient(0, 340, 0, 1230); bw.addColorStop(0, C[2]); bw.addColorStop(.25, C[1]); bw.addColorStop(1, C[1]); g.fillStyle = bw; g.fillRect(92, 330, W - 184, 850);
         /* the shelf: framed photos, each one can be changed */
         for (i = 0; i < 5; i++) this.frame(g, s.shelf[i], i, !clean && s.slot === i);
+        if (!this.restacked().length) { text(g, 'no restacks found this year… yet!', W / 2, 160, { font: HAND, style: '600', size: 48, max: 820, color: inkOn(C[3]) }); text(g, 'add friends and stickers from the drawers', W / 2, 222, { font: HAND, style: '600', size: 34, max: 820, color: inkOn(C[3]) }); }
         g.fillStyle = C[2]; g.fillRect(74, 304, W - 148, 30); g.fillStyle = 'rgba(255,255,255,.22)'; g.fillRect(74, 304, W - 148, 6);
         text(g, s.mine ? 'picked from my restacks' : 'most restacked, ' + YEAR, W / 2, 329, { font: MONO, style: '700', size: 22, color: inkOn(C[2]) });
         g.fillStyle = C[2]; g.fillRect(74, 1180, W - 148, 54); text(g, shortName(owner().name) + '’s locker, ' + YEAR, W / 2, 1219, { font: MONO, style: '700', size: 32, max: 880, color: inkOn(C[2]) });
@@ -1131,7 +1132,7 @@
       var tray = {
         shelf: shelf || '<p>Nobody was restacked in the notes read, so the shelf is empty.</p>',
         words: (words.length ? chips(words.map(function (w) { return [w, w]; }), null, 'w') : '') + '<form class="row" id="ownform"><input class="txt" id="own" maxlength="18" placeholder="your own word or emoji" aria-label="Your own sticker" style="flex:1 1 150px;width:auto"><button class="btn ghost" type="submit">Stick it on</button></form>',
-        pals: pals.length ? chips(pals.map(function (p) { return [p.id, shortName(p.name)]; }), null, 'f') : '<p>Everyone is already up on the locker.</p>',
+        pals: pals.length ? chips(pals.map(function (p) { return [p.id, shortName(p.name)]; }), null, 'f') : (me.list.length ? '<p>Everyone is already up on the locker.</p>' : '<p>No restacks, quotes or mentions of other people turned up in the notes read, so there are no friend magnets yet.</p>'),
         paint: paints(),
         edit: it ? '<h3>' + esc(this.name(it)) + '</h3><div class="chips"><button type="button" data-do="big">Bigger</button><button type="button" data-do="small">Smaller</button><button type="button" data-do="left">Tilt left</button><button type="button" data-do="right">Tilt right</button>' + (it.k === 'word' ? '<button type="button" data-do="look">New style</button>' : '') + '<button type="button" data-do="off">Take it down</button></div>'
           : '<p>Drag anything on the locker. Tap it to resize it, tilt it or take it down.</p>'
@@ -1301,7 +1302,11 @@
   async function run(input, every) {
     input = String(input || '').trim(); if (busy) return;
     if (!input) { $('handle').focus(); return say('Type your Substack handle first.', true); }
-    if (!every && me && (!me.partial || me.est) && cleanHandle(input).handle === me.profile.handle.toLowerCase()) { $('handle').blur(); return present(); }      /* already read */
+    if (!every && me && (!me.partial || me.est) && cleanHandle(input).handle === me.profile.handle.toLowerCase()) {
+      $('handle').blur();
+      if (me.est) say($('all').hidden ? 'Already open! It’s a big year, so these pages use ' + fmt(me.notes.length) + ' notes from every season instead of all ' + fmt(me.est.notes) + '.' : 'Already open! It’s a big year, so these pages use ' + fmt(me.notes.length) + ' notes from every season. Tap “Read every note” to read the whole year.');
+      return present();
+    }      /* already read */
     busy = true; stopRequested = false; $('go').disabled = true; $('all').hidden = true; meter(3); say('Looking up ' + input + '…');
     var drawn = every, shown = every;
     function show(b) { useBook(b); if (!shown) { shown = true; $('handle').blur(); present(true); } }
