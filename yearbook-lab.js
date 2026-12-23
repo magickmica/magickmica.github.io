@@ -1137,7 +1137,7 @@
       on('shuffle', function () { s.take++; s.sel = s.slot = null; s.touched = true; self.arrange(); refresh(); });
       on('shut', function () { self.swing(0); });
     },
-    caption: function () { var pals = st.locker.items.filter(function (i) { return i.k === 'pal'; }).map(function (i) { return at(i.p); }); var top = st.locker.shelf.filter(Boolean).map(at); return 'I decorated my Substack locker' + (top.length ? '. On the top shelf, from my restacks: ' + top.join(', ') : '') + (pals.length ? '. On the magnets: ' + pals.join(', ') : '') + '. Open yours: ' + link(); }
+    caption: function () { var pals = st.locker.items.filter(function (i) { return i.k === 'pal'; }).map(function (i) { return at(i.p); }); var top = st.locker.shelf.filter(Boolean).map(at); return 'I decorated my Substack locker' + (top.length ? '. On the top shelf, from my restacks: ' + top.join(', ') : '') + (pals.length ? '. On the magnets: ' + pals.join(', ') : '') + '.\n\nMy Locker: ' + link() + '\nOpen yours: ' + SITE + '?p=locker'; }
   };
   (function () {      /* dragging things around the locker */
     var it = null, off = null, L = PAGES.locker;
