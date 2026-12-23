@@ -644,15 +644,39 @@
     ['Coach Restack, P.E.', function (f) { return 'HUSTLE! ' + f.name + ' ran ' + f.n + ' notes this year and still passed the ball' + (f.bff ? ' to ' + f.bff : '') + '. That is TEAMWORK! Take a lap, champ.'; }],
     ['Mr. Buffer, Computer Lab', function (f) { return f.name + ' has been on this website for ' + f.days + ' days. I have asked twice about the assignment. It was ' + f.fav + '. I gave it an A.'; }],
     ['Nurse Pam', function (f) { return 'Visited my office with a severe case of Having Another Idea. Prescribed water and a nap. Posted ' + (f.night ? 'at ' + f.late : 'again') + ' anyway.'; }],
-    ['The Principal', function (f) { return 'We have spoken to ' + f.name + (f.bff ? ' and ' + f.bff : '') + ' about the noise. On reflection the noise is excellent. Please continue.'; }]
+    ['The Principal', function (f) { return 'We have spoken to ' + f.name + (f.bff ? ' and ' + f.bff : '') + ' about the noise. On reflection the noise is excellent. Please continue.'; }],
+    ['Mrs. Pennywhistle, Music', function (f) { return f.name + ' hit every note this year. All ' + f.n + ' of them. Some at ' + f.late + ', which the neighbors did not request.'; }],
+    ['Dr. Quill, Creative Writing', function (f) { return 'I asked for one paragraph. ' + f.name + ' handed in ' + f.n + ' notes and a sequel. The word “' + f.word + '” appears often. Bold choice.'; }],
+    ['Mr. Graph, Math', function (f) { return f.name + ' showed up on ' + f.days + ' days. I did the math. It checks out. ' + f.best + ' is clearly the strongest subject.'; }],
+    ['Madame Brush, Art', function (f) { return f.name + ' paints with words and the occasional ' + f.fav + '. I hung it on the fridge in the teachers’ lounge.'; }],
+    ['Ms. Hush, Library', function (f) { return 'Please use your indoor voice, ' + f.name + '. ' + f.n + ' notes is a lot for a library. I renewed every one of them anyway.'; }],
+    ['Professor Orbit, Science', function (f) { return 'Hypothesis: ' + f.name + ' never sleeps. Evidence: notes at ' + f.late + '. Conclusion: more coffee for the lab.'; }],
+    ['Lunch Lady Lou', function (f) { return f.name + (f.bff ? ' sits with ' + f.bff + ' every day and' : '') + ' always shares the good snacks. Extra tater tots, no questions asked.'; }],
+    ['Coach Hart, Team Spirit', function (f) { return 'Nobody cheers louder than ' + f.name + (f.bff ? '. Mostly for ' + f.bff : '') + '. Varsity letter in Being Supportive.'; }],
+    ['Mr. Tock, Homeroom', function (f) { return f.name + ' was present for ' + f.days + ' days and talked through most of them. Never once late to the group chat.'; }],
+    ['Señora Luna, Spanish', function (f) { return '¡Muy bien, ' + f.name + '! Fluent in ' + f.fav + ', advanced in “' + f.word + '.” Please do the vocabulary quiz next time.'; }],
+    ['Mr. Ledger, Economics', function (f) { return f.name + ' invested in ' + f.n + ' notes this year. The returns were mostly vibes. Strong buy.'; }],
+    ['Ms. Fern, Biology', function (f) { return 'Observed in natural habitat: ' + f.name + ', posting. Most active around ' + f.late + '. Thrives on attention and ' + f.fav + '.'; }],
+    ['Officer Bell, Hall Monitor', function (f) { return 'Caught ' + f.name + ' in the hallway passing notes. ' + f.n + ' of them. Let it slide. They were really good notes.'; }],
+    ['Mr. Atlas, Geography', function (f) { return f.name + ' knows exactly where everyone is on Substack. ' + (f.bff ? 'Especially ' + f.bff + '. ' : '') + 'Could find the comments section blindfolded.'; }],
+    ['Mrs. Thimble, Home Ec', function (f) { return f.name + ' cooked up ' + f.n + ' notes and burned none of them. The “' + f.word + '” ones were a little spicy.'; }],
+    ['Coach Dash, Track', function (f) { return 'Ran the ' + f.n + '-note marathon. Personal best in ' + f.best + '. Needs to stretch more in ' + f.worst + '.'; }],
+    ['Ms. Echo, Drama', function (f) { return f.name + ' brought the drama, the comedy and a ' + f.fav + ' finale. Standing ovation from the back row.'; }],
+    ['The Guidance Counselor', function (f) { return 'Career suggestion for ' + f.name + ': professional note writer. Backup plan: also professional note writer.'; }],
+    ['Mr. Bolt, Shop Class', function (f) { return f.name + ' built ' + f.n + ' things out of words this year. Kept all ten fingers. Excellent safety record.'; }],
+    ['Ms. Vega, Astronomy', function (f) { return 'Spotted ' + f.name + ' online at ' + f.late + ', same as the stars. Both very bright. Only one needs sleep.'; }],
+    ['Substitute Teacher', function (f) { return 'I was only here one day, but everyone kept saying “' + f.word + '.” I assume this is ' + f.name + '’s fault. A+ for influence.'; }],
+    ['The Yearbook Advisor', function (f) { return 'Most Likely To Post Again In The Next Five Minutes: ' + f.name + '. Runner-up: ' + (f.bff || 'also ' + f.name) + '.'; }],
+    ['Ms. Margin, Study Hall', function (f) { return f.name + ' was supposed to be studying. Instead: ' + f.n + ' notes and a doodle of ' + f.fav + '. Honestly, fair.'; }]
   ];
   PAGES.report = {
     tab: 'Report Card', title: 'Report Card', needsBook: true,
     blurb: 'Seven subjects, graded from the year’s real notes. Tap a grade to argue for a better one.',
-    init: function () { st.report = { subs: subjectsFor(me), t: 0, sign: '' }; },
+    init: function () { st.report = { subs: subjectsFor(me), t: Math.floor(seeded(me.profile.handle + 'teacher')() * TEACHERS.length), sign: '' }; },
     facts: function () {
       var A = analyze(me), late = [0, 1, 2, 3, 4].reduce(function (m, h) { return A.hours[h].length > A.hours[m].length ? h : m; }, 0);
-      return { name: shortName(me.profile.name).split(' ')[0], n: me.est ? 'about ' + fmt(me.est.notes) : fmt(A.n), days: me.est ? 'about ' + A.dayCount : A.dayCount, night: A.found.night.length > 2, late: hourName(late), bff: me.list[0] && shortName(me.list[0].name), fav: A.emojiTop[0] || 'a full stop' };
+      return { name: shortName(me.profile.name).split(' ')[0], n: me.est ? 'about ' + fmt(me.est.notes) : fmt(A.n), days: me.est ? 'about ' + A.dayCount : A.dayCount, night: A.found.night.length > 2, late: hourName(late), bff: me.list[0] && shortName(me.list[0].name), fav: A.emojiTop[0] || 'a full stop', word: topWords(me)[0] || 'vibes', best: sub(st.report.subs, -1), worst: sub(st.report.subs, 1) };
+      function sub(L, dir) { return L.slice().sort(function (a, b) { return (a.g - b.g) * -dir; })[0].name; }
     },
     draw: function (g) {
       var s = st.report, o = owner();
