@@ -350,6 +350,20 @@
       }) };
   }
   var books = {};
+  /* busy years are only sampled, and samples don't go in the shared memory, so this browser keeps
+     its last few for a day: opening the same person again (a locker, then a necklace) is instant */
+  var KEPT = 'yb-kept:' + YEAR + ':', KEEP_FOR = 864e5;
+  function keptGet(h) {
+    try { var r = JSON.parse(localStorage.getItem(KEPT + h)); return r && r.b && r.b.profile && Array.isArray(r.b.list) && Array.isArray(r.b.notes) && Date.now() - r.t < KEEP_FOR ? r.b : null; } catch (e) { return null; }
+  }
+  function keptPut(h, b) {
+    try {
+      var all = JSON.parse(localStorage.getItem(KEPT + 'index') || '[]').filter(function (x) { return x !== h; });
+      all.push(h); while (all.length > 6) localStorage.removeItem(KEPT + all.shift());
+      localStorage.setItem(KEPT + h, JSON.stringify({ t: Date.now(), b: b }));
+      localStorage.setItem(KEPT + 'index', JSON.stringify(all));
+    } catch (e) {}      /* full or private: just read again next time */
+  }
   async function loadBook(input, onPage, every) {
     var h = cleanHandle(input).handle || '';
     if (books[h] && !(every && books[h].partial)) return books[h];
@@ -357,6 +371,7 @@
       if (DEMO.books[h]) return books[h] = DEMO.books[h];
       var d = new Error('demo'); d.demo = true; throw d;
     }
+    if (h && !every) { var kept = keptGet(h); if (kept) return books[h] = kept; }
     if (h) {
       var recs = await Promise.all([memGet('notes', h), memGet('sign', h)]);
       if (recs[0] && !recs[0].partial && Array.isArray(recs[0].notes) && recs[1] && recs[1].got && Array.isArray(recs[1].got.list)) return books[h] = fromMemory(recs[0], recs[1]);
@@ -364,6 +379,8 @@
     var profile = await findProfile(input), b = await readYear(profile, onPage, every);
     h = String(profile.handle || h).toLowerCase();
     books[h] = b;
+    if (b.est && !stopRequested) keptPut(h, b);      /* a sampled busy year isn't shared, so keep it on this device for a day */
+    else if (!b.partial) try { localStorage.removeItem(KEPT + h); } catch (e) {}
     if (!b.partial) {
       memPut('notes', h, { profile: b.profile, partial: false, notes: b.notes });
       memPut('sign', h, { profile: b.profile, got: { list: b.list, T: b.T, notes: b.notes.length, partial: false, reach: b.reach } });
