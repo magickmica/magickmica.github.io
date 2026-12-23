@@ -349,6 +349,13 @@
         return { id: n.id, date: n.date, text: String(n.text || '').slice(0, 500), likes: +n.likes || 0, restacks: +n.restacks || 0, replies: +n.replies || 0, image: safeImg(n.image) };
       }) };
   }
+  /* a sampled year someone else read, made safe the same way as the other saved years */
+  function fromLab(r) {
+    var b = fromMemory({ notes: r.notes }, { profile: r.profile, got: { list: r.list, T: r.T || {} } }), e = r.est || {};
+    b.partial = true; b.est = { notes: +e.notes || b.notes.length, days: +e.days || 0, span: +e.span || 0 };
+    if (+r.pages > 0) { b.pages = +r.pages; b.pace = +r.pace || 300; }
+    return b;
+  }
   var books = {};
   /* busy years are only sampled, and samples don't go in the shared memory, so this browser keeps
      its last few for a day: opening the same person again (a locker, then a necklace) is instant */
@@ -373,13 +380,17 @@
     }
     if (h && !every) { var kept = keptGet(h); if (kept) return books[h] = kept; }
     if (h) {
-      var recs = await Promise.all([memGet('notes', h), memGet('sign', h)]);
+      var recs = await Promise.all([memGet('notes', h), memGet('sign', h), every ? null : memGet('lab', h)]), lab = recs[2];      /* all three asked at once */
       if (recs[0] && !recs[0].partial && Array.isArray(recs[0].notes) && recs[1] && recs[1].got && Array.isArray(recs[1].got.list)) return books[h] = fromMemory(recs[0], recs[1]);
+      if (lab && Array.isArray(lab.notes) && Array.isArray(lab.list) && lab.est) return books[h] = fromLab(lab);
     }
     var profile = await findProfile(input), b = await readYear(profile, onPage, every);
     h = String(profile.handle || h).toLowerCase();
     books[h] = b;
-    if (b.est && !stopRequested) keptPut(h, b);      /* a sampled busy year isn't shared, so keep it on this device for a day */
+    if (b.est && !stopRequested) {      /* a sampled busy year: keep it on this device, and share it so the next visitor skips the wait */
+      keptPut(h, b);
+      memPut('lab', h, { profile: b.profile, list: b.list, T: b.T, notes: b.notes, est: b.est, pages: b.pages, pace: b.pace, partial: true });
+    }
     else if (!b.partial) try { localStorage.removeItem(KEPT + h); } catch (e) {}
     if (!b.partial) {
       memPut('notes', h, { profile: b.profile, partial: false, notes: b.notes });
@@ -467,7 +478,7 @@
     return null;
   }
   function face(g, p, x, y, r, ring) {
-    var im = photo(p.photo || p.photo_url);
+    var im = photo(p.photo || p.photo_url); if (!im && !p.photo_url) wantFace(p);
     g.save(); g.beginPath(); g.arc(x, y, r + r * .09, 0, 7); g.fillStyle = ring || '#fff'; g.shadowColor = 'rgba(20,5,35,.4)'; g.shadowOffsetX = 4; g.shadowOffsetY = 5; g.fill(); g.restore();
     g.save(); g.beginPath(); g.arc(x, y, r, 0, 7); g.clip();
     if (im) g.drawImage(im, x - r, y - r, r * 2, r * 2);
@@ -1073,7 +1084,7 @@
       g.save(); g.translate(x, y); g.rotate([-.03, .02, 0, -.02, .03][i]);
       g.shadowColor = 'rgba(0,0,0,.5)'; g.shadowOffsetX = 5; g.shadowOffsetY = 6; g.shadowBlur = 10; g.fillStyle = c; rr(g, -w / 2, -h / 2, w, h, 12); g.fill(); g.shadowColor = 'transparent';
       g.strokeStyle = 'rgba(255,255,255,.5)'; g.lineWidth = 3; rr(g, -w / 2 + 5, -h / 2 + 5, w - 10, h - 10, 8); g.stroke();
-      var q = 130, top = -h / 2 + 14, im = p && photo(p.photo); g.fillStyle = '#E7DAF5'; g.fillRect(-q / 2, top, q, q);
+      var q = 130, top = -h / 2 + 14, im = p && photo(p.photo); if (p && !p.photo) wantFace(p); g.fillStyle = '#E7DAF5'; g.fillRect(-q / 2, top, q, q);
       if (im) g.drawImage(im, -q / 2, top, q, q); else if (deco) text(g, ['🪴', '🪩', '📚', '🔮', '☃️'][i], 0, top + q / 2 + 6, { font: 'sans-serif', size: 84, color: '#000', base: 'middle' }); else text(g, p ? initials(p.name) : '+', 0, top + q / 2 + 3, { font: MONO, style: '700', size: p ? 52 : 80, color: '#7B4BA0', base: 'middle' });
       if (p) {
         var n = this.badge(p); g.font = '700 23px ' + MONO; var nw = g.measureText(n).width + 16; g.fillStyle = '#17181C'; g.fillRect(q / 2 - nw, top + q - 32, nw, 32); text(g, n, q / 2 - nw / 2, top + q - 9, { font: MONO, style: '700', size: 23, color: '#fff' });
@@ -1354,26 +1365,26 @@
   function useBook(b) { me = b; ORDER.forEach(function (k) { PAGES[k].init(); }); refresh(); }
   /* someone only @-mentioned comes with a name and nothing else, so look up the face (and handle) of
      the people near the top from the first page of their own feed */
-  var faces = {}, faceQ = Promise.resolve();
-  function findFaces(b) {
-    if (DEMO) return;
-    b.list.slice(0, 14).forEach(function (p) {
-      if (p.photo && p.handle) return;
-      var got = faces[p.id];
-      if (got === 1) return;      /* already on its way */
-      if (got) { if (!p.photo && got.photo) p.photo = got.photo; if (!p.handle && got.handle) p.handle = got.handle; return; }
-      faces[p.id] = 1;
-      faceQ = faceQ.then(function () { return feedPage(p.id, null); }).then(function (d) {      /* one at a time, so Substack isn't rushed */
-        var c = (d.items || []).map(function (it) { return it.comment; }).filter(function (c) { return c && String(c.user_id) === p.id; })[0], f = {};
-        if (!c) (d.items || []).some(function (it) { return (c = ((it.post || {}).publishedBylines || []).filter(function (b) { return String(b.id) === p.id; })[0]); });
-        if (c) f = { photo: safeImg(c.photo_url) || '', handle: /^[\w.-]{1,64}$/.test(c.handle || '') ? c.handle : '' };
-        faces[p.id] = f;
-        if (!p.photo && f.photo) p.photo = f.photo;
-        if (!p.handle && f.handle) p.handle = f.handle;
-        if (me === b && f.photo) redraw();
-        return sleep(150);
-      }).catch(function () { faces[p.id] = {}; });
-    });
+  /* faces found are kept on this device for a week, so nobody is looked up twice */
+  var FACES = 'yb-faces', faces = (function () { try { var o = JSON.parse(localStorage.getItem(FACES) || '{}'), now = Date.now(), k; for (k in o) if (!o[k] || now - o[k].t > 7 * 864e5) delete o[k]; return o; } catch (e) { return {}; } })(), faceQ = Promise.resolve();
+  function keepFaces() { try { var ks = Object.keys(faces).filter(function (k) { return faces[k] && faces[k].t; }); if (ks.length > 400) ks.sort(function (a, b) { return faces[a].t - faces[b].t; }).slice(0, ks.length - 400).forEach(function (k) { delete faces[k]; }); var o = {}; ks.forEach(function (k) { if (faces[k]) o[k] = faces[k]; }); localStorage.setItem(FACES, JSON.stringify(o)); } catch (e) {} }
+  /* called while drawing anyone without a face: look them up once, then draw again */
+  function wantFace(p) {
+    if (!p || p.photo || DEMO || busy || !/^\d+$/.test(String(p.id)) || String(p.id) === String(me && me.profile.id)) return;
+    var got = faces[p.id];
+    if (got === 1) return;      /* already on its way */
+    if (got) { if (got.photo) p.photo = got.photo; if (!p.handle && got.handle) p.handle = got.handle; return; }
+    faces[p.id] = 1;
+    faceQ = faceQ.then(function () { return feedPage(p.id, null); }).then(function (d) {      /* one at a time, so Substack isn't rushed */
+      var c = (d.items || []).map(function (it) { return it.comment; }).filter(function (c) { return c && String(c.user_id) === String(p.id); })[0], f = {};
+      if (!c) (d.items || []).some(function (it) { return (c = ((it.post || {}).publishedBylines || []).filter(function (b) { return String(b.id) === String(p.id); })[0]); });
+      if (c) f = { photo: safeImg(c.photo_url) || '', handle: /^[\w.-]{1,64}$/.test(c.handle || '') ? c.handle : '' };
+      f.t = Date.now(); faces[p.id] = f; keepFaces();
+      if (f.photo) p.photo = f.photo;
+      if (!p.handle && f.handle) p.handle = f.handle;
+      if (f.photo) redraw();
+      return sleep(150);
+    }).catch(function () { faces[p.id] = {}; });
   }
   /* what pressing the button promised: the picture in view, and the locker open */
   function present(landed) {
@@ -1403,7 +1414,7 @@
       }, every);
       if (!b.notes.length && !b.list.length) { say('No public notes from ' + YEAR + ' for that handle yet.', true); return; }
       say(b.note || (b.est ? 'What a year! About ' + fmt(b.est.notes) + ' notes. To keep this quick, these pages use ' + fmt(b.notes.length) + ' of them from every season, so a “+” means there are probably more.' : b.partial ? 'Made from the ' + fmt(b.notes.length) + ' notes read so far.' : 'All ' + fmt(b.notes.length) + ' notes from ' + YEAR + ' are in.'));
-      meter(null); show(b); findFaces(b);
+      meter(null); show(b); redraw();
       if (b.pages && b.pages < MAX_PAGES * .9) { $('all').textContent = 'Read every note (' + minutes(b.pages * b.pace) + ')'; $('all').hidden = false; $('all').onclick = function () { run(b.profile.handle, true); }; }
       if (!DEMO) try { var q = new URLSearchParams(location.search); q.set('u', b.profile.handle); history.replaceState(null, '', '?' + q + location.hash); } catch (e) {}
     } catch (e) {

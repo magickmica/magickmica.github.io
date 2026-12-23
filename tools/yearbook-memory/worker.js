@@ -4,13 +4,14 @@
 
    When someone finishes reading a year on the Senior Page,
    the Constellation or Yearbook Signatures, the page saves the
-   result here for one day. Anyone who opens the same handle
+   result here for a week. Anyone who opens the same handle
    after that, on any device, gets it instantly.
 
    Storage: one KV namespace, bound to this Worker as  MEM.
    Keys:    notes:YEAR:handle   (the notes a year is made of)
             sign:YEAR:handle    (a finished signatures book)
-   Values:  gzipped JSON, kept for 24 hours.
+            lab:YEAR:handle     (a busy year the Extra Credit page sampled)
+   Values:  gzipped JSON, kept for a week.
 
    GET  /m?k=KEY   -> the saved bytes, or 404
    POST /m?k=KEY   -> save (gzipped JSON body)
@@ -22,10 +23,10 @@
    ========================================================== */
 
 const ALLOWED = ['https://magickmica.github.io', 'http://localhost:8000'];
-const DAY = 86400;                    /* seconds a saved year is kept */
+const KEEP = 7 * 86400;               /* seconds a saved year is kept: one week */
 const MAX_BYTES = 10 * 1024 * 1024;   /* largest upload (gzipped) */
 const RESAVE_AFTER = 3600 * 1000;     /* a key can be saved again after an hour */
-const KEY_RE = /^(notes|sign):(20\d\d):([a-z0-9_.-]{1,64})$/;
+const KEY_RE = /^(notes|sign|lab):(20\d\d):([a-z0-9_.-]{1,64})$/;
 
 function cors(origin) {
   return {
@@ -97,16 +98,17 @@ export default {
         return json({ error: 'does not match the key' }, origin, 400);
       if (m[1] === 'notes' && !Array.isArray(data.notes)) return json({ error: 'no notes' }, origin, 400);
       if (m[1] === 'sign' && !(data.got && Array.isArray(data.got.list))) return json({ error: 'no signatures' }, origin, 400);
+      if (m[1] === 'lab' && !(Array.isArray(data.notes) && Array.isArray(data.list) && data.est)) return json({ error: 'not a sampled year' }, origin, 400);
 
       try {
         const prof = await substack('https://substack.com/api/v1/user/' + encodeURIComponent(handle) + '/public_profile');
         if (String(prof.id) !== String(data.profile.id)) return json({ error: 'handle and id do not match' }, origin, 422);
-        if (m[1] === 'notes' && !(await notesLookReal(prof.id, data.notes))) return json({ error: 'notes do not match the feed' }, origin, 422);
+        if (m[1] !== 'sign' && !(await notesLookReal(prof.id, data.notes))) return json({ error: 'notes do not match the feed' }, origin, 422);
       } catch (e) {
         return json({ error: 'could not check with Substack: ' + e.message }, origin, 502);
       }
 
-      await env.MEM.put(key, buf, { expirationTtl: DAY, metadata: { t: Date.now() } });
+      await env.MEM.put(key, buf, { expirationTtl: KEEP, metadata: { t: Date.now() } });
       await env.MEM.put('t:' + key, String(Date.now()), { expirationTtl: 3600 });
       return json({ ok: true }, origin);
     }
