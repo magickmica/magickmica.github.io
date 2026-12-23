@@ -141,6 +141,7 @@ async function start() {
       if (on) { secret.hide(); this.seat = indexAt(rot); this.yaw = this.pitch = 0; paintSky(); spin = null; vel = 0; this.tune = music.start(); } else { if (this.tune) music.stop(); turnTo((indexAt(rot) + 1) % N); }
       this.on = on; if (calm.matches) this.k = on ? 1 : 0;
       stage.classList.toggle('riding', on); (on ? $('off') : $('climb')).focus({ preventScroll: true });
+      if (on && scrollY > 0 && scrollY < stage.offsetHeight) scrollTo({ top: 0 });   /* the whole window is the view from the seat */
     }
   };
   ['pointerenter', 'focus'].forEach((e) => $('climb').addEventListener(e, paintSky)); $('climb').addEventListener('click', () => ride.set(true)); $('off').addEventListener('click', () => ride.set(false));
