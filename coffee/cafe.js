@@ -140,7 +140,7 @@ export async function cafe(root) {
     const had = root.contains(document.activeElement) && document.activeElement, id = had && had.dataset && had.dataset.id, wasMain = had && had.classList.contains('main'), v = drinkName(), at = STEPS.indexOf(S.step);
     const [h, p, chips, buttons] = UI[S.step](); slip.dataset.step = S.step;
     if (title.textContent !== h) title.textContent = h; if (say.textContent !== p) say.textContent = p;
-    if (had !== hold || S.step !== 'drink') { picks.replaceChildren(...chips.filter(Boolean)); acts.replaceChildren(...buttons.filter(Boolean)); }
+    if (S.step !== 'drink' || !(pouring || had === hold) || !hold.isConnected) { picks.replaceChildren(...chips.filter(Boolean)); acts.replaceChildren(...buttons.filter(Boolean)); }
     else if (S.full && acts.children.length < 2) acts.append(next('Next: the foam', 'art'));
     lines.replaceChildren(...Object.keys(LINES).map((k, i) => { const li = el('li'), b = button('', () => go(k)); b.innerHTML = `<span>${LINES[k]}</span><i></i><b>${v[k] || (i < at ? 'none' : '')}</b>`; b.disabled = i >= at && !v[k] || k === S.step || (i > 1 && !S.full); if (S.busy) b.disabled = true; if (k === S.step) li.className = 'here'; li.append(b); return li; }));
     skip.hidden = S.step === 'sit';
@@ -177,7 +177,8 @@ export async function cafe(root) {
   const ray = new T.Raycaster(), at = new T.Vector2(); let down = null;
   const hit = (e) => { const r = canvas.getBoundingClientRect(); at.set((e.clientX - r.left) / r.width * 2 - 1, 1 - (e.clientY - r.top) / r.height * 2); ray.setFromCamera(at, camera); for (const [n, o] of [['mine', mine.group], ['hers', hers.group], ['cake', dish.group]]) if (o.visible && ray.intersectObject(o, true).length) return n; return null; };
   canvas.addEventListener('pointerdown', (e) => { down = [e.clientX, e.clientY]; if (S.step === 'drink' && S.drink && e.pointerType === 'mouse' && hit(e)) begin(); });
-  addEventListener('pointerup', () => { if (down) stop(); });
+  /* letting go anywhere stops the pour, whatever was pressed and wherever the pointer ended up */
+  ['pointerup', 'pointercancel'].forEach((n) => addEventListener(n, stop, true)); addEventListener('blur', stop);
   canvas.addEventListener('pointerup', (e) => {
     if (!down || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 9) { down = null; return; } down = null; if (S.step !== 'sit') return;
     const h = hit(e); if (h === 'mine' && S.full) sip(); else if (h === 'cake') bite(); else if (h === 'hers' && !S.thanks) { tween(.6, (k) => { hers.body.position.y = .06 + Math.abs(Math.sin(k * TAU2)) * .16 * (1 - k); }); snd.ding(1500); const b = acts.querySelector('.buy'); if (b) { b.classList.remove('look'); void b.offsetWidth; b.classList.add('look'); } }
