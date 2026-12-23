@@ -1119,13 +1119,15 @@
   PAGES.capsule = {
     tab: 'Time Capsule', title: 'Time Capsule', needsBook: false,
     blurb: 'Write to your next-December self and bury it. The letter stays sealed until December 1, ' + (YEAR + 1) + '.',
-    init: function () { var old = st.capsule; if (old && (old.t || old.sealed)) return; st.capsule = { t: '', sealed: null, open: false, dig: 1 }; },
+    init: function () { var old = st.capsule; if (old && (old.t || old.n || old.sealed)) return; st.capsule = { t: '', n: '', sealed: null, open: false, dig: 1 }; },
     facts: function () {
       if (!me) return [];
       var A = analyze(me), f = [me.est ? 'about ' + fmt(me.est.notes) + ' notes written' : plural(A.n, 'note') + (me.partial ? ' read so far' : ' written')];
       if (me.list[0]) f.push('best friend: ' + shortName(me.list[0].name));
       if (A.emojiTop[0]) f.push('favorite emoji: ' + A.emojiTop[0]); return f;
     },
+    /* who signs it: what they typed, or the name on the book */
+    signed: function () { return st.capsule.n.trim() || (me ? shortName(me.profile.name) : ''); },
     opens: function () { var s = st.capsule.sealed; return s ? new Date(s.y + 1, 11, 1) : OPENS; },
     draw: function (g) {
       var s = st.capsule, L = s.sealed, open = L && s.open, gy = 560, i;
@@ -1142,7 +1144,8 @@
         g.strokeStyle = 'rgba(62,99,221,.22)'; g.lineWidth = 2; for (i = py + 130; i < py + ph - 30; i += 58) { g.beginPath(); g.moveTo(160, i); g.lineTo(W - 160, i); g.stroke(); }
         text(g, 'Dear ' + ((L ? L.y : YEAR) + 1) + ' me,', 180, py + 88, { font: HAND, style: '600', size: 60, color: '#24408E', align: 'left' });
         para(g, (L ? L.t : s.t) || 'What do you hope is true by next December?', 180, py + 170, { font: HAND, style: '600', size: 50, max: W - 360, lines: 10, min: 30, color: (L ? L.t : s.t) ? '#1E2A55' : 'rgba(30,42,85,.4)', align: 'left', lead: 1.14 });
-        text(g, L ? L.n : me ? shortName(me.profile.name) : 'you', W - 180, py + ph - 60, { font: SIGN, size: 42, max: 560, color: '#C8203F', align: 'right' }); g.restore();
+        text(g, L ? L.n : this.signed() || 'you', W - 180, py + ph - 60, { font: SIGN, size: 42, min: 20, max: 700, color: '#C8203F', align: 'right' }); g.restore();
+        if (!L) { tap(130, py, W - 260, ph - 150, function () { $('letter').focus(); }); tap(130, py + ph - 150, W - 260, 150, function () { $('sign').focus(); }); }
       } else {
         /* the buried capsule, sinking as it is sealed */
         var cy = 880 - (1 - s.dig) * 520;
@@ -1159,11 +1162,12 @@
     panel: function (el) {
       var s = st.capsule, self = this, L = s.sealed;
       if (!L) {
-        el.innerHTML = '<div class="box"><label for="letter">Dear ' + (YEAR + 1) + ' me,</label><textarea id="letter" rows="6" maxlength="420" placeholder="By next December I hope…">' + esc(s.t) + '</textarea><div class="row"><button class="btn" id="seal" type="button">Seal and bury it</button></div></div>' +
+        el.innerHTML = '<div class="box"><label for="letter">Dear ' + (YEAR + 1) + ' me,</label><textarea id="letter" rows="6" maxlength="420" placeholder="By next December I hope…">' + esc(s.t) + '</textarea><label for="sign" style="margin-top:14px">Signed,</label><input class="txt" id="sign" maxlength="40" autocomplete="off" placeholder="' + esc(this.signed() || 'your name') + '" value="' + esc(s.n) + '"><div class="row"><button class="btn" id="seal" type="button">Seal and bury it</button></div></div>' +
           '<div class="box"><h3>Stuck? Start with one of these</h3>' + chips([['By next December I will finally have ', 'By next December…'], ['Please tell me you stopped ', 'Please stop…'], ['The person I want to thank this year is ', 'Thank you to…'], ['My wildest guess about you: ', 'A wild guess']], null, 'line') + '</div>';
         on('letter', function (e) { s.t = e.target.value; redraw(); }, 'oninput');
+        on('sign', function (e) { s.n = e.target.value; redraw(); }, 'oninput');
         onChips(el, 'line', function (t) { s.t = (s.t ? s.t.trimEnd() + ' ' : '') + t; refresh(); $('letter').focus(); });
-        on('seal', function () { if (!s.t.trim()) { $('letter').focus(); return toast('<p>Write a line first. Future you will want something to read.</p>'); } s.sealed = { t: s.t.trim(), n: me ? shortName(me.profile.name) : '', y: YEAR, f: self.facts() }; s.open = false; s.dig = 0; panel(); self.bury(); });
+        on('seal', function () { if (!s.t.trim()) { $('letter').focus(); return toast('<p>Write a line first. Future you will want something to read.</p>'); } s.sealed = { t: s.t.trim(), n: self.signed(), y: YEAR, f: self.facts() }; s.open = false; s.dig = 0; panel(); self.bury(); });
         return;
       }
       var due = Date.now() >= this.opens();
@@ -1174,7 +1178,7 @@
         '<div class="box"><h3>For testing</h3><div class="row"><button class="btn ghost" id="peek" type="button">' + (s.open ? 'Bury it again' : 'Pretend it’s December ' + (L.y + 1)) + '</button><button class="btn ghost" id="anew" type="button">Write a new one</button></div></div>';
       var url = SITE + '?p=capsule#c=' + pack(L);
       on('dig', function () { s.open = true; flash(); refresh(); }); on('peek', function () { s.open = !s.open; flash(); refresh(); });
-      on('anew', function () { st.capsule = { t: '', sealed: null, open: false, dig: 1 }; refresh(); });
+      on('anew', function () { st.capsule = { t: '', n: s.n, sealed: null, open: false, dig: 1 }; refresh(); });
       on('clink', function () { copy(url); });
       on('ics', function () {
         var d = (L.y + 1) + '1201', ics = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Magick Mica//Time Capsule//EN', 'BEGIN:VEVENT', 'UID:capsule-' + Date.now() + '@magickmica', 'DTSTAMP:' + new Date().toISOString().replace(/[-:]|\.\d+/g, ''), 'DTSTART;VALUE=DATE:' + d, 'SUMMARY:Open my time capsule', 'DESCRIPTION:' + url, 'URL:' + url, 'END:VEVENT', 'END:VCALENDAR'];
@@ -1196,10 +1200,13 @@
     cur = ORDER.indexOf(id) >= 0 ? id : 'super';
     $('tabs').querySelectorAll('button').forEach(function (b) {
       var is = b.dataset.p === cur; b.setAttribute('aria-pressed', is);
-      if (is) $('tabs').scrollTo({ left: b.offsetLeft - ($('tabs').clientWidth - b.offsetWidth) / 2, behavior: quiet ? 'auto' : 'smooth' });
+      if (is) $('tabs').scrollTo({ left: b.offsetLeft - ($('tabs').clientWidth - b.offsetWidth) / 2, behavior: 'auto' });      /* no slide: a second tap would land on a moving menu */
     });
     if (!DEMO) try { var q = new URLSearchParams(location.search); q.set('p', cur); history.replaceState(null, '', '?' + q); } catch (e) {}
     refresh();
+    /* the menu follows them down the page: switching from down there has to bring the new page into view */
+    var gap = document.querySelector('.stage').getBoundingClientRect().top - $('tabs').parentNode.offsetHeight;
+    if (!quiet && gap < 0) scrollTo(0, Math.max(0, scrollY + gap - 16));
   }
   $('tabs').innerHTML = ORDER.map(function (k) { return '<button type="button" data-p="' + k + '">' + PAGES[k].tab + '</button>'; }).join('');
   $('tabs').onclick = function (e) { var b = e.target.closest('button'); if (b) open(b.dataset.p); };
@@ -1241,7 +1248,7 @@
 
   ORDER.forEach(function (k) { if (!PAGES[k].needsBook) PAGES[k].init(); });
   var sealed = /^#c=([\w-]+)$/.exec(location.hash), letter = sealed && unpack(sealed[1]);
-  if (letter) { st.capsule = { t: '', sealed: letter, open: false, dig: 1 }; }
+  if (letter) { st.capsule = { t: '', n: '', sealed: letter, open: false, dig: 1 }; }
   open(letter ? 'capsule' : Q.get('p') || 'super', true);
   if (document.fonts) Promise.all(['60px ' + TAG, '700 20px ' + MONO, '400 20px ' + MONO, '600 40px ' + HAND, '40px ' + SIGN, '40px ' + MARK].map(function (f) { return document.fonts.load(f); })).then(redraw, redraw);
   var first = Q.get('u') || (DEMO && DEMO.first);
