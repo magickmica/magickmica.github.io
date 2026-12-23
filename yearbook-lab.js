@@ -882,6 +882,11 @@
     return b.words = Object.keys(n).sort(function (x, y) { return n[y] - n[x] || (x < y ? -1 : 1); }).slice(0, 40);
   }
   var PAINT = { teal: ['Teal', '#1E9A91', '#137069', '#0C4A46'], pink: ['Pink', '#E9608A', '#B83A63', '#74203E'], blue: ['Blue', '#3D74C4', '#294F8C', '#19325C'], yellow: ['Yellow', '#F0B02E', '#C4841A', '#7C500D'], purple: ['Purple', '#8A5BB8', '#643C8C', '#3E2259'] };
+  /* any other color: the shadows are the same color, darker */
+  function mix(hex, k) { return '#' + [1, 3, 5].map(function (i) { return ('0' + Math.round(parseInt(hex.substr(i, 2), 16) * k).toString(16)).slice(-2); }).join(''); }
+  function paintOf(s) { return !s ? PAINT.teal : s.paint === 'own' ? ['Your color', s.color, mix(s.color, .74), mix(s.color, .46)] : PAINT[s.paint]; }
+  /* white lettering, unless the paint under it is too pale to read it */
+  function inkOn(hex) { return (parseInt(hex.substr(1, 2), 16) * 299 + parseInt(hex.substr(3, 2), 16) * 587 + parseInt(hex.substr(5, 2), 16) * 114) / 1000 > 158 ? '#2B1240' : '#fff'; }
   var INKED = ['#E9557F', '#1FA59A', '#F2A02E', '#3E63DD', '#7B4BA0', '#D8344F'];
   PAGES.locker = {
     tab: 'My Locker', title: 'My Locker', needsBook: true,
@@ -894,7 +899,7 @@
         old.shelf = old.mine ? old.shelf.map(function (p) { return p && (now[p.id] || p); }) : this.restacked().slice(0, 5);
         return;
       }
-      st.locker = { h: h, shelf: this.restacked().slice(0, 5), mine: false, slot: null, q: '', open: old && old.h === h ? old.open : 0, paint: old ? old.paint : 'teal', items: [], sel: null, take: 1, touched: false };
+      st.locker = { h: h, shelf: this.restacked().slice(0, 5), mine: false, slot: null, q: '', open: old && old.h === h ? old.open : 0, paint: old ? old.paint : 'teal', color: old ? old.color : '#FF7A59', items: [], sel: null, take: 1, touched: false };
       this.fill();
     },
     /* everyone they restacked this year, most first */
@@ -996,7 +1001,7 @@
       onChips($('names'), 'put', function (id) { self.put(id); });
     },
     draw: function (g, clean) {
-      var s = st.locker, C = PAINT[s ? s.paint : 'teal'], i;
+      var s = st.locker, C = paintOf(s), i;
       g.fillStyle = '#E9DDC4'; g.fillRect(0, 0, W, H); g.fillStyle = C[1]; g.fillRect(0, 26, 34, 1230); g.fillRect(W - 34, 26, 34, 1230); g.fillStyle = '#5C4A3A'; g.fillRect(0, 1262, W, 88);
       g.fillStyle = C[2]; rr(g, 46, 26, W - 92, 1236, 14); g.fill();
       if (s && s.open > 0) {
@@ -1005,8 +1010,8 @@
         /* the shelf: framed photos, each one can be changed */
         for (i = 0; i < 5; i++) this.frame(g, s.shelf[i], i, !clean && s.slot === i);
         g.fillStyle = C[2]; g.fillRect(74, 304, W - 148, 30); g.fillStyle = 'rgba(255,255,255,.22)'; g.fillRect(74, 304, W - 148, 6);
-        text(g, s.mine ? 'picked from my restacks' : 'most restacked, ' + YEAR, W / 2, 329, { font: MONO, style: '700', size: 22, color: '#fff' });
-        g.fillStyle = C[2]; g.fillRect(74, 1180, W - 148, 54); text(g, shortName(owner().name) + '’s locker, ' + YEAR, W / 2, 1219, { font: MONO, style: '700', size: 32, max: 880, color: '#fff' });
+        text(g, s.mine ? 'picked from my restacks' : 'most restacked, ' + YEAR, W / 2, 329, { font: MONO, style: '700', size: 22, color: inkOn(C[2]) });
+        g.fillStyle = C[2]; g.fillRect(74, 1180, W - 148, 54); text(g, shortName(owner().name) + '’s locker, ' + YEAR, W / 2, 1219, { font: MONO, style: '700', size: 32, max: 880, color: inkOn(C[2]) });
         for (i = 0; i < s.items.length; i++) this.item(g, s.items[i], !clean && s.sel === s.items[i]);
       }
       if (!s || s.open < 1) {
@@ -1019,7 +1024,7 @@
         g.save(); g.translate(480, 560); g.rotate(-.04); g.fillStyle = '#FFFDF6'; g.shadowColor = 'rgba(0,0,0,.35)'; g.shadowOffsetY = 6; g.fillRect(-300, -72, 600, 144); g.shadowColor = 'transparent'; text(g, s ? shortName(owner().name) : 'Whose locker?', 0, 30, { font: TAG, size: 88, max: 540, color: '#D8344F' }); g.restore();
         g.fillStyle = '#C9CFD8'; rr(g, 806, 640, 62, 240, 18); g.fill(); g.fillStyle = '#8D96A3'; rr(g, 822, 664, 30, 150, 12); g.fill();
         g.save(); g.translate(690, 770); g.rotate(s ? s.open * 5 : 0); g.beginPath(); g.arc(0, 0, 92, 0, 7); g.fillStyle = '#23262D'; g.fill(); g.lineWidth = 8; g.strokeStyle = '#C9CFD8'; g.stroke(); g.strokeStyle = '#fff'; g.lineWidth = 4; for (i = 0; i < 40; i++) { var a = i / 20 * Math.PI, q = i % 5 ? 76 : 64; g.beginPath(); g.moveTo(Math.cos(a) * q, Math.sin(a) * q); g.lineTo(Math.cos(a) * 85, Math.sin(a) * 85); g.stroke(); } g.beginPath(); g.arc(0, 0, 32, 0, 7); g.fillStyle = '#C9CFD8'; g.fill(); g.restore();
-        if (s) text(g, 'tap to open', 300, 790, { font: HAND, style: '600', size: 62, color: '#fff' });
+        if (s) text(g, 'tap to open', 300, 790, { font: HAND, style: '600', size: 62, color: inkOn(C[1]) });
         g.restore();
         if (s && !s.open) tap(0, 0, W, H, function () { PAGES.locker.swing(1); });
       }
@@ -1042,8 +1047,18 @@
     panel: function (el) {
       var s = st.locker, self = this, it = s.sel, has = function (k, v) { return s.items.some(function (x) { return x.k === k && (k === 'pal' ? x.p.id === v : x.t === v); }); };
       if (s.open < 1) { el.innerHTML = '<div class="box"><button class="btn" id="swing" type="button">Open the locker</button></div><div class="box"><h3>Paint</h3>' + paints() + '</div>'; on('swing', function () { self.swing(1); }); return onPaint(); }
-      function paints() { return chips(Object.keys(PAINT).map(function (k) { return [k, PAINT[k][0]]; }), s.paint, 'paint'); }
-      function onPaint() { onChips(el, 'paint', function (k) { s.paint = k; refresh(); }); }
+      function paints() { return chips(Object.keys(PAINT).map(function (k) { return [k, PAINT[k][0]]; }), s.paint, 'paint')
+        .replace(/<\/div>$/, '<label class="anycolor' + (s.paint === 'own' ? ' on' : '') + '"><input type="color" id="anycolor" value="' + s.color + '">Any color</label></div>'); }
+      function onPaint() {
+        onChips(el, 'paint', function (k) { s.paint = k; refresh(); });
+        /* repaint while they choose, but leave the panel alone: rebuilding it would close the picker */
+        var own = $('anycolor');
+        own.oninput = own.onchange = function () {
+          s.color = own.value; s.paint = 'own'; redraw();
+          own.parentNode.classList.add('on'); el.querySelectorAll('[data-paint]').forEach(function (b) { b.setAttribute('aria-pressed', 'false'); });
+        };
+        own.onclick = function () { if (s.paint !== 'own') own.onchange(); };
+      }
       var words = topWords(me).filter(function (w) { return !has('word', w); }).slice(0, 10), pals = me.list.filter(function (p) { return !has('pal', p.id); }).slice(0, 8);
       var all = this.restacked(), fp = s.slot != null && s.shelf[s.slot], shelf = '';
       if (all.length) shelf = s.slot == null
