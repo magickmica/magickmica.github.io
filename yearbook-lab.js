@@ -215,7 +215,14 @@
     await Promise.all([hand(), hand(), hand()]);
     return failed + jobs.length - next;
   }
-  var QUICK = 60, SPOTS = 40, ENOUGH = 14, PATIENCE = 45000;      /* a year longer than QUICK pages is read at up to SPOTS places spread across it; on a slow day ENOUGH of them will do */
+  /* the stretches of the year nobody has opened yet */
+  function unread(spots, from, to) {
+    var at = from, out = [];
+    spots.slice().sort(function (a, b) { return a[0] - b[0]; }).forEach(function (s) { if (s[0] > at) out.push([at, s[0]]); at = Math.max(at, s[1]); });
+    if (at < to) out.push([at, to]);
+    return out;
+  }
+  var QUICK = 60, FIRST = 8, SPOTS = 40, ENOUGH = 14, PATIENCE = 45000;      /* a year longer than QUICK pages is read at up to SPOTS places spread across it; on a slow day ENOUGH of them will do */
   async function readYear(profile, onPage, every) {
     var rd = newReader(profile), t0 = Date.now(), from = +new Date(YEAR + '-01-01'), to = Math.min(t0, +new Date((YEAR + 1) + '-01-01')), span = to - from, page = 0, cursor = null, spot = to, data;
     async function turn(c) { var d = await feedPage(profile.id, c); page++; rd.add(d.items || []); return d; }
@@ -254,12 +261,39 @@
     spots = spots.map(function (at, k) { return [(k * .618) % 1, at]; }).sort(function (a, b) { return a[0] - b[0]; }).map(function (x) { return x[1]; });
     rd.spots.push([spot, to]);
     var began = Date.now();
-    await hands(spots, async function (at) {
-      if (seen >= ENOUGH && Date.now() - began > PATIENCE) return;
-      var d = await turn(bookmarkAt(at)), c = d.nextCursor != null ? d.nextCursor : d.next_cursor;
-      rd.spots.push([Math.max(from, c != null && bookmarkDate(c) || from), at]); seen++;
-      onPage(rd, { f: Math.max(seen / SPOTS, Math.min(seen / ENOUGH, (Date.now() - began) / PATIENCE)), page: page, spots: seen });
-    });
+    async function dip(list) {
+      await hands(list, async function (at) {
+        if (seen >= ENOUGH && Date.now() - began > PATIENCE) return;
+        var d = await turn(bookmarkAt(at)), c = d.nextCursor != null ? d.nextCursor : d.next_cursor;
+        rd.spots.push([Math.max(from, c != null && bookmarkDate(c) || from), at]); seen++;
+        onPage(rd, { f: Math.max(seen / SPOTS, Math.min(seen / ENOUGH, (Date.now() - began) / PATIENCE)), page: page, spots: seen });
+      });
+    }
+    /* the first pages may have caught a busy few days in a quieter year, so judge the year again from
+       places all over it, and read everything after all when what's left is within reach */
+    function judge() {
+      var g = unread(rd.spots, from, to), gone = span; g.forEach(function (x) { gone -= x[1] - x[0]; });
+      pages = Math.max(page, Math.ceil(page * span / Math.max(1, gone)));
+      return pages - page <= QUICK ? g : null;
+    }
+    await dip(spots.slice(0, FIRST));
+    var gaps = seen >= FIRST - 2 ? judge() : null;
+    if (!gaps) { await dip(spots.slice(FIRST)); if (seen >= SPOTS - 4) gaps = judge(); else if (seen) judge(); }
+    if (gaps && !stopRequested) {
+      var f0 = Math.min(.9, page / pages), all = gaps.reduce(function (n, x) { return n + x[1] - x[0]; }, 0) || 1, filled = 0;
+      left = await hands(gaps.map(function (x) { return { lo: x[0], hi: x[1] }; }), async function (j) {
+        var c = bookmarkAt(j.hi), at = j.hi;
+        while (at > j.lo) {
+          if (stopRequested || page >= MAX_PAGES) throw new Error('stopped');
+          var d = await turn(c), was = at; c = d.nextCursor != null ? d.nextCursor : d.next_cursor;
+          at = c == null || !(d.items || []).length ? j.lo : Math.max(j.lo, bookmarkDate(c) || j.lo); filled += was - at;
+          rd.spots.push([at, was]);
+          onPage(rd, { f: f0 + (1 - f0) * filled / all, page: page, t0: t0, every: true });
+          if (at > j.lo) await sleep(120);
+        }
+      });
+      if (!left) { rd.spots = []; return rd.book(false); }
+    }
     if (seen < 6) return rd.book(true);
     var b = rd.book(true); b.pages = pages; b.pace = (Date.now() - t0) / page; return b;
   }
@@ -1243,11 +1277,11 @@
       var b = await loadBook(input, function (rd, at) {
         var gone = at.t0 ? Date.now() - at.t0 : 0;
         meter(at.f * 100); $('early').hidden = at.page < 3;
-        say(at.spots ? 'Big year! Picking notes from all over ' + YEAR + ': ' + pct(Math.min(1, at.f)) + '…' : 'Reading ' + YEAR + ': ' + pct(Math.min(1, at.f)) + (at.every && at.f > .1 ? ', ' + minutes(gone * (1 - at.f) / at.f) + ' left' : '…'));
+        say(at.spots ? 'Looking around ' + YEAR + ': ' + pct(Math.min(1, at.f)) + '…' : 'Reading ' + YEAR + ': ' + pct(Math.min(1, at.f)) + (at.every && at.f > .1 ? ', ' + minutes(gone * (1 - at.f) / at.f) + ' left' : '…'));
         if (!drawn && (at.spots >= 8 || at.every && at.page > 7)) { var snap = rd.book(true); if (snap.notes.length) { drawn = true; show(snap); } }      /* something to look at while the rest loads */
       }, every);
       if (!b.notes.length && !b.list.length) { say('No public notes from ' + YEAR + ' for that handle yet.', true); return; }
-      say(b.note || (b.est ? 'Made from ' + fmt(b.notes.length) + ' notes picked from across ' + YEAR + ', out of about ' + fmt(b.est.notes) + '. Totals are estimates.' : b.partial ? 'Made from the ' + fmt(b.notes.length) + ' notes read so far.' : 'All ' + fmt(b.notes.length) + ' notes from ' + YEAR + ' are in.'));
+      say(b.note || (b.est ? 'What a year! About ' + fmt(b.est.notes) + ' notes. To keep this quick, these pages use ' + fmt(b.notes.length) + ' of them from every season, so a “+” means there are probably more.' : b.partial ? 'Made from the ' + fmt(b.notes.length) + ' notes read so far.' : 'All ' + fmt(b.notes.length) + ' notes from ' + YEAR + ' are in.'));
       meter(null); show(b);
       if (b.pages && b.pages < MAX_PAGES * .9) { $('all').textContent = 'Read every note (' + minutes(b.pages * b.pace) + ')'; $('all').hidden = false; $('all').onclick = function () { run(b.profile.handle, true); }; }
       if (!DEMO) try { var q = new URLSearchParams(location.search); q.set('u', b.profile.handle); history.replaceState(null, '', '?' + q + location.hash); } catch (e) {}
