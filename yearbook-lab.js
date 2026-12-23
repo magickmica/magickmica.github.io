@@ -905,6 +905,8 @@
       try {
         var b = await loadBook(h, function (rd, at) { m('Reading their notes, page ' + at.page + '…'); if (at.page >= 60) stopRequested = true; });   /* a friend's side is only read about 60 pages deep */
         var known = me.list.filter(function (p) { return p.id === String(b.profile.id); })[0];
+        if (known) { if (!known.photo) known.photo = safeImg(b.profile.photo_url) || '';      /* someone only @-mentioned came without a face */
+          if (!known.handle) known.handle = b.profile.handle || ''; }
         s.guest = known || { id: String(b.profile.id), name: b.profile.name, handle: b.profile.handle, photo: b.profile.photo_url, total: 0 };
         s.id = s.guest.id; s.them = b; s.gap = 150;
         if (cur === 'neck') refresh();
@@ -1172,6 +1174,8 @@
           var pr = await findProfile(v), id = String(pr.id);
           if (id === String(me.profile.id)) { msg.textContent = 'That’s you! Pick a friend instead.'; return; }
           var p = self.pool().filter(function (x) { return x.id === id; })[0];
+          if (p && !p.photo) p.photo = safeImg(pr.photo_url) || '';
+          if (p && !p.handle && /^[\w.-]{1,64}$/.test(pr.handle || '')) p.handle = pr.handle;
           if (!p) { p = { id: id, name: String(pr.name || pr.handle || 'a friend').slice(0, 120), handle: /^[\w.-]{1,64}$/.test(pr.handle || '') ? pr.handle : '', photo: safeImg(pr.photo_url) || '', restacks: 0, quotes: 0, mentions: 0, recent: 0, added: true }; (s.extra = s.extra || []).push(p); }
           if (st.locker !== s || s.slot !== slot) return;
           self.put(id);
