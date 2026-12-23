@@ -899,7 +899,7 @@
         old.shelf = old.mine ? old.shelf.map(function (p) { return p && (now[p.id] || p); }) : this.restacked().slice(0, 5);
         return;
       }
-      st.locker = { h: h, shelf: this.restacked().slice(0, 5), mine: false, slot: null, q: '', open: old && old.h === h ? old.open : 0, paint: old ? old.paint : 'teal', color: old ? old.color : '#FF7A59', items: [], sel: null, take: 1, touched: false };
+      st.locker = { h: h, shelf: this.restacked().slice(0, 5), mine: false, slot: null, q: '', open: old && old.h === h ? old.to : 0, to: old && old.h === h ? old.to : 0, paint: old ? old.paint : 'teal', color: old ? old.color : '#FF7A59', items: [], sel: null, take: 1, touched: false };
       this.fill();
     },
     /* everyone they restacked this year, most first */
@@ -1026,12 +1026,13 @@
         g.save(); g.translate(690, 770); g.rotate(s ? s.open * 5 : 0); g.beginPath(); g.arc(0, 0, 92, 0, 7); g.fillStyle = '#23262D'; g.fill(); g.lineWidth = 8; g.strokeStyle = '#C9CFD8'; g.stroke(); g.strokeStyle = '#fff'; g.lineWidth = 4; for (i = 0; i < 40; i++) { var a = i / 20 * Math.PI, q = i % 5 ? 76 : 64; g.beginPath(); g.moveTo(Math.cos(a) * q, Math.sin(a) * q); g.lineTo(Math.cos(a) * 85, Math.sin(a) * 85); g.stroke(); } g.beginPath(); g.arc(0, 0, 32, 0, 7); g.fillStyle = '#C9CFD8'; g.fill(); g.restore();
         if (s) text(g, 'tap to open', 300, 790, { font: HAND, style: '600', size: 62, color: inkOn(C[1]) });
         g.restore();
-        if (s && !s.open) tap(0, 0, W, H, function () { PAGES.locker.swing(1); });
+        if (!s) tap(0, 0, W, H, function () { $('handle').focus(); });
+        else if (!s.open) tap(0, 0, W, H, function () { PAGES.locker.swing(1); });
       }
       credit(g, '#F1E3C6');
     },
     swing: function (to) {
-      var s = st.locker, from = s.open, t0 = performance.now(); s.sel = s.slot = null;
+      var s = st.locker, from = s.open, t0 = performance.now(); s.sel = s.slot = null; s.to = to;      /* `to` survives if more notes arrive mid-swing */
       if (matchMedia('(prefers-reduced-motion:reduce)').matches) { s.open = to; return refresh(); }
       (function step(t) { var k = Math.max(0, Math.min(1, (t - t0) / 800)); s.open = from + (to - from) * k * k * (3 - 2 * k); if (k < 1 && cur === 'locker' && st.locker === s) { redraw(); requestAnimationFrame(step); } else { s.open = to; if (cur === 'locker') refresh(); } })(t0);
     },
@@ -1195,9 +1196,12 @@
   };
 
   /* ───────────── tabs, form, start ───────────── */
-  var ORDER = ['super', 'locker', 'lunch', 'report', 'pass', 'neck', 'capsule'];
+  var ORDER = ['locker', 'super', 'lunch', 'report', 'pass', 'neck', 'capsule'];
+  /* the button by the handle says what it will do on the page they are looking at */
+  var GO = { locker: 'Open my locker', super: 'Show my superlatives', lunch: 'Show my lunch table', report: 'Show my report card', pass: 'Write my hall pass', neck: 'Make my necklace', capsule: 'Add my year' };
   function open(id, quiet) {
-    cur = ORDER.indexOf(id) >= 0 ? id : 'super';
+    cur = ORDER.indexOf(id) >= 0 ? id : ORDER[0];
+    $('go').textContent = GO[cur] + ' ✦';
     $('tabs').querySelectorAll('button').forEach(function (b) {
       var is = b.dataset.p === cur; b.setAttribute('aria-pressed', is);
       if (is) $('tabs').scrollTo({ left: b.offsetLeft - ($('tabs').clientWidth - b.offsetWidth) / 2, behavior: 'auto' });      /* no slide: a second tap would land on a moving menu */
@@ -1219,23 +1223,32 @@
     return e.busy ? 'Substack is asking everyone to slow down. Try again in a few minutes.' : 'Substack didn’t answer. Try again in a minute.';
   }
   function useBook(b) { me = b; ORDER.forEach(function (k) { PAGES[k].init(); }); refresh(); }
+  /* what pressing the button promised: the picture in view, and the locker open */
+  function present(landed) {
+    var top = document.querySelector('.stage').getBoundingClientRect().top, bar = $('tabs').parentNode.offsetHeight;
+    if (top > innerHeight * .4 || top < 0 && !landed) scrollTo(0, Math.max(0, scrollY + top - bar - 16));
+    if (cur === 'locker' && st.locker && !st.locker.to) PAGES.locker.swing(1);
+  }
   var busy = false;
   function minutes(ms) { var m = Math.round(ms / 6e4); return m < 1 ? 'under a minute' : 'about ' + plural(m, 'minute'); }
   /* every: read each page of a very busy year instead of dipping into it */
   async function run(input, every) {
-    input = String(input || '').trim(); if (busy || !input) return;
+    input = String(input || '').trim(); if (busy) return;
+    if (!input) { $('handle').focus(); return say('Type your Substack handle first.', true); }
+    if (!every && me && (!me.partial || me.est) && cleanHandle(input).handle === me.profile.handle.toLowerCase()) { $('handle').blur(); return present(); }      /* already read */
     busy = true; stopRequested = false; $('go').disabled = true; $('all').hidden = true; meter(3); say('Looking up ' + input + '…');
-    var drawn = every;
+    var drawn = every, shown = every;
+    function show(b) { useBook(b); if (!shown) { shown = true; $('handle').blur(); present(true); } }
     try {
       var b = await loadBook(input, function (rd, at) {
         var gone = at.t0 ? Date.now() - at.t0 : 0;
         meter(at.f * 100); $('early').hidden = at.page < 3;
         say(at.spots ? 'Big year! Picking notes from all over ' + YEAR + ': ' + pct(Math.min(1, at.f)) + '…' : 'Reading ' + YEAR + ': ' + pct(Math.min(1, at.f)) + (at.every && at.f > .1 ? ', ' + minutes(gone * (1 - at.f) / at.f) + ' left' : '…'));
-        if (!drawn && (at.spots >= 8 || at.every && at.page > 7)) { var snap = rd.book(true); if (snap.notes.length) { drawn = true; useBook(snap); } }      /* something to look at while the rest loads */
+        if (!drawn && (at.spots >= 8 || at.every && at.page > 7)) { var snap = rd.book(true); if (snap.notes.length) { drawn = true; show(snap); } }      /* something to look at while the rest loads */
       }, every);
       if (!b.notes.length && !b.list.length) { say('No public notes from ' + YEAR + ' for that handle yet.', true); return; }
-      useBook(b);
       say(b.note || (b.est ? 'Made from ' + fmt(b.notes.length) + ' notes picked from across ' + YEAR + ', out of about ' + fmt(b.est.notes) + '. Totals are estimates.' : b.partial ? 'Made from the ' + fmt(b.notes.length) + ' notes read so far.' : 'All ' + fmt(b.notes.length) + ' notes from ' + YEAR + ' are in.'));
+      meter(null); show(b);
       if (b.pages && b.pages < MAX_PAGES * .9) { $('all').textContent = 'Read every note (' + minutes(b.pages * b.pace) + ')'; $('all').hidden = false; $('all').onclick = function () { run(b.profile.handle, true); }; }
       if (!DEMO) try { var q = new URLSearchParams(location.search); q.set('u', b.profile.handle); history.replaceState(null, '', '?' + q + location.hash); } catch (e) {}
     } catch (e) {
@@ -1249,7 +1262,7 @@
   ORDER.forEach(function (k) { if (!PAGES[k].needsBook) PAGES[k].init(); });
   var sealed = /^#c=([\w-]+)$/.exec(location.hash), letter = sealed && unpack(sealed[1]);
   if (letter) { st.capsule = { t: '', n: '', sealed: letter, open: false, dig: 1 }; }
-  open(letter ? 'capsule' : Q.get('p') || 'super', true);
+  open(letter ? 'capsule' : Q.get('p') || ORDER[0], true);
   if (document.fonts) Promise.all(['60px ' + TAG, '700 20px ' + MONO, '400 20px ' + MONO, '600 40px ' + HAND, '40px ' + SIGN, '40px ' + MARK].map(function (f) { return document.fonts.load(f); })).then(redraw, redraw);
   var first = Q.get('u') || (DEMO && DEMO.first);
   if (first) { $('handle').value = first; run(first); }
