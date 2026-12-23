@@ -189,3 +189,21 @@ Signal Band and Reader, or the Explore pages stop getting new notes.
 - The sample locker and Extra Credit pictures star the Magick Mica characters, not real people.
 - **The earlier design is saved whole as `index-chapters.html`** (Circus, Winter Carnival,
   MagickOS 98, Academy, Dream & Divine). To bring it back, copy that file over `index.html`.
+
+---
+
+## THE TWO CUP CAFÉ (coffee/)
+
+The 3D "make a coffee" section on the homepage, also on its own page at `coffee/`. It ends on Mica's
+empty cup and the Ko-fi link.
+
+| File | Job |
+|---|---|
+| `coffee/cafe.js` | The steps, the words on the ticket, pouring, camera, the saved picture. |
+| `coffee/things.js` | Everything drawn in 3D: machine, cups, foam shapes (`ART`), toppings (`TOPS`), cakes (`CAKES`), drinks (`DRINKS`). |
+| `coffee/cafe.css` | How the counter and ticket are laid out. |
+
+- **New cake, topping, drink or foam shape:** add one entry to its list in `things.js`.
+- It uses `carousel/vendor/three.js`, so don't delete that file. The homepage only downloads it when
+  someone scrolls near the café.
+- It can't tell whether someone really paid on Ko-fi, so the thank-you says "if you bought me that coffee".
