@@ -504,7 +504,7 @@
     setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 4000);
   }
   function bar(p) { var b = $('bar'); if (p == null) { b.hidden = true; return; } b.hidden = false; b.firstChild.style.width = Math.round(p * 100) + '%'; }
-  function lock(on) { ['video', 'gif', 'next', 'pause', 'go'].forEach(function (id) { $(id).disabled = on; }); }
+  function lock(on) { ['video', 'gif', 'png', 'next', 'pause', 'go'].forEach(function (id) { $(id).disabled = on; }); }
   function fileName(ext) { return 'friend-mosaic-' + (show.me.handle || YEAR) + '.' + ext; }
   function saved(kind) { toast('<h3>Saved ✓</h3><p class="small">Post the ' + kind + ' in a note and tag a few of the friends in it.</p>'); }
 
@@ -554,6 +554,18 @@
       await saveBlob(blob, fileName('gif')).then(function () { saved('GIF'); }, function (e) { if (!e || e.name !== 'AbortError') toast('<p class="small">The GIF didn’t save here. The video might.</p>'); });
     } catch (e) { if (window.console) console.error(e); toast('<p class="small">The GIF didn’t work in this browser. Try the video.</p>'); }
     finally { w.terminate(); bar(null); lock(false); }
+  };
+  /* a square still of the face on screen, edge to edge, ready to be a profile picture */
+  $('png').onclick = function () {
+    if (!show || recording) return;
+    var j = Math.max(0, curFace), A = show.L[j], c = document.createElement('canvas'); c.width = c.height = SIDE;
+    var x = c.getContext('2d'); x.fillStyle = '#0B0417'; x.fillRect(0, 0, SIDE, SIDE); x.translate(-OX, -OY);
+    for (var i = 0; i < T; i++) stamp(x, i, A.col[i], CX[A.pos[i]], CY[A.pos[i]], 1);
+    var who = show.portraits[j].p;
+    c.toBlob(function (b) {
+      saveBlob(b, 'friend-mosaic-' + (who.handle || show.me.handle || YEAR) + '.png').then(function () { toast('<h3>Saved ✓</h3><p class="small">It’s square, so it works as a profile picture. Tap another face above first to save that one instead.</p>'); },
+        function (e) { if (!e || e.name !== 'AbortError') toast('<p class="small">The picture didn’t save here. A screenshot works too.</p>'); });
+    }, 'image/png');
   };
   $('copy').onclick = function () {
     var s = 'My Substack friends, stamped ' + fmt(T) + ' times into one face after another ✦ Make yours: ' + SITE;
