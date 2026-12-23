@@ -179,13 +179,19 @@ mark{--hi:#f6ff2e;color:inherit;padding:0 .32em;margin-left:-.32em;border-radius
   .ride .turn{position:absolute;top:0}.name{top:2px;bottom:auto}
   .tools{flex-direction:column}
   #prev{left:0}#next{right:0}
-  /* in the seat: hop off on the left, the paper corner on the right */
-  #off{left:14px;bottom:18px;transform:none}
-  .extra-tab{right:12px;bottom:16px;padding:6px 38px 8px 30px}
-  .extra-tab mark{font-size:25px}.extra-tab span{font-size:17px}
-  .extra-tab svg{right:9px;width:22px;height:22px;margin-top:-11px}
 }
 @media(max-height:792px){.card{padding-block:10px 12px}.card p{min-height:0}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 @media(max-width:360px),(max-width:1099px) and (max-height:664px){.stage header p{display:none}}
 @media(max-width:360px){.name{padding:0 12px 2px;font-size:15px}}
+
+/* in the seat the view is the point: the stage fills the window, so the Extra Credit page no longer peeks in under it, */
+.stage.riding{height:calc(100vh - 57px);height:calc(100svh - 57px);max-height:none}
+/* Extra Credit shrinks to a strip of paper right beside Hop off, clear of the ride */
+.riding #off{transform:translateX(calc(-100% - 6px))}
+.riding .extra-tab{left:calc(50% + 6px);right:auto;bottom:26px;min-height:52px;justify-content:center;padding:4px 40px 4px 32px;transform:rotate(-2deg);white-space:nowrap}
+.riding .extra-tab span{display:none}
+.riding .extra-tab mark{font-size:26px}
+.riding .extra-tab svg{right:11px;width:22px;height:22px;margin-top:-11px}
+.riding .extra-tab:hover{transform:rotate(0) translateY(-2px)}
+@media(max-width:700px){.riding #off,.riding .extra-tab{bottom:18px}.riding .extra-tab{padding:4px 34px 4px 30px}.riding .extra-tab mark{font-size:22px}.riding .extra-tab svg{right:8px}}
