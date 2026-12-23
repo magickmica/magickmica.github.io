@@ -941,14 +941,17 @@
       if (old && old.h === h && old.touched) {      /* don't tidy up a locker someone is decorating, only bring its counts up to date */
         var now = {}; me.list.forEach(function (p) { now[p.id] = p; });
         old.items.forEach(function (it) { if (it.p) it.p = now[it.p.id] || it.p; });
-        old.shelf = old.mine ? old.shelf.map(function (p) { return p && (now[p.id] || p); }) : this.restacked().slice(0, 5);
+        old.shelf = old.mine ? old.shelf.map(function (p) { return p && (now[p.id] || p); }) : this.pool().slice(0, 5);
         return;
       }
-      st.locker = { h: h, shelf: this.restacked().slice(0, 5), mine: false, slot: null, q: '', tool: 'shelf', open: old && old.h === h ? old.to : 0, to: old && old.h === h ? old.to : 0, paint: old ? old.paint : 'teal', color: old ? old.color : '#FF7A59', items: [], sel: null, take: 1, touched: false };
+      st.locker = { h: h, shelf: this.pool().slice(0, 5), extra: [], mine: false, slot: null, q: '', tool: 'shelf', open: old && old.h === h ? old.to : 0, to: old && old.h === h ? old.to : 0, paint: old ? old.paint : 'teal', color: old ? old.color : '#FF7A59', items: [], sel: null, take: 1, touched: false };
       this.fill();
     },
     /* everyone they restacked this year, most first */
     restacked: function () { return me.list.filter(function (p) { return p.restacks > 0; }).sort(function (a, b) { return b.restacks - a.restacks || b.score - a.score; }); },
+    /* who can go on the shelf: the people they restacked, or if nobody, the people they quoted or mentioned, plus anyone added by hand */
+    pool: function () { var r = this.restacked(), x = st.locker && st.locker.h === me.profile.handle && st.locker.extra || []; return (r.length ? r : me.list.slice()).concat(x); },
+    badge: function (p) { return p.added ? '♥ added' : p.restacks ? '↻ ' + fmt(p.restacks) + (me.est ? '+' : '') : '♥ ' + fmt(p.quotes + p.mentions) + (me.est ? '+' : ''); },
     fill: function () {
       var s = st.locker, A = analyze(me), W0 = topWords(me), good = A.top.filter(function (n) { var t = n.text.replace(/https?:\S+/g, '').trim(); return t.length > 14 && t.length < 130; })[0];
       s.items = [{ k: 'photo' }];
@@ -1020,18 +1023,18 @@
       if (chosen) { flat(); g.strokeStyle = '#FFE14D'; g.lineWidth = 5; g.setLineDash([14, 9]); rr(g, -w / 2 - 9, -h / 2 - 9, w + 18, h + 18, 14); g.stroke(); g.setLineDash([]); }
       g.restore();
     },
-    frame: function (g, p, i, chosen) {
+    frame: function (g, p, i, chosen, clean) {
       var w = 158, h = 206, x = 169 + i * 185.5, y = 304 - h / 2, c = ['#D9A02B', '#E9608A', '#F4EFE2', '#8A5BB8', '#3D74C4'][i], dark = i === 0 || i === 2;
-      if (!p && this.restacked().length <= i) return;      /* nobody left to frame */
+      var deco = !p && this.pool().length <= i;      /* nobody left to frame: a bit of locker decor instead, still tappable to add a friend */
       g.save(); g.translate(x, y); g.rotate([-.03, .02, 0, -.02, .03][i]);
       g.shadowColor = 'rgba(0,0,0,.5)'; g.shadowOffsetX = 5; g.shadowOffsetY = 6; g.shadowBlur = 10; g.fillStyle = c; rr(g, -w / 2, -h / 2, w, h, 12); g.fill(); g.shadowColor = 'transparent';
       g.strokeStyle = 'rgba(255,255,255,.5)'; g.lineWidth = 3; rr(g, -w / 2 + 5, -h / 2 + 5, w - 10, h - 10, 8); g.stroke();
       var q = 130, top = -h / 2 + 14, im = p && photo(p.photo); g.fillStyle = '#E7DAF5'; g.fillRect(-q / 2, top, q, q);
-      if (im) g.drawImage(im, -q / 2, top, q, q); else text(g, p ? initials(p.name) : '+', 0, top + q / 2 + 3, { font: MONO, style: '700', size: p ? 52 : 80, color: '#7B4BA0', base: 'middle' });
+      if (im) g.drawImage(im, -q / 2, top, q, q); else if (deco) text(g, ['🪴', '🪩', '📚', '🔮', '☃️'][i], 0, top + q / 2 + 6, { font: 'sans-serif', size: 84, color: '#000', base: 'middle' }); else text(g, p ? initials(p.name) : '+', 0, top + q / 2 + 3, { font: MONO, style: '700', size: p ? 52 : 80, color: '#7B4BA0', base: 'middle' });
       if (p) {
-        var n = '↻ ' + fmt(p.restacks) + (me.est ? '+' : ''); g.font = '700 23px ' + MONO; var nw = g.measureText(n).width + 16; g.fillStyle = '#17181C'; g.fillRect(q / 2 - nw, top + q - 32, nw, 32); text(g, n, q / 2 - nw / 2, top + q - 9, { font: MONO, style: '700', size: 23, color: '#fff' });
+        var n = this.badge(p); g.font = '700 23px ' + MONO; var nw = g.measureText(n).width + 16; g.fillStyle = '#17181C'; g.fillRect(q / 2 - nw, top + q - 32, nw, 32); text(g, n, q / 2 - nw / 2, top + q - 9, { font: MONO, style: '700', size: 23, color: '#fff' });
         text(g, shortName(p.name), 0, h / 2 - 20, { font: HAND, style: '600', size: 34, min: 20, max: w - 22, color: dark ? '#2B1240' : '#fff' });
-      } else text(g, 'pick one', 0, h / 2 - 20, { font: HAND, style: '600', size: 32, color: dark ? '#2B1240' : '#fff' });
+      } else text(g, deco ? (clean ? ['my plant', 'disco!', 'homework', 'crystal', 'snow day'][i] : 'add a friend') : 'pick one', 0, h / 2 - 20, { font: HAND, style: '600', size: 32, color: dark ? '#2B1240' : '#fff' });
       if (chosen) { g.strokeStyle = '#FFE14D'; g.lineWidth = 6; g.setLineDash([14, 9]); rr(g, -w / 2 - 7, -h / 2 - 7, w + 14, h + 14, 16); g.stroke(); g.setLineDash([]); }
       g.restore();
       if (st.locker.open === 1) tap(x - w / 2 - 8, y - h / 2 - 14, w + 16, h + 20, function () { PAGES.locker.choose(i); });
@@ -1043,19 +1046,19 @@
     dock: function () { if (innerWidth <= 820 && Math.abs(gap() - 6) > 8) scrollTo({ top: scrollY + gap() - 6, behavior: 'smooth' }); },
     /* put someone in the chosen frame; if they already have one, the two trade places */
     put: function (id) {
-      var s = st.locker, p = me.list.filter(function (x) { return x.id === id; })[0], had = s.shelf.findIndex(function (x) { return x && x.id === id; }), top = $('names').scrollTop, left = $('names').scrollLeft;
-      if (had === s.slot) return;
+      var s = st.locker, p = this.pool().filter(function (x) { return x.id === id; })[0], had = s.shelf.findIndex(function (x) { return x && x.id === id; }), top = $('names').scrollTop, left = $('names').scrollLeft;
+      if (!p || had === s.slot) return;
       if (had >= 0) s.shelf[had] = s.shelf[s.slot];
-      s.shelf[s.slot] = p; s.mine = s.touched = true; refresh(); $('names').scrollTop = top; $('names').scrollLeft = left;
+      s.shelf[s.slot] = p; s.mine = s.touched = true; refresh(); if ($('names')) { $('names').scrollTop = top; $('names').scrollLeft = left; }
     },
     names: function () {
-      var s = st.locker, all = this.restacked(), q = s.q.trim().replace(/^@/, '').toLowerCase(), self = this;
+      var s = st.locker, all = this.pool(), q = s.q.trim().replace(/^@/, '').toLowerCase(), self = this;
       var L = q ? all.filter(function (p) { return (p.name.normalize('NFKC') + ' ' + p.handle).toLowerCase().indexOf(q) >= 0; }) : all;
       $('names').innerHTML = L.slice(0, 200).map(function (p) {
         var on = s.shelf.indexOf(p), src = p.photo ? (/^data:/.test(p.photo) ? p.photo : 'https://substackcdn.com/image/fetch/w_88,h_88,c_fill,f_png/' + encodeURIComponent(p.photo)) : '';
         return '<button type="button" data-put="' + esc(p.id) + '" aria-pressed="' + (on === s.slot) + '">' + (src ? '<img src="' + esc(src) + '" alt="" loading="lazy">' : '<i>' + esc(initials(p.name)) + '</i>') +
-          '<span><b>' + esc(shortName(p.name)) + '</b>' + (on >= 0 ? '<small>in frame ' + (on + 1) + '</small>' : '') + '</span><em>↻ ' + fmt(p.restacks) + (me.est ? '+' : '') + '</em></button>';
-      }).join('') || '<p class="small">Nobody by that name in the restacks.</p>';
+          '<span><b>' + esc(shortName(p.name)) + '</b>' + (on >= 0 ? '<small>in frame ' + (on + 1) + '</small>' : '') + '</span><em>' + esc(self.badge(p)) + '</em></button>';
+      }).join('') || '<p class="small">' + (all.length ? 'Nobody by that name here. Add them by their @handle below.' : 'Add anyone by their @handle below.') + '</p>';
       onChips($('names'), 'put', function (id) { self.put(id); });
     },
     draw: function (g, clean) {
@@ -1066,10 +1069,9 @@
         g.fillStyle = C[3]; g.fillRect(74, 54, W - 148, 1180);
         var bw = g.createLinearGradient(0, 340, 0, 1230); bw.addColorStop(0, C[2]); bw.addColorStop(.25, C[1]); bw.addColorStop(1, C[1]); g.fillStyle = bw; g.fillRect(92, 330, W - 184, 850);
         /* the shelf: framed photos, each one can be changed */
-        for (i = 0; i < 5; i++) this.frame(g, s.shelf[i], i, !clean && s.slot === i);
-        if (!this.restacked().length) { text(g, 'no restacks found this year… yet!', W / 2, 160, { font: HAND, style: '600', size: 48, max: 820, color: inkOn(C[3]) }); text(g, 'add friends and stickers from the drawers', W / 2, 222, { font: HAND, style: '600', size: 34, max: 820, color: inkOn(C[3]) }); }
+        for (i = 0; i < 5; i++) this.frame(g, s.shelf[i], i, !clean && s.slot === i, clean);
         g.fillStyle = C[2]; g.fillRect(74, 304, W - 148, 30); g.fillStyle = 'rgba(255,255,255,.22)'; g.fillRect(74, 304, W - 148, 6);
-        text(g, s.mine ? 'picked from my restacks' : 'most restacked, ' + YEAR, W / 2, 329, { font: MONO, style: '700', size: 22, color: inkOn(C[2]) });
+        text(g, s.mine ? 'picked by me' : this.restacked().length ? 'most restacked, ' + YEAR : this.pool().length ? 'my people, ' + YEAR : 'my top shelf, ' + YEAR, W / 2, 329, { font: MONO, style: '700', size: 22, color: inkOn(C[2]) });
         g.fillStyle = C[2]; g.fillRect(74, 1180, W - 148, 54); text(g, shortName(owner().name) + '’s locker, ' + YEAR, W / 2, 1219, { font: MONO, style: '700', size: 32, max: 880, color: inkOn(C[2]) });
         for (i = 0; i < s.items.length; i++) this.item(g, s.items[i], !clean && s.sel === s.items[i]);
         if (!clean && !s.touched && s.open === 1) this.hint(g);
@@ -1123,14 +1125,15 @@
         own.onclick = function () { if (s.paint !== 'own') own.onchange(); };
       }
       var words = topWords(me).filter(function (w) { return !has('word', w); }).slice(0, 10), pals = me.list.filter(function (p) { return !has('pal', p.id); }).slice(0, 8);
-      var all = this.restacked(), fp = s.slot != null && s.shelf[s.slot], shelf = '';
-      if (all.length) shelf = s.slot == null
-        ? '<p>Tap a frame to choose who goes in it.</p><div class="row">' + chips([0, 1, 2, 3, 4].filter(function (i) { return i < all.length; }).map(function (i) { return [i, s.shelf[i] ? shortName(s.shelf[i].name) : 'Empty']; }), null, 'slot') + '</div>' + (s.mine ? '<div class="row"><button class="btn ghost" id="top5" type="button">Back to the most restacked</button></div>' : '')
+      var all = this.pool(), rs = this.restacked().length, fp = s.slot != null && s.shelf[s.slot], shelf = '';
+      shelf = s.slot == null
+        ? '<p>Tap a frame to choose who goes in it.</p><div class="row">' + chips([0, 1, 2, 3, 4].map(function (i) { return [i, s.shelf[i] ? shortName(s.shelf[i].name) : 'Add a friend']; }), null, 'slot') + '</div>' + (rs ? '' : '<p class="small">' + (all.length ? 'Nobody was restacked in the notes read, so the shelf shows the people they quoted or mentioned.' : 'Nobody was restacked, quoted or mentioned in the notes read, so the shelf is decorated instead. Tap a frame to add a friend.') + '</p>') + (s.mine ? '<div class="row"><button class="btn ghost" id="top5" type="button">Back to the start</button></div>' : '')
         : '<h3>Frame ' + (s.slot + 1) + (fp ? ': ' + esc(shortName(fp.name)) : '') + '</h3>' + (fp && fp.sample ? '<p class="quote">' + esc(fp.sample.text) + '</p>' : '') +
-          '<label for="find" style="margin-top:12px">Pick from ' + plural(all.length, 'person', 'people') + ' they restacked</label><input class="txt" id="find" placeholder="search a name" autocapitalize="off" spellcheck="false" value="' + esc(s.q) + '"><div id="names" class="names"></div><div class="row"><button class="btn ghost" id="doneslot" type="button">Done</button></div>';
+          (all.length ? '<label for="find" style="margin-top:12px">Pick from ' + plural(all.length, 'person', 'people') + (rs ? ' they restacked' : ' they quoted, mentioned or added') + '</label><input class="txt" id="find" placeholder="search a name" autocapitalize="off" spellcheck="false" value="' + esc(s.q) + '"><div id="names" class="names"></div>' : '') +
+          '<form class="row" id="addform"><input class="txt" id="addh" maxlength="80" placeholder="add a friend by @handle" aria-label="Add a friend by their Substack handle" autocapitalize="off" spellcheck="false" style="flex:1 1 150px;width:auto"><button class="btn ghost" type="submit">Add</button></form><p class="small" id="addmsg" hidden></p><div class="row"><button class="btn ghost" id="doneslot" type="button">Done</button></div>';
       /* one tray with a few drawers, so the choices fit beside the locker without scrolling */
       var tray = {
-        shelf: shelf || '<p>Nobody was restacked in the notes read, so the shelf is empty.</p>',
+        shelf: shelf,
         words: (words.length ? chips(words.map(function (w) { return [w, w]; }), null, 'w') : '') + '<form class="row" id="ownform"><input class="txt" id="own" maxlength="18" placeholder="your own word or emoji" aria-label="Your own sticker" style="flex:1 1 150px;width:auto"><button class="btn ghost" type="submit">Stick it on</button></form>',
         pals: pals.length ? chips(pals.map(function (p) { return [p.id, shortName(p.name)]; }), null, 'f') : (me.list.length ? '<p>Everyone is already up on the locker.</p>' : '<p>No restacks, quotes or mentions of other people turned up in the notes read, so there are no friend magnets yet.</p>'),
         paint: paints(),
@@ -1144,6 +1147,18 @@
       onChips(el, 'slot', function (i) { self.choose(+i); });
       on('top5', function () { s.shelf = all.slice(0, 5); s.mine = false; refresh(); });
       on('doneslot', function () { s.slot = null; refresh(); });
+      on('addform', async function (e) {
+        e.preventDefault(); var v = $('addh').value.trim(), slot = s.slot, msg = $('addmsg'); if (!v || slot == null) return;
+        msg.hidden = false; msg.textContent = 'Looking up ' + v + '…';
+        try {
+          var pr = await findProfile(v), id = String(pr.id);
+          if (id === String(me.profile.id)) { msg.textContent = 'That’s you! Pick a friend instead.'; return; }
+          var p = self.pool().filter(function (x) { return x.id === id; })[0];
+          if (!p) { p = { id: id, name: String(pr.name || pr.handle || 'a friend').slice(0, 120), handle: /^[\w.-]{1,64}$/.test(pr.handle || '') ? pr.handle : '', photo: safeImg(pr.photo_url) || '', restacks: 0, quotes: 0, mentions: 0, recent: 0, added: true }; (s.extra = s.extra || []).push(p); }
+          if (st.locker !== s || s.slot !== slot) return;
+          self.put(id);
+        } catch (err) { if (st.locker === s && $('addmsg')) $('addmsg').textContent = err.notFound ? 'Couldn’t find “' + v + '” on Substack.' : 'Substack didn’t answer. Try again in a moment.'; }
+      }, 'onsubmit');
       if ($('names')) { this.names(); on('find', function (e) { s.q = e.target.value; self.names(); }, 'oninput'); }
       onChips(el, 'do', function (d) {
         s.touched = true;
@@ -1159,7 +1174,7 @@
       on('shuffle', function () { s.take++; s.sel = s.slot = null; s.touched = true; self.arrange(); refresh(); });
       on('shut', function () { self.swing(0); });
     },
-    caption: function () { var pals = st.locker.items.filter(function (i) { return i.k === 'pal'; }).map(function (i) { return at(i.p); }); var top = st.locker.shelf.filter(Boolean).map(at); return 'I decorated my Substack locker' + (top.length ? '. On the top shelf, from my restacks: ' + top.join(', ') : '') + (pals.length ? '. On the magnets: ' + pals.join(', ') : '') + '.\n\nMy Locker: ' + link() + '\nOpen yours: ' + SITE + '?p=locker'; }
+    caption: function () { var pals = st.locker.items.filter(function (i) { return i.k === 'pal'; }).map(function (i) { return at(i.p); }); var top = st.locker.shelf.filter(Boolean).map(at); return 'I decorated my Substack locker' + (top.length ? (st.locker.mine || !PAGES.locker.restacked().length ? '. On my top shelf: ' : '. On the top shelf, from my restacks: ') + top.join(', ') : '') + (pals.length ? '. On the magnets: ' + pals.join(', ') : '') + '.\n\nMy Locker: ' + link() + '\nOpen yours: ' + SITE + '?p=locker'; }
   };
   (function () {      /* dragging things around the locker */
     var it = null, off = null, L = PAGES.locker;
