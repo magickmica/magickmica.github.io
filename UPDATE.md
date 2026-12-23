@@ -178,3 +178,14 @@ The site menu entry ("Explore the Notes") is in `_data/sitemap_nav.json`.
 `"explore/build_explore.py"` in its list of builders next to the Almanac,
 Signal Band and Reader, or the Explore pages stop getting new notes.
 `python3 tools/check_archives.py` reports it if `notes-data.js` falls behind.
+
+---
+
+## THE HOMEPAGE: YEARBOOK + LATEST PROJECTS (Dec 2026)
+
+- **To feature a new project**, add one block to `latest/latest-projects.js` and a picture to
+  `latest/`. The page sorts by date, shows the newest 8 and handles the NEW badge itself.
+- Each visit opens on the next project, and the sample locker is a new color each time.
+- The sample locker and Extra Credit pictures star the Magick Mica characters, not real people.
+- **The earlier design is saved whole as `index-chapters.html`** (Circus, Winter Carnival,
+  MagickOS 98, Academy, Dream & Divine). To bring it back, copy that file over `index.html`.
