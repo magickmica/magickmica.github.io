@@ -925,9 +925,17 @@
   /* white lettering, unless the paint under it is too pale to read it */
   function inkOn(hex) { return (parseInt(hex.substr(1, 2), 16) * 299 + parseInt(hex.substr(3, 2), 16) * 587 + parseInt(hex.substr(5, 2), 16) * 114) / 1000 > 158 ? '#2B1240' : '#fff'; }
   var INKED = ['#E9557F', '#1FA59A', '#F2A02E', '#3E63DD', '#7B4BA0', '#D8344F'];
+  /* what the locker is, for anyone who lands on someone else's */
+  var ABOUT = '<details class="box about"><summary>What’s in my locker?</summary><ul>' +
+        '<li><b>Top shelf:</b> the five people you restacked most this year. Tap a frame to swap in anyone else you restacked.</li>' +
+        '<li><b>The wall:</b> your photo, a sticky note in your own words, magnets of your closest friends, stickers of your most-used words and your top emojis.</li>' +
+        '<li><b>Move it all:</b> drag anything around. Tap it to make it bigger or smaller, tilt it, restyle it or take it down.</li>' +
+        '<li><b>Drawers:</b> add more words (or your own word or emoji), add more friends, and paint the door any color.</li>' +
+        '<li><b>Rearrange everything</b> shuffles the wall into a new layout.</li>' +
+        '<li><b>Save the picture</b> to post it, and <b>Copy a caption</b> to tag your friends and share the link.</li></ul></details>';
   PAGES.locker = {
     tab: 'My Locker', title: 'My Locker', needsBook: true,
-    blurb: 'The people they restack most are framed on the top shelf. Tap a frame to put someone else in it, and drag the stickers and magnets around.',
+    blurb: 'This locker is yours to play with. Drag anything on the wall, tap it to make it bigger or tilt it, add stickers and friends from the drawers, and paint the door. Tap a frame on the top shelf to swap who’s in it.',
     init: function () {
       var old = st.locker, h = me.profile.handle;
       if (old && old.h === h && old.touched) {      /* don't tidy up a locker someone is decorating, only bring its counts up to date */
@@ -970,6 +978,18 @@
         }
         it.x = best.x; it.y = best.y; it.r = (r() - .5) * (it.k === 'pal' ? .12 : .3); put.push(it);
       });
+    },
+    /* a hand-written nudge on the first thing they can grab, gone once they move anything */
+    hint: function (g) {
+      var it = st.locker.items[0]; if (!it) return;
+      var z = this.size(it), x = Math.max(200, Math.min(W - 200, it.x)), y = it.y - z.h / 2 - 24, up = y < 380;
+      if (up) y = it.y + z.h / 2 + 64;
+      g.save(); g.translate(x, y); g.rotate(-.05);
+      g.font = '600 44px ' + HAND; var tw = g.measureText('drag me anywhere!').width + 44;
+      g.shadowColor = 'rgba(0,0,0,.4)'; g.shadowOffsetY = 5; g.shadowBlur = 8; g.fillStyle = '#FFE14D'; rr(g, -tw / 2, -40, tw, 64, 32); g.fill(); g.shadowColor = 'transparent';
+      text(g, 'drag me anywhere!', 0, 6, { font: HAND, style: '600', size: 44, color: '#2B1240' });
+      g.beginPath(); if (up) { g.moveTo(-14, -40); g.lineTo(0, -60); g.lineTo(14, -40); } else { g.moveTo(-14, 24); g.lineTo(0, 44); g.lineTo(14, 24); } g.fillStyle = '#FFE14D'; g.fill();
+      g.restore();
     },
     item: function (g, it, chosen) {
       var z = this.size(it), w = z.w / (it.s || 1), h = z.h / (it.s || 1), c = INKED[it.look % INKED.length];
@@ -1051,6 +1071,7 @@
         text(g, s.mine ? 'picked from my restacks' : 'most restacked, ' + YEAR, W / 2, 329, { font: MONO, style: '700', size: 22, color: inkOn(C[2]) });
         g.fillStyle = C[2]; g.fillRect(74, 1180, W - 148, 54); text(g, shortName(owner().name) + '’s locker, ' + YEAR, W / 2, 1219, { font: MONO, style: '700', size: 32, max: 880, color: inkOn(C[2]) });
         for (i = 0; i < s.items.length; i++) this.item(g, s.items[i], !clean && s.sel === s.items[i]);
+        if (!clean && !s.touched && s.open === 1) this.hint(g);
       }
       if (!s || s.open < 1) {
         /* the door, swinging on its left hinge */
@@ -1086,7 +1107,7 @@
       var row = document.querySelector('.tray .chips'), left = row ? row.scrollLeft : 0; refresh(); row = document.querySelector('.tray .chips'); if (row) row.scrollLeft = left; },
     panel: function (el) {
       var s = st.locker, self = this, it = s.sel, has = function (k, v) { return s.items.some(function (x) { return x.k === k && (k === 'pal' ? x.p.id === v : x.t === v); }); };
-      if (s.open < 1) { el.innerHTML = '<div class="box"><button class="btn" id="swing" type="button">Open the locker</button></div><div class="box"><h3>Paint</h3>' + paints() + '</div>'; on('swing', function () { self.swing(1); }); return onPaint(); }
+      if (s.open < 1) { el.innerHTML = '<div class="box"><button class="btn" id="swing" type="button">Open the locker and decorate it ✨</button></div><div class="box"><h3>Paint</h3>' + paints() + '</div>' + ABOUT; on('swing', function () { self.swing(1); }); return onPaint(); }
       function paints() { return chips(Object.keys(PAINT).map(function (k) { return [k, PAINT[k][0]]; }), s.paint, 'paint')
         .replace(/<\/div>$/, '<label class="anycolor' + (s.paint === 'own' ? ' on' : '') + '"><input type="color" id="anycolor" value="' + s.color + '">Any color</label></div>'); }
       function onPaint() {
@@ -1115,8 +1136,8 @@
         edit: it ? '<h3>' + esc(this.name(it)) + '</h3><div class="chips"><button type="button" data-do="big">Bigger</button><button type="button" data-do="small">Smaller</button><button type="button" data-do="left">Tilt left</button><button type="button" data-do="right">Tilt right</button>' + (it.k === 'word' ? '<button type="button" data-do="look">New style</button>' : '') + '<button type="button" data-do="off">Take it down</button></div>'
           : '<p>Drag anything on the locker. Tap it to resize it, tilt it or take it down.</p>'
       };
-      el.innerHTML = '<div class="box tray"><div class="drawers" role="group" aria-label="Decorate the locker">' + [['shelf', 'Shelf'], ['words', 'Words'], ['pals', 'Friends'], ['paint', 'Paint'], ['edit', 'Edit']].map(function (x) { return '<button type="button" data-tool="' + x[0] + '" aria-pressed="' + (s.tool === x[0]) + '">' + x[1] + '</button>'; }).join('') + '</div>' + tray[s.tool] + '</div>' +
-        '<div class="row under"><button class="btn ghost" id="shuffle" type="button">Rearrange everything</button><button class="btn ghost" id="shut" type="button">Close the door</button></div>';
+      el.innerHTML = '<div class="box tray">' + (s.touched ? '' : '<p class="play"><b>✋ Play with it!</b> Drag anything on the locker, then try the drawers below.</p>') + '<div class="drawers" role="group" aria-label="Decorate the locker">' + [['shelf', 'Shelf'], ['words', 'Words'], ['pals', 'Friends'], ['paint', 'Paint'], ['edit', 'Edit']].map(function (x) { return '<button type="button" data-tool="' + x[0] + '" aria-pressed="' + (s.tool === x[0]) + '">' + x[1] + '</button>'; }).join('') + '</div>' + tray[s.tool] + '</div>' +
+        '<div class="row under"><button class="btn ghost" id="shuffle" type="button">🔀 Rearrange everything</button><button class="btn ghost" id="shut" type="button">Close the door</button></div>' + ABOUT;
       onChips(el, 'tool', function (t) { s.tool = t; s.slot = null; if (t !== 'edit') s.sel = null; refresh(); self.dock(); el.querySelector('[data-tool=' + t + ']').focus({ preventScroll: true }); });
       onPaint();
       onChips(el, 'slot', function (i) { self.choose(+i); });
