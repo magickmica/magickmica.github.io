@@ -37,6 +37,12 @@
   var RELAY = 'https://wrapped-relay.magickmica.workers.dev/?url=';
   var MEM = 'https://yearbook-memory.magickmica.workers.dev/m';
   var MAX_PAGES = 700, stopRequested = false;
+  /* Mica's private lookup tally: one tiny beacon the browser sends on its own time.
+     Nothing waits for it and nothing breaks if it fails. Only the handle and the page go. */
+  function tally(input, page, link) {
+    if (DEMO) return;
+    try { var h = String(input || '').trim().slice(0, 100); if (h && navigator.sendBeacon) navigator.sendBeacon('https://yearbook-memory.magickmica.workers.dev/hit?h=' + encodeURIComponent(h) + '&p=' + page + (link ? '&v=link' : '')); } catch (e) {}
+  }
 
   /* the same ways in as signatures.html, tried in the same order */
   var RELAYS = [
@@ -936,6 +942,7 @@
     read: async function (h) {
       var s = st.neck, m = function (t) { if ($('palmsg')) $('palmsg').textContent = t; };
       if (busy) return m('Still reading the first handle. Try again when it’s done.');
+      tally(h, 'lab:neck-friend');
       busy = true; stopRequested = false; m('Reading their notes…');
       try {
         var b = await loadBook(h, function (rd, at) { m('Reading their notes, page ' + at.page + '…'); if (at.page >= 60) stopRequested = true; });   /* a friend's side is only read about 60 pages deep */
@@ -1204,7 +1211,7 @@
       on('doneslot', function () { s.slot = null; refresh(); });
       on('addform', async function (e) {
         e.preventDefault(); var v = $('addh').value.trim(), slot = s.slot, msg = $('addmsg'); if (!v || slot == null) return;
-        msg.hidden = false; msg.textContent = 'Looking up ' + v + '…';
+        msg.hidden = false; msg.textContent = 'Looking up ' + v + '…'; tally(v, 'lab:locker-friend');
         try {
           var pr = await findProfile(v), id = String(pr.id);
           if (id === String(me.profile.id)) { msg.textContent = 'That’s you! Pick a friend instead.'; return; }
@@ -1394,7 +1401,7 @@
   var busy = false;
   function minutes(ms) { var m = Math.round(ms / 6e4); return m < 1 ? 'under a minute' : 'about ' + plural(m, 'minute'); }
   /* every: read each page of a very busy year instead of dipping into it */
-  async function run(input, every) {
+  async function run(input, every, link) {
     input = String(input || '').trim(); if (busy) return;
     if (!input) { $('handle').focus(); return say('Type your Substack handle first.', true); }
     if (!every && me && (!me.partial || me.est) && cleanHandle(input).handle === me.profile.handle.toLowerCase()) {
@@ -1402,6 +1409,7 @@
       if (me.est) say($('all').hidden ? 'Already open! It’s a big year, so these pages use ' + fmt(me.notes.length) + ' notes from every season instead of all ' + fmt(me.est.notes) + '.' : 'Already open! It’s a big year, so these pages use ' + fmt(me.notes.length) + ' notes from every season. Tap “Read every note” to read the whole year.');
       return present();
     }      /* already read */
+    if (!every) tally(input, 'lab:' + cur, link);
     busy = true; stopRequested = false; $('go').disabled = true; $('all').hidden = true; meter(3); say('Looking up ' + input + '…');
     var drawn = every, shown = every;
     function show(b) { useBook(b); if (!shown) { shown = true; $('handle').blur(); present(true); } }
@@ -1431,5 +1439,5 @@
   open(letter ? 'capsule' : Q.get('p') || ORDER[0], true);
   if (document.fonts) Promise.all(['60px ' + TAG, '700 20px ' + MONO, '400 20px ' + MONO, '600 40px ' + HAND, '40px ' + SIGN, '40px ' + MARK].map(function (f) { return document.fonts.load(f); })).then(redraw, redraw);
   var first = Q.get('u') || (DEMO && DEMO.first);
-  if (first) { $('handle').value = first; run(first); }
+  if (first) { $('handle').value = first; run(first, false, true); }
 })();

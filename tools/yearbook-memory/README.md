@@ -44,8 +44,40 @@ That's it: no change in the pages is needed. They already look for this address.
 - Everything expires after a week.
 - `?fresh=1` on any of the three pages skips the memory and re-reads Substack.
 
+## Lookup dashboard (private, only for Mica)
+
+The yearbook pages (Senior Page, Constellation, Yearbook Signatures and every
+Extra Credit page) tell this Worker which Substack handle was looked up, on which
+page, and whether it was typed in or opened from a shared link. The page sends it
+with `navigator.sendBeacon`, which the browser handles on its own time: the page
+never waits for it, and if the Worker is down nothing changes for the visitor.
+
+Only the handle, the page, typed-or-link and the time are kept. No IP address,
+browser, location or cookie. Lookups older than 400 days are deleted.
+
+Open it at **https://yearbook-memory.magickmica.workers.dev/admin** and type the password.
+
+### Set it up (once, about 5 minutes)
+
+1. **Make the database.** Cloudflare dashboard → **Storage & Databases → D1 SQL Database → Create**.
+   Name it `yearbook-lookups` and create it. (No tables to make: the Worker makes its own.)
+2. **Connect it.** **Workers & Pages → yearbook-memory → Settings → Bindings → Add → D1 database**.
+   Variable name: **`DB`** (capital letters). Database: `yearbook-lookups`. Save.
+3. **Pick a password.** Same Settings page → **Variables and Secrets → Add**.
+   Type: **Secret**. Variable name: **`ADMIN_KEY`**. Value: a long password only you know. Save (and Deploy if it asks).
+4. **Paste the new code.** **Edit code**, select everything, delete it, paste all of `worker.js`, **Deploy**.
+5. **Check it.** `https://yearbook-memory.magickmica.workers.dev/health` should say
+   `{"ok":true,"kv":true,"db":true,"key":true}`. Then open `/admin`.
+
+- `POST /hit?h=handle&p=page&v=link` → counts one lookup (answers at once, writes in the background).
+- `GET /admin` → the dashboard page. `GET /admin/data` → the numbers, only with the password.
+- A wrong password waits a second before answering. The same handle on the same page within 30 seconds counts once.
+
 ## Free plan limits
 
 KV on the free plan allows about 100,000 reads and 1,000 writes a day. Each save
 uses 2 writes, so roughly 500 saved years a day. If the limit is hit, saving just
 stops for the day. The pages keep working.
+
+D1 on the free plan allows 100,000 writes a day, and each lookup is one write,
+so the lookup tally will not run out. It does not use the KV writes above.

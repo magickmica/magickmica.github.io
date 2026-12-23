@@ -1119,6 +1119,11 @@ body.shared .makeown{display:block}
      who opens the same handle gets it instantly. If the memory is missing, slow or
      not set up, the page simply reads Substack as usual. ?fresh=1 skips it. ── */
   var MEM = 'https://yearbook-memory.magickmica.workers.dev/m';
+  /* Mica's private lookup tally: one tiny beacon the browser sends on its own time.
+     Nothing waits for it and nothing breaks if it fails. Only the handle and the page go. */
+  function tally(input, page, link) {
+    try { var h = String(input || '').trim().slice(0, 100); if (h && navigator.sendBeacon) navigator.sendBeacon('https://yearbook-memory.magickmica.workers.dev/hit?h=' + encodeURIComponent(h) + '&p=' + page + (link ? '&v=link' : '')); } catch (e) {}
+  }
   var FRESH = new URLSearchParams(location.search).get('fresh') === '1';
   function memKey(kind, h) { h = String(h || '').toLowerCase(); return /^[a-z0-9_.-]{1,64}$/.test(h) ? kind + ':' + YEAR + ':' + h : null; }
   async function memGet(kind, h) {
@@ -1199,8 +1204,9 @@ body.shared .makeown{display:block}
   $('makeOwn').onclick = makeYourOwn;
 
   var busy = false;
-  async function run(input) {
+  async function run(input, link) {
     if (busy || !String(input || '').trim()) return;
+    tally(input, 'signatures', link);
     busy = true; stopRequested = false; S = null; $('go').disabled = true; $('book').style.display = 'none'; meter(3);
     say('Looking up ' + input.trim() + '…');
     try {
@@ -1264,7 +1270,7 @@ body.shared .makeown{display:block}
   }
   $('dial').addEventListener('submit', function (e) { e.preventDefault(); run($('handle').value); });
   var u = new URLSearchParams(location.search).get('u');
-  if (u) { setShared(true); $('handle').value = u; run(u); }
+  if (u) { setShared(true); $('handle').value = u; run(u, true); }
 })();
 </script>
 </body>
