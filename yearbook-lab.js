@@ -223,7 +223,9 @@
     return out;
   }
   var QUICK = 60, FIRST = 8, SPOTS = 40, ENOUGH = 14, PATIENCE = 45000;      /* a year longer than QUICK pages is read at up to SPOTS places spread across it; on a slow day ENOUGH of them will do */
+  /* every: true reads each page of the year; 'deep' samples it again at three times the spots, two pages each, with no hurry */
   async function readYear(profile, onPage, every) {
+    var deep = every === 'deep'; if (deep) every = false;
     var rd = newReader(profile), t0 = Date.now(), from = +new Date(YEAR + '-01-01'), to = Math.min(t0, +new Date((YEAR + 1) + '-01-01')), span = to - from, page = 0, cursor = null, spot = to, data;
     async function turn(c) { var d = await feedPage(profile.id, c); page++; rd.add(d.items || []); return d; }
     if (YEAR < new Date().getFullYear()) cursor = bookmarkAt(to);
@@ -256,17 +258,18 @@
       return rd.book(left > 0);
     }
     /* a very busy year: open it at spots spread over every season and every hour of the day */
-    var spots = [], seen = 0, day = 864e5, end = Math.floor(spot / day) * day;
-    for (var k = 0; k < SPOTS; k++) spots.push(Math.min(spot, from + (end - from) * (k + .7) / SPOTS + ((k * .618) % 1 - .5) * day));
+    var spots = [], seen = 0, day = 864e5, end = Math.floor(spot / day) * day, S = deep ? SPOTS * 3 : SPOTS;
+    for (var k = 0; k < S; k++) spots.push(Math.min(spot, from + (end - from) * (k + .7) / S + ((k * .618) % 1 - .5) * day));
     spots = spots.map(function (at, k) { return [(k * .618) % 1, at]; }).sort(function (a, b) { return a[0] - b[0]; }).map(function (x) { return x[1]; });
     rd.spots.push([spot, to]);
     var began = Date.now();
     async function dip(list) {
       await hands(list, async function (at) {
-        if (seen >= ENOUGH && Date.now() - began > PATIENCE) return;
+        if (!deep && seen >= ENOUGH && Date.now() - began > PATIENCE) return;
         var d = await turn(bookmarkAt(at)), c = d.nextCursor != null ? d.nextCursor : d.next_cursor;
+        if (deep && c != null && (d.items || []).length && bookmarkDate(c) > from) { await sleep(120); d = await turn(c); c = d.nextCursor != null ? d.nextCursor : d.next_cursor; }
         rd.spots.push([Math.max(from, c != null && bookmarkDate(c) || from), at]); seen++;
-        onPage(rd, { f: Math.max(seen / SPOTS, Math.min(seen / ENOUGH, (Date.now() - began) / PATIENCE)), page: page, spots: seen });
+        onPage(rd, { f: deep ? seen / S : Math.max(seen / SPOTS, Math.min(seen / ENOUGH, (Date.now() - began) / PATIENCE)), page: page, spots: seen });
       });
     }
     /* the first pages may have caught a busy few days in a quieter year, so judge the year again from
@@ -278,7 +281,7 @@
     }
     await dip(spots.slice(0, FIRST));
     var gaps = seen >= FIRST - 2 ? judge() : null;
-    if (!gaps) { await dip(spots.slice(FIRST)); if (seen >= SPOTS - 4) gaps = judge(); else if (seen) judge(); }
+    if (!gaps) { await dip(spots.slice(FIRST)); if (seen >= S - 4) gaps = judge(); else if (seen) judge(); }
     if (gaps && !stopRequested) {
       var f0 = Math.min(.9, page / pages), all = gaps.reduce(function (n, x) { return n + x[1] - x[0]; }, 0) || 1, filled = 0;
       left = await hands(gaps.map(function (x) { return { lo: x[0], hi: x[1] }; }), async function (j) {
@@ -295,7 +298,7 @@
       if (!left) { rd.spots = []; return rd.book(false); }
     }
     if (seen < 6) return rd.book(true);
-    var b = rd.book(true); b.pages = pages; b.pace = (Date.now() - t0) / page; return b;
+    var b = rd.book(true); b.pages = pages; b.pace = (Date.now() - t0) / page; if (deep && b.est && !stopRequested) b.deep = true; return b;
   }
   /* the plain way, one page after another, for the day the bookmarks change shape */
   async function readOn(profile, rd, cursor, onPage) {
@@ -354,6 +357,7 @@
     var b = fromMemory({ notes: r.notes }, { profile: r.profile, got: { list: r.list, T: r.T || {} } }), e = r.est || {};
     b.partial = true; b.est = { notes: +e.notes || b.notes.length, days: +e.days || 0, span: +e.span || 0 };
     if (+r.pages > 0) { b.pages = +r.pages; b.pace = +r.pace || 300; }
+    b.deep = r.deep === true;
     return b;
   }
   var books = {};
@@ -382,14 +386,14 @@
     if (h) {
       var recs = await Promise.all([memGet('notes', h), memGet('sign', h), every ? null : memGet('lab', h)]), lab = recs[2];      /* all three asked at once */
       if (recs[0] && !recs[0].partial && Array.isArray(recs[0].notes) && recs[1] && recs[1].got && Array.isArray(recs[1].got.list)) return books[h] = fromMemory(recs[0], recs[1]);
-      if (lab && Array.isArray(lab.notes) && Array.isArray(lab.list) && lab.est) return books[h] = fromLab(lab);
+      if (lab && Array.isArray(lab.notes) && Array.isArray(lab.list) && lab.est) { var lb = fromLab(lab), kd = keptGet(h); return books[h] = kd && kd.deep && !lb.deep ? kd : lb; }
     }
     var profile = await findProfile(input), b = await readYear(profile, onPage, every);
     h = String(profile.handle || h).toLowerCase();
     books[h] = b;
     if (b.est && !stopRequested) {      /* a sampled busy year: keep it on this device, and share it so the next visitor skips the wait */
       keptPut(h, b);
-      memPut('lab', h, { profile: b.profile, list: b.list, T: b.T, notes: b.notes, est: b.est, pages: b.pages, pace: b.pace, partial: true });
+      memPut('lab', h, { profile: b.profile, list: b.list, T: b.T, notes: b.notes, est: b.est, pages: b.pages, pace: b.pace, deep: !!b.deep, partial: true });
     }
     else if (!b.partial) try { localStorage.removeItem(KEPT + h); } catch (e) {}
     if (!b.partial) {
@@ -1399,10 +1403,10 @@
     if (!input) { $('handle').focus(); return say('Type your Substack handle first.', true); }
     if (!every && me && (!me.partial || me.est) && cleanHandle(input).handle === me.profile.handle.toLowerCase()) {
       $('handle').blur();
-      if (me.est) say($('all').hidden ? 'Already open! It’s a big year, so these pages use ' + fmt(me.notes.length) + ' notes from every season instead of all ' + fmt(me.est.notes) + '.' : 'Already open! It’s a big year, so these pages use ' + fmt(me.notes.length) + ' notes from every season. Tap “Read every note” to read the whole year.');
+      if (me.est) say('Already open! It’s a big year, so these pages use ' + fmt(me.notes.length) + ' notes from every season instead of all ' + fmt(me.est.notes) + '.' + ($('all').hidden ? '' : ' Tap “Read every note” to read the whole year.') + ($('more').hidden ? '' : ' Tap “Scan more notes” to look deeper.'));
       return present();
     }      /* already read */
-    busy = true; stopRequested = false; $('go').disabled = true; $('all').hidden = true; meter(3); say('Looking up ' + input + '…');
+    busy = true; stopRequested = false; $('go').disabled = true; $('all').hidden = true; $('more').hidden = true; meter(3); say('Looking up ' + input + '…');
     var drawn = every, shown = every;
     function show(b) { useBook(b); if (!shown) { shown = true; $('handle').blur(); present(true); } }
     try {
@@ -1413,8 +1417,9 @@
         if (!drawn && (at.spots >= 8 || at.every && at.page > 7)) { var snap = rd.book(true); if (snap.notes.length) { drawn = true; show(snap); } }      /* something to look at while the rest loads */
       }, every);
       if (!b.notes.length && !b.list.length) { say('No public notes from ' + YEAR + ' for that handle yet.', true); return; }
-      say(b.note || (b.est ? 'What a year! About ' + fmt(b.est.notes) + ' notes. To keep this quick, these pages use ' + fmt(b.notes.length) + ' of them from every season, so a “+” means there are probably more.' : b.partial ? 'Made from the ' + fmt(b.notes.length) + ' notes read so far.' : 'All ' + fmt(b.notes.length) + ' notes from ' + YEAR + ' are in.'));
+      say(b.note || (b.est ? (b.deep ? 'Deeper scan done! About ' + fmt(b.est.notes) + ' notes this year, and these pages now use ' + fmt(b.notes.length) + ' of them from every season.' : 'What a year! About ' + fmt(b.est.notes) + ' notes. To keep this quick, these pages use ' + fmt(b.notes.length) + ' of them from every season, so a “+” means there are probably more.') : b.partial ? 'Made from the ' + fmt(b.notes.length) + ' notes read so far.' : 'All ' + fmt(b.notes.length) + ' notes from ' + YEAR + ' are in.'));
       meter(null); show(b); redraw();
+      if (b.est && !b.deep) { $('more').textContent = 'Scan more notes (' + minutes((4 + SPOTS * 6) * (b.pace || 300)) + ')'; $('more').hidden = false; $('more').onclick = function () { run(b.profile.handle, 'deep'); }; }
       if (b.pages && b.pages < MAX_PAGES * .9) { $('all').textContent = 'Read every note (' + minutes(b.pages * b.pace) + ')'; $('all').hidden = false; $('all').onclick = function () { run(b.profile.handle, true); }; }
       if (!DEMO) try { var q = new URLSearchParams(location.search); q.set('u', b.profile.handle); history.replaceState(null, '', '?' + q + location.hash); } catch (e) {}
     } catch (e) {
