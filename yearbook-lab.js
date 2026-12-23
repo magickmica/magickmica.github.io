@@ -472,8 +472,11 @@
     cv.classList.toggle('hot', hits.length > 0 || cur === 'neck' || cur === 'locker');
   }
   function refresh() { panel(); redraw(); }
+  /* how far the page's top is below the menu (negative: scrolled past it). The picture can't say: it stays put */
+  function gap() { var m = document.querySelector('main'); return m.getBoundingClientRect().top + parseFloat(getComputedStyle(m).paddingTop) - $('tabs').parentNode.offsetHeight; }
   function panel() {
     var P = PAGES[cur], el = $('panel');
+    document.body.classList.toggle('inlocker', cur === 'locker' && !!st.locker);
     el.innerHTML = '<h2>' + esc(P.title) + '</h2><p>' + esc(P.blurb) + '</p><div id="body"></div>' +
       '<div class="go"><button class="btn" id="save" type="button">Save the picture ✦</button><button class="btn ghost" id="copy" type="button">Copy a caption</button></div><div id="toast" role="status"></div>';
     if (P.needsBook && !me) {
@@ -933,7 +936,7 @@
         old.shelf = old.mine ? old.shelf.map(function (p) { return p && (now[p.id] || p); }) : this.restacked().slice(0, 5);
         return;
       }
-      st.locker = { h: h, shelf: this.restacked().slice(0, 5), mine: false, slot: null, q: '', open: old && old.h === h ? old.to : 0, to: old && old.h === h ? old.to : 0, paint: old ? old.paint : 'teal', color: old ? old.color : '#FF7A59', items: [], sel: null, take: 1, touched: false };
+      st.locker = { h: h, shelf: this.restacked().slice(0, 5), mine: false, slot: null, q: '', tool: 'shelf', open: old && old.h === h ? old.to : 0, to: old && old.h === h ? old.to : 0, paint: old ? old.paint : 'teal', color: old ? old.color : '#FF7A59', items: [], sel: null, take: 1, touched: false };
       this.fill();
     },
     /* everyone they restacked this year, most first */
@@ -1014,15 +1017,16 @@
       if (st.locker.open === 1) tap(x - w / 2 - 8, y - h / 2 - 14, w + 16, h + 20, function () { PAGES.locker.choose(i); });
     },
     choose: function (i) {
-      var s = st.locker; s.slot = s.slot === i ? null : i; s.sel = null; s.q = ''; refresh();
-      var b = $('picker'); if (b && innerWidth <= 820) b.scrollIntoView({ block: 'end', behavior: 'smooth' });
+      var s = st.locker; s.slot = s.slot === i ? null : i; s.sel = null; s.q = ''; s.tool = 'shelf'; refresh(); this.dock();
     },
+    /* on a phone, bring the tray up so it sits right under the locker */
+    dock: function () { if (innerWidth <= 820 && Math.abs(gap() - 6) > 8) scrollTo({ top: scrollY + gap() - 6, behavior: 'smooth' }); },
     /* put someone in the chosen frame; if they already have one, the two trade places */
     put: function (id) {
-      var s = st.locker, p = me.list.filter(function (x) { return x.id === id; })[0], had = s.shelf.findIndex(function (x) { return x && x.id === id; }), top = $('names').scrollTop;
+      var s = st.locker, p = me.list.filter(function (x) { return x.id === id; })[0], had = s.shelf.findIndex(function (x) { return x && x.id === id; }), top = $('names').scrollTop, left = $('names').scrollLeft;
       if (had === s.slot) return;
       if (had >= 0) s.shelf[had] = s.shelf[s.slot];
-      s.shelf[s.slot] = p; s.mine = s.touched = true; refresh(); $('names').scrollTop = top;
+      s.shelf[s.slot] = p; s.mine = s.touched = true; refresh(); $('names').scrollTop = top; $('names').scrollLeft = left;
     },
     names: function () {
       var s = st.locker, all = this.restacked(), q = s.q.trim().replace(/^@/, '').toLowerCase(), self = this;
@@ -1076,15 +1080,17 @@
       for (var i = s.items.length - 1; i >= 0; i--) { var it = s.items[i], z = this.size(it), dx = x - it.x, dy = y - it.y, c = Math.cos(-it.r), n = Math.sin(-it.r); if (Math.abs(dx * c - dy * n) < z.w / 2 + 8 && Math.abs(dx * n + dy * c) < z.h / 2 + 8) return it; }
       return null;
     },
-    grab: function (it) { var s = st.locker; s.items.splice(s.items.indexOf(it), 1); s.items.push(it); s.sel = it; s.slot = null; s.touched = true; redraw(); },
+    grab: function (it) { var s = st.locker; s.items.splice(s.items.indexOf(it), 1); s.items.push(it); s.sel = it; s.slot = null; s.tool = 'edit'; s.touched = true; redraw(); },
     name: function (it) { return it.k === 'photo' ? 'Your photo' : it.k === 'note' ? 'Your note' : it.k === 'pal' ? shortName(it.p.name) : it.t; },
-    add: function (it) { var s = st.locker; it.look = Math.floor(Math.random() * 24); s.items.push(it); this.arrange(it); s.sel = it; s.slot = null; s.touched = true; refresh(); },
+    add: function (it) { var s = st.locker; it.look = Math.floor(Math.random() * 24); s.items.push(it); this.arrange(it); s.sel = it; s.slot = null; s.touched = true;
+      var row = document.querySelector('.tray .chips'), left = row ? row.scrollLeft : 0; refresh(); row = document.querySelector('.tray .chips'); if (row) row.scrollLeft = left; },
     panel: function (el) {
       var s = st.locker, self = this, it = s.sel, has = function (k, v) { return s.items.some(function (x) { return x.k === k && (k === 'pal' ? x.p.id === v : x.t === v); }); };
       if (s.open < 1) { el.innerHTML = '<div class="box"><button class="btn" id="swing" type="button">Open the locker</button></div><div class="box"><h3>Paint</h3>' + paints() + '</div>'; on('swing', function () { self.swing(1); }); return onPaint(); }
       function paints() { return chips(Object.keys(PAINT).map(function (k) { return [k, PAINT[k][0]]; }), s.paint, 'paint')
         .replace(/<\/div>$/, '<label class="anycolor' + (s.paint === 'own' ? ' on' : '') + '"><input type="color" id="anycolor" value="' + s.color + '">Any color</label></div>'); }
       function onPaint() {
+        if (!$('anycolor')) return;
         onChips(el, 'paint', function (k) { s.paint = k; refresh(); });
         /* repaint while they choose, but leave the panel alone: rebuilding it would close the picker */
         var own = $('anycolor');
@@ -1097,18 +1103,25 @@
       var words = topWords(me).filter(function (w) { return !has('word', w); }).slice(0, 10), pals = me.list.filter(function (p) { return !has('pal', p.id); }).slice(0, 8);
       var all = this.restacked(), fp = s.slot != null && s.shelf[s.slot], shelf = '';
       if (all.length) shelf = s.slot == null
-        ? '<div class="box"><h3>The top shelf</h3><p>Tap a frame to choose who goes in it.</p><div style="margin-top:10px">' + chips([0, 1, 2, 3, 4].filter(function (i) { return i < all.length; }).map(function (i) { return [i, s.shelf[i] ? shortName(s.shelf[i].name) : 'Empty']; }), null, 'slot') + '</div>' + (s.mine ? '<div class="row"><button class="btn ghost" id="top5" type="button">Back to the most restacked</button></div>' : '') + '</div>'
-        : '<div class="box" id="picker"><h3>Frame ' + (s.slot + 1) + (fp ? ': ' + esc(shortName(fp.name)) : '') + '</h3>' + (fp && fp.sample ? '<p class="quote">' + esc(fp.sample.text) + '</p>' : '') +
-          '<label for="find" style="margin-top:14px">Pick from ' + plural(all.length, 'person', 'people') + ' they restacked</label><input class="txt" id="find" placeholder="search a name" autocapitalize="off" spellcheck="false" value="' + esc(s.q) + '"><div id="names" class="names"></div><div class="row"><button class="btn ghost" id="doneslot" type="button">Done</button></div></div>';
-      el.innerHTML = (it ? '' : shelf) + '<div class="box">' + (it ? '<h3>' + esc(this.name(it)) + '</h3><div class="chips"><button type="button" data-do="big">Bigger</button><button type="button" data-do="small">Smaller</button><button type="button" data-do="left">Tilt left</button><button type="button" data-do="right">Tilt right</button>' + (it.k === 'word' ? '<button type="button" data-do="look">New style</button>' : '') + '<button type="button" data-do="off">Take it down</button></div>'
-        : '<h3>Decorate it</h3><p>Drag anything on the locker. Tap it to resize it, tilt it or take it down.</p>') +
-        '<div class="row"><button class="btn ghost" id="shuffle" type="button">Rearrange everything</button><button class="btn ghost" id="shut" type="button">Close the door</button></div></div>' +
-        (it ? shelf : '') + '<div class="box"><h3>Add a sticker</h3>' + (words.length ? chips(words.map(function (w) { return [w, w]; }), null, 'w') : '') + '<form class="row" id="ownform"><input class="txt" id="own" maxlength="18" placeholder="your own word or emoji" aria-label="Your own sticker" style="flex:1 1 180px;width:auto"><button class="btn ghost" type="submit">Stick it on</button></form></div>' +
-        (pals.length ? '<div class="box"><h3>Add a friend</h3>' + chips(pals.map(function (p) { return [p.id, shortName(p.name)]; }), null, 'f') + '</div>' : '') + '<div class="box"><h3>Paint</h3>' + paints() + '</div>';
+        ? '<p>Tap a frame to choose who goes in it.</p><div class="row">' + chips([0, 1, 2, 3, 4].filter(function (i) { return i < all.length; }).map(function (i) { return [i, s.shelf[i] ? shortName(s.shelf[i].name) : 'Empty']; }), null, 'slot') + '</div>' + (s.mine ? '<div class="row"><button class="btn ghost" id="top5" type="button">Back to the most restacked</button></div>' : '')
+        : '<h3>Frame ' + (s.slot + 1) + (fp ? ': ' + esc(shortName(fp.name)) : '') + '</h3>' + (fp && fp.sample ? '<p class="quote">' + esc(fp.sample.text) + '</p>' : '') +
+          '<label for="find" style="margin-top:12px">Pick from ' + plural(all.length, 'person', 'people') + ' they restacked</label><input class="txt" id="find" placeholder="search a name" autocapitalize="off" spellcheck="false" value="' + esc(s.q) + '"><div id="names" class="names"></div><div class="row"><button class="btn ghost" id="doneslot" type="button">Done</button></div>';
+      /* one tray with a few drawers, so the choices fit beside the locker without scrolling */
+      var tray = {
+        shelf: shelf || '<p>Nobody was restacked in the notes read, so the shelf is empty.</p>',
+        words: (words.length ? chips(words.map(function (w) { return [w, w]; }), null, 'w') : '') + '<form class="row" id="ownform"><input class="txt" id="own" maxlength="18" placeholder="your own word or emoji" aria-label="Your own sticker" style="flex:1 1 150px;width:auto"><button class="btn ghost" type="submit">Stick it on</button></form>',
+        pals: pals.length ? chips(pals.map(function (p) { return [p.id, shortName(p.name)]; }), null, 'f') : '<p>Everyone is already up on the locker.</p>',
+        paint: paints(),
+        edit: it ? '<h3>' + esc(this.name(it)) + '</h3><div class="chips"><button type="button" data-do="big">Bigger</button><button type="button" data-do="small">Smaller</button><button type="button" data-do="left">Tilt left</button><button type="button" data-do="right">Tilt right</button>' + (it.k === 'word' ? '<button type="button" data-do="look">New style</button>' : '') + '<button type="button" data-do="off">Take it down</button></div>'
+          : '<p>Drag anything on the locker. Tap it to resize it, tilt it or take it down.</p>'
+      };
+      el.innerHTML = '<div class="box tray"><div class="drawers" role="group" aria-label="Decorate the locker">' + [['shelf', 'Shelf'], ['words', 'Words'], ['pals', 'Friends'], ['paint', 'Paint'], ['edit', 'Edit']].map(function (x) { return '<button type="button" data-tool="' + x[0] + '" aria-pressed="' + (s.tool === x[0]) + '">' + x[1] + '</button>'; }).join('') + '</div>' + tray[s.tool] + '</div>' +
+        '<div class="row under"><button class="btn ghost" id="shuffle" type="button">Rearrange everything</button><button class="btn ghost" id="shut" type="button">Close the door</button></div>';
+      onChips(el, 'tool', function (t) { s.tool = t; s.slot = null; if (t !== 'edit') s.sel = null; refresh(); self.dock(); el.querySelector('[data-tool=' + t + ']').focus({ preventScroll: true }); });
       onPaint();
       onChips(el, 'slot', function (i) { self.choose(+i); });
       on('top5', function () { s.shelf = all.slice(0, 5); s.mine = false; refresh(); });
-      on('doneslot', function () { s.slot = null; refresh(); if (innerWidth <= 820) $('card').scrollIntoView({ block: 'center', behavior: 'smooth' }); });
+      on('doneslot', function () { s.slot = null; refresh(); });
       if ($('names')) { this.names(); on('find', function (e) { s.q = e.target.value; self.names(); }, 'oninput'); }
       onChips(el, 'do', function (d) {
         s.touched = true;
@@ -1243,8 +1256,7 @@
     if (!DEMO) try { var q = new URLSearchParams(location.search); q.set('p', cur); history.replaceState(null, '', '?' + q); } catch (e) {}
     refresh();
     /* the menu follows them down the page: switching from down there has to bring the new page into view */
-    var gap = document.querySelector('.stage').getBoundingClientRect().top - $('tabs').parentNode.offsetHeight;
-    if (!quiet && gap < 0) scrollTo(0, Math.max(0, scrollY + gap - 16));
+    if (!quiet && gap() < 0) scrollTo(0, Math.max(0, scrollY + gap() - 16));
   }
   $('tabs').innerHTML = ORDER.map(function (k) { return '<button type="button" data-p="' + k + '">' + PAGES[k].tab + '</button>'; }).join('');
   $('tabs').onclick = function (e) { var b = e.target.closest('button'); if (b) open(b.dataset.p); };
@@ -1259,8 +1271,7 @@
   function useBook(b) { me = b; ORDER.forEach(function (k) { PAGES[k].init(); }); refresh(); }
   /* what pressing the button promised: the picture in view, and the locker open */
   function present(landed) {
-    var top = document.querySelector('.stage').getBoundingClientRect().top, bar = $('tabs').parentNode.offsetHeight;
-    if (top > innerHeight * .4 || top < 0 && !landed) scrollTo(0, Math.max(0, scrollY + top - bar - 16));
+    if (gap() > innerHeight * .35 || gap() < 0 && !landed) scrollTo(0, Math.max(0, scrollY + gap() - 16));
     if (cur === 'locker' && st.locker && !st.locker.to) PAGES.locker.swing(1);
   }
   var busy = false;

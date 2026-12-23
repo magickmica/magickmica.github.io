@@ -56,8 +56,9 @@ nav button{flex:none;font:700 14px/1 var(--f-mono);color:var(--dim);background:n
 nav button[aria-pressed=true]{background:var(--pink);color:#23051a}
 @media(min-width:1080px){nav div{justify-content:center}}
 
-main{display:grid;grid-template-columns:minmax(0,540px) minmax(0,1fr);gap:36px;align-items:start;padding-top:28px!important;padding-bottom:20px!important}
-.stage{position:relative}
+main{display:grid;grid-template-columns:minmax(0,clamp(270px,calc((100vh - 92px)*.8),540px)) minmax(0,1fr);gap:36px;align-items:start;padding-top:28px!important;padding-bottom:20px!important}
+/* the whole picture fits the window and stays put while the choices beside it scroll */
+.stage{position:sticky;top:60px}
 canvas{display:block;width:100%;height:auto;border-radius:16px;box-shadow:7px 7px 0 var(--purple),0 20px 50px rgba(0,0,0,.5);touch-action:pan-y}
 canvas.hot{cursor:pointer}
 .flash{position:absolute;inset:0;background:#fff;border-radius:16px;pointer-events:none;opacity:0}
@@ -80,7 +81,7 @@ canvas.hot{cursor:pointer}
 .anycolor input::-webkit-color-swatch-wrapper{padding:0}
 .anycolor input::-webkit-color-swatch{border:0}
 .anycolor input::-moz-color-swatch{border:0}
-.names{margin-top:10px;max-height:330px;overflow-y:auto;display:grid;gap:6px;overscroll-behavior:contain}
+.names{margin-top:10px;max-height:max(150px,min(330px,34vh));overflow-y:auto;display:grid;gap:6px;overscroll-behavior:contain}
 .names button{display:flex;align-items:center;gap:12px;width:100%;min-height:58px;padding:6px 12px 6px 7px;text-align:left;color:var(--cream);background:rgba(183,156,255,.1);border:1.5px solid transparent;border-radius:12px;cursor:pointer}
 .names button:hover{border-color:rgba(183,156,255,.5)}
 .names button[aria-pressed=true]{border-color:var(--gold);background:rgba(245,192,68,.16)}
@@ -91,6 +92,10 @@ canvas.hot{cursor:pointer}
 .names em{flex:none;font:700 15px var(--f-mono);color:var(--mint)}
 .go{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
 label{display:block;font:700 14px/1.4 var(--f-mono);color:var(--gold);margin-bottom:6px}
+.drawers{display:flex;gap:4px;margin-bottom:14px;padding:4px;border-radius:14px;background:var(--void)}
+.drawers button{flex:1 1 auto;min-height:44px;padding:0 6px;border:0;border-radius:11px;font:700 13px/1 var(--f-mono);color:var(--dim);background:none;cursor:pointer;touch-action:manipulation}
+.drawers button[aria-pressed=true]{background:var(--pink);color:#23051a}
+.row.under{margin-top:14px}
 textarea,.txt{width:100%;font:400 16px/1.5 var(--f-mono);color:var(--cream);background:var(--void);border:1.5px solid var(--line);border-radius:12px;padding:12px}
 input[type=range]{width:100%;height:44px;accent-color:var(--pink)}
 #toast{margin-top:14px}
@@ -101,9 +106,24 @@ footer .btn{display:inline-block;text-decoration:none;margin:5px 6px}
 .more a{padding:9px 2px}
 @media(max-width:820px){
   main{grid-template-columns:minmax(0,1fr);gap:22px}
+  .stage{position:relative;top:0}
+  /* decorating on a phone: the locker sits under the menu, a little smaller, with the tray right below it */
+  .inlocker main{gap:0}
+  .inlocker .stage{position:sticky;top:40px;z-index:4;margin-inline:-20px;padding:10px 20px 14px;background:var(--void)}
+  .inlocker canvas{width:min(100%,calc(54vh*.8));width:min(100%,calc(54svh*.8));margin-inline:auto}
+  .inlocker #panel h2,.inlocker #panel>p,.tray .quote{display:none}
+  .inlocker .box{margin-top:0;padding:12px}
+  /* long lists run sideways, so they fit under the locker */
+  .tray .chips:has([data-w],[data-f],[data-slot]){flex-wrap:nowrap;overflow-x:auto;margin-inline:-12px;padding-inline:12px;scrollbar-width:none}
+  .tray .chips:has([data-w],[data-f],[data-slot])::-webkit-scrollbar{display:none}
+  .tray .chips:has([data-w],[data-f],[data-slot]) button{flex:none}
+  .tray .names{grid-auto-flow:column;grid-auto-columns:min(230px,66vw);overflow:auto hidden;scrollbar-width:none}
+  .tray .names::-webkit-scrollbar{display:none}
+  .tray label[for=find]{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
   header p{font-size:19px}
   .dial .btn{width:100%}
 }
+@media(max-width:350px){.drawers{gap:0}.drawers button{font-size:12px;padding:0 3px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -143,6 +163,6 @@ footer .btn{display:inline-block;text-decoration:none;margin:5px 6px}
   <div role="navigation" class="more" aria-label="More from Magick Mica"><a href="https://magickmica.github.io/" target="_blank" rel="noopener">Magick Mica home</a><a href="https://magickmica.github.io/carousel/" target="_blank" rel="noopener">All my tools, on a carousel</a><a href="https://magickmica.github.io/senior.html" target="_blank" rel="noopener">Senior Page</a><a href="https://magickmica.github.io/signatures.html" target="_blank" rel="noopener">Yearbook Signatures</a></div>
   <div>Only public notes are read. Made by <a href="https://magickmica.substack.com/subscribe" target="_blank" rel="noopener">Magick Mica TV</a>, not affiliated with Substack.</div>
 </footer>
-<script src="yearbook-lab.js?v=10"></script>
+<script src="yearbook-lab.js?v=11"></script>
 </body>
 </html>
