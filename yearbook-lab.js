@@ -927,7 +927,8 @@
   var INKED = ['#E9557F', '#1FA59A', '#F2A02E', '#3E63DD', '#7B4BA0', '#D8344F'];
   /* what the locker is, for anyone who lands on someone else's */
   var ABOUT = '<details class="box about"><summary>What’s in my locker?</summary><ul>' +
-        '<li><b>Top shelf:</b> the five people you restacked most this year. Tap a frame to swap in anyone else you restacked.</li>' +
+        '<li><b>Top shelf:</b> the five people you restacked most this year. Tap a frame to swap in anyone else, or add a friend by their @handle.</li>' +
+        '<li><b>No restacks?</b> The shelf shows the people you quoted or mentioned instead, and any empty frame gets a bit of locker decor until you add a friend.</li>' +
         '<li><b>The wall:</b> your photo, a sticky note in your own words, magnets of your closest friends, stickers of your most-used words and your top emojis.</li>' +
         '<li><b>Move it all:</b> drag anything around. Tap it to make it bigger or smaller, tilt it, restyle it or take it down.</li>' +
         '<li><b>Drawers:</b> add more words (or your own word or emoji), add more friends, and paint the door any color.</li>' +
