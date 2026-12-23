@@ -1010,6 +1010,7 @@ body{overflow-x:hidden}
 <li><a href="#read" data-c="#ff5c8a"><span>01</span>Read</a></li>
 <li><a href="#explore" data-c="#9fe8ff"><span>02</span>Explore</a></li>
 <li><a href="#subscribe" data-c="#ffce5c"><span>03</span>Subscribe</a></li>
+<li><a href="#cafe" data-c="#ffb36b"><span>☕</span>Café</a></li>
 <li><a href="#map" data-c="#d06bff"><span>04</span>Site map</a></li>
 </ol></nav>
 
@@ -1907,8 +1908,32 @@ var rz=0;window.addEventListener('resize',function(){clearTimeout(rz);rz=setTime
 <p class="ch-lede">New broadcasts land in your inbox the moment they air, plus the subscriber-only ones that never get posted here. Free on Substack.</p>
 </div>
 <div class="rv"><div data-mm-subscribe="full"><a href="https://magickmica.substack.com/subscribe">Subscribe to Magick Mica TV on Substack</a></div></div>
-<div class="ch-btns rv" style="justify-content:center;margin-top:28px"><a class="ch-btn ghost" href="https://ko-fi.com/magickmica" target="_blank" rel="noopener">☕️ Buy me a coffee</a></div>
 </div>
+</section>
+
+<!-- ============ THE TWO CUP CAFÉ (coffee/) ============ -->
+<style id="cafe-css">
+.ch-cafe{--acc:#ffb36b;--next:#0d0716;padding-bottom:clamp(88px,10vw,140px)}
+.ch-cafe::before{background:linear-gradient(180deg,#0d0716,#3a0c33 55%,#3a0c33)}
+.ch-cafe .ch-head{text-align:center;max-width:820px;margin:0 auto 40px}
+.chx .ch-sub .ch-lede,.chx .ch-cafe .ch-lede{margin-left:auto;margin-right:auto}
+.ch-cafe [data-cafe]{position:relative;z-index:2;min-height:clamp(600px,82svh,820px)}
+.cafe-plain{text-align:center;padding-top:40px}
+@media(max-width:860px){.ch-cafe{padding-bottom:110px}.ch-cafe [data-cafe]{min-height:calc(clamp(300px,46svh,440px) + 420px)}}
+</style>
+<link rel="stylesheet" href="coffee/cafe.css">
+<section class="ch ch-cafe" id="cafe" aria-labelledby="cafe-h">
+<div class="ch-in"><div class="ch-head rv">
+<p class="ch-k">The Two Cup Café</p>
+<h2 class="ch-h" id="cafe-h">Make yourself <em>a coffee</em></h2>
+<p class="ch-lede">Pull up a stool. Pour it, draw a cat in the foam, have some cake. It’s on the house.</p>
+</div></div>
+<div data-cafe><p class="cafe-plain"><a class="ch-btn ghost" href="https://ko-fi.com/magickmica" target="_blank" rel="noopener">☕️ Buy me a coffee</a></p></div>
+<script>
+/* the café is only fetched when someone scrolls near it */
+(function(){var box=document.querySelector('[data-cafe]');function open(){import('./coffee/cafe.js').then(function(m){return m.cafe(box)}).then(function(ok){if(!ok)box.style.minHeight='0'}).catch(function(){box.style.minHeight='0'})}
+if('IntersectionObserver' in window){var io=new IntersectionObserver(function(e){if(e[0].isIntersecting){io.disconnect();open()}},{rootMargin:'700px'});io.observe(box)}else open()})();
+</script>
 </section>
 
 <!-- ============ 09 · MAP ============ -->

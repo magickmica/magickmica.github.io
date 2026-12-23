@@ -28,7 +28,7 @@ is in `secret` in `carousel.js`, and the unicorn is in `models.js`.
 **Link straight to a ride:** `carousel/#galaxy` (any `id` from `rides.js`).
 
 **Rebuild `vendor/three.js`** only if a model needs a three.js class that isn't in it: list every
-`T.Something` used here in a file as `export { ... } from 'three';`, then run
+`T.Something` used here and in `coffee/` in a file as `export { ... } from 'three';`, then run
 `npx esbuild that-file.js --bundle --minify --format=esm --outfile=carousel/vendor/three.js`
 with `three@0.188.0` installed.
 
