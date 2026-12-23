@@ -1306,6 +1306,29 @@
     return e.busy ? 'Substack is asking everyone to slow down. Try again in a few minutes.' : 'Substack didn’t answer. Try again in a minute.';
   }
   function useBook(b) { me = b; ORDER.forEach(function (k) { PAGES[k].init(); }); refresh(); }
+  /* someone only @-mentioned comes with a name and nothing else, so look up the face (and handle) of
+     the people near the top from the first page of their own feed */
+  var faces = {}, faceQ = Promise.resolve();
+  function findFaces(b) {
+    if (DEMO) return;
+    b.list.slice(0, 14).forEach(function (p) {
+      if (p.photo && p.handle) return;
+      var got = faces[p.id];
+      if (got === 1) return;      /* already on its way */
+      if (got) { if (!p.photo && got.photo) p.photo = got.photo; if (!p.handle && got.handle) p.handle = got.handle; return; }
+      faces[p.id] = 1;
+      faceQ = faceQ.then(function () { return feedPage(p.id, null); }).then(function (d) {      /* one at a time, so Substack isn't rushed */
+        var c = (d.items || []).map(function (it) { return it.comment; }).filter(function (c) { return c && String(c.user_id) === p.id; })[0], f = {};
+        if (!c) (d.items || []).some(function (it) { return (c = ((it.post || {}).publishedBylines || []).filter(function (b) { return String(b.id) === p.id; })[0]); });
+        if (c) f = { photo: safeImg(c.photo_url) || '', handle: /^[\w.-]{1,64}$/.test(c.handle || '') ? c.handle : '' };
+        faces[p.id] = f;
+        if (!p.photo && f.photo) p.photo = f.photo;
+        if (!p.handle && f.handle) p.handle = f.handle;
+        if (me === b && f.photo) redraw();
+        return sleep(150);
+      }).catch(function () { faces[p.id] = {}; });
+    });
+  }
   /* what pressing the button promised: the picture in view, and the locker open */
   function present(landed) {
     if (gap() > innerHeight * .35 || gap() < 0 && !landed) scrollTo(0, Math.max(0, scrollY + gap() - 16));
@@ -1334,7 +1357,7 @@
       }, every);
       if (!b.notes.length && !b.list.length) { say('No public notes from ' + YEAR + ' for that handle yet.', true); return; }
       say(b.note || (b.est ? 'What a year! About ' + fmt(b.est.notes) + ' notes. To keep this quick, these pages use ' + fmt(b.notes.length) + ' of them from every season, so a “+” means there are probably more.' : b.partial ? 'Made from the ' + fmt(b.notes.length) + ' notes read so far.' : 'All ' + fmt(b.notes.length) + ' notes from ' + YEAR + ' are in.'));
-      meter(null); show(b);
+      meter(null); show(b); findFaces(b);
       if (b.pages && b.pages < MAX_PAGES * .9) { $('all').textContent = 'Read every note (' + minutes(b.pages * b.pace) + ')'; $('all').hidden = false; $('all').onclick = function () { run(b.profile.handle, true); }; }
       if (!DEMO) try { var q = new URLSearchParams(location.search); q.set('u', b.profile.handle); history.replaceState(null, '', '?' + q + location.hash); } catch (e) {}
     } catch (e) {
