@@ -510,7 +510,8 @@
   function gap() { var m = document.querySelector('main'); return m.getBoundingClientRect().top + parseFloat(getComputedStyle(m).paddingTop) - $('tabs').parentNode.offsetHeight; }
   function panel() {
     var P = PAGES[cur], el = $('panel');
-    document.body.classList.toggle('inlocker', cur === 'locker' && !!st.locker);
+    document.body.classList.toggle('inlocker', cur === 'locker' && !!st.locker || cur === 'lunch' && !!me);
+    document.body.classList.toggle('inlunch', cur === 'lunch');
     el.innerHTML = '<h2>' + esc(P.title) + '</h2><p>' + esc(P.blurb) + '</p><div id="body"></div>' +
       '<div class="go"><button class="btn" id="save" type="button">Save the picture ✦</button><button class="btn ghost" id="copy" type="button">Copy a caption</button></div><div id="toast" role="status"></div>';
     if (P.needsBook && !me) {
@@ -518,8 +519,8 @@
       $('save').disabled = $('copy').disabled = true;
     } else P.panel($('body'));
     $('save').onclick = function () {
-      if (cur !== 'locker') return savePicture(cv, cur);
-      var c = document.createElement('canvas'); c.width = W; c.height = H; PAGES.locker.draw(c.getContext('2d'), true); savePicture(c, cur);
+      if (cur !== 'locker' && cur !== 'lunch') return savePicture(cv, cur);
+      var c = document.createElement('canvas'); c.width = W; c.height = H; PAGES[cur].draw(c.getContext('2d'), true); savePicture(c, cur);
     };
     $('copy').onclick = function () { copy(P.caption()); };
     cv.setAttribute('aria-label', P.title + (me ? ' for ' + me.profile.name : ''));
@@ -809,20 +810,53 @@
 
   /* ═════════════ 4. LUNCH TABLE ═════════════ */
   var TRAYS = [['🍕', 'rectangle pizza'], ['🥪', 'a sandwich cut in triangles'], ['🍟', 'fries, will share'], ['🌮', 'taco day taco'], ['🍜', 'soup in a thermos'], ['🍎', 'an apple for the teacher'], ['🍪', 'four cookies, no lunch'], ['🥗', 'a brave salad'], ['🍩', 'a donut from home'], ['🧀', 'just cheese'], ['🍓', 'strawberries'], ['🥨', 'a giant pretzel']];
+  /* the whole menu, for changing a lunch by hand. TRAYS stays as it is, so nobody's own lunch changes */
+  var MENU = [['🍔', 'a cheeseburger'], ['🌭', 'a hot dog'], ['🍗', 'fried chicken'], ['🥓', 'extra bacon'], ['🍝', 'spaghetti']].concat(TRAYS, [['🌯', 'a burrito'], ['🍣', 'very fancy sushi'], ['🥞', 'pancakes for lunch'], ['🥑', 'half an avocado'], ['🍇', 'frozen grapes'], ['🍌', 'a banana'], ['🍉', 'watermelon'], ['🧁', 'a cupcake'], ['🍫', 'a chocolate bar'], ['🍦', 'soft serve'], ['🍿', 'popcorn to share'], ['🥤', 'just a soda'], ['☕', 'coffee, black']]);
   var ROLES = ['saves you a seat', 'does all the voices', 'trades desserts', 'has the good gossip', 'laughs until milk comes out', 'draws on the napkins', 'knows today’s menu', 'always has gum', 'is planning something', 'is finishing homework', 'started the food fight', 'brought enough for everyone'];
   function tray(p) { var r = seeded('tray' + p.id); return { food: pick(TRAYS, r), role: pick(ROLES, r) }; }
   PAGES.lunch = {
     tab: 'Lunch Table', title: 'Lunch Table', needsBook: true,
-    blurb: 'The people they restack, quote and tag the most, all at one table. Tap two people to swap seats.',
-    init: function () { st.lunch = { n: Math.min(8, me.list.length), sort: 'score', seats: null, sel: null }; this.seat(); },
+    blurb: 'The people they restack, quote and tag the most, all at one table. Drag the food to trade lunches, tap a lunch to change it, or tap two people to swap seats.',
+    init: function () {
+      var old = st.lunch, h = me.profile.handle;
+      if (old && old.h === h && old.touched) {      /* more notes came in: keep the lunches and the seats someone already sorted out */
+        var now = {}; me.list.forEach(function (p) { now[p.id] = p; });
+        old.seats = old.seats.map(function (p) { return now[p.id] || p; }); return;
+      }
+      /* food: what was put on someone's tray by hand, by person ('me' and 'mid', the middle of the table, too). plate: the lunch being changed */
+      st.lunch = { h: h, n: Math.min(8, me.list.length), sort: 'score', seats: null, sel: null, food: {}, plate: null, held: null, touched: false }; this.seat();
+    },
+    foodOf: function (key) {
+      var f = st.lunch && st.lunch.food[key]; if (f) return MENU.filter(function (m) { return m[0] === f; })[0];
+      return key === 'me' ? ['🧁', 'a cupcake'] : key === 'mid' ? ['🍿', 'popcorn to share'] : tray({ id: key }).food;
+    },
+    serve: function (key, food) { var s = st.lunch; s.food[key] = food; s.touched = true; },
+    trade: function (a, b) { var x = this.foodOf(a)[0], y = this.foodOf(b)[0]; this.serve(a, y); this.serve(b, x); },
+    /* every tray on the table and who it belongs to */
+    plates: function () {
+      var N = st.lunch.seats.length + 1, out = [{ key: 'mid', x: W / 2, y: 706, mid: true }];
+      for (var i = 0; i < N; i++) { var a = Math.PI / 2 + i / N * Math.PI * 2; out.push({ key: i ? st.lunch.seats[i - 1].id : 'me', x: W / 2 + Math.cos(a) * 224, y: 706 + Math.sin(a) * 224, px: W / 2 + Math.cos(a) * 392, py: 706 + Math.sin(a) * 392 }); }
+      return out;
+    },
+    /* the tray under a finger; when dropping, letting go over a person's face counts too */
+    under: function (x, y, drop) {
+      var best = null, d = 1e9; if (!me || !st.lunch || !st.lunch.seats.length) return null;
+      this.plates().forEach(function (p) {
+        var t = Math.hypot(x - p.x, y - p.y), f = drop && !p.mid ? Math.hypot(x - p.px, y - p.py) : 1e9;
+        if (t < (drop ? 96 : 66) && t < d) { d = t; best = p; } if (f < 84 && f < d) { d = f; best = p; }
+      });
+      return best;
+    },
+    pickPlate: function (key) { var s = st.lunch; s.plate = s.plate === key ? null : key; s.sel = null; refresh(); },
     seat: function () {
       var s = st.lunch, k = s.sort, L = me.list.slice();
       if (k === 'new') L = L.filter(function (p) { return p.first; }).sort(function (a, b) { return a.first < b.first ? 1 : -1; });
       else if (k !== 'score') L.sort(function (a, b) { return b[k] - a[k] || b.score - a.score; });
-      s.seats = L.slice(0, s.n); s.sel = null;
+      s.seats = L.slice(0, s.n); s.sel = s.plate = null;
     },
-    draw: function (g) {
-      var s = st.lunch, o = owner(), cx = W / 2, cy = 706, i;
+    draw: function (g, clean) {
+      var s = st.lunch, o = owner(), cx = W / 2, cy = 706, i, held = !clean && s && s.held, self = this;
+      function lit(key) { return !clean && s && (s.plate === key || held && held.over === key); }
       for (var y = 0; y < H; y += 90) for (var x = 0; x < W; x += 90) { g.fillStyle = (x + y) / 90 % 2 ? '#F7F1DF' : '#8FD0C5'; g.fillRect(x, y, 90, 90); }
       g.fillStyle = '#D8344F'; g.fillRect(0, 0, W, 178); g.fillStyle = '#fff'; g.fillRect(0, 178, W, 10);
       text(g, 'The Lunch Table', W / 2, 98, { font: TAG, size: 96, color: '#fff', shadow: '#7C1230' });
@@ -831,12 +865,14 @@
       g.lineWidth = 16; g.strokeStyle = '#B9BEC6'; g.beginPath(); g.arc(cx, cy, 318, 0, 7); g.stroke();
       g.strokeStyle = 'rgba(150,90,20,.22)'; g.lineWidth = 3; for (i = 40; i < 310; i += 34) { g.beginPath(); g.ellipse(cx, cy, i, i * .93, .3, 0, 7); g.stroke(); }
       var seats = s ? s.seats : [], N = seats.length + 1, r = N > 9 ? 62 : 72;
-      text(g, '🍿', cx, cy + 10, { font: 'sans-serif', size: 104, color: '#000', base: 'middle' });
+      if (lit('mid')) { g.beginPath(); g.arc(cx, cy, 76, 0, 7); g.fillStyle = 'rgba(255,255,255,.55)'; g.fill(); g.lineWidth = 6; g.strokeStyle = '#D8344F'; g.stroke(); }
+      if (!held || held.key !== 'mid') text(g, this.foodOf('mid')[0], cx, cy + 10, { font: 'sans-serif', size: 104, color: '#000', base: 'middle' });
       for (i = 0; i < N; i++) (function (i) {
         var a = Math.PI / 2 + i / N * Math.PI * 2, p = i ? seats[i - 1] : null, px = cx + Math.cos(a) * 392, py = cy + Math.sin(a) * 392, tx = cx + Math.cos(a) * 224, ty = cy + Math.sin(a) * 224;
-        g.save(); g.translate(tx, ty); g.rotate(a - Math.PI / 2); g.fillStyle = ['#7FB4E6', '#F08AA8', '#9FD59A', '#C9A6EC'][i % 4]; g.shadowColor = 'rgba(60,30,0,.35)'; g.shadowOffsetY = 5; rr(g, -56, -42, 112, 84, 14); g.fill(); g.restore();
-        text(g, p ? tray(p).food[0] : '🧁', tx, ty + 3, { font: 'sans-serif', size: 56, color: '#000', base: 'middle' });
-        face(g, p || o, px, py, r, p && s.sel === i - 1 ? '#D8344F' : p ? '#fff' : '#F5C044');
+        g.save(); g.translate(tx, ty); g.rotate(a - Math.PI / 2); g.fillStyle = ['#7FB4E6', '#F08AA8', '#9FD59A', '#C9A6EC'][i % 4]; g.shadowColor = 'rgba(60,30,0,.35)'; g.shadowOffsetY = 5; rr(g, -56, -42, 112, 84, 14); g.fill();
+        var key = p ? p.id : 'me'; if (lit(key)) { g.shadowColor = 'transparent'; g.lineWidth = 6; g.strokeStyle = '#D8344F'; g.stroke(); } g.restore();
+        if (!held || held.key !== key) text(g, self.foodOf(key)[0], tx, ty + 3, { font: 'sans-serif', size: 56, color: '#000', base: 'middle' });
+        face(g, p || o, px, py, r, !clean && p && s.sel === i - 1 ? '#D8344F' : p ? '#fff' : '#F5C044');
         var nm = p ? shortName(p.name) : 'me'; g.font = '600 34px ' + HAND; var tw = Math.min(g.measureText(nm).width, 214) + 26, ly = py + r + 8;
         var lx = Math.max(tw / 2 + 12, Math.min(W - tw / 2 - 12, px));
         g.fillStyle = '#fff'; g.strokeStyle = '#2B3A3A'; g.lineWidth = 2; rr(g, lx - tw / 2, ly, tw, 44, 8); g.fill(); g.stroke();
@@ -844,22 +880,31 @@
         if (p) tap(px - r - 10, py - r - 10, r * 2 + 20, r * 2 + 64, function () { PAGES.lunch.touch(i - 1); });
       })(i);
       g.fillStyle = '#2B3A3A'; g.fillRect(0, H - 86, W, 86); credit(g, '#F7F1DF');
+      if (held) { g.save(); g.shadowColor = 'rgba(20,10,0,.5)'; g.shadowOffsetY = 14; g.shadowBlur = 16; text(g, this.foodOf(held.key)[0], held.x, held.y, { font: 'sans-serif', size: 96, color: '#000', base: 'middle' }); g.restore(); }
     },
     touch: function (i) {
-      var s = st.lunch;
+      var s = st.lunch; s.plate = null;
       if (s.sel == null || s.sel === i) s.sel = s.sel === i ? null : i;
-      else { var t = s.seats[i]; s.seats[i] = s.seats[s.sel]; s.seats[s.sel] = t; s.sel = null; }
+      else { var t = s.seats[i]; s.seats[i] = s.seats[s.sel]; s.seats[s.sel] = t; s.sel = null; s.touched = true; }
       refresh();
     },
     panel: function (el) {
       var s = st.lunch, p = s.sel != null && s.seats[s.sel], self = this;
       if (!s.seats.length) { el.innerHTML = '<div class="box"><p>No restacks, quotes or tags in these notes yet, so the table is empty.</p></div>'; return; }
       var sizes = [4, 6, 8, 10].filter(function (n) { return n <= me.list.length; });
-      el.innerHTML = '<div class="box">' + (p ? '<h3>' + esc(shortName(p.name)) + '</h3><p>Today’s tray: ' + tray(p).food[1] + '. Known as the one who ' + tray(p).role + '.</p><p class="small">' + why(p) + '</p>' + (p.sample ? '<p class="quote">' + esc(p.sample.text) + '</p>' : '') + '<p class="small">Tap someone else to swap their seats.</p>'
-        : '<h3>Who’s here</h3>' + chips(s.seats.map(function (x, i) { return [i, shortName(x.name)]; }), null, 'seat')) + '</div>' +
+      var key = p ? p.id : s.plate, who = key && key !== 'me' && key !== 'mid' && s.seats.filter(function (x) { return x.id === key; })[0];
+      var menu = !key ? '' : '<div class="chips foods" role="group" aria-label="The menu">' + MENU.map(function (m) { return '<button type="button" data-food="' + m[0] + '" aria-label="' + esc(m[1]) + '" title="' + esc(m[1]) + '" aria-pressed="' + (self.foodOf(key)[0] === m[0]) + '">' + m[0] + '</button>'; }).join('') + '</div>';
+      el.innerHTML = '<div class="box tray">' + (p ? '<h3>' + esc(shortName(p.name)) + '</h3><p>Today’s tray: ' + this.foodOf(p.id)[1] + '. Known as the one who ' + tray(p).role + '.</p>' + menu + '<p class="small">' + why(p) + '. Tap someone else to swap their seats.</p>' + (p.sample ? '<p class="quote">' + esc(p.sample.text) + '</p>' : '')
+        : key ? '<h3>' + (key === 'mid' ? 'Middle of the table' : key === 'me' ? 'My lunch' : 'Lunch for ' + esc(shortName(who.name))) + '</h3><p>' + (key === 'mid' ? 'To share: ' : 'Today’s tray: ') + this.foodOf(key)[1] + '. Pick something else:</p>' + menu + '<div class="row"><button class="btn ghost" id="fed" type="button">Done</button></div>'
+        : '<h3>Who’s here</h3><p>Drag the food to trade lunches. Tap a lunch or a name to change what they’re having.</p><div class="row">' + chips([['me', 'Me']].concat(s.seats.map(function (x, i) { return [i, shortName(x.name)]; })), null, 'seat') + '</div>') + '</div>' +
         '<div class="box"><h3>Who gets a seat?</h3>' + chips([['score', 'Closest friends'], ['restacks', 'Most restacked'], ['quotes', 'Most quoted'], ['mentions', 'Most tagged'], ['new', 'Newest friends']], s.sort, 'sort') +
         (sizes.length > 1 ? '<h3 style="margin-top:14px">Seats</h3>' + chips(sizes.map(function (n) { return [n, String(n)]; }), s.n, 'n') : '') + '</div>';
-      onChips(el, 'seat', function (i) { self.touch(+i); });
+      onChips(el, 'food', function (f) {
+        var row = el.querySelector('.foods'), left = row.scrollLeft; self.serve(key, f); refresh();
+        row = $('body').querySelector('.foods'); row.scrollLeft = left; row.querySelector('[aria-pressed=true]').focus({ preventScroll: true });
+      });
+      on('fed', function () { s.plate = null; refresh(); });
+      onChips(el, 'seat', function (i) { if (i === 'me') self.pickPlate('me'); else self.touch(+i); });
       onChips(el, 'sort', function (k) { s.sort = k; self.seat(); refresh(); });
       onChips(el, 'n', function (n) { s.n = +n; self.seat(); refresh(); });
     },
@@ -870,6 +915,33 @@
     var b = []; if (p.restacks) b.push('restacked ' + times(p.restacks, me)); if (p.quotes) b.push('quoted ' + times(p.quotes, me)); if (p.mentions) b.push('tagged ' + times(p.mentions, me));
     return b.join(', ');
   }
+
+  (function () {      /* trading lunches by dragging them, with mouse or finger */
+    var L = PAGES.lunch, from = null, start = null, moved = false;
+    function X(e) { var r = cv.getBoundingClientRect(); return { x: (e.clientX - r.left) / r.width * W, y: (e.clientY - r.top) / r.height * H }; }
+    function end() { from = null; st.lunch.held = null; refresh(); }
+    /* a finger on food moves the food; anywhere else it still scrolls the page */
+    cv.addEventListener('touchstart', function (e) { if (cur === 'lunch' && e.touches.length === 1) { var q = X(e.touches[0]); if (L.under(q.x, q.y)) e.preventDefault(); } }, { passive: false });
+    cv.addEventListener('pointerdown', function (e) {
+      if (cur !== 'lunch' || !e.isPrimary) return;
+      var q = X(e); from = L.under(q.x, q.y); start = q; moved = false; if (from) cv.setPointerCapture(e.pointerId);
+    });
+    cv.addEventListener('pointermove', function (e) {
+      if (!from) return;
+      var q = X(e); if (!moved && Math.hypot(q.x - start.x, q.y - start.y) < 22) return;
+      moved = true; var over = L.under(q.x, q.y, true); st.lunch.held = { key: from.key, x: q.x, y: q.y, over: over && over.key !== from.key ? over.key : null }; redraw();
+    });
+    cv.addEventListener('pointerup', function (e) {
+      if (!from) return;
+      var key = from.key, q = X(e), to = moved && L.under(q.x, q.y, true);
+      if (!moved) { from = null; return L.pickPlate(key); }
+      if (to && to.key !== key) L.trade(key, to.key);
+      end();
+    });
+    cv.addEventListener('pointercancel', function () { if (from) end(); });
+    /* letting go of food over a face is a trade, not a tap on that person */
+    cv.addEventListener('click', function (e) { if (cur === 'lunch' && moved) { moved = false; e.stopImmediatePropagation(); } }, true);
+  })();
 
   /* ═════════════ 5. BEST FRIENDS NECKLACE ═════════════ */
   var METAL = { gold: ['#FFF1B8', '#F0B93A', '#A66A0E'], silver: ['#FFFFFF', '#C6CEDA', '#6E788A'], rose: ['#FFE3DA', '#EE9F8E', '#A34E45'], holo: ['#D8FFF3', '#C6A6FF', '#7A3FA8'] };
