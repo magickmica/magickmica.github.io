@@ -17,7 +17,7 @@
   var WORKER = 'https://wrapped-relay.magickmica.workers.dev';
   var RELAYS = [
     /* slim=1 asks the relay to send back only the fields this page uses: much less to download */
-    WORKER && { name: 'magick relay', wrap: function (u) { return WORKER.replace(/\/$/, '') + '/?url=' + encodeURIComponent(u) + (/\/reader\/feed\//.test(u) ? '&slim=1' : ''); } },
+    WORKER && { name: 'magick relay', wrap: function (u) { return WORKER.replace(/\/$/, '') + '/?url=' + encodeURIComponent(u) + (/\/reader\/feed\//.test(u) && !/\?types%5B%5D=restack&limit/.test(u) ? '&slim=1' : ''); } },
     { name: 'direct', wrap: function (u) { return u; } },
     { name: 'allorigins', wrap: function (u) { return 'https://api.allorigins.win/raw?url=' + encodeURIComponent(u); } },
     { name: 'codetabs', wrap: function (u) { return 'https://api.codetabs.com/v1/proxy/?quest=' + encodeURIComponent(u); } },
@@ -676,5 +676,90 @@
     return out;
   }
 
-  window.MMWrapped = { restacks: restacksOn, YEAR: YEAR, MONTHS: MONTHS, DAYS: DAYS, load: load, relayReport: relayReport, loader: loader, travel: travel };
+  /* Restack Log: everything a person restacked between two dates, for the
+     Valentines tools. The restack-only feed is in order of when each restack
+     happened, and its cursor carries that time, so the span is cut into a
+     few stretches ("legs") and each is read from its own end at the same
+     time. Each restack becomes one small record:
+       { t, kind: 'note'|'post', id, handle, name, photo, text, title, pub, url, likes }
+     The relay sends these pages whole (not slimmed), because the slim form
+     drops names, pictures and restacked posts. */
+  var LOG_KEY = 'mmRestackLog.v1';
+  /* the last three logs read are kept for an hour on this device (yours and a crush or two) */
+  function logCacheAll() { try { var c = JSON.parse(localStorage.getItem(LOG_KEY) || '[]'); return Array.isArray(c) ? c : []; } catch (e) { return []; } }
+  function logCacheGet(k) {
+    var c = logCacheAll().filter(function (x) { return x.k === k && Date.now() - x.t < 36e5; })[0];
+    return c ? c.v : null;
+  }
+  function logCachePut(k, v) {
+    var all = [{ k: k, t: Date.now(), v: v }].concat(logCacheAll().filter(function (x) { return x.k !== k && Date.now() - x.t < 36e5; })).slice(0, 3);
+    for (var n = all.length; n > 0; n--) {
+      try { localStorage.setItem(LOG_KEY, JSON.stringify(all.slice(0, n))); return; } catch (e) {}
+    }
+    try { localStorage.removeItem(LOG_KEY); } catch (x) {}
+  }
+  function restackRecord(it) {
+    var ctx = it.context || {}, t = ctx.timestamp, c = it.comment, p = it.post, pub = it.publication || {};
+    if (!t) return null;
+    if (c && c.id != null) {
+      var img = null; (c.attachments || []).forEach(function (a) { if (!img && a.type === 'image' && a.imageUrl) img = a.imageUrl; });
+      return { t: t, kind: 'note', id: 'c' + c.id, uid: c.user_id, handle: String(c.handle || '').toLowerCase(), name: c.name || c.handle || '', photo: c.photo_url || null,
+        text: String(c.body || '').slice(0, 280), title: '', pub: '', likes: c.reaction_count || 0, image: img,
+        url: 'https://substack.com/@' + encodeURIComponent(String(c.handle || '')) + '/note/c-' + c.id };
+    }
+    if (p && p.id != null) {
+      var by = (p.publishedBylines || [])[0] || {};
+      return { t: t, kind: 'post', id: 'p' + p.id, uid: by.id, handle: String(by.handle || pub.subdomain || '').toLowerCase(), name: by.name || pub.name || '', photo: by.photo_url || pub.logo_url || null,
+        text: String(p.subtitle || p.description || '').slice(0, 280), title: p.title || '', pub: pub.name || '', likes: p.reaction_count || 0, image: p.cover_image || null,
+        url: p.canonical_url || '' };
+    }
+    return null;
+  }
+  async function restackLog(input, opt) {
+    opt = opt || {};
+    var profile = typeof input === 'object' && input && input.id != null ? input : await findProfile(input);
+    var uid = String(profile.id), to = opt.to ? +new Date(opt.to) : Date.now(), from = +new Date(opt.from);
+    var key = uid + '|' + new Date(from).toISOString().slice(0, 10);
+    var hit = !opt.fresh && logCacheGet(key);
+    var tick = opt.progress || function () {};
+    if (hit) { tick({ done: true, count: hit.length, pct: 100 }); return { profile: profile, items: hit, partial: false, cached: true }; }
+    var stamp = function (t) { return btoa(JSON.stringify({ before_timestamp: new Date().toISOString(), entity_key: 'c-1', pinned_entity_keys: null,
+      context_timestamp: new Date(t).toISOString(), prepended_post_ids: null, page_number: 0 })); };
+    var url0 = 'https://substack.com/api/v1/reader/feed/profile/' + uid + '?types%5B%5D=restack&limit=50';
+    var LEGS = Math.max(1, Math.min(6, opt.legs || Math.ceil((to - from) / (45 * 864e5)))), span = (to - from) / LEGS;
+    var out = [], seen = {}, pages = 0, cap = opt.maxPages || 220, partial = false, legDone = Array(LEGS).fill(0);
+    async function leg(i) {
+      var hi = to - i * span, lo = hi - span, cursor = i === 0 ? null : stamp(hi);
+      for (;;) {
+        if (pages >= cap) { partial = true; return; }
+        pages++;
+        var data;
+        try { data = await getJSON(url0 + (cursor ? '&cursor=' + encodeURIComponent(cursor) : '')); }
+        catch (e) { if (e.notFound) throw e; await sleep(2000); try { data = await getJSON(url0 + (cursor ? '&cursor=' + encodeURIComponent(cursor) : '')); } catch (e2) { partial = true; return; } }
+        var items = data.items || [], oldest = null;
+        items.forEach(function (it) {
+          var r = restackRecord(it); if (!r) return;
+          var tt = Date.parse(r.t); if (!oldest || tt < oldest) oldest = tt;
+          if (tt < lo || tt >= hi) return;
+          var k = r.id + '@' + r.t; if (seen[k]) return; seen[k] = 1;
+          out.push(r);
+        });
+        cursor = data.nextCursor != null ? data.nextCursor : data.next_cursor;
+        legDone[i] = oldest ? Math.min(1, Math.max(0, (hi - oldest) / span)) : legDone[i];
+        var pct = Math.round(legDone.reduce(function (a, b) { return a + b; }, 0) / LEGS * 100);
+        var newest = out.length ? out[out.length - 1] : null;
+        tick({ count: out.length, pages: pages, pct: Math.min(99, pct), last: newest });
+        if (!items.length || cursor == null || (oldest && oldest < lo)) { legDone[i] = 1; return; }
+        await pause();
+      }
+    }
+    var legs = []; for (var i = 0; i < LEGS; i++) legs.push(leg(i));
+    await Promise.all(legs);
+    out.sort(function (a, b) { return a.t < b.t ? 1 : -1; });
+    if (!partial) logCachePut(key, out);
+    tick({ done: true, count: out.length, pct: 100 });
+    return { profile: profile, items: out, partial: partial, cached: false };
+  }
+
+  window.MMWrapped = { restackLog: restackLog, findProfile: findProfile, restacks: restacksOn, YEAR: YEAR, MONTHS: MONTHS, DAYS: DAYS, load: load, relayReport: relayReport, loader: loader, travel: travel };
 })();
