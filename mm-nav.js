@@ -52,6 +52,8 @@
     ]},
     { name: 'Play', items: [
       ['arcade.html', 'The Arcade'],
+      ['carousel/', 'The Cosmic Carousel'],
+      ['coffee/', 'The Two Cup Café'],
       ['time-capsule/', '2026 Time Capsule'],
       ['emoji/', 'Super Magick Emoji'],
       ['cosmic-clown-splash.html', 'Cosmic Clown Splash'],
@@ -227,6 +229,15 @@
     + '.mm-cta:hover,.mm-cta:focus-visible{box-shadow:0 0 0 1px #22e0ff inset,0 0 18px rgba(34,224,255,.5);}'
     + '.mm-cta[aria-current="page"]{box-shadow:0 0 0 2px #ffd166 inset}'
     + '.mm-cta .mm-cta-l{display:none}'
+    + '.mm-ride{display:inline-flex;align-items:center;gap:6px;white-space:nowrap;text-decoration:none;'
+    +   'font-size:11px;letter-spacing:.08em;text-transform:uppercase;font-weight:700;color:#2b0a52;'
+    +   'background:linear-gradient(#ff9cec,#ff4fc4);border-radius:999px;padding:9px 14px;min-height:38px;'
+    +   'box-sizing:border-box;box-shadow:0 0 14px rgba(255,43,214,.55);}'
+    + '.mm-ride:hover,.mm-ride:focus-visible{background:#ffc4f4;box-shadow:0 0 20px rgba(255,43,214,.9);}'
+    + '.mm-ride .mm-ride-l{display:none}'
+    + '@media(min-width:1000px){.mm-ride .mm-ride-l{display:inline}}'
+    + '@media(max-width:999px){.mm-ride ~ .mm-cta{display:none}}'
+    + '@media(max-width:1299px){.mm-ride ~ .mm-sub{display:none!important}}'
     + '.mm-menu b{display:grid;gap:3px}'
     + '.mm-menu i{display:block;width:13px;height:2px;background:#07060e;border-radius:2px}'
     + '.mm-drawer{position:fixed;inset:0;z-index:9500;display:none;}'
@@ -329,6 +340,22 @@
     return a;
   }
 
+  /* Someone who hopped off the Cosmic Carousel gets a pink pill in the bar that
+     takes them back to it. Only on the pages of the tools on the carousel, and only
+     in a browser tab that has been there: everyone else sees the bar as it always was. */
+  var RIDES = /^(senior|constellation|time-machine|time-machine-retro(-[a-z0-9]+)?|get-(notes|articles|cursor)|wonder-machine\/(word-galaxy|my-word-butterfly)\/)$/;
+  function rider() {
+    if (!RIDES.test(here.slice(new URL(ROOT).pathname.length))) return false;
+    var home = norm(new URL('carousel/', ROOT).pathname), came = false;
+    try {
+      var from = document.referrer ? new URL(document.referrer) : null;
+      came = !!from && from.host === location.host && norm(from.pathname) === home;
+      if (came) sessionStorage.setItem('mmRider', '1');
+      came = came || sessionStorage.getItem('mmRider') === '1';
+    } catch (e) { /* storage is off: the link they came by still counts */ }
+    return came;
+  }
+
   function build() {
     if (document.querySelector('.mm-bar')) return;   // never inject twice
 
@@ -348,6 +375,16 @@
     PRIMARY.forEach(function (p) { links.appendChild(link(p[0], p[1])); });
     bar.appendChild(links);
     bar.appendChild(el('div', 'mm-spacer'));
+
+    if (rider()) {
+      var ride = el('a', 'mm-ride');
+      ride.href = abs('carousel/');
+      ride.setAttribute('aria-label', 'Back to the Cosmic Carousel');
+      ride.appendChild(el('span', null, '\u2039'));
+      ride.appendChild(el('span', 'mm-ride-l', 'Back to the'));
+      ride.appendChild(el('span', null, 'Carousel'));
+      bar.appendChild(ride);
+    }
 
     if (CTA) {
       // full label on wide screens, short one on phones so it fits beside Menu

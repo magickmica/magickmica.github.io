@@ -17,7 +17,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@700&family=Pacifico&family=Oswald:wght@400;500;600;700&family=Lora:ital,wght@0,400;1,400;1,600&display=swap">
-<link rel="stylesheet" href="time-machine-retro/base.css?v=2">
+<link rel="stylesheet" href="time-machine-retro/base.css?v=3">
 <style>
 /* Chrome Diner · 1950s. Shared layout and workings: time-machine-retro/base.css + engine.js */
 :root {
@@ -62,6 +62,16 @@ body::before { content: ""; position: fixed; left: 0; right: 0; top: 0; height: 
 .hours time { background: #d7263d; color: #fff; font-family: "Oswald", sans-serif; letter-spacing: .06em; }
 .cday { background: #fff; color: #2a1414; }
 .eras select, .eras select option { color: #2a1414; }
+/* ---- empty-day scene ---- */
+/* empty day: a neon glow humming, a checkerboard floor rolling by and cherries floating up */
+.blank { --hop-cue: #d7263d; }
+.blank .sky::before { background: radial-gradient(60% 70% at 100% 0%, rgba(255, 79, 177, .22), transparent 70%), radial-gradient(60% 70% at 0% 100%, rgba(127, 216, 190, .35), transparent 70%); animation: tmPulse 2.4s ease-in-out infinite; }
+.blank .sky::after { top: auto; height: 22px; opacity: .16; background: conic-gradient(#3a1f1d 25%, transparent 0 50%, #3a1f1d 0 75%, transparent 0) 0 0 / 22px 22px; animation: dnRoll 3s linear infinite; }
+.blank .sky i { --g: "🍒"; font-size: 24px; animation-duration: 7s; }
+.blank .sky i:nth-child(3n+2) { --g: "⭐"; font-size: 18px; }
+.blank .sky i:nth-child(4) { --g: "🥤"; }
+@keyframes dnRoll { to { background-position: 44px 0; } }
+/* ---- end empty-day scene ---- */
 </style>
 </head>
 <body class="era-diner">
@@ -71,7 +81,7 @@ window.TM_THEME = {
   h1: 'Order up <span class="etch">any day</span> you like!',
   lede: 'Slide into a booth, write a Substack handle on the ticket and pick a year, month and day. The jukebox spins back through their notes and serves up that day: <em>every note they posted, hot off the grill.</em>',
   icons: { who: '🍔', year: '🎸', month: '🥤', day: '🍒', saying: '📻', plates: '🍦', notes: '🧾', cal: '📆', onward: '🚗', blank: '☕', go: '🍒' },
-  words: { who: 'Who\'s at the counter?', year: 'Pick a year from the jukebox', go: 'Order up', saying: 'Today\'s special', plates: 'Snapshots', plate: 'NO.', notes: 'The whole menu', save: 'Print a menu card 🍒', saveHint: 'a picture of this day to post on Substack', plateSave: '⤓ Save', passing: 'NOW SPINNING', onward: 'Keep cruising' },
+  words: { who: 'Who\'s at the counter?', year: 'Pick a year from the jukebox', go: 'Order up', saying: 'Today\'s special', plates: 'Snapshots', plate: 'NO.', notes: 'The whole menu', save: 'Print a menu card 🍒', saveHint: 'a picture of this day to post on Substack', plateSave: '⤓ Save', passing: 'NOW SPINNING', onward: 'Keep cruising', hopCue: '🍒 Slide down the counter to a day with notes' },
   quick: [['y1', '🎂 One year ago today'], ['m6', '🥤 Six months ago'], ['m1', '🍟 A month ago'], ['w1', '🍔 A week ago'], ['rand', '🎰 Spin the jukebox']],
   dial: { ring: ['#7fd8be', '#d7263d'], numerals: 'arabic', linecap: 'round' },
   card: {
@@ -89,7 +99,7 @@ window.TM_THEME = {
 };
 </script>
 <script src="wrapped-data.js?v=7"></script>
-<script src="time-machine-retro/engine.js?v=8"></script>
+<script src="time-machine-retro/engine.js?v=9"></script>
 <script src="mm-nav.js?v=3" defer></script>
 <script src="/mm-advent-eggs.js?v=2" defer></script>
 </body>

@@ -178,3 +178,32 @@ The site menu entry ("Explore the Notes") is in `_data/sitemap_nav.json`.
 `"explore/build_explore.py"` in its list of builders next to the Almanac,
 Signal Band and Reader, or the Explore pages stop getting new notes.
 `python3 tools/check_archives.py` reports it if `notes-data.js` falls behind.
+
+---
+
+## THE HOMEPAGE: YEARBOOK + LATEST PROJECTS (Dec 2026)
+
+- **To feature a new project**, add one block to `latest/latest-projects.js` and a picture to
+  `latest/`. The page sorts by date, shows the newest 8 and handles the NEW badge itself.
+- Each visit opens on the next project, and the sample locker is a new color each time.
+- The sample locker and Extra Credit pictures star the Magick Mica characters, not real people.
+- **The earlier design is saved whole as `index-chapters.html`** (Circus, Winter Carnival,
+  MagickOS 98, Academy, Dream & Divine). To bring it back, copy that file over `index.html`.
+
+---
+
+## THE TWO CUP CAFÉ (coffee/)
+
+The 3D "make a coffee" section on the homepage, also on its own page at `coffee/`. It ends on Mica's
+empty cup and the Ko-fi link.
+
+| File | Job |
+|---|---|
+| `coffee/cafe.js` | The steps, the words on the ticket, pouring, camera, the saved picture. |
+| `coffee/things.js` | Everything drawn in 3D: machine, cups, foam shapes (`ART`), toppings (`TOPS`), cakes (`CAKES`), drinks (`DRINKS`). |
+| `coffee/cafe.css` | How the counter and ticket are laid out. |
+
+- **New cake, topping, drink or foam shape:** add one entry to its list in `things.js`.
+- It uses `carousel/vendor/three.js`, so don't delete that file. The homepage only downloads it when
+  someone scrolls near the café.
+- It can't tell whether someone really paid on Ko-fi, so the thank-you says "if you bought me that coffee".

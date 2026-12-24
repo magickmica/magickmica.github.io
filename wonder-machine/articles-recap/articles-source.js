@@ -11,11 +11,13 @@
      archive   https://{sub}.substack.com/api/v1/archive?sort=new&offset=N&limit=50
 
    Same request shapes as get-articles.html and the Word Galaxy
-   newsletter lookup. Nothing is stored on the device. Results are
-   kept in memory for this visit only.
+   newsletter lookup. A finished recap (only that public post list)
+   is kept on this device for a while, so a repeat visit opens at
+   once; nothing is kept anywhere else. Pass { fresh: true } to read
+   it again from Substack.
 
-     const r = await readArticles(parsedHandle, { year, signal, onProgress });
-     r = { profile, publications: [{ sub, name }], posts: [...], partial, year }
+     const r = await readArticles(parsedHandle, { year, signal, onProgress, fresh });
+     r = { profile, publications: [{ sub, name }], posts: [...], partial, year, savedAt? }
    ============================================================ */
 import { guardedJSON, guardedFetch, WonderFetchError, sleep } from '../shared/fetch-guard.js';
 
@@ -23,8 +25,51 @@ export const RELAY = 'https://wrapped-relay.magickmica.workers.dev';
 const PAGE = 12;            // Substack answers HTTP 400 to some page sizes; 12 is what its own site asks for
 const MAX_PAGES = 150;      // per newsletter: up to about 1,800 posts back
 const MAX_PUBS = 4;         // newsletters per writer
-const MAX_SITEMAP_POSTS = 400;   // plan B reads posts one at a time: keep it bounded
+const MAX_SITEMAP_POSTS = 400;   // plan B reads posts one by one: keep it bounded
+const SITEMAP_PARALLEL = 6;      // plan B reads this many posts at once; halves on "too many requests"
 const memory = new Map();
+
+/* ---------- the device's memory of finished recaps ----------
+   Only the public post list a recap is drawn from. The current year is kept
+   for 12 hours (new posts keep arriving); a past year for a week. */
+const SAVE_PREFIX = 'mm-articles-recap:v1:';
+const SAVE_MAX = 6;              // recaps kept on one device
+export const saveTtl = (year, now = new Date()) => (year >= now.getFullYear() ? 12 : 7 * 24) * 3600 * 1000;
+function store() { try { return typeof localStorage !== 'undefined' ? localStorage : null; } catch (e) { return null; } }
+export function loadSaved(key, year, { storage = store(), now = Date.now() } = {}) {
+  if (!storage) return null;
+  try {
+    const v = JSON.parse(storage.getItem(SAVE_PREFIX + key) || 'null');
+    if (!v || !v.r || !Array.isArray(v.r.posts) || typeof v.at !== 'number') return null;
+    if (now - v.at > saveTtl(year, new Date(now)) || v.at > now + 60000) { storage.removeItem(SAVE_PREFIX + key); return null; }
+    return { ...v.r, savedAt: v.at };
+  } catch (e) { return null; }
+}
+export function saveRecap(key, r, { storage = store(), now = Date.now() } = {}) {
+  if (!storage || r.partial) return;         // a recap with gaps is read again next time
+  try {
+    const mine = [];
+    for (let i = 0; i < storage.length; i++) { const k = storage.key(i); if (k && k.startsWith(SAVE_PREFIX) && k !== SAVE_PREFIX + key) mine.push(k); }
+    const age = (k) => { try { return JSON.parse(storage.getItem(k)).at || 0; } catch (e) { return 0; } };
+    mine.sort((a, b) => age(b) - age(a)).slice(SAVE_MAX - 1).forEach(k => storage.removeItem(k));
+    storage.setItem(SAVE_PREFIX + key, JSON.stringify({ at: now, r }));
+  } catch (e) { /* full or blocked storage: the recap still shows, it just isn't kept */ }
+}
+
+/** Runs worker(item) over items, `limit` at a time. lower() halves the limit (never below 1). */
+export async function inParallel(items, limit, worker, signal) {
+  let next = 0, width = limit, stop = false;
+  const ctl = { lower() { width = Math.max(1, Math.floor(width / 2)); }, stop() { stop = true; } };
+  const lane = async (n) => {
+    while (!stop && next < items.length) {
+      if (n >= width) return;                  // this lane closed after a "too many requests"
+      if (signal && signal.aborted) throw new WonderFetchError('cancelled', 'Cancelled');
+      const j = next++;
+      await worker(items[j], j, ctl);
+    }
+  };
+  await Promise.all(Array.from({ length: Math.min(limit, items.length) }, (_, n) => lane(n)));
+}
 
 export function defaultYear(now = new Date()) {
   return now.getMonth() === 0 && now.getDate() < 15 ? now.getFullYear() - 1 : now.getFullYear();
@@ -106,13 +151,25 @@ export const LIST_SHAPES = [
 export function archiveUrl(sub, offset, shape = 0) {
   return 'https://' + sub + '.substack.com' + LIST_SHAPES[shape](offset);
 }
+/* Since late 2026 the list answers { posts, nextCursor } and pages by that cursor
+   (like Substack's notes feed); an offset can be ignored, which made the list
+   "stop early". The cursor is followed when there is one, the offset otherwise. */
+export function cursorUrl(sub, cursor) {
+  return 'https://' + sub + '.substack.com/api/v1/archive?sort=new&search=&limit=' + PAGE + '&cursor=' + encodeURIComponent(cursor);
+}
+/** The next-page cursor of a list answer: a string, null at the end, or undefined when the answer has none. */
+export function cursorOf(j) {
+  if (!j || Array.isArray(j) || typeof j !== 'object') return undefined;
+  const c = j.nextCursor !== undefined ? j.nextCursor : j.next_cursor;
+  return typeof c === 'string' && c ? c : c === null ? null : undefined;
+}
 /** The first page of a newsletter's list, trying each shape. Returns { list, shape }. */
 async function firstPage(sub, signal, fetchImpl) {
   let last;
   for (let i = 0; i < LIST_SHAPES.length; i++) {
     try {
       const j = await relayGet(archiveUrl(sub, 0, i), signal, fetchImpl);
-      if (Array.isArray(j) || (j && Array.isArray(j.posts))) return { list: listOf(j), shape: i };
+      if (Array.isArray(j) || (j && Array.isArray(j.posts))) return { list: listOf(j), shape: i, cursor: cursorOf(j) };
       last = new WonderFetchError('bad-data', 'Not a post list');
     } catch (e) {
       if (e.kind === 'cancelled' || e.kind === 'not-found' || e.kind === 'rate-limited') throw e;
@@ -131,7 +188,7 @@ export function slimPost(p, pubName) {
   if (likes == null && p.reactions) { likes = 0; for (const k in p.reactions) likes += +p.reactions[k] || 0; }
   const url = typeof p.canonical_url === 'string' && /^https:\/\//.test(p.canonical_url) ? p.canonical_url : null;
   return {
-    id: String(p.id || p.slug || p.title),
+    id: String(p.id || p.slug || p.title), slug: typeof p.slug === 'string' ? p.slug : null,
     title: String(p.title).slice(0, 300), subtitle: String(p.subtitle || '').slice(0, 300),
     date: p.post_date, words: Math.max(0, +p.wordcount || 0), likes: Math.max(0, +likes || 0),
     comments: Math.max(0, +(p.comment_count || 0)), restacks: Math.max(0, +(p.restacks || 0)),
@@ -170,9 +227,14 @@ async function sitemapSlugs(sub, start, signal, fetchImpl) {
   return [...new Set(slugs)];
 }
 
-export async function readArticles(parsed, { year = defaultYear(), signal, onProgress, fetchImpl, pause = 250 } = {}) {
+export async function readArticles(parsed, { year = defaultYear(), signal, onProgress, fetchImpl, pause = 250, fresh = false, storage } = {}) {
   const key = parsed.kind + ':' + parsed.value + ':' + year;
-  if (memory.has(key)) return memory.get(key);
+  const keep = storage === undefined ? {} : { storage };
+  if (!fresh) {
+    if (memory.has(key)) return memory.get(key);
+    const saved = loadSaved(key, year, keep);
+    if (saved) { memory.set(key, saved); return saved; }
+  }
   const start = year + '-01-01', end = (year + 1) + '-01-01';
   const w = await findWriter(parsed, { signal, fetchImpl });
   const posts = [], seen = new Set();
@@ -189,14 +251,22 @@ export async function readArticles(parsed, { year = defaultYear(), signal, onPro
       if (p.slug) seenSlugs.add(p.slug);
       if (p.date < start) return 'older';
       if (p.date >= end || seen.has(pub.sub + p.id) || !mine(p)) return 'skip';
-      seen.add(pub.sub + p.id); delete p.bylines; posts.push(p);
+      seen.add(pub.sub + p.id); delete p.bylines; delete p.slug; posts.push(p);
       return 'kept';
     };
-    let offset = 0, shape = 0, reachedStart = false, gone = false;
+    let offset = 0, shape = 0, reachedStart = false, gone = false, cursor;
     for (let n = 0; n < MAX_PAGES; n++) {
       let list = null;
       try {
-        if (n === 0) ({ list, shape } = await firstPage(pub.sub, signal, fetchImpl));
+        if (n === 0) ({ list, shape, cursor } = await firstPage(pub.sub, signal, fetchImpl));
+        else if (cursor) {
+          let j = null;
+          try { j = await relayGet(cursorUrl(pub.sub, cursor), signal, fetchImpl); }
+          catch (e) { if (e.kind === 'cancelled' || e.kind === 'rate-limited') throw e; }
+          const next = j && cursorOf(j);
+          if (j && (Array.isArray(j) || Array.isArray(j.posts)) && next !== cursor) { list = listOf(j); cursor = next; }
+          else { cursor = undefined; list = listOf(await relayGet(archiveUrl(pub.sub, offset, shape), signal, fetchImpl)); }
+        }
         else list = listOf(await relayGet(archiveUrl(pub.sub, offset, shape), signal, fetchImpl));
       } catch (e) {
         if (e.kind === 'cancelled') throw e;
@@ -220,7 +290,11 @@ export async function readArticles(parsed, { year = defaultYear(), signal, onPro
       }
       progress();
       if (older) { reachedStart = true; break; }
-      if (!fresh) break;                                       // the same page again: Substack ignored the offset
+      if (cursor === null) { reachedStart = true; break; }    // the list says there is nothing older
+      if (!fresh) {
+        if (!cursor) break;                                    // the same page again: Substack ignored the offset
+        cursor = undefined;                                    // the cursor went nowhere new: try the offset
+      }
       offset += list.length;
       await sleep(pause, signal);
     }
@@ -231,16 +305,24 @@ export async function readArticles(parsed, { year = defaultYear(), signal, onPro
     try { slugs = (await sitemapSlugs(pub.sub, start, signal, fetchImpl)).filter(sl => !seenSlugs.has(sl)); }
     catch (e) { if (e.kind === 'cancelled') throw e; partial = true; continue; }
     if (slugs.length > MAX_SITEMAP_POSTS) { slugs = slugs.slice(0, MAX_SITEMAP_POSTS); partial = true; }
-    let misses = 0;
-    for (let j = 0; j < slugs.length; j++) {
-      progress({ sitemap: { done: j, of: slugs.length } });
-      try { take(await relayGet('https://' + pub.sub + '.substack.com/api/v1/posts/' + encodeURIComponent(slugs[j]), signal, fetchImpl)); viaSitemap = true; }
-      catch (e) { if (e.kind === 'cancelled') throw e; if (++misses > 8) { partial = true; break; } }
+    // Several at once, each lane pausing a moment between posts so the relay and Substack stay friendly.
+    let misses = 0, done = 0;
+    progress({ sitemap: { done, of: slugs.length } });
+    await inParallel(slugs, SITEMAP_PARALLEL, async (slug, j, ctl) => {
+      try { take(await relayGet('https://' + pub.sub + '.substack.com/api/v1/posts/' + encodeURIComponent(slug), signal, fetchImpl)); viaSitemap = true; }
+      catch (e) {
+        if (e.kind === 'cancelled') throw e;
+        if (e.kind === 'rate-limited') { ctl.lower(); await sleep(2000, signal); }
+        if (++misses > 8) { partial = true; ctl.stop(); }
+      }
+      done++;
+      progress({ sitemap: { done, of: slugs.length } });
       await sleep(Math.min(pause, 150), signal);
-    }
+    }, signal);
   }
   posts.sort((a, b) => (a.date < b.date ? 1 : -1));
   const r = { profile: w.profile, publications: w.publications, posts, partial, viaSitemap, year };
   memory.set(key, r);
+  saveRecap(key, r, keep);
   return r;
 }

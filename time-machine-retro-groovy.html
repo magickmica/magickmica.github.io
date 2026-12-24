@@ -17,7 +17,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@700&family=Shrikhand&family=Righteous&family=Nunito:ital,wght@0,400;0,600;0,700;1,400&display=swap">
-<link rel="stylesheet" href="time-machine-retro/base.css?v=2">
+<link rel="stylesheet" href="time-machine-retro/base.css?v=3">
 <style>
 /* Groovy · 1970s. Shared layout and workings: time-machine-retro/base.css + engine.js */
 :root {
@@ -60,6 +60,16 @@
 .cday { background: #fffaf0; color: #3a1e0e; border-radius: 50%; }
 .foot.panel, .onward { background: #6b3e26; color: #fff4dc; } .onward .label { color: #fff4dc; } .foot > span a { color: #f2a900; }
 .wrap { padding-bottom: 120px; }
+/* ---- empty-day scene ---- */
+/* empty day: a 70s sunburst turning in the corner and daisies floating up */
+.blank { --hop-cue: #b8401a; }
+.blank .sky::before { inset: auto; width: 900px; height: 900px; right: -450px; bottom: -450px; opacity: .2;
+  background: repeating-conic-gradient(#d9540f 0 10deg, #f2a900 10deg 20deg, #8a4b1d 20deg 30deg, transparent 30deg 40deg); border-radius: 50%; animation: tmSpin 40s linear infinite; }
+.blank .sky::after { background: radial-gradient(45% 60% at 100% 100%, rgba(242, 169, 0, .3), transparent 70%); }
+.blank .sky i { --g: "🌼"; font-size: 26px; animation: grFloat 8s ease-in-out var(--d) infinite; }
+.blank .sky i:nth-child(even) { font-size: 18px; }
+@keyframes grFloat { 0% { opacity: 0; transform: translateY(0) rotate(0); } 15% { opacity: 1; } 80% { opacity: .9; } 100% { opacity: 0; transform: translateY(-200px) rotate(300deg); } }
+/* ---- end empty-day scene ---- */
 </style>
 </head>
 <body class="era-groovy">
@@ -69,7 +79,7 @@ window.TM_THEME = {
   h1: 'Groove back to <span class="etch">any day</span>, baby',
   lede: 'Write down a Substack handle, dig out a year, month and day, then flip the switch. The machine boogies back through their notes and lands on that day: <em>every note they posted, hour by hour.</em>',
   icons: { who: '✌️', year: '🌈', month: '🌙', day: '🌼', saying: '☮️', plates: '📸', notes: '📻', cal: '🗓️', onward: '🚐', blank: '🌻', go: '✌️' },
-  words: { who: 'Who\'s the cat?', year: 'Dig a year', go: 'Far out, let\'s go', saying: 'Good vibe of the day', plates: 'Snapshots', plate: 'PIC', notes: 'All the good vibes', save: 'Make a groovy card 🌼', saveHint: 'a picture of this day to post on Substack', plateSave: '⤓ Save', passing: 'GROOVING THROUGH', onward: 'Keep on truckin\'' },
+  words: { who: 'Who\'s the cat?', year: 'Dig a year', go: 'Far out, let\'s go', saying: 'Good vibe of the day', plates: 'Snapshots', plate: 'PIC', notes: 'All the good vibes', save: 'Make a groovy card 🌼', saveHint: 'a picture of this day to post on Substack', plateSave: '⤓ Save', passing: 'GROOVING THROUGH', onward: 'Keep on truckin\'', hopCue: '🌼 Groove on over to a day with notes' },
   quick: [['y1', '🎂 One year ago today'], ['m6', '🌗 Six months ago'], ['m1', '🌙 A month ago'], ['w1', '🌼 A week ago'], ['rand', '🎲 Surprise me']],
   dial: { ring: ['#8a9a3b', '#f2a900', '#e8781e', '#d9540f'], numerals: 'arabic', linecap: 'round' },
   card: {
@@ -87,7 +97,7 @@ window.TM_THEME = {
 };
 </script>
 <script src="wrapped-data.js?v=7"></script>
-<script src="time-machine-retro/engine.js?v=8"></script>
+<script src="time-machine-retro/engine.js?v=9"></script>
 <script src="mm-nav.js?v=3" defer></script>
 <script src="/mm-advent-eggs.js?v=2" defer></script>
 </body>

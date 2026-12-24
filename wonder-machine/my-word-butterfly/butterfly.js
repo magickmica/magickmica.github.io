@@ -17,7 +17,7 @@
    that is drawn to a canvas).
    ============================================================ */
 import { createRandom, hashString } from '../shared/seeded-random.js';
-import { assignRoles } from './analysis.js?v=5';
+import { assignRoles } from './analysis.js?v=7';
 import { safeFilename } from '../shared/export.js';
 
 export const W = 1000, H = 900, CX = 500;

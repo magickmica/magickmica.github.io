@@ -2,14 +2,20 @@
    Pasted or typed words live only in `state` (memory) while the page is open.
    Nothing is sent, stored, or put in the address bar.
    Substack mode reads a person's PUBLIC notes through Magick Mica's own relay
-   (word-galaxy/notes-source.js), the same way Word Galaxy and the Garden do. */
-import { analyzeText, checkLength, MAX_CHARS, pickTitle, tinyDiscovery } from './analysis.js?v=5';
-import { layoutButterfly, renderButterfly, canvasMeasure, downloadName } from './butterfly.js?v=5';
-import { PALETTES, PALETTE_IDS, DEFAULT_PALETTE, getPalette } from './palette.js?v=5';
+   (word-galaxy/notes-source.js), the same way Word Galaxy and the Garden do.
+   People listed in saved.js open from word counts kept in saved/ instead, with
+   no Substack request (tools/save_butterfly.mjs makes those). Anyone else's
+   finished read is shared for 24 hours through the Yearbook Memory (memory.js). */
+import { analyzeText, checkLength, MAX_CHARS, pickTitle, tinyDiscovery } from './analysis.js?v=7';
+import { layoutButterfly, renderButterfly, canvasMeasure, downloadName } from './butterfly.js?v=7';
+import { PALETTES, PALETTE_IDS, DEFAULT_PALETTE, getPalette } from './palette.js?v=7';
 import { svgToPngBlob, svgToBlob, saveBlob, safeFilename, EXPORT_MESSAGES } from '../shared/export.js';
 import { buildShareUrl, readShareParams, copyText } from '../shared/share.js';
 import { createRandom } from '../shared/seeded-random.js';
-import { SAMPLE } from './sample.js?v=5';
+import { SAMPLE } from './sample.js?v=7';
+import { SAVED } from './saved.js?v=7';
+import { openSaved } from './saved-format.js?v=7';
+import { recall, remember } from './memory.js?v=7';
 import { parseHandle } from '../shared/handle.js';
 import { FETCH_MESSAGES } from '../shared/fetch-guard.js';
 import { readNotes, defaultYear, validYear } from '../word-galaxy/notes-source.js';
@@ -27,7 +33,7 @@ const node = (tag, cls, text) => { const n = document.createElement(tag); if (cl
 const ROLE_LABEL = { primary: 'Main wing word', secondary: 'Wing word', accent: 'Accent marking' };
 const LIST_STEP = 60;
 
-const state = { mode: 'notes', text: '', pieces: null, source: null, year: defaultYear(), palette: DEFAULT_PALETTE, surprise: false, arrangement: 0, A: null, L: null, compact: false, shown: LIST_STEP, sample: false };
+const state = { mode: 'notes', text: '', pieces: null, source: null, year: defaultYear(), palette: DEFAULT_PALETTE, surprise: false, arrangement: 0, A: null, L: null, compact: false, shown: LIST_STEP, sample: false, fresh: null };
 let measure = null;
 
 /* ── moods (two synced swatch groups: in the form and beside the art) ── */
@@ -52,7 +58,7 @@ function syncMoods() {
 const inputEl = () => state.mode === 'handful' ? $('mwb-handful') : state.mode === 'notes' ? $('mwb-handle') : $('mwb-text');
 const PRIVATE = {
   words: '<b>Your words stay with you.</b> They are read inside this browser tab and are not sent to a server or saved anywhere. Close the tab or press Start over and they’re gone.',
-  notes: '<b>What this reads.</b> Only public notes, fetched through Magick Mica’s own relay, which briefly caches public Substack data for 15 minutes. Nothing is saved on your device or anywhere else, and no one can post or change anything.'
+  notes: '<b>What this reads.</b> Only public notes, fetched through Magick Mica’s own relay, which briefly caches public Substack data for 15 minutes. Nothing is saved on your device. Finished reads are kept in Magick Mica’s own yearbook memory for 24 hours, so the next visitor doesn’t have to wait. A few butterflies open from word counts saved on this site, and no one can post or change anything.'
 };
 let ctl = null;
 function updateCount() {
@@ -117,7 +123,15 @@ function handleError(msg) {
   $('mwb-handle').setAttribute('aria-invalid', msg ? 'true' : 'false');
   $('mwb-handle-hint').textContent = msg || 'Your handle, or a link like substack.com/@you. Reads that year’s public notes. Busy accounts can take a minute.';
 }
-async function readHandle(keep) {
+/** Word counts kept on this site for this person and year, or null. */
+async function savedButterfly(parsed, year) {
+  if (parsed.kind !== 'handle' || !SAVED.includes(parsed.value + '-' + year)) return null;
+  try {
+    const res = await fetch('saved/' + parsed.value + '-' + year + '.json', { cache: 'no-cache' });
+    return res.ok ? openSaved(await res.json(), parsed.value, year) : null;
+  } catch (e) { return null; }                   // no saved copy after all: read Substack as usual
+}
+async function readHandle(keep, fresh) {
   const input = $('mwb-handle').value, parsed = parseHandle(input);
   if (!parsed.ok) { handleError(parsed.message); $('mwb-handle').focus(); return; }
   handleError('');
@@ -125,15 +139,29 @@ async function readHandle(keep) {
   const mine = ctl = new AbortController(), year = state.year;
   $('mwb-go').disabled = true;
   loading('Gathering words from the cosmos…');
+  const who = parsed.value + '-' + year;
+  if (fresh) state.fresh = who;                  // from now on this visit reads this person live
   try {
-    const r = await readNotes(parsed, { year, signal: mine.signal,
+    const saved = state.fresh === who ? null : await savedButterfly(parsed, year);
+    if (mine.signal.aborted) return;
+    if (saved) {
+      loading(null);
+      state.pieces = null; state.text = ''; state.sample = false; state.source = saved.source; state.A = saved.A;
+      if (!keep) { state.arrangement = 0; state.shown = LIST_STEP; }
+      show(keep);
+      return;
+    }
+    const kept = parsed.kind === 'handle' && state.fresh !== who ? await recall(parsed.value, year, mine.signal) : null;
+    if (mine.signal.aborted) return;
+    const r = kept ? { ...kept, oldest: kept.notes[kept.notes.length - 1].date, newest: kept.notes[0].date } : await readNotes(parsed, { year, signal: mine.signal,
       onProgress: p => p.waiting ? loading('Substack asked us to slow down. Waiting ' + p.waiting + ' seconds…') : loading('Gathering words… ' + fmt(p.notes) + ' notes from ' + year + (p.oldest ? ', back to ' + day(p.oldest) : ''), p.pct) });
     if (mine.signal.aborted) return;
     loading(null);
     const texts = r.notes.map(n => n.text).filter(t => t && t.trim());
     if (!texts.length) { showError('No notes with words in ' + year, 'This account has no public notes with words in ' + year + '. Try another year, or paste some writing instead.'); return; }
     state.pieces = texts; state.text = ''; state.sample = false;
-    state.source = { handle: r.profile.handle, name: r.profile.name, year, notes: texts.length, partial: r.partial, oldest: r.oldest, newest: r.newest };
+    state.source = { handle: r.profile.handle, name: r.profile.name, year, notes: texts.length, partial: r.partial, oldest: r.oldest, newest: r.newest, savedAt: kept ? kept.savedAt : null, memory: !!kept };
+    if (!kept) { state.fresh = who; if (!r.fromShared && !r.fromArchive) remember(r, year); }   // no need to wait for it
     state.A = analyze();
     if (!state.A.words.length) {
       if (state.A.commonLeftOut) showError('Only everyday words so far', 'These notes only use common words like “the” and “and”, which the butterfly leaves out.');
@@ -165,7 +193,9 @@ function draw(fresh) {
   $('mwb-r-title').textContent = title;
   const S = state.source;
   $('mwb-caption').textContent = 'A butterfly shaped by ' + plural(A.totalWords, 'word', 'words') +
-    (S ? ' from ' + plural(S.notes, 'public note', 'public notes') + ' by @' + S.handle + ' in ' + S.year + (S.partial ? ' (Substack stopped early, so some older notes are missing)' : '') : '') + '.';
+    (S ? ' from ' + plural(S.notes, 'public note', 'public notes') + ' by @' + S.handle + ' in ' + S.year + (S.partial ? (S.savedAt ? ' (the saved copy goes back to ' + day(S.oldest) + ')' : ' (Substack stopped early, so some older notes are missing)') : '') : '') + '.';
+  $('mwb-saved').hidden = !(S && S.savedAt);
+  $('mwb-saved-text').textContent = S && S.savedAt ? 'Saved copy from ' + day(S.savedAt) + '.' : '';
   $('mwb-art').innerHTML = renderButterfly(L, P, { title: 'My Word Butterfly: ' + title });
   $('mwb-arr').textContent = state.arrangement ? 'Arrangement ' + (state.arrangement + 1) + '. Same words, new flight path.' : 'First arrangement.';
   $('mwb-detail').textContent = 'Pick a word in the list to find it on the wings.';
@@ -237,7 +267,8 @@ function renderMethod(L, on) {
   const S = state.source;
   p('What was counted.', (S ? fmt(S.notes) + ' public notes by @' + S.handle + ' from ' + S.year + (S.oldest ? ', dated ' + day(S.oldest) + ' to ' + day(S.newest) : '') + '. Restacks aren’t counted, and a few notes may be missed.' : 'Only the text you supplied in this visit.') + ' Links, @mentions, #tags and numbers are skipped' + (left.length ? '; ' + left.join(', and ') : '') + '. Capital letters don’t make a different word, but the list shows each word the way you wrote it most.');
   p('What it isn’t.', 'Word counts are just counts. The butterfly doesn’t detect personality, feelings or anything about who you are.');
-  if (S) p('Your privacy.', 'These are public notes, read through Magick Mica’s own relay. Nothing is saved on this device. The page address and link hold only the handle, year and style.');
+  if (S && (S.memory || !S.savedAt)) p('Your privacy.', 'These are public notes, read through Magick Mica’s own relay and kept in the yearbook memory for up to 24 hours, then forgotten. Nothing is saved on this device. The page address and link hold only the handle, year and style.');
+  else if (S) p('Your privacy.', 'These counts come from public notes and are kept on this site so the butterfly opens quickly. The notes themselves are not kept. Nothing is saved on this device, and the page address and link hold only the handle, year and style.');
   else p('Your privacy.', 'Your words were read inside this browser tab. They were not sent to a server, are not saved on this device, and never go into the page address or the style link. Start over clears them from the page.');
 }
 
@@ -291,7 +322,7 @@ async function copyLink() {
 function resetAll() {
   if (ctl) ctl.abort(); loading(null); handleError('');
   $('mwb-text').value = ''; $('mwb-handful').value = ''; $('mwb-handle').value = '';
-  state.text = ''; state.pieces = null; state.source = null; state.A = null; state.L = null; state.arrangement = 0; state.sample = false;
+  state.text = ''; state.pieces = null; state.source = null; state.A = null; state.L = null; state.arrangement = 0; state.sample = false; state.fresh = null;
   $('mwb-art').replaceChildren(); $('mwb-rows').replaceChildren(); $('mwb-stats').replaceChildren(); $('mwb-find').replaceChildren(); $('mwb-method').replaceChildren();
   $('mwb-r-title').textContent = ''; $('mwb-caption').textContent = ''; $('mwb-status').textContent = '';
   $('mwb-manual').hidden = true; $('mwb-result').hidden = true;
@@ -347,6 +378,12 @@ try {
   $('mwb-link').addEventListener('click', copyLink);
   $('mwb-cancel').addEventListener('click', () => { if (ctl) ctl.abort(); loading(null); $('mwb-go').disabled = false; });
   $('mwb-handle').addEventListener('input', () => handleError(''));
+  $('mwb-fresh').addEventListener('click', () => {
+    const S = state.source; if (!S) return;
+    setMode('notes'); clearError(); $('mwb-handle').value = S.handle; state.year = S.year; $('mwb-year').value = S.year;
+    $('mwb-form').scrollIntoView({ behavior: reduced() ? 'auto' : 'smooth' });
+    readHandle(false, true);
+  });
   $('mwb-year').addEventListener('change', e => { state.year = +e.target.value; });
   $('mwb-reset').addEventListener('click', resetAll);
   // the look switch changes the address; keep our settings beside it

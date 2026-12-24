@@ -17,7 +17,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@700&family=Press+Start+2P&family=Pixelify+Sans:wght@400;500;700&display=swap">
-<link rel="stylesheet" href="time-machine-retro/base.css?v=2">
+<link rel="stylesheet" href="time-machine-retro/base.css?v=3">
 <style>
 /* 8-Bit Quest · 1986. Shared layout and workings: time-machine-retro/base.css + engine.js */
 :root {
@@ -70,6 +70,17 @@ body { font-size: 18px; }
 .who { background: #000; border: 3px solid #fcfcfc; } .who img { border-radius: 0; image-rendering: pixelated; }
 .dateline > span { background: #000; border: 2px solid #5a5cb0; }
 .label .count { font-size: 9px; }
+/* ---- empty-day scene ---- */
+/* empty day: blinking pixel stars and 8-bit coins tumbling down */
+.blank { --hop-cue: #f8b800; }
+.blank .sky::before { background: linear-gradient(#fcfcfc 0 0) 12% 22% / 4px 4px, linear-gradient(#3cbcfc 0 0) 34% 64% / 4px 4px, linear-gradient(#fcfcfc 0 0) 58% 14% / 4px 4px, linear-gradient(#e40058 0 0) 81% 44% / 4px 4px,
+  linear-gradient(#fcfcfc 0 0) 92% 82% / 4px 4px, linear-gradient(#f8b800 0 0) 22% 88% / 4px 4px, linear-gradient(#fcfcfc 0 0) 48% 40% / 4px 4px, linear-gradient(#3cbcfc 0 0) 70% 92% / 4px 4px; background-repeat: no-repeat; animation: pxBlink 1.2s steps(2) infinite; }
+.blank .sky::after { background: linear-gradient(#fcfcfc 0 0) 6% 50% / 4px 4px, linear-gradient(#fcfcfc 0 0) 40% 78% / 4px 4px, linear-gradient(#f8b800 0 0) 64% 30% / 4px 4px, linear-gradient(#fcfcfc 0 0) 88% 10% / 4px 4px; background-repeat: no-repeat; animation: pxBlink 1.2s steps(2) -.6s infinite; }
+.blank .sky i { --y: 30%; width: 16px; height: 16px; background: #f8b800; box-shadow: inset -4px -4px 0 #ac7c00, inset 4px 4px 0 #fce0a8, 0 0 0 4px #000;
+  clip-path: polygon(25% 0, 75% 0, 75% 12%, 100% 12%, 100% 88%, 75% 88%, 75% 100%, 25% 100%, 25% 88%, 0 88%, 0 12%, 25% 12%); animation: pxDrop 4s steps(16) var(--d) infinite; }
+@keyframes pxBlink { 50% { opacity: .15; } }
+@keyframes pxDrop { 0% { opacity: 0; transform: translateY(-200px); } 6% { opacity: 1; } 90% { opacity: 1; } 100% { opacity: 0; transform: translateY(160px); } }
+/* ---- end empty-day scene ---- */
 </style>
 </head>
 <body class="era-pixel">
@@ -79,7 +90,7 @@ window.TM_THEME = {
   h1: 'Go back to <span class="etch">any day</span>!',
   lede: 'Enter a Substack handle, choose a world (year), a level (month) and a stage (day), then press start. The hero runs back through their notes to that day: <em>every note they posted, hour by hour.</em>',
   icons: { who: '🧙', year: '🏰', month: '🌙', day: '⭐', saying: '💎', plates: '🖼️', notes: '📜', cal: '🗺️', onward: '🍄', blank: '👻', go: '' },
-  words: { who: 'Player name', year: 'Select world', go: 'Press start', saying: 'Treasure found', plates: 'Items', plate: 'ITEM', notes: 'Quest log', save: 'Save game card 💾', saveHint: 'a picture of this day to post on Substack', plateSave: '⤓ Save', passing: 'NOW LOADING', onward: 'Continue' },
+  words: { who: 'Player name', year: 'Select world', go: 'Press start', saying: 'Treasure found', plates: 'Items', plate: 'ITEM', notes: 'Quest log', save: 'Save game card 💾', saveHint: 'a picture of this day to post on Substack', plateSave: '⤓ Save', passing: 'NOW LOADING', onward: 'Continue', hopCue: '👾 Warp to a level with notes' },
   quick: [['y1', '🎂 1 year ago'], ['m6', '🌗 6 months ago'], ['m1', '🌙 1 month ago'], ['w1', '⭐ 1 week ago'], ['rand', '🎲 Warp zone']],
   dial: { ring: ['#00a800', '#58d854', '#f8b800', '#e40058'], numerals: 'arabic', linecap: 'butt' },
   card: {
@@ -97,7 +108,7 @@ window.TM_THEME = {
 };
 </script>
 <script src="wrapped-data.js?v=7"></script>
-<script src="time-machine-retro/engine.js?v=8"></script>
+<script src="time-machine-retro/engine.js?v=9"></script>
 <script src="mm-nav.js?v=3" defer></script>
 <script src="/mm-advent-eggs.js?v=2" defer></script>
 </body>

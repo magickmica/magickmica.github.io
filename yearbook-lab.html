@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Yearbook Extra Credit</title>
+<meta name="description" content="Seven more pages for your Substack yearbook: superlatives, a report card, a hall pass, your lunch table, best friends necklaces, a decorated locker and a time capsule.">
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sedgwick+Ave+Display&family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400;1,600&family=Space+Mono:wght@400;700&family=Caveat:wght@600&family=Homemade+Apple&family=Permanent+Marker&display=swap" rel="stylesheet">
+<style>
+/* YEARBOOK EXTRA CREDIT: linked from the bottom of the Cosmic Carousel. Not in the site menu.
+   Type a handle once and flip through seven spin-offs of the yearbook.
+   Everything is drawn by yearbook-lab.js. */
+:root{
+  --void:#0B0417; --deep:#160A2B; --gold:#F5C044; --cream:#FFF6FB; --mint:#5FE8D0; --lav:#B79CFF;
+  --ink:rgba(255,246,251,.9); --dim:rgba(255,246,251,.66); --line:rgba(245,192,68,.28);
+  --purple:#7B4BA0; --pink:#E9557F;
+  --holo:linear-gradient(90deg,#F0572A,#F7B928,#1FA59A,#B79CFF,#E9557F,#F0572A);
+  --f-tag:"Sedgwick Ave Display",cursive; --f-body:"Cormorant Garamond",Georgia,serif; --f-mono:"Space Mono",ui-monospace,monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0;min-width:0}
+[hidden]{display:none!important}
+body{background:radial-gradient(60% 520px at 50% 0,rgba(123,75,160,.42),transparent 70%),var(--void);color:var(--ink);font:19px/1.5 var(--f-body);overflow-x:hidden;-webkit-font-smoothing:antialiased}
+.holo{height:4px;background:var(--holo)}
+.wrap{max-width:1120px;margin:0 auto;padding:0 20px}
+a{color:var(--gold)}
+:focus-visible{outline:3px solid var(--mint);outline-offset:3px}
+
+header{text-align:center;padding-top:34px!important}
+h1{font:400 clamp(44px,8vw,84px)/.95 var(--f-tag);color:var(--cream);text-shadow:3px 3px 0 var(--purple),6px 6px 0 rgba(233,85,127,.5)}
+header p{font-style:italic;font-size:clamp(19px,2.3vw,23px);max-width:34em;margin:14px auto 0}
+.dial{max-width:660px;margin:22px auto 0;padding:16px;border:1px solid var(--line);border-radius:18px;background:rgba(22,10,43,.9);box-shadow:5px 5px 0 var(--purple);text-align:left}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.at{flex:1 1 210px;display:flex;align-items:center;border:2px solid var(--gold);border-radius:999px;background:var(--void);padding:0 6px 0 16px}
+.at span{font:700 18px var(--f-mono);color:var(--gold)}
+.at input{flex:1;background:none;border:0;outline:0;color:var(--cream);font:400 17px var(--f-mono);padding:12px 6px}
+.at:focus-within{outline:3px solid var(--mint);outline-offset:2px}
+.btn{font:700 14px/1.2 var(--f-mono);border:0;border-radius:999px;padding:14px 20px;min-height:46px;cursor:pointer;color:var(--void);background:var(--gold);box-shadow:3px 3px 0 var(--pink);transition:transform .12s}
+.btn:hover{transform:translate(-1px,-1px)}
+.btn:disabled{opacity:.5;cursor:wait}
+.btn.ghost{background:transparent;color:var(--cream);border:1.5px solid var(--line);box-shadow:none}
+#status{font:400 14px/1.55 var(--f-mono);color:var(--mint);margin-top:12px}
+#status:empty{display:none}
+#status.err{color:#FF9DB8}
+.meter{height:8px;border-radius:9px;background:rgba(255,255,255,.1);overflow:hidden;margin-top:12px}
+.meter i{display:block;height:100%;width:3%;background:var(--holo);transition:width .4s}
+#early,#all,#more{margin-top:12px}
+
+nav{position:sticky;top:0;z-index:5;margin-top:26px;background:rgba(11,4,23,.94);border-block:1px solid var(--line)}
+nav div{display:flex;gap:4px;overflow-x:auto;padding-block:8px;scrollbar-width:none}
+nav div::-webkit-scrollbar{display:none}
+nav button{flex:none;font:700 14px/1 var(--f-mono);color:var(--dim);background:none;border:0;border-radius:999px;padding:14px 15px;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+@media(hover:hover){nav button:hover{color:var(--cream)}}
+nav button[aria-pressed=true]{background:var(--pink);color:#23051a}
+@media(min-width:1080px){nav div{justify-content:center}}
+
+main{display:grid;grid-template-columns:minmax(0,clamp(270px,calc((100vh - 92px)*.8),540px)) minmax(0,1fr);gap:36px;align-items:start;padding-top:28px!important;padding-bottom:20px!important}
+/* the whole picture fits the window and stays put while the choices beside it scroll */
+.stage{position:sticky;top:60px}
+canvas{display:block;width:100%;height:auto;border-radius:16px;box-shadow:7px 7px 0 var(--purple),0 20px 50px rgba(0,0,0,.5);touch-action:pan-y}
+canvas.hot{cursor:pointer}
+.flash{position:absolute;inset:0;background:#fff;border-radius:16px;pointer-events:none;opacity:0}
+.flash.go{animation:flash .7s ease-out}
+@keyframes flash{0%{opacity:0}12%{opacity:1}100%{opacity:0}}
+#panel h2{font:400 clamp(34px,4.4vw,48px)/1 var(--f-tag);color:var(--cream)}
+#panel>p{margin-top:10px}
+.box{margin-top:16px;padding:16px;border-radius:16px;border:1.5px solid var(--line);background:rgba(22,10,43,.9)}
+.box h3{font:700 15px/1.35 var(--f-mono);color:var(--gold);margin-bottom:8px}
+.box p+p,.box .row{margin-top:10px}
+.quote{font-style:italic;color:var(--cream);border-left:3px solid var(--pink);padding-left:12px;overflow-wrap:anywhere;white-space:pre-line}
+.small{font:400 13.5px/1.55 var(--f-mono);color:var(--dim)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{font:400 14px/1.2 var(--f-mono);color:var(--cream);background:rgba(183,156,255,.12);border:1.5px solid rgba(183,156,255,.35);border-radius:999px;padding:11px 14px;min-height:44px;cursor:pointer;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.chips button[aria-pressed=true]{background:var(--lav);color:var(--void);border-color:var(--lav)}
+.chips .anycolor{position:relative;display:inline-flex;align-items:center;gap:9px;margin:0;font:400 14px/1.2 var(--f-mono);color:var(--cream);background:rgba(183,156,255,.12);border:1.5px solid rgba(183,156,255,.35);border-radius:999px;padding:8px 14px 8px 9px;min-height:44px;cursor:pointer}
+.chips .anycolor.on{background:var(--lav);color:var(--void);border-color:var(--lav)}
+.chips .anycolor:focus-within{outline:2px solid var(--gold);outline-offset:2px}
+.anycolor input{appearance:none;-webkit-appearance:none;width:26px;height:26px;padding:0;border:2px solid #fff;border-radius:50%;background:none;cursor:pointer;overflow:hidden;outline:none}
+.anycolor input::-webkit-color-swatch-wrapper{padding:0}
+.anycolor input::-webkit-color-swatch{border:0}
+.anycolor input::-moz-color-swatch{border:0}
+.names{margin-top:10px;max-height:max(150px,min(330px,34vh));overflow-y:auto;display:grid;gap:6px;overscroll-behavior:contain}
+.names button{display:flex;align-items:center;gap:12px;width:100%;min-height:58px;padding:6px 12px 6px 7px;text-align:left;color:var(--cream);background:rgba(183,156,255,.1);border:1.5px solid transparent;border-radius:12px;cursor:pointer}
+.names button:hover{border-color:rgba(183,156,255,.5)}
+.names button[aria-pressed=true]{border-color:var(--gold);background:rgba(245,192,68,.16)}
+.names img,.names i{flex:none;width:44px;height:44px;border-radius:8px;object-fit:cover;background:#E7DAF5;color:#7B4BA0;display:grid;place-items:center;font:700 15px var(--f-mono)}
+.names span{flex:1}
+.names b{display:block;font:400 15px/1.3 var(--f-mono);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.names small{font:400 13px/1.3 var(--f-mono);color:var(--gold)}
+.names em{flex:none;font:700 15px var(--f-mono);color:var(--mint)}
+.go{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+label{display:block;font:700 14px/1.4 var(--f-mono);color:var(--gold);margin-bottom:6px}
+.drawers{display:flex;gap:4px;margin-bottom:14px;padding:4px;border-radius:14px;background:var(--void)}
+.drawers button{flex:1 1 auto;min-height:44px;padding:0 6px;border:0;border-radius:11px;font:700 13px/1 var(--f-mono);color:var(--dim);background:none;cursor:pointer;touch-action:manipulation}
+.drawers button[aria-pressed=true]{background:var(--pink);color:#23051a}
+.row.under{margin-top:14px}
+.foods{margin-top:12px}
+.chips.foods button{flex:none;width:78px;padding:8px 2px 7px;font:400 12.5px/1.2 var(--f-mono);border-radius:12px}
+.foods span{display:block;margin-bottom:5px;font:30px/1 sans-serif}
+.chips.foods button[aria-pressed=true]{outline:2px solid var(--gold)}
+.about summary{font:700 14px/1.4 var(--f-mono);color:var(--gold);cursor:pointer;min-height:24px}
+.about ul{margin:12px 0 0;padding-left:20px;font:400 14px/1.55 var(--f-mono);color:var(--cream)}
+.about li{margin-bottom:8px}
+.about b{color:var(--mint)}
+.tray .play{margin:0 0 12px;padding:10px 14px;border-radius:12px;font:400 14px/1.45 var(--f-mono);color:var(--void);background:var(--gold)}
+.tray .play b{display:inline-block;margin-right:4px;animation:wave 1.6s ease-in-out infinite}
+@keyframes wave{0%,60%,100%{transform:rotate(0)}15%,45%{transform:rotate(-6deg)}30%{transform:rotate(6deg)}}
+@media(prefers-reduced-motion:reduce){.tray .play b{animation:none}}
+textarea,.txt{width:100%;font:400 16px/1.5 var(--f-mono);color:var(--cream);background:var(--void);border:1.5px solid var(--line);border-radius:12px;padding:12px}
+input[type=range]{width:100%;height:44px;accent-color:var(--pink)}
+#toast{margin-top:14px}
+#toast textarea{margin-top:8px;font-size:14px}
+footer{text-align:center;padding:36px 20px 60px;font:400 13.5px/1.8 var(--f-mono);color:var(--dim)}
+footer .btn{display:inline-block;text-decoration:none;margin:5px 6px}
+.more{display:flex;flex-wrap:wrap;justify-content:center;gap:2px 22px;margin:20px 0 10px}
+.more a{padding:9px 2px}
+@media(max-width:820px){
+  main{grid-template-columns:minmax(0,1fr);gap:22px}
+  .stage{position:relative;top:0}
+  /* decorating on a phone: the locker sits under the menu, a little smaller, with the tray right below it */
+  .inlocker main{gap:0}
+  .inlocker .stage{position:sticky;top:40px;z-index:4;margin-inline:-20px;padding:10px 20px 14px;background:var(--void)}
+  .inlocker canvas{width:min(100%,calc(54vh*.8));width:min(100%,calc(54svh*.8));margin-inline:auto}
+  .inlunch.inlocker canvas{width:min(100%,calc(62vh*.8));width:min(100%,calc(62svh*.8))}
+  .inlunch .box+.box{margin-top:12px}
+  .inlocker #panel h2,.inlocker #panel>p,.tray .quote{display:none}
+  .inlocker .box{margin-top:0;padding:12px}
+  /* long lists run sideways, so they fit under the locker */
+  .tray .chips:has([data-w],[data-f],[data-slot],[data-food],[data-seat]){flex-wrap:nowrap;overflow-x:auto;margin-inline:-12px;padding-inline:12px;scrollbar-width:none}
+  .tray .chips:has([data-w],[data-f],[data-slot],[data-food],[data-seat])::-webkit-scrollbar{display:none}
+  .tray .chips:has([data-w],[data-f],[data-slot],[data-food],[data-seat]) button{flex:none}
+  .tray .names{grid-auto-flow:column;grid-auto-columns:min(230px,66vw);overflow:auto hidden;scrollbar-width:none}
+  .tray .names::-webkit-scrollbar{display:none}
+  .tray label[for=find]{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  header p{font-size:19px}
+  .dial .btn{width:100%}
+}
+@media(max-width:350px){.drawers{gap:0}.drawers button{font-size:12px;padding:0 3px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<script>
+/* hopped off the Cosmic Carousel? Show the way back. Other visitors see nothing. */
+(function () {
+  var came = false;
+  try { came = /^https?:\/\/[^\/]+\/carousel\/(index\.html)?([?#].*)?$/.test(document.referrer) && document.referrer.indexOf(location.origin + '/') === 0;
+    if (came) sessionStorage.setItem('mmRider', '1'); came = came || sessionStorage.getItem('mmRider') === '1'; } catch (e) {}
+  if (came) document.write('<a href="carousel/" style="position:relative;z-index:5;display:block;padding:13px 16px;text-align:center;font:700 14px/1.3 system-ui,sans-serif;color:#2b0a52;background:linear-gradient(#ff9cec,#ff4fc4);text-decoration:none">\u2039 Back to the Cosmic Carousel</a>');
+})();
+</script>
+<div class="holo"></div>
+<header class="wrap">
+  <h1>Extra Credit</h1>
+  <p id="intro">Seven more pages for your Substack yearbook. Type a handle once, then flip through all of them.</p>
+  <form class="dial" id="dial" autocomplete="off">
+    <div class="row">
+      <div class="at"><span>@</span><input id="handle" type="text" placeholder="yourhandle" autocapitalize="off" spellcheck="false" aria-label="Substack handle"></div>
+      <button class="btn" id="go" type="submit">Open my locker ✦</button>
+    </div>
+    <div class="meter" id="meter" hidden><i></i></div>
+    <div id="status" role="status" aria-live="polite"></div>
+    <button class="btn ghost" id="early" type="button" hidden>Use what's found so far</button>
+    <button class="btn ghost" id="more" type="button" hidden>Scan more notes</button>
+    <button class="btn ghost" id="all" type="button" hidden>Read every note</button>
+  </form>
+</header>
+<nav aria-label="Yearbook pages"><div class="wrap" id="tabs"></div></nav>
+<main class="wrap">
+  <div class="stage"><canvas id="card" width="1080" height="1350" role="img"></canvas><div class="flash" id="flash"></div></div>
+  <section id="panel" aria-live="polite"></section>
+</main>
+<footer>
+  <a class="btn" href="https://magickmica.substack.com/subscribe" target="_blank" rel="noopener">Subscribe to Magick Mica TV ✦</a>
+  <a class="btn ghost" href="https://ko-fi.com/magickmica" target="_blank" rel="noopener">☕️ Buy me a coffee</a>
+  <div role="navigation" class="more" aria-label="More from Magick Mica"><a href="https://magickmica.github.io/" target="_blank" rel="noopener">Magick Mica home</a><a href="https://magickmica.github.io/carousel/" target="_blank" rel="noopener">All my tools, on a carousel</a><a href="https://magickmica.github.io/senior.html" target="_blank" rel="noopener">Senior Page</a><a href="https://magickmica.github.io/signatures.html" target="_blank" rel="noopener">Yearbook Signatures</a><a href="https://magickmica.github.io/friends-mosaic.html" target="_blank" rel="noopener">Friend Mosaic</a></div>
+  <div>Only public notes are read. Made by <a href="https://magickmica.substack.com/subscribe" target="_blank" rel="noopener">Magick Mica TV</a>, not affiliated with Substack.</div>
+</footer>
+<script src="yearbook-lab.js?v=26"></script>
+</body>
+</html>

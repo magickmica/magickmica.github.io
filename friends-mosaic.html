@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Friend Mosaic ✦ Magick Mica</title>
+<meta name="description" content="Type your Substack handle. Your friends' faces get stamped thousands of times into your portrait, then flow into each friend in turn. Save it as a GIF or a video.">
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sedgwick+Ave+Display&family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* FRIEND MOSAIC: a yearbook spin-off. Not in the site menu.
+   Your friends' faces, stamped thousands of times, paint your portrait,
+   then flow into each friend's portrait in turn. Drawn by friends-mosaic.js. */
+:root{
+  --void:#0B0417; --deep:#160A2B; --gold:#F5C044; --cream:#FFF6FB; --mint:#5FE8D0; --lav:#B79CFF;
+  --ink:rgba(255,246,251,.9); --dim:rgba(255,246,251,.66); --line:rgba(245,192,68,.28);
+  --purple:#7B4BA0; --pink:#E9557F;
+  --holo:linear-gradient(90deg,#F0572A,#F7B928,#1FA59A,#B79CFF,#E9557F,#F0572A);
+  --f-tag:"Sedgwick Ave Display",cursive; --f-body:"Cormorant Garamond",Georgia,serif; --f-mono:"Space Mono",ui-monospace,monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0;min-width:0}
+[hidden]{display:none!important}
+body{background:radial-gradient(60% 520px at 50% 0,rgba(123,75,160,.42),transparent 70%),var(--void);color:var(--ink);font:19px/1.5 var(--f-body);overflow-x:hidden;-webkit-font-smoothing:antialiased}
+.holo{height:4px;background:var(--holo)}
+.wrap{max-width:1120px;margin:0 auto;padding:0 20px}
+a{color:var(--gold)}
+:focus-visible{outline:3px solid var(--mint);outline-offset:3px}
+header{text-align:center;padding-top:34px!important}
+h1{font:400 clamp(44px,8vw,84px)/.95 var(--f-tag);color:var(--cream);text-shadow:3px 3px 0 var(--purple),6px 6px 0 rgba(233,85,127,.5)}
+header p{font-style:italic;font-size:clamp(19px,2.3vw,23px);max-width:34em;margin:14px auto 0}
+.dial{max-width:660px;margin:22px auto 0;padding:16px;border:1px solid var(--line);border-radius:18px;background:rgba(22,10,43,.9);box-shadow:5px 5px 0 var(--purple);text-align:left}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.at{flex:1 1 210px;display:flex;align-items:center;border:2px solid var(--gold);border-radius:999px;background:var(--void);padding:0 6px 0 16px}
+.at span{font:700 18px var(--f-mono);color:var(--gold)}
+.at input{flex:1;background:none;border:0;outline:0;color:var(--cream);font:400 17px var(--f-mono);padding:12px 6px}
+.at:focus-within{outline:3px solid var(--mint);outline-offset:2px}
+.btn{font:700 14px/1.2 var(--f-mono);border:0;border-radius:999px;padding:14px 20px;min-height:46px;cursor:pointer;color:var(--void);background:var(--gold);box-shadow:3px 3px 0 var(--pink);transition:transform .12s}
+.btn:hover{transform:translate(-1px,-1px)}
+.btn:disabled{opacity:.5;cursor:wait}
+.btn.ghost{background:transparent;color:var(--cream);border:1.5px solid var(--line);box-shadow:none}
+#status{font:400 14px/1.55 var(--f-mono);color:var(--mint);margin-top:12px}
+#status:empty{display:none}
+#status.err{color:#FF9DB8}
+.meter{height:8px;border-radius:9px;background:rgba(255,255,255,.1);overflow:hidden;margin-top:12px}
+.meter i{display:block;height:100%;width:3%;background:var(--holo);transition:width .4s}
+main{display:grid;grid-template-columns:minmax(0,clamp(270px,calc((100vh - 60px)*.8),540px)) minmax(0,1fr);gap:36px;align-items:start;padding-top:30px!important;padding-bottom:20px!important}
+.stage{position:sticky;top:20px}
+canvas{display:block;width:100%;height:auto;border-radius:16px;box-shadow:7px 7px 0 var(--purple),0 20px 50px rgba(0,0,0,.5);background:var(--deep)}
+#panel h2{font:400 clamp(34px,4.4vw,48px)/1 var(--f-tag);color:var(--cream)}
+#panel>p{margin-top:10px}
+.box{margin-top:16px;padding:16px;border-radius:16px;border:1.5px solid var(--line);background:rgba(22,10,43,.9)}
+.box h3{font:700 15px/1.35 var(--f-mono);color:var(--gold);margin-bottom:8px}
+.box .row{margin-top:10px}
+.small{font:400 13.5px/1.55 var(--f-mono);color:var(--dim)}
+.faces{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.faces button{padding:0;border:2px solid transparent;border-radius:50%;background:none;cursor:pointer;line-height:0}
+.faces button[aria-current=true]{border-color:var(--gold)}
+.faces img{width:40px;height:40px;border-radius:50%;object-fit:cover;background:#E7DAF5}
+.seg{display:flex;gap:4px;padding:4px;border-radius:14px;background:var(--void);margin-bottom:10px}
+.seg button{flex:1;min-height:44px;border:0;border-radius:11px;font:700 14px/1 var(--f-mono);color:var(--dim);background:none;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--pink);color:#23051a}
+.opt{margin-top:12px}
+.opt>b{display:block;font:700 13px/1.4 var(--f-mono);color:var(--gold);margin-bottom:6px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;font:700 14px/1.2 var(--f-mono);color:var(--cream);background:rgba(183,156,255,.12);border:1.5px solid rgba(183,156,255,.35);border-radius:12px;padding:9px 12px;min-height:44px;cursor:pointer}
+.chips button small{font:400 12px/1.3 var(--f-mono);color:var(--dim)}
+.chips button[aria-pressed=true]{background:var(--lav);color:var(--void);border-color:var(--lav)}
+.chips button[aria-pressed=true] small{color:#2b1550}
+#result{margin-top:14px}
+#result video,#result img{display:block;width:min(100%,320px);border-radius:12px;margin-bottom:10px;background:var(--void)}
+#result p{font:400 13.5px/1.55 var(--f-mono);color:var(--mint);margin-bottom:10px}
+.btn:disabled{opacity:.5;cursor:wait}
+#toast{margin-top:14px}
+#toast:empty{display:none}
+#toast textarea{width:100%;margin-top:8px;font:400 14px/1.5 var(--f-mono);color:var(--cream);background:var(--void);border:1.5px solid var(--line);border-radius:12px;padding:12px}
+.bar{height:6px;border-radius:9px;background:rgba(255,255,255,.1);overflow:hidden;margin-top:10px}
+.bar i{display:block;height:100%;width:0;background:var(--holo)}
+footer{text-align:center;padding:36px 20px 60px;font:400 13.5px/1.8 var(--f-mono);color:var(--dim)}
+footer .btn{display:inline-block;text-decoration:none;margin:5px 6px}
+.more{display:flex;flex-wrap:wrap;justify-content:center;gap:2px 22px;margin:20px 0 10px}
+.more a{padding:9px 2px}
+@media(max-width:820px){
+  main{grid-template-columns:minmax(0,1fr);gap:22px}
+  .stage{position:relative;top:0}
+  canvas{width:min(100%,calc(70svh*.8));margin-inline:auto}
+  header p{font-size:19px}
+  .dial .btn{width:100%}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="holo"></div>
+<header class="wrap">
+  <h1>Friend Mosaic</h1>
+  <p>Type your Substack handle. Your friends’ faces get stamped thousands of times into your portrait, then flow into each friend, one after another.</p>
+  <form class="dial" id="dial" autocomplete="off">
+    <div class="row">
+      <div class="at"><span>@</span><input id="handle" type="text" placeholder="yourhandle" autocapitalize="off" spellcheck="false" aria-label="Substack handle"></div>
+      <button class="btn" id="go" type="submit">Stamp my friends ✦</button>
+    </div>
+    <div class="meter" id="meter" hidden><i></i></div>
+    <div id="status" role="status" aria-live="polite"></div>
+  </form>
+</header>
+<main class="wrap">
+  <div class="stage"><canvas id="card" width="1080" height="1350" role="img" aria-label="A mosaic portrait made of friends' profile photos"></canvas></div>
+  <section id="panel">
+    <h2>How it works</h2>
+    <p>Each little stamp is one of your friends: the people who restacked, quoted or tagged you this year. Every stamp is tinted to one spot of a portrait, so thousands of them paint a face. Then they all fly to new spots and become the next friend.</p>
+    <div class="box" id="controls" hidden>
+      <h3>Watch</h3>
+      <div class="row">
+        <button class="btn ghost" id="pause" type="button">❚❚ Pause</button>
+        <button class="btn ghost" id="next" type="button">Next friend ›</button>
+      </div>
+      <div class="faces" id="faces" aria-label="Jump to a portrait"></div>
+    </div>
+    <div class="box" id="savebox" hidden>
+      <h3>Share it</h3>
+      <div class="seg" role="group" aria-label="What to save">
+        <button type="button" data-kind="video" aria-pressed="true">Video</button>
+        <button type="button" data-kind="gif" aria-pressed="false">GIF</button>
+        <button type="button" data-kind="png" aria-pressed="false">Picture</button>
+      </div>
+      <p class="small" id="kindnote"></p>
+      <div id="opts"></div>
+      <div class="row">
+        <button class="btn" id="make" type="button">Make it ✦</button>
+        <button class="btn ghost" id="copy" type="button">Copy a caption</button>
+      </div>
+      <div class="bar" id="bar" hidden><i></i></div>
+      <div id="result" hidden></div>
+    </div>
+    <div id="toast" aria-live="polite"></div>
+  </section>
+</main>
+<footer>
+  <a class="btn" href="https://magickmica.substack.com/subscribe" target="_blank" rel="noopener">Subscribe to Magick Mica TV ✦</a>
+  <a class="btn ghost" href="https://ko-fi.com/magickmica" target="_blank" rel="noopener">☕️ Buy me a coffee</a>
+  <div role="navigation" class="more" aria-label="More from Magick Mica"><a href="https://magickmica.github.io/" target="_blank" rel="noopener">Magick Mica home</a><a href="https://magickmica.github.io/yearbook-lab.html" target="_blank" rel="noopener">Yearbook Extra Credit</a><a href="https://magickmica.github.io/signatures.html" target="_blank" rel="noopener">Yearbook Signatures</a></div>
+  <div>Inspired by <a href="https://substack.com/@humzakhalid/note/c-420077003" target="_blank" rel="noopener">Hamza Khalid’s photo-stamp mosaic</a> ✦</div>
+  <div>Only public notes are read. Made by <a href="https://magickmica.substack.com/subscribe" target="_blank" rel="noopener">Magick Mica TV</a>, not affiliated with Substack.</div>
+</footer>
+<script src="friends-mosaic.js?v=3" defer></script>
+</body>
+</html>

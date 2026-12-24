@@ -5,9 +5,9 @@ import { parseHandle } from '../shared/handle.js';
 import { FETCH_MESSAGES } from '../shared/fetch-guard.js';
 import { saveBlob, canvasToPngBlob, safeFilename, EXPORT_MESSAGES } from '../shared/export.js';
 import { buildShareUrl, readShareParams, copyText } from '../shared/share.js';
-import { readArticles, defaultYear, validYear } from './articles-source.js?v=3';
+import { readArticles, defaultYear, validYear } from './articles-source.js?v=5';
 import { analyze, titleIdeas, fmtHours, MONTHS, MONTHS_LONG, DAYS, BOOKS, READ_WPM } from './recap.js';
-import { drawCard, drawAwardsStrip, fontsReady } from './card.js?v=4';
+import { drawCard, drawAwardsStrip, fontsReady } from './card.js?v=5';
 
 const $ = (id) => document.getElementById(id);
 function node(tag, cls, text) { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; }
@@ -53,10 +53,14 @@ function showError(title, text, retry) {
   const s = node('button', 'wm-btn wm-btn--ghost wm-btn--small', 'See a sample recap'); s.type = 'button'; s.onclick = runSample; row.append(s);
   wrap.append(row); box.append(wrap);
 }
-function showNote(text) {
+function showNote(text, action) {
   const box = $('ar-status'); box.replaceChildren();
   if (!text) return;
   const p = node('p', 'wm-privacy ar-note'); p.append(node('span', null, text)); box.append(p);
+  if (action) {
+    const b = node('button', 'wm-btn wm-btn--ghost wm-btn--small', action.label); b.type = 'button'; b.onclick = action.run;
+    const row = node('div', 'wm-inline'); row.append(b); box.append(row);
+  }
 }
 function fieldError(msg) {
   $('ar-field').classList.toggle('wm-field--error', !!msg);
@@ -64,7 +68,7 @@ function fieldError(msg) {
 }
 
 /* ---------- running ---------- */
-async function run(input) {
+async function run(input, { fresh = false } = {}) {
   const parsed = parseHandle(input);
   if (!parsed.ok) {
     fieldError(parsed.error === 'custom-domain' ? 'Custom domains can’t be read directly. Try your @handle or your name.substack.com address.' : parsed.message);
@@ -78,18 +82,20 @@ async function run(input) {
   showLoading('Opening the archive…');
   try {
     const r = await readArticles(parsed, {
-      year, signal: ctl.signal,
+      year, signal: ctl.signal, fresh,
       onProgress: ({ posts, newsletter, index, of, sitemap }) => showLoading('Reading ' + newsletter + (of > 1 ? ' (' + (index + 1) + ' of ' + of + ')' : '') + '… ' + plural(posts, 'post') + ' from ' + year + ' so far' +
-        (sitemap ? '\nSubstack’s list stopped early, so the rest are read one by one: ' + sitemap.done + ' of ' + sitemap.of : ''))
+        (sitemap ? '\nSubstack’s list stopped early, so the rest are read from its sitemap, several at a time: ' + sitemap.done + ' of ' + sitemap.of : ''))
     });
     if (ctl !== state.ctl) return;
     state.sample = false;
-    const note = r.partial ? 'Substack stopped answering partway, so this recap may be missing some older posts.' : '';
+    const note = r.partial ? 'Substack stopped answering partway, so this recap may be missing some older posts.'
+      : r.savedAt ? 'Opened from this device’s memory of your last recap, read ' + savedWhen(r.savedAt) + '.' : '';
+    const action = r.savedAt && !r.partial ? { label: 'Read it again from Substack', run: () => run(input, { fresh: true }) } : null;
     if (!r.posts.length) {
       showError('No posts from ' + year + ' yet', 'We found ' + r.publications.map(p => p.name).join(' and ') + ' but no public posts dated ' + year + '. Try the other year.', null);
       return;
     }
-    show(r.profile, r.publications, r.posts, year, note);
+    show(r.profile, r.publications, r.posts, year, note, action);
     setUrl({ u: parsed.value, y: year });
   } catch (e) {
     if (e && e.kind === 'cancelled') { showError('Stopped', FETCH_MESSAGES.cancelled); return; }
@@ -114,12 +120,18 @@ async function runSample() {
 }
 
 /* ---------- drawing the result ---------- */
-function show(profile, pubs, posts, year, note) {
+function savedWhen(at) {
+  const mins = Math.round((Date.now() - at) / 60000);
+  if (mins < 2) return 'just now';
+  if (mins < 60) return mins + ' minutes ago';
+  return new Date(at).toLocaleString('en-US', { weekday: 'long', hour: 'numeric', minute: '2-digit' });
+}
+function show(profile, pubs, posts, year, note, action) {
   const data = analyze(posts, year);
   const order = pubs.map(p => p.name);
   data.newsletters.sort((a, b) => (order.indexOf(a) + 99) % 99 - (order.indexOf(b) + 99) % 99);
   state.data = data; state.who = { profile, pubs }; state.ideaSeed = 0;
-  showNote(note);
+  showNote(note, action);
   const name = profile.name || profile.handle;
   $('ar-r-who').textContent = (profile.handle ? '@' + profile.handle + ' · ' : '') + (data.newsletters.join(' + ') || pubs.map(p => p.name).join(' + '));
   $('ar-r-title').textContent = name + '’s ' + year + ' in articles';
@@ -301,7 +313,7 @@ async function saveAwards() {
   try {
     await fontsReady();
     const p = state.who.profile, c = document.createElement('canvas');
-    drawAwardsStrip(c, state.data, { theme: state.theme, name: p.name || p.handle, handle: p.handle, retro: document.body.classList.contains('retro') });
+    drawAwardsStrip(c, state.data, { name: p.name || p.handle, handle: p.handle, retro: document.body.classList.contains('retro') });
     const blob = await canvasToPngBlob(c);
     const r = await saveBlob(blob, safeFilename('articles-awards-' + (p.handle || 'recap') + '-' + state.data.year, 'png'), { title: 'My ' + state.data.year + ' article awards' });
     st.textContent = r.ok ? (r.method === 'share' ? 'Shared ✓' : 'Saved to your downloads ✓') : '';

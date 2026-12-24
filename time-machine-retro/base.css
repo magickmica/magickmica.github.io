@@ -185,8 +185,46 @@ fieldset.field legend, .field label { display: flex; align-items: center; gap: 1
   border-radius: var(--r-sm); border: 1px solid var(--line); background: var(--tile-bg); color: var(--pearl); text-align: left; font: 600 15px/1.3 var(--f-sans); }
 .ledger button:hover { border-color: var(--accent); }
 .ledger span { font: italic 400 16px var(--f-serif); color: var(--muted); text-align: right; }
-.blank { padding: clamp(20px, 3vw, 32px); font: italic 26px/1.35 var(--f-serif); color: var(--pearl); }
-.blank .emoji { display: block; font-size: 44px; font-style: normal; margin-bottom: 8px; }
+.blank { padding: clamp(20px, 3vw, 32px); font: italic 26px/1.35 var(--f-serif); color: var(--pearl); overflow: hidden; isolation: isolate; }
+.blank .emoji { display: block; font-size: 44px; font-style: normal; margin-bottom: 8px; animation: tmBob 5s ease-in-out infinite; }
+.blank-msg { margin: 0; }
+
+/* the empty day's moving scene. Each era paints .sky (and its ::before, ::after
+   and six <i> pieces) in its own page; these are the shared bones. */
+.blank .sky { position: absolute; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; border-radius: inherit;
+  background: var(--sky, none); background-size: 300% 300%; animation: tmDrift 16s ease-in-out infinite alternate; }
+.blank .sky::before, .blank .sky::after { content: ""; position: absolute; inset: 0; }
+.blank .sky i { position: absolute; left: var(--x); top: var(--y); font-style: normal; line-height: 1; opacity: 0; animation: tmRise 7s linear var(--d) infinite; }
+.blank .sky i::before { content: var(--g, ""); }
+.blank .sky i:nth-child(1) { --x: 8%;  --y: 78%; --d: 0s; }
+.blank .sky i:nth-child(2) { --x: 27%; --y: 62%; --d: -2.3s; }
+.blank .sky i:nth-child(3) { --x: 46%; --y: 84%; --d: -4.6s; }
+.blank .sky i:nth-child(4) { --x: 63%; --y: 58%; --d: -1.2s; }
+.blank .sky i:nth-child(5) { --x: 79%; --y: 80%; --d: -3.5s; }
+.blank .sky i:nth-child(6) { --x: 92%; --y: 66%; --d: -5.7s; }
+@keyframes tmDrift { 0% { background-position: 0% 30%; } 50% { background-position: 60% 100%; } 100% { background-position: 100% 0%; } }
+@keyframes tmBob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-7px); } }
+@keyframes tmRise { 0% { opacity: 0; transform: translateY(0) scale(.7); } 12% { opacity: 1; } 75% { opacity: .9; } 100% { opacity: 0; transform: translateY(-220px) scale(1.1); } }
+@keyframes tmFall { 0% { opacity: 0; transform: translateY(-260px) rotate(0); } 10% { opacity: 1; } 85% { opacity: 1; } 100% { opacity: 0; transform: translateY(40px) rotate(320deg); } }
+@keyframes tmTwinkle { 0%, 100% { opacity: .15; transform: scale(.6) rotate(0); } 50% { opacity: 1; transform: scale(1.15) rotate(45deg); } }
+@keyframes tmStreak { 0% { opacity: 0; transform: translate(0, 0) rotate(-24deg); } 3% { opacity: 1; } 14% { opacity: 0; transform: translate(-260px, 116px) rotate(-24deg); } 100% { opacity: 0; transform: translate(-260px, 116px) rotate(-24deg); } }
+@keyframes tmSpin { to { transform: rotate(360deg); } }
+@keyframes tmPulse { 0%, 100% { opacity: .55; } 50% { opacity: 1; } }
+
+/* the jumps to a day with notes: big, glowing, plainly buttons, in the era's own colours */
+.hop-cue { margin: 22px 0 10px; font: 700 13px/1.3 var(--f-sans); letter-spacing: .12em; text-transform: uppercase; font-style: normal; color: var(--hop-cue, var(--accent)); }
+.hops { gap: 10px; }
+.ledger .hop { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 6px 16px; padding: 15px 14px 15px 20px; font-style: normal;
+  border: var(--hop-border, 2px solid var(--accent)); background: var(--hop-bg, var(--tile-bg)); color: var(--hop-ink, var(--pearl));
+  --hop-glow: color-mix(in srgb, var(--accent) 55%, transparent);
+  box-shadow: var(--hop-shadow, 0 0 14px var(--hop-glow)); animation: tmHopGlow 2.6s ease-in-out infinite; transition: transform .15s; }
+.ledger .hop b { font: 700 18px/1.25 var(--f-sans); }
+.ledger .hop span { color: var(--hop-hint, var(--muted)); }
+.hop .go { display: grid; place-items: center; width: 40px; height: 40px; border-radius: var(--go-r, 50%); font: 700 20px/1 system-ui, sans-serif; font-style: normal;
+  background: var(--go-bg, var(--btn, var(--accent))); color: var(--go-ink, var(--btn-ink, #fff)); box-shadow: var(--go-shadow, none); transition: transform .18s; }
+.ledger .hop:hover { transform: translateY(-2px); border-color: var(--hop-hover, var(--accent)); }
+.ledger .hop:hover .go { transform: translateX(4px) scale(1.08); }
+@keyframes tmHopGlow { 0%, 100% { box-shadow: var(--hop-shadow, 0 0 8px var(--hop-glow)); } 50% { box-shadow: var(--hop-shadow2, 0 0 24px var(--hop-glow)); } }
 
 /* the month around the day */
 .month { display: grid; gap: 12px; }
@@ -228,6 +266,9 @@ fieldset.field legend, .field label { display: flex; align-items: center; gap: 1
   .hours .thumb { width: 100%; max-width: 280px; }
   .dial-svg { width: 132px; height: 132px; }
   .date h1 { font-size: clamp(28px, 8.5vw, 40px); }
+  .ledger .hop { grid-template-columns: 1fr auto; padding: 13px 12px 13px 16px; }
+  .ledger .hop span { grid-column: 1; grid-row: 2; text-align: left; font-size: 15px; }
+  .hop .go { grid-column: 2; grid-row: 1 / span 2; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }

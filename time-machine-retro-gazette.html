@@ -17,7 +17,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@700&family=UnifrakturMaguntia&family=Playfair+Display:ital,wght@0,700;0,900;1,400&family=Old+Standard+TT:ital,wght@0,400;0,700;1,400&display=swap">
-<link rel="stylesheet" href="time-machine-retro/base.css?v=2">
+<link rel="stylesheet" href="time-machine-retro/base.css?v=3">
 <style>
 /* The Daily Gazette · 1890s. Shared layout and workings: time-machine-retro/base.css + engine.js */
 :root {
@@ -70,6 +70,15 @@
 .cday.hot span { color: #efe4c8; }
 .label .count { border-radius: 0; }
 .notes-panel .hours { columns: 1; }
+/* ---- empty-day scene ---- */
+/* empty day: a press-room sheen sweeping the page and scraps of newsprint fluttering down */
+.blank { --hop-cue: #7a1f12; --hop-bg: #f6eed8; }
+.blank .sky::before { background: linear-gradient(100deg, transparent 40%, rgba(255, 250, 230, .8) 50%, transparent 60%); background-size: 300% 100%; animation: gzSweep 6s ease-in-out infinite; }
+.blank .sky::after { background: repeating-linear-gradient(0deg, transparent 0 22px, rgba(43, 33, 24, .05) 22px 23px); }
+.blank .sky i { --y: 30%; width: 22px; height: 28px; background: repeating-linear-gradient(0deg, #f6eed8 0 3px, #cdbf9f 3px 4px); border: 1px solid #a89676; box-shadow: 2px 2px 0 rgba(43, 33, 24, .2); animation: tmFall 8s linear var(--d) infinite; }
+.blank .sky i:nth-child(even) { width: 16px; height: 20px; }
+@keyframes gzSweep { 0% { background-position: 120% 0; } 55%, 100% { background-position: -20% 0; } }
+/* ---- end empty-day scene ---- */
 </style>
 </head>
 <body class="era-gazette">
@@ -79,7 +88,7 @@ window.TM_THEME = {
   h1: 'Extra! Extra! Read <span class="etch">any day</span>!',
   lede: 'Name a Substack correspondent, then choose a year, month and day of publication. Our clerks shall search the back issues of their notes and set that day in type: <em>every note they posted, hour by hour.</em>',
   icons: { who: '🎩', year: '📜', month: '🕯️', day: '🖋️', saying: '🗞️', plates: '🖼️', notes: '🕰️', cal: '📅', onward: '🚂', blank: '🕯️', go: '' },
-  words: { who: 'The correspondent', year: 'Year of publication', go: 'Stop the presses', saying: 'Headline of the day', plates: 'Illustrations', plate: 'FIG.', notes: 'The complete dispatches', save: 'Print a broadsheet card 🗞️', saveHint: 'a picture of this day to post on Substack', plateSave: '⤓ Save', passing: 'SEARCHING THE BACK ISSUES', onward: 'Further reading' },
+  words: { who: 'The correspondent', year: 'Year of publication', go: 'Stop the presses', saying: 'Headline of the day', plates: 'Illustrations', plate: 'FIG.', notes: 'The complete dispatches', save: 'Print a broadsheet card 🗞️', saveHint: 'a picture of this day to post on Substack', plateSave: '⤓ Save', passing: 'SEARCHING THE BACK ISSUES', onward: 'Further reading', hopCue: '📰 Extra! Extra! Turn to a day with news' },
   quick: [['y1', 'One year ago this day'], ['m6', 'Six months since'], ['m1', 'A month since'], ['w1', 'A week since'], ['rand', 'A random edition']],
   dial: { ring: ['#b9a27a', '#2b2118'], numerals: 'roman', linecap: 'butt' },
   card: {
@@ -96,7 +105,7 @@ window.TM_THEME = {
 };
 </script>
 <script src="wrapped-data.js?v=7"></script>
-<script src="time-machine-retro/engine.js?v=8"></script>
+<script src="time-machine-retro/engine.js?v=9"></script>
 <script src="mm-nav.js?v=3" defer></script>
 <script src="/mm-advent-eggs.js?v=2" defer></script>
 </body>

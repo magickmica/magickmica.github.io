@@ -19,8 +19,12 @@
      r = { profile: { id, handle, name, photo }, notes: [{ id, date, text }],
            partial, reachedStart, oldest, newest, pagesRead }
 
-   Results are kept in memory for this visit only, so mapping the
-   same sky twice doesn't ask Substack twice. A reload forgets them.
+   Results are kept in memory for this visit only. With remember: true
+   (Word Galaxy), a finished read is also kept on this device for 6
+   hours (savedNotes / saveNotes), so a reload or a shared link opens
+   straight away, and the relay is asked to remember feed pages for a
+   week (keep=1), so a friend opening the same link on another device
+   only waits for the newest notes. Other machines don't pass it.
    ============================================================ */
 import { guardedJSON, WonderFetchError, sleep } from '../shared/fetch-guard.js';
 
@@ -98,11 +102,14 @@ export function collectNotes(items, profile, year, seen = new Set()) {
   for (const it of items || []) {
     const c = it && (it.comment || it);
     if (!c || c.id == null || typeof c.date !== 'string') continue;
-    if (!oldest || c.date < oldest) oldest = c.date;
     const mine = String(c.user_id) === String(profile.id) || String(c.handle || '').toLowerCase() === profile.handle;
+    // Restacks of other people's notes carry their own old dates: they say nothing about how far back we are.
+    if (mine && (!oldest || c.date < oldest)) oldest = c.date;
     if (!mine || seen.has(String(c.id)) || c.date < start || c.date >= end) continue;
     seen.add(String(c.id));
-    out.push({ id: String(c.id), date: c.date, text: String(c.body || '').slice(0, NOTE_TEXT_MAX) });
+    const img = (c.attachments || []).find(a => a && a.type === 'image' && a.imageUrl);
+    out.push({ id: String(c.id), date: c.date, text: String(c.body || '').slice(0, NOTE_TEXT_MAX),
+      likes: +c.reaction_count || 0, restacks: +c.restacks || 0, replies: +c.children_count || 0, image: img ? img.imageUrl : null });
   }
   return { notes: out, oldest };
 }
@@ -120,6 +127,36 @@ export async function archiveNotes(path, year, before, { signal, fetchImpl } = {
   return (data.notes || []).filter(n => Array.isArray(n) && typeof n[1] === 'string' && n[1] >= start && n[1] < end && n[1] <= cut && n[2])
     .map(n => ({ id: String(n[0]), date: n[1] + 'T12:00:00Z', text: String(n[2]).slice(0, NOTE_TEXT_MAX) }));
 }
+
+// A finished read is kept on this device for a few hours, for up to 3 people, so reopening
+// the page or a shared link doesn't read every note again. Only public note text is kept.
+export const SAVED_KEY = 'mmGalaxy.v1', SAVED_MAX_AGE = 6 * 36e5, SAVED_MAX = 3;
+const savedKey = (parsed, year) => parsed && parsed.ok ? parsed.kind + ':' + parsed.value + ':' + year : null;
+function savedList(store) {
+  try { const c = JSON.parse(store.getItem(SAVED_KEY) || 'null'); return c && Array.isArray(c.list) ? c.list : []; } catch (e) { return []; }
+}
+export function savedNotes(parsed, year, now = Date.now(), store = globalThis.localStorage) {
+  try {
+    const k = savedKey(parsed, year), e = k && store && savedList(store).find(x => x && x.k === k);
+    if (!e || !(now - e.t < SAVED_MAX_AGE) || !e.profile || !Array.isArray(e.notes) || !e.notes.length) return null;
+    const notes = e.notes.filter(n => Array.isArray(n) && typeof n[1] === 'string').map(n => ({ id: String(n[0]), date: n[1], text: String(n[2] || '') }));
+    return { profile: e.profile, notes, partial: false, reachedStart: true, year, pagesRead: 0,
+      oldest: notes[notes.length - 1].date, newest: notes[0].date, readBackTo: null, fromArchive: 0, fromDevice: e.t };
+  } catch (e) { return null; }
+}
+export function saveNotes(parsed, year, r, now = Date.now(), store = globalThis.localStorage) {
+  const k = savedKey(parsed, year);
+  if (!k || !store || !r || r.partial || !r.notes || !r.notes.length) return false;
+  const entry = { k, t: now, profile: r.profile, notes: r.notes.map(n => [n.id, n.date, n.text]) };
+  let list = [entry].concat(savedList(store).filter(x => x && x.k !== k && now - x.t < SAVED_MAX_AGE)).slice(0, SAVED_MAX);
+  while (list.length) {                                   // too big for this browser? drop the oldest and try again
+    try { store.setItem(SAVED_KEY, JSON.stringify({ v: 1, list })); return true; } catch (e) { list = list.slice(0, -1); }
+  }
+  try { store.removeItem(SAVED_KEY); } catch (e) {}
+  return false;
+}
+/** Forget every galaxy kept on this device. */
+export function forgetSaved(store = globalThis.localStorage) { try { store.removeItem(SAVED_KEY); } catch (e) {} }
 
 // Word Constellation (and the other Yearbook tools) keep the last year they read in this
 // browser under mmWrapped.v2. If that's the same handle and year, read recently and complete,
@@ -140,11 +177,14 @@ export function sharedNotes(parsed, year, now = Date.now(), store = globalThis.l
   } catch (e) { return null; }
 }
 
-export async function readNotes(parsed, { year = defaultYear(), signal, onProgress, fetchImpl, archiveFetch, resume = false, pause = 250, recoverWait = 3000 } = {}) {
+export async function readNotes(parsed, { year = defaultYear(), signal, onProgress, fetchImpl, archiveFetch, resume = false, pause = 250, recoverWait = 3000, remember = false } = {}) {
   const key = (parsed && parsed.kind + ':' + parsed.value) + ':' + year;
   const kept = memory.get(key);
   if (kept && !(resume && kept.partial)) return kept;
-  if (!kept && !resume) { const shared = sharedNotes(parsed, year); if (shared) { memory.set(key, shared); return shared; } }
+  if (!kept && !resume) {
+    const saved = (remember && savedNotes(parsed, year)) || sharedNotes(parsed, year);
+    if (saved) { memory.set(key, saved); return saved; }
+  }
 
   // Resuming picks up where a partial read stopped: same cursor, same notes.
   const st = kept && kept._state ? kept._state : null;
@@ -173,7 +213,7 @@ export async function readNotes(parsed, { year = defaultYear(), signal, onProgre
     try {
       data = batchOff
         ? await relayGet(feedUrl(profile.id, cursor), '&slim=1', signal, fetchImpl)
-        : await relayGet(feedUrl(profile.id, cursor), '&slim=1&batch=' + batch + '&until=' + stopAt, signal, fetchImpl);
+        : await relayGet(feedUrl(profile.id, cursor), '&slim=1&batch=' + batch + '&until=' + stopAt + (remember ? '&keep=1' : ''), signal, fetchImpl);
     } catch (e) {
       if (e.kind === 'cancelled' || e.kind === 'not-found') throw e;
       if (!batchOff && pages === 0 && e.kind === 'http') { batchOff = true; continue; }   // an older relay without batch: one page at a time
@@ -221,6 +261,7 @@ export async function readNotes(parsed, { year = defaultYear(), signal, onProgre
     readBackTo: oldest, fromArchive };
   if (partial && pages < MAX_PAGES) Object.defineProperty(result, '_state', { value: { cursor, seen, notes: notes.slice(), pages, oldest, batchOff, stopAt, fromArchive }, enumerable: false });
   memory.set(key, result);
+  if (remember && !partial) saveNotes(parsed, year, result);
   return result;
 }
 

@@ -274,6 +274,15 @@ body.shared .makeown{display:block}
 </style>
 </head>
 <body>
+<script>
+/* hopped off the Cosmic Carousel? Show the way back. Other visitors see nothing. */
+(function () {
+  var came = false;
+  try { came = /^https?:\/\/[^\/]+\/carousel\/(index\.html)?([?#].*)?$/.test(document.referrer) && document.referrer.indexOf(location.origin + '/') === 0;
+    if (came) sessionStorage.setItem('mmRider', '1'); came = came || sessionStorage.getItem('mmRider') === '1'; } catch (e) {}
+  if (came) document.write('<a href="carousel/" style="position:relative;z-index:5;display:block;padding:13px 16px;text-align:center;font:700 14px/1.3 system-ui,sans-serif;color:#2b0a52;background:linear-gradient(#ff9cec,#ff4fc4);text-decoration:none">\u2039 Back to the Cosmic Carousel</a>');
+})();
+</script>
 <div id="stars"></div>
 <div class="holo-bar"></div>
 
@@ -298,7 +307,7 @@ body.shared .makeown{display:block}
       <div class="at"><span>@</span><input id="handle" type="text" placeholder="yourhandle" autocapitalize="off" spellcheck="false" aria-label="Substack handle"></div>
       <button class="btn" id="go" type="submit">Pass it around ✦</button>
     </div>
-    <p class="fine">Your handle, or a profile link like substack.com/@you. Only public notes are read, right here in your browser, and nothing is saved. Busy accounts take a few minutes: watch the signatures arrive, or bind the book early.</p>
+    <p class="fine">Your handle, or a profile link like substack.com/@you. Only public notes are read, right here in your browser. A book is kept for a day so it opens faster next time, and a few very long ones are kept on this site longer (names and counts only). Busy accounts take a few minutes: watch the signatures arrive, or bind the book early.</p>
     <div class="meter" id="meter"><i></i></div>
     <div id="status" role="status" aria-live="polite"></div>
 </form>
@@ -323,11 +332,13 @@ body.shared .makeown{display:block}
 </section>
 
 <footer>
-  <div class="tools">More free tools: <a href="senior.html" id="foot-senior">Senior Page</a> · <a href="constellation.html" id="foot-con">Word Constellation</a></div>
+  <a class="btn" href="https://ko-fi.com/magickmica" target="_blank" rel="noopener" style="width:auto;margin-bottom:22px">☕️ Buy me a coffee</a>
+  <div class="tools">More free tools: <a href="senior.html" id="foot-senior">Senior Page</a> · <a href="yearbook-lab.html" id="foot-ec">Yearbook Extra Credit</a> · <a href="constellation.html" id="foot-con">Word Constellation</a> · <a href="time-machine.html" id="foot-tm">Time Machine</a></div>
   <div class="tools">The story behind it: <a href="https://magickmicaart.substack.com/p/the-substack-yearbook-class-of-2026" target="_blank" rel="noopener">The Substack Yearbook, Class of 2026</a> on Magick Mica Art</div>
   <div>made by <a href="https://magickmica.substack.com" target="_blank" rel="noopener">Magick Mica TV</a> ✦ not affiliated with Substack</div>
 </footer>
 
+<script src="yearbook-saved/saved.js?v=2"></script>
 <script>
 (function () {
   'use strict';
@@ -377,13 +388,25 @@ body.shared .makeown{display:block}
       throw e;
     } finally { clearTimeout(t); }
   }
+  /* A refusal from the magick relay usually passes in seconds, so it gets one more
+     try before a backup steps in, and after a few pages on a backup we go back to it. */
+  var backupPages = 0;
   async function getJSON(url) {
     var last;
+    if (relayIdx !== 0 && ++backupPages > 8) { relayIdx = 0; backupPages = 0; relayFails[RELAYS[0].name] = 0; }
     for (var round = 0; round < 2; round++) {
       for (var k = 0; k < RELAYS.length; k++) {
         var i = (relayIdx + k) % RELAYS.length, R = RELAYS[i];
         if ((relayFails[R.name] || 0) >= 3 && round === 0) continue;
-        try { var j = await tryFetch(url, R); relayIdx = i; relayFails[R.name] = 0; return j; }
+        try {
+          var j;
+          try { j = await tryFetch(url, R); }
+          catch (e1) {
+            if (i !== 0 || e1.message !== 'HTTP 429' || stopRequested) throw e1;
+            await sleep(2500); j = await tryFetch(url, R);
+          }
+          relayIdx = i; relayFails[R.name] = 0; return j;
+        }
         catch (e) { last = e; if (e.notFound) throw e; relayFails[R.name] = (relayFails[R.name] || 0) + 1; relayNotes[R.name] = e.message; }
       }
       await sleep(1500);
@@ -425,12 +448,54 @@ body.shared .makeown{display:block}
     return out;
   }
 
+  /* ── unfinished reads: a long year is noted down in this browser every few pages,
+     so a refresh or a closed tab picks up where it left off (kept for a day) ── */
+  function progressDB() {
+    return new Promise(function (res, rej) {
+      var r = indexedDB.open('mmSignProgress', 1);
+      r.onupgradeneeded = function () { r.result.createObjectStore('reads'); };
+      r.onsuccess = function () { res(r.result); }; r.onerror = function () { rej(r.error); };
+    });
+  }
+  async function progress(mode, act) {
+    try {
+      var db = await progressDB();
+      return await new Promise(function (res, rej) {
+        var tx = db.transaction('reads', mode), rq = act(tx.objectStore('reads'));
+        tx.oncomplete = function () { db.close(); res(rq && rq.result); }; tx.onerror = tx.onabort = function () { db.close(); rej(tx.error); };
+      });
+    } catch (e) { return null; }   /* private windows may refuse: then it just reads from the start */
+  }
+  function progressGet(id) {
+    if (FRESH) return Promise.resolve(null);
+    return progress('readonly', function (s) { return s.get(YEAR + ':' + id); }).then(function (p) { return p && p.v === 1 && p.cursor != null && Date.now() - p.t < 864e5 ? p : null; });
+  }
+  function progressPut(id, p) { p.v = 1; p.t = Date.now(); return progress('readwrite', function (s) { return s.put(p, YEAR + ':' + id); }); }
+  function progressDone(id) {   /* finished: forget it, and anything older than a day */
+    return progress('readwrite', function (s) {
+      s.delete(YEAR + ':' + id);
+      s.openCursor().onsuccess = function (e) { var c = e.target.result; if (c) { if (!(Date.now() - c.value.t < 864e5)) c.delete(); c.continue(); } };
+    });
+  }
+
   var stopRequested = false;
-  async function readSigners(profile, onPage) {
+  async function readSigners(profile, onPage, prior) {
     var uid = String(profile.id), start = YEAR + '-01-01', end = (YEAR + 1) + '-01-01';
     var people = {}, found = [], mine = [], mineSeen = {}, seen = {}, cursor = null, page = 0, partial = false, oldestSeen = null, notes = 0;
     var T = { restacks: 0, quotes: 0, mentions: 0 };
     var recentCut = new Date(Math.min(Date.now(), new Date(end)) - 90 * 864e5).toISOString();
+    var jump = null, lastKept = 0;
+    if (prior) {   /* first read what's new since last time, then jump to where the last read stopped */
+      people = prior.people; found = prior.found; mine = prior.mine; seen = prior.seen; T = prior.T;
+      oldestSeen = prior.oldest; notes = prior.notes; page = prior.page; jump = prior.cursor;
+      mine.forEach(function (n) { mineSeen[n.id] = 1; });
+      onPage({ page: page, oldest: oldestSeen, people: people, found: found, T: T, start: start, end: end });
+    }
+    function keep() {
+      if (cursor == null || jump != null) return;   /* until the jump, the last kept spot is still the right one */
+      lastKept = page;
+      return progressPut(uid, { people: people, found: found, mine: mine, seen: seen, T: T, oldest: oldestSeen, notes: notes, page: page, cursor: cursor });
+    }
     function person(id, info) {
       id = String(id);
       if (!people[id]) found.push(id);
@@ -458,7 +523,7 @@ body.shared .makeown{display:block}
         await sleep(2500);
         try { data = await getJSON(url); } catch (e2) { partial = true; break; }
       }
-      var items = data.items || [], oldest = null;
+      var items = data.items || [], oldest = null, again = 0;
       if (!items.length) break;
       for (var i = 0; i < items.length; i++) {
         var it = items[i], cx = it.context || {}, c = it.comment;
@@ -467,7 +532,7 @@ body.shared .makeown{display:block}
         if (!oldest || when < oldest) oldest = when;
         if (when < start || when >= end) continue;
         var key = (it.entity_key || '') + '|' + cx.type;
-        if (seen[key]) continue; seen[key] = 1;
+        if (seen[key]) { again++; continue; } seen[key] = 1;
         var ctype = String(cx.type || '');
 
         if (c && /restack/.test(ctype) && String(c.user_id) !== uid) {
@@ -505,10 +570,13 @@ body.shared .makeown{display:block}
       if (oldest && (!oldestSeen || oldest < oldestSeen)) oldestSeen = oldest;
       onPage({ page: page, oldest: oldestSeen, people: people, found: found, T: T, start: start, end: end });
       cursor = data.nextCursor != null ? data.nextCursor : data.next_cursor;
-      if (cursor == null || (oldest && oldest < start)) break;
+      if (jump != null && again * 2 > items.length) { cursor = jump; jump = null; }   /* caught up with last time */
+      else if (cursor == null || (oldest && oldest < start)) break;
+      if (page - lastKept >= 15) await keep();
       if (!RELAYS[relayIdx].fast) await sleep(150);
     }
     if (page >= MAX_PAGES || stopRequested) partial = true;
+    if (partial) await keep(); else progressDone(uid);
     return { list: rank(people), T: T, notes: notes, partial: partial, reach: oldestSeen, mine: mine, complete: !partial && !stopRequested };
   }
   function rank(people) {
@@ -654,12 +722,16 @@ body.shared .makeown{display:block}
         '<div class="tally" id="tallybox"></div><div id="supbox"></div>' +
         '<div class="share more"><button class="btn" id="save2" type="button">Save my signatures card ✦</button>' +
           '<a class="btn ghost" href="senior.html' + query(handle) + '">Senior Page →</a>' +
+          '<a class="btn ghost" href="yearbook-lab.html' + query(handle) + '&p=locker" title="7 more yearbook pages: locker, superlatives, report card and more">✏️ Extra Credit: 7 more pages →</a>' +
+        '<a class="btn ghost" href="' + tmLink(handle) + '" title="Read their notes from this day a year ago">⏳ Their notes a year ago →</a>' +
           '<button class="btn ghost" id="again" type="button">Sign another yearbook</button></div>' +
         '<p class="note-small" id="notebox"></p>' +
         '<a class="storycard" href="https://magickmicaart.substack.com/p/the-substack-yearbook-class-of-2026" target="_blank" rel="noopener"><span class="k">✦ the story behind the yearbook ✦</span><span class="t">The Substack Yearbook: Class of ' + YEAR + '</span><span class="d">Why I made it, and the other pages in the book. On Magick Mica Art, my art newsletter.</span><span class="go">Read it &amp; subscribe →</span></a>';
       out.querySelectorAll('.owner img').forEach(function (im) { im.onerror = function () { im.remove(); }; });
       if ($('foot-senior')) $('foot-senior').href = 'senior.html' + query(handle);
+      if ($('foot-ec')) $('foot-ec').href = 'yearbook-lab.html' + query(handle) + '&p=locker';
       if ($('foot-con')) $('foot-con').href = 'constellation.html' + query(handle);
+      if ($('foot-tm')) $('foot-tm').href = tmLink(handle);
       /* every "save" label (price tag, sticker, both yellow buttons) saves the same card */
       var cardBtns = ['save', 'save2', 'sticker', 'tagsave'];
       var saveCard = function (e) {
@@ -1037,6 +1109,13 @@ body.shared .makeown{display:block}
   function say(msg, err) { var s = $('status'); s.textContent = msg; s.className = err ? 'err' : ''; }
   function meter(p) { var m = $('meter'); m.style.display = p == null ? 'none' : 'block'; m.firstChild.style.width = Math.max(4, Math.min(100, p || 0)) + '%'; }
   function query(h) { return '?u=' + encodeURIComponent(h) + (YEAR !== new Date().getFullYear() ? '&year=' + YEAR : ''); }
+  /* Time Machine: this person's notes on this day a year back (or this day in an older yearbook year) */
+  function tmLink(h) {
+    var d = new Date(), p = function (n) { return (n < 10 ? '0' : '') + n; };
+    d.setFullYear(YEAR < d.getFullYear() ? YEAR : d.getFullYear() - 1);
+    return 'time-machine.html?u=' + encodeURIComponent(h) + '&d=' + d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate());
+  }
+
 
   /* ── yearbook memory: a finished year is saved on Cloudflare for a day, so anyone
      who opens the same handle gets it instantly. If the memory is missing, slow or
@@ -1131,8 +1210,9 @@ body.shared .makeown{display:block}
       var guess = cleanHandle(input).handle;
       if (guess && !FRESH) {
         var c0 = cacheGet(guess);
-        if (c0) { meter(100); say(''); render(c0.profile, c0.got, false); return; }
+        if (c0 && !c0.got.partial) { meter(100); say(''); render(c0.profile, c0.got, false); return; }
         var rec = await memGet('sign', guess);
+        if (!rec && window.MMSavedYears) rec = await window.MMSavedYears.get(memKey('sign', guess));   /* a few long years are kept on this site */
         if (rec && rec.got && Array.isArray(rec.got.list)) {
           var mp = cleanProfile(rec.profile), mg = cleanSign(rec.got);
           cachePut(guess, mp, mg); meter(100); say(''); render(mp, mg, false);
@@ -1141,25 +1221,25 @@ body.shared .makeown{display:block}
         }
       }
       var profile = await findProfile(input), h = String(profile.handle || '').toLowerCase();
-      var cached = FRESH ? null : cacheGet(h);
-      if (cached) { meter(100); say(''); render(cached.profile, cached.got, false); return; }
+      var cached = FRESH ? null : cacheGet(h), prior = await progressGet(profile.id);
+      if (cached && !(cached.got.partial && prior)) { meter(100); say(''); render(cached.profile, cached.got, false); return; }
       say('Opening ' + (profile.name || h) + '\'s yearbook…');
-      var t0 = null, lastDraw = 0, eta = null;
+      var t0 = null, lastDraw = 0, eta = null, frac0 = 0;
       var got = await readSigners(profile, function (st) {
         var end = Math.min(Date.now(), new Date(st.end)), span = end - new Date(st.start);
         var frac = st.oldest ? Math.max(0, Math.min(1, (end - new Date(st.oldest)) / span)) : 0;
-        if (t0 == null) t0 = Date.now();
-        if (st.page >= 3 && frac > 0.02) {
-          var secs = (Date.now() - t0) / 1000 * (1 - frac) / frac;
+        if (t0 == null) { t0 = Date.now(); if (prior) frac0 = frac; }
+        if (st.page >= 3 && frac - frac0 > 0.02) {
+          var secs = (Date.now() - t0) / 1000 * (1 - frac) / (frac - frac0);
           eta = eta == null ? secs : eta * 0.6 + secs * 0.4;   /* smoothed, so it doesn't jump around */
         }
         if (st.page === 1 || Date.now() - lastDraw > 1100) {
           lastDraw = Date.now();
-          if (st.page === 1) { meter(null); say(''); }
+          if (!S) { meter(null); say(''); }
           render(profile, { list: rank(st.people), order: st.found.slice(), T: { restacks: st.T.restacks, quotes: st.T.quotes, mentions: st.T.mentions }, partial: true, reach: st.oldest,
             prog: { oldest: st.oldest, page: st.page, eta: eta } }, true);
         }
-      });
+      }, prior);
       shareNotes(profile, got);
       if (got.complete) {
         memPut('notes', h, notesRecord(profile, got.mine, false));

@@ -1,11 +1,11 @@
 # Yearbook Memory (Cloudflare Worker)
 
-A **separate**, small Worker that remembers finished years for 24 hours, so the
+A **separate**, small Worker that remembers finished years for a week, so the
 next person who opens the same handle (on any device) gets it instantly.
 It does **not** replace or change `wrapped-relay`. If it isn't set up, or it's
 down, the pages read Substack exactly as before.
 
-Used by: `senior.html`, `constellation.html`, `signatures.html`.
+Used by: `senior.html`, `constellation.html`, `signatures.html`, `yearbook-lab.html`.
 
 ## Set it up (about 5 minutes, in the Cloudflare dashboard)
 
@@ -26,6 +26,12 @@ Used by: `senior.html`, `constellation.html`, `signatures.html`.
 
 That's it: no change in the pages is needed. They already look for this address.
 
+## Update it (after a change to worker.js)
+
+1. Open the Cloudflare dashboard → **Workers & Pages** → **yearbook-memory**.
+2. **Edit code**. Select everything and delete it, paste all of the new `worker.js`, then **Deploy**.
+3. Open `https://yearbook-memory.magickmica.workers.dev/health` and check for `{"ok":true,"kv":true}`.
+
 ## What it does
 
 - `GET /m?k=notes:2026:handle` → the saved notes for that year (gzipped JSON) or 404.
@@ -34,7 +40,8 @@ That's it: no change in the pages is needed. They already look for this address.
   the user id belong together, and that the newest notes in the upload are really
   on that person's notes feed. A key can only be re-saved after an hour.
 - Only pages on `magickmica.github.io` (and `localhost:8000` for testing) can use it.
-- Everything expires after 24 hours.
+- `GET`/`POST /m?k=lab:2026:handle` → a busy year that `yearbook-lab.html` only sampled.
+- Everything expires after a week.
 - `?fresh=1` on any of the three pages skips the memory and re-reads Substack.
 
 ## Free plan limits

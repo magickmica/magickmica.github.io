@@ -17,7 +17,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@700&family=Orbitron:wght@500;700;900&family=Exo+2:ital,wght@0,400;0,600;1,400&display=swap">
-<link rel="stylesheet" href="time-machine-retro/base.css?v=2">
+<link rel="stylesheet" href="time-machine-retro/base.css?v=3">
 <style>
 /* Neon Arcade · 1980s. Shared layout and workings: time-machine-retro/base.css + engine.js */
 :root {
@@ -62,6 +62,20 @@
 .cday.on { box-shadow: 0 0 0 2px #f9c80e, 0 0 18px #f9c80e; }
 .readout b { filter: drop-shadow(0 0 8px rgba(255, 127, 17, .6)); }
 .eras select { color: #fff; }
+/* ---- empty-day scene ---- */
+/* empty day: a synthwave sun over a grid that rolls toward you, neon stars and streaks */
+.blank { --hop-cue: #05d9e8; --hop-bg: rgba(5, 0, 20, .72); --sky: linear-gradient(180deg, #1a0538, #2a0845 40%, #4a0d4f 60%, #14022e); }
+.blank .sky::before { inset: auto 0 22% 50%; width: 260px; height: 130px; margin-left: -130px; border-radius: 130px 130px 0 0; opacity: .7;
+  background: linear-gradient(180deg, #f9c80e, #ff6c11 45%, #ff2a6d), repeating-linear-gradient(180deg, transparent 0 14px, #2a0845 14px 18px);
+  -webkit-mask: repeating-linear-gradient(180deg, #000 0 14px, transparent 14px 18px); mask: repeating-linear-gradient(180deg, #000 0 14px, transparent 14px 18px); filter: drop-shadow(0 0 20px #ff2a6d); }
+.blank .sky::after { top: auto; height: 46%; left: -50%; right: -50%; transform: perspective(240px) rotateX(58deg); transform-origin: 50% 0;
+  background: linear-gradient(transparent 94%, rgba(255, 42, 109, .8) 94%) 0 0 / 100% 36px, linear-gradient(90deg, transparent 96%, rgba(5, 217, 232, .7) 96%) 0 0 / 50px 100%;
+  animation: arGrid 1.4s linear infinite; }
+.blank .sky i { width: 4px; height: 4px; background: #fff; box-shadow: 0 0 8px 2px #05d9e8; animation: tmTwinkle 2.4s ease-in-out var(--d) infinite; }
+.blank .sky i:nth-child(n) { --y: 10%; } .blank .sky i:nth-child(2) { --y: 28%; } .blank .sky i:nth-child(4) { --y: 6%; }
+.blank .sky i:nth-child(6) { --x: 85%; --y: 2%; width: 150px; height: 2px; background: linear-gradient(90deg, #fff, #ff2a6d 40%, transparent); box-shadow: 0 0 10px #ff2a6d; animation: tmStreak 6s linear 1.5s infinite; }
+@keyframes arGrid { to { background-position: 0 36px, 0 0; } }
+/* ---- end empty-day scene ---- */
 </style>
 </head>
 <body class="era-arcade">
@@ -71,7 +85,7 @@ window.TM_THEME = {
   h1: 'Warp back to <span class="etch">any day</span>',
   lede: 'Enter a Substack handle as player one, choose a year, month and day, then hit start. The machine warps back through their notes and loads that level: <em>every note they posted, hour by hour.</em>',
   icons: { who: '👾', year: '🌆', month: '🌙', day: '⚡', saying: '🏆', plates: '🖼️', notes: '📟', cal: '🗓️', onward: '🚀', blank: '🌌', go: '▶' },
-  words: { who: 'Player one', year: 'Select year', go: 'Insert coin', saying: 'High score of the day', plates: 'Bonus round', plate: 'LEVEL', notes: 'Full play log', save: 'Save high score card 🕹️', saveHint: 'a picture of this day to post on Substack', plateSave: '⤓ Save', passing: 'WARPING THROUGH', onward: 'Continue?' },
+  words: { who: 'Player one', year: 'Select year', go: 'Insert coin', saying: 'High score of the day', plates: 'Bonus round', plate: 'LEVEL', notes: 'Full play log', save: 'Save high score card 🕹️', saveHint: 'a picture of this day to post on Substack', plateSave: '⤓ Save', passing: 'WARPING THROUGH', onward: 'Continue?', hopCue: '🕹️ Press start on a day with notes' },
   quick: [['y1', '🎂 One year ago'], ['m6', '🌗 Six months ago'], ['m1', '🌙 A month ago'], ['w1', '⚡ A week ago'], ['rand', '🎲 Random level']],
   dial: { ring: ['#05d9e8', '#d300c5', '#ff2a6d', '#f9c80e'], numerals: 'arabic', linecap: 'butt' },
   card: {
@@ -93,7 +107,7 @@ window.TM_THEME = {
 };
 </script>
 <script src="wrapped-data.js?v=7"></script>
-<script src="time-machine-retro/engine.js?v=8"></script>
+<script src="time-machine-retro/engine.js?v=9"></script>
 <script src="mm-nav.js?v=3" defer></script>
 <script src="/mm-advent-eggs.js?v=2" defer></script>
 </body>

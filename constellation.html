@@ -146,7 +146,7 @@ footer .tools{font:700 13px/1.8 var(--f-mono);letter-spacing:.04em;color:var(--c
 <main class="wrap" id="sky" aria-live="polite"></main>
 
 <footer>
-  <div class="tools">More free tools: <a href="signatures.html" id="foot-sign">Yearbook Signatures</a> · <a href="senior.html" id="foot-senior">Senior Page</a> · <a href="explore/sky.html">Sky Map</a> · <a href="wonder-machine/word-galaxy/" id="foot-galaxy">Word Galaxy</a></div>
+  <div class="tools">More free tools: <a href="signatures.html" id="foot-sign">Yearbook Signatures</a> · <a href="senior.html" id="foot-senior">Senior Page</a> · <a href="explore/sky.html">Sky Map</a> · <a href="wonder-machine/word-galaxy/" id="foot-galaxy">Word Galaxy</a> · <a href="time-machine.html" id="foot-tm">Time Machine</a></div>
   <div>made by <a href="https://magickmica.substack.com" target="_blank" rel="noopener">Magick Mica TV</a> ✦ not affiliated with Substack</div>
 </footer>
 
@@ -165,6 +165,13 @@ footer .tools{font:700 13px/1.8 var(--f-mono);letter-spacing:.04em;color:var(--c
   function say(msg, err) { var s = $('status'); s.textContent = msg; s.className = err ? 'err' : ''; }
   function meter(p) { var m = $('meter'); m.style.display = p == null ? 'none' : 'block'; m.firstChild.style.width = Math.max(4, Math.min(100, p || 0)) + '%'; }
   function query(handle) { return '?u=' + encodeURIComponent(handle) + (YEAR !== new Date().getFullYear() ? '&year=' + YEAR : ''); }
+  /* Time Machine: this person's notes on this day a year back (or this day in an older yearbook year) */
+  function tmLink(h) {
+    var d = new Date(), p = function (n) { return (n < 10 ? '0' : '') + n; };
+    d.setFullYear(YEAR < d.getFullYear() ? YEAR : d.getFullYear() - 1);
+    return 'time-machine.html?u=' + encodeURIComponent(h) + '&d=' + d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate());
+  }
+
 
   function render(got) {
     var p = got.profile, handle = String(p.handle || ''), out = $('sky');
@@ -181,7 +188,8 @@ footer .tools{font:700 13px/1.8 var(--f-mono);letter-spacing:.04em;color:var(--c
       '<div class="share"><button class="btn ghost" id="cp" type="button">Copy my sky link</button><button class="btn ghost" id="again" type="button">Map another sky</button></div>' +
       '<div class="next"><div class="k">✦ More free tools for your year ✦</div><div class="row">' +
         '<a class="btn" href="signatures.html' + query(handle) + '">Yearbook Signatures →</a>' +
-        '<a class="btn ghost" href="senior.html' + query(handle) + '">Senior Page →</a></div></div>' +
+        '<a class="btn ghost" href="senior.html' + query(handle) + '">Senior Page →</a>' +
+        '<a class="btn ghost" href="' + tmLink(handle) + '" title="Read their notes from this day a year ago">⏳ Their notes a year ago →</a></div></div>' +
       '<p class="note-small">Built from your public notes in ' + YEAR + '. Little words like "the" and "with" are left out.</p>';
     window.MMReadings.render('sky', ctx, $('stage'));
     out.querySelectorAll('img').forEach(function (im) { im.onerror = function () { im.remove(); }; });
@@ -193,6 +201,7 @@ footer .tools{font:700 13px/1.8 var(--f-mono);letter-spacing:.04em;color:var(--c
     $('again').onclick = function () { $('handle').value = ''; $('handle').focus(); window.scrollTo({ top: 0, behavior: 'smooth' }); };
     if ($('foot-sign')) $('foot-sign').href = 'signatures.html' + query(handle);
     if ($('foot-senior')) $('foot-senior').href = 'senior.html' + query(handle);
+    if ($('foot-tm')) $('foot-tm').href = tmLink(handle);
     if ($('foot-galaxy')) $('foot-galaxy').href = 'wonder-machine/word-galaxy/?u=' + encodeURIComponent(handle);
     history.replaceState(null, '', query(handle));
     out.scrollIntoView({ behavior: 'smooth', block: 'start' });
