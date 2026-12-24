@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>My Substack Valentines · Restack Love Lab</title>
-<meta name="description" content="Type any Substack handle and see who you love most, read from every restack: your top 5 Valentines, your Inner Circle orbit, a two-way crush meter, your Taste DNA and Restack Wrapped. Free, by Magick Mica.">
+<meta name="description" content="Type any Substack handle and see who you love most, read from every restack: your top 5 Valentines, who’s closest to your heart, a two-way crush meter, your Taste DNA and Restack Wrapped. Free, by Magick Mica.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Magick Mica">
 <meta property="og:title" content="My Substack Valentines">
@@ -183,7 +183,7 @@ h1 em { font: italic 400 1.12em/1 var(--f-serif); letter-spacing: 0; }
     <p class="lede">Every restack is a little love letter. Type a handle and we&rsquo;ll read them all, then turn them into five cards you can save and share.</p>
     <ul class="five" aria-label="The five cards">
       <li style="background:#ffc2dc">💘 My Valentines</li>
-      <li style="background:#d9ccff">🪐 Inner Circle</li>
+      <li style="background:#d9ccff">💗 Close to My Heart</li>
       <li style="background:#ffd9a8">💞 Two-way Crush</li>
       <li style="background:#b8f2e6">🧬 Taste DNA</li>
       <li style="background:#ffe9a8">🎁 Restack Wrapped</li>
@@ -229,7 +229,7 @@ h1 em { font: italic 400 1.12em/1 var(--f-serif); letter-spacing: 0; }
     <div class="who" id="who"></div>
     <div class="tabs glass" role="tablist" id="tabs">
       <button role="tab" data-tab="val" aria-selected="true"><span class="e">💘</span>Valentines</button>
-      <button role="tab" data-tab="orbit" aria-selected="false"><span class="e">🪐</span>Inner Circle</button>
+      <button role="tab" data-tab="heart" aria-selected="false"><span class="e">💗</span>Close to My Heart</button>
       <button role="tab" data-tab="crush" aria-selected="false"><span class="e">💞</span>Two-way Crush</button>
       <button role="tab" data-tab="dna" aria-selected="false"><span class="e">🧬</span>Taste DNA</button>
       <button role="tab" data-tab="wrapped" aria-selected="false"><span class="e">🎁</span>Restack Wrapped</button>
@@ -535,30 +535,30 @@ async function drawVal(g, s, noImg) {
   footer(g, s);
 }
 
-/* ── card 2: Inner Circle orbit ── */
+/* ── card 2: Close to My Heart ── */
 const RINGS = [{ r: 200, n: 3, a: 62, o: 0 }, { r: 318, n: 6, a: 46, o: .5 }, { r: 425, n: 9, a: 34, o: 0 }];
-let orbitPics = null;
-async function prepOrbit(s, noImg) {
+let heartPics = null;
+async function prepHeart(s, noImg) {
   const ppl = s.people.slice(0, 18);
   const all = noImg ? [] : await Promise.all([avatar(s.profile.photo_url)].concat(ppl.map((p) => avatar(p.photo))));
-  orbitPics = { me: all[0] || null, ppl: all.slice(1) };
+  heartPics = { me: all[0] || null, ppl: all.slice(1) };
 }
-function drawOrbitFrame(g, s, turn) {
+function drawHeartFrame(g, s, turn) {
   const cx = CW / 2, cy = 745, ppl = s.people.slice(0, 18);
   g.drawImage(background(seedOf(s.handle) + 1, 'plum'), 0, 0);
-  header(g, 'My Inner Circle', 'Who orbits me', 'the closer they float, the more I restack them');
+  header(g, 'Close to My Heart', 'My sweethearts', 'the closer they sit, the more I restack them');
   RINGS.forEach((R, i) => {
     g.beginPath(); g.arc(cx, cy, R.r, 0, 7); g.strokeStyle = 'rgba(255,211,230,' + (.34 - i * .08) + ')'; g.lineWidth = 2; g.setLineDash(i ? [6, 10] : []); g.stroke(); g.setLineDash([]);
   });
   const halo = g.createRadialGradient(cx, cy, 60, cx, cy, 230); halo.addColorStop(0, 'rgba(255,79,177,.35)'); halo.addColorStop(1, 'rgba(255,79,177,0)'); g.fillStyle = halo; g.fillRect(cx - 240, cy - 240, 480, 480);
-  circlePhoto(g, orbitPics && orbitPics.me, cx, cy, 96, s.profile.name, 7);
+  circlePhoto(g, heartPics && heartPics.me, cx, cy, 96, s.profile.name, 7);
   g.textAlign = 'center'; g.fillStyle = '#fff4f9'; g.fillText(fit(g, 'you', 200, 24, 700, F.disp), cx, cy + 140);
   let k = 0; const tags = [];
   RINGS.forEach((R, ri) => {
     for (let j = 0; j < R.n && k < ppl.length; j++, k++) {
       const a = -Math.PI / 2 + (j + R.o) * (2 * Math.PI / R.n) + turn;
       const x = cx + Math.cos(a) * R.r, y = cy + Math.sin(a) * R.r, p = ppl[k];
-      circlePhoto(g, orbitPics && orbitPics.ppl[k], x, y, R.a, p.name, ri === 0 ? 5 : 3);
+      circlePhoto(g, heartPics && heartPics.ppl[k], x, y, R.a, p.name, ri === 0 ? 5 : 3);
       if (ri === 2) continue;   /* the outer ring is faces only; the list beside the card names them */
       tags.push([p, x, y, R, ri]);
     }
@@ -575,7 +575,7 @@ function drawOrbitFrame(g, s, turn) {
     }
   });
   g.textAlign = 'center'; g.fillStyle = 'rgba(255,211,230,.85)'; font(g, 'italic 400', 32, F.serif);
-  g.fillText(ppl.length ? plural(ppl.length, 'star') + ' in orbit, out of ' + plural(s.people.length, 'person', 'people') + ' restacked' : 'Your orbit is waiting for its first star ✨', CW / 2, CH - 112);
+  g.fillText(ppl.length ? plural(ppl.length, 'sweetheart') + ' close to my heart, out of ' + plural(s.people.length, 'person', 'people') + ' restacked' : 'Your heart is waiting for its first sweetheart ✨', CW / 2, CH - 112);
   footer(g, s);
 }
 
@@ -707,7 +707,7 @@ async function fontsReady() {
 }
 async function render(target, which, noImg) {
   const g = target.getContext('2d');
-  if (which === 'orbit') { await prepOrbit(S, noImg); drawOrbitFrame(g, S, 0); return; }
+  if (which === 'heart') { await prepHeart(S, noImg); drawHeartFrame(g, S, 0); return; }
   await DRAW[which](g, S, noImg);
 }
 async function show() {
@@ -720,12 +720,12 @@ async function show() {
   if (gen !== drawGen) return;
   const g = $('card').getContext('2d'); g.clearRect(0, 0, CW, CH); g.drawImage(off, 0, 0);
   $('drawing').hidden = true;
-  $('card').setAttribute('aria-label', ({ val: 'My Valentines card', orbit: 'Inner Circle orbit card', crush: 'Two-way crush card', dna: 'Taste DNA card', wrapped: 'Restack Wrapped card' })[tab]);
-  if (tab === 'orbit' && spin) {
+  $('card').setAttribute('aria-label', ({ val: 'My Valentines card', heart: 'Close to My Heart card', crush: 'Two-way crush card', dna: 'Taste DNA card', wrapped: 'Restack Wrapped card' })[tab]);
+  if (tab === 'heart' && spin) {
     const t0 = performance.now(); let lastT = 0;
     const step = (now) => {
-      if (gen !== drawGen || tab !== 'orbit' || !spin) return;
-      if (now - lastT > 40) { lastT = now; drawOrbitFrame(g, S, (now - t0) / 9000); }
+      if (gen !== drawGen || tab !== 'heart' || !spin) return;
+      if (now - lastT > 40) { lastT = now; drawHeartFrame(g, S, (now - t0) / 9000); }
       anim = requestAnimationFrame(step);
     };
     anim = requestAnimationFrame(step);
@@ -747,10 +747,10 @@ function side() {
       (s.people.length ? '<ol class="people" id="plist">' + s.people.slice(0, shown).map(personRow).join('') + '</ol>' +
         (s.people.length > shown ? '<button class="pill more" id="showAll" type="button">Show all ' + fmt(s.people.length) + '</button>' : '') : '<p>No restacks of other people found in this stretch.</p>');
     const b = $('showAll'); if (b) b.onclick = () => { shown = 1e9; side(); };
-  } else if (tab === 'orbit') {
-    el.innerHTML = '<h3>🪐 Your Inner Circle</h3><p class="sub">Top 3 on the inner ring, the next 6 in the middle, then 9 on the edge.</p>' +
-      '<label class="toggle"><input type="checkbox" id="spin"' + (spin ? ' checked' : '') + '> Let the orbit spin</label>' +
-      '<h4>In orbit</h4><ol class="people">' + s.people.slice(0, 18).map(personRow).join('') + '</ol>';
+  } else if (tab === 'heart') {
+    el.innerHTML = '<h3>💗 Close to My Heart</h3><p class="sub">Top 3 on the inner ring, the next 6 in the middle, then 9 on the edge.</p>' +
+      '<label class="toggle"><input type="checkbox" id="spin"' + (spin ? ' checked' : '') + '> Let the hearts swirl</label>' +
+      '<h4>Closest to my heart</h4><ol class="people">' + s.people.slice(0, 18).map(personRow).join('') + '</ol>';
     $('spin').onchange = (e) => { spin = e.target.checked; show(); };
   } else if (tab === 'crush') {
     el.innerHTML = '<h3>💞 Test a crush</h3><p class="sub">Type any handle. We&rsquo;ll read their restacks too and see who restacks whom.</p>' +
@@ -880,7 +880,7 @@ const q = new URLSearchParams(location.search);
 if (q.get('u')) {
   $('handle').value = '@' + q.get('u');
   if (['90', '365'].includes(q.get('r'))) $('range').value = q.get('r');
-  run(q.get('u'), $('range').value, ['val', 'orbit', 'crush', 'dna', 'wrapped'].includes(q.get('t')) ? q.get('t') : 'val', q.get('with'));
+  run(q.get('u'), $('range').value, ['val', 'heart', 'crush', 'dna', 'wrapped'].includes(q.get('t')) ? q.get('t') : 'val', q.get('with'));
 }
 </script>
 <script src="mm-nav.js?v=3" defer></script>
