@@ -30,6 +30,8 @@
  */
 const ALLOWED_ORIGINS = [
   'https://magickmica.github.io',
+  // Members site: early-access builds like My Substack Valentines live here first.
+  'https://magickmica-members.vercel.app',
   'http://localhost:8000',
   'http://127.0.0.1:8000',
 ];
