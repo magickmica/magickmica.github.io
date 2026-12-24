@@ -26,6 +26,8 @@
   function pct(x) { return Math.round(x * 100) + '%'; }
   function sleep(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
   function shortName(n) { n = String(n || '').normalize('NFKC'); return n.split(/\s+[|•·–—]\s+|\s*\|\s*/)[0].trim() || n; }
+  /* what to call someone in a sentence: their first name, unless the name starts with "The", "Dr", etc. (publication or stage names), then the whole thing */
+  function callName(n) { var full = shortName(n), w = full.split(/\s+/); return w.length < 2 || /^(the|a|an|el|la|le|los|las|les|der|die|das|mr|mrs|ms|miss|mx|dr|prof|sir|lady|lord|saint|st|captain|capt|uncle|auntie|aunt|madame|mister|club|team)\.?$/i.test(w[0]) || !/\p{L}/u.test(w[0]) ? full : w[0]; }
   function snip(t, n) { t = String(t || '').replace(/\s+/g, ' ').trim(); return t.length > n ? t.slice(0, n - 1).replace(/\s+\S*$/, '') + '…' : t; }
   function initials(n) { var w = shortName(n).replace(/[^\p{L}\p{N}\s]/gu, '').trim().split(/\s+/); return ((w[0] || '?')[0] + (w.length > 1 ? w[w.length - 1][0] : '')).toUpperCase(); }
   function seeded(str) { var h = 1779033703 ^ str.length; for (var i = 0; i < str.length; i++) { h = Math.imul(h ^ str.charCodeAt(i), 3432918353); h = h << 13 | h >>> 19; } return function () { h = Math.imul(h ^ h >>> 16, 2246822507); h = Math.imul(h ^ h >>> 13, 3266489909); return ((h ^= h >>> 16) >>> 0) / 4294967296; }; }
@@ -690,7 +692,7 @@
     init: function () { st.report = { subs: subjectsFor(me), t: Math.floor(seeded(me.profile.handle + 'teacher')() * TEACHERS.length), sign: '' }; },
     facts: function () {
       var A = analyze(me), late = [0, 1, 2, 3, 4].reduce(function (m, h) { return A.hours[h].length > A.hours[m].length ? h : m; }, 0);
-      return { name: shortName(me.profile.name).split(' ')[0], n: me.est ? 'about ' + fmt(me.est.notes) : fmt(A.n), days: me.est ? 'about ' + A.dayCount : A.dayCount, night: A.found.night.length > 2, late: hourName(late), bff: me.list[0] && shortName(me.list[0].name), fav: A.emojiTop[0] || 'a full stop', word: topWords(me)[0] || 'vibes', best: sub(st.report.subs, -1), worst: sub(st.report.subs, 1) };
+      return { name: callName(me.profile.name), n: me.est ? 'about ' + fmt(me.est.notes) : fmt(A.n), days: me.est ? 'about ' + A.dayCount : A.dayCount, night: A.found.night.length > 2, late: hourName(late), bff: me.list[0] && shortName(me.list[0].name), fav: A.emojiTop[0] || 'a full stop', word: topWords(me)[0] || 'vibes', best: sub(st.report.subs, -1), worst: sub(st.report.subs, 1) };
       function sub(L, dir) { return L.slice().sort(function (a, b) { return (a.g - b.g) * -dir; })[0].name; }
     },
     draw: function (g) {
@@ -912,7 +914,7 @@
       credit(g, '#FFB7CE');
     },
     lines: function (p) {
-      var a = shortName(me.profile.name).split(' ')[0], b = shortName(p.name).split(' ')[0], back = this.back(), out = [];
+      var a = callName(me.profile.name), b = callName(p.name), back = this.back(), out = [];
       if (p.total) out.push(a + ' passed ' + b + ' along ' + times(p.total, me));
       if (back) out.push(back.total ? b + ' passed ' + a + ' along ' + times(back.total, st.neck.them) : st.neck.them.partial ? 'no restacks from ' + b + ' spotted yet' : b + ' owes ' + a + ' a restack');
       if (back) { var mine = {}, n = 0; me.list.forEach(function (x) { mine[x.id] = 1; }); st.neck.them.list.forEach(function (x) { if (mine[x.id]) n++; }); if (n) out.push(plural(n, 'friend') + ' in common'); }
@@ -927,7 +929,7 @@
       el.innerHTML = '<div class="box"><h3>Who gets the other half?</h3>' + chips(top.map(function (x) { return [x.id, shortName(x.name)]; }), s.id, 'pal') +
         '<form class="row" id="palform"><div class="at"><span>@</span><input id="palh" type="text" placeholder="anyone else" autocapitalize="off" spellcheck="false" aria-label="Another friend’s handle"></div><button class="btn ghost" type="submit">Add</button></form><p class="small" id="palmsg"></p></div>' +
         (p ? '<div class="box"><label for="gap">Bring the halves together</label><input type="range" id="gap" min="0" max="230" value="' + (230 - s.gap) + '">' +
-          (p.handle && !s.them ? '<div class="row"><button class="btn ghost" id="readpal" type="button">Read ' + esc(shortName(p.name).split(' ')[0]) + '’s side too</button></div>' : '') + '</div>' : '') +
+          (p.handle && !s.them ? '<div class="row"><button class="btn ghost" id="readpal" type="button">Read ' + esc(callName(p.name)) + '’s side too</button></div>' : '') + '</div>' : '') +
         '<div class="box"><h3>Metal</h3>' + chips([['gold', 'Gold'], ['silver', 'Silver'], ['rose', 'Rose gold'], ['holo', 'Holographic']], s.metal, 'metal') + '</div>' +
         (p ? '<div class="go"><button class="btn ghost" id="lh" type="button">Save my half</button><button class="btn ghost" id="rh" type="button">Save their half</button></div>' : '');
       onChips(el, 'pal', function (id) { s.id = id; s.them = null; s.gap = 150; refresh(); });
