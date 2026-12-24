@@ -28,7 +28,8 @@
   var relayIdx = 0, relayFails = {}, relayNotes = {};
 
   var YEAR = (function () {
-    var q = +new URLSearchParams(location.search).get('year');
+    /* a page can pin the year it reads (future-2027.html always reads 2026) */
+    var q = +(window.MM_WRAPPED_YEAR || new URLSearchParams(location.search).get('year'));
     var now = new Date();
     /* early January still means "last year" */
     var def = now.getMonth() === 0 && now.getDate() < 15 ? now.getFullYear() - 1 : now.getFullYear();
