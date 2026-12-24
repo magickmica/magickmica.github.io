@@ -812,11 +812,13 @@
   var TRAYS = [['🍕', 'rectangle pizza'], ['🥪', 'a sandwich cut in triangles'], ['🍟', 'fries, will share'], ['🌮', 'taco day taco'], ['🍜', 'soup in a thermos'], ['🍎', 'an apple for the teacher'], ['🍪', 'four cookies, no lunch'], ['🥗', 'a brave salad'], ['🍩', 'a donut from home'], ['🧀', 'just cheese'], ['🍓', 'strawberries'], ['🥨', 'a giant pretzel']];
   /* the whole menu, for changing a lunch by hand. TRAYS stays as it is, so nobody's own lunch changes */
   var MENU = [['🍔', 'a cheeseburger'], ['🌭', 'a hot dog'], ['🍗', 'fried chicken'], ['🥓', 'extra bacon'], ['🍝', 'spaghetti']].concat(TRAYS, [['🌯', 'a burrito'], ['🍣', 'very fancy sushi'], ['🥞', 'pancakes for lunch'], ['🥑', 'half an avocado'], ['🍇', 'frozen grapes'], ['🍌', 'a banana'], ['🍉', 'watermelon'], ['🧁', 'a cupcake'], ['🍫', 'a chocolate bar'], ['🍦', 'soft serve'], ['🍿', 'popcorn to share'], ['🥤', 'just a soda'], ['☕', 'coffee, black']]);
+  /* what the menu calls each one, so a burger can't be mistaken for a sandwich */
+  var FOODS = { '🍔': 'burger', '🌭': 'hot dog', '🍗': 'chicken', '🥓': 'bacon', '🍝': 'spaghetti', '🍕': 'pizza', '🥪': 'sandwich', '🍟': 'fries', '🌮': 'taco', '🍜': 'soup', '🍎': 'apple', '🍪': 'cookie', '🥗': 'salad', '🍩': 'donut', '🧀': 'cheese', '🍓': 'berries', '🥨': 'pretzel', '🌯': 'burrito', '🍣': 'sushi', '🥞': 'pancakes', '🥑': 'avocado', '🍇': 'grapes', '🍌': 'banana', '🍉': 'melon', '🧁': 'cupcake', '🍫': 'chocolate', '🍦': 'ice cream', '🍿': 'popcorn', '🥤': 'soda', '☕': 'coffee' };
   var ROLES = ['saves you a seat', 'does all the voices', 'trades desserts', 'has the good gossip', 'laughs until milk comes out', 'draws on the napkins', 'knows today’s menu', 'always has gum', 'is planning something', 'is finishing homework', 'started the food fight', 'brought enough for everyone'];
   function tray(p) { var r = seeded('tray' + p.id); return { food: pick(TRAYS, r), role: pick(ROLES, r) }; }
   PAGES.lunch = {
     tab: 'Lunch Table', title: 'Lunch Table', needsBook: true,
-    blurb: 'The people they restack, quote and tag the most, all at one table. Drag the food to trade lunches, tap a lunch to change it, or tap two people to swap seats.',
+    blurb: 'The people they restack, quote and tag the most, all at one table. Drag the food to trade lunches, tap a lunch to pick something new for it, or tap two people to swap seats.',
     init: function () {
       var old = st.lunch, h = me.profile.handle;
       if (old && old.h === h && old.touched) {      /* more notes came in: keep the lunches and the seats someone already sorted out */
@@ -847,7 +849,9 @@
       });
       return best;
     },
-    pickPlate: function (key) { var s = st.lunch; s.plate = s.plate === key ? null : key; s.sel = null; refresh(); },
+    pickPlate: function (key) { var s = st.lunch; s.plate = key; s.sel = null; refresh(); PAGES.locker.dock(); },
+    /* whose lunch the menu is changing: there is always one, so the menu is always out */
+    eating: function () { var s = st.lunch; return s.sel != null && s.seats[s.sel] ? s.seats[s.sel].id : s.plate || 'me'; },
     seat: function () {
       var s = st.lunch, k = s.sort, L = me.list.slice();
       if (k === 'new') L = L.filter(function (p) { return p.first; }).sort(function (a, b) { return a.first < b.first ? 1 : -1; });
@@ -856,7 +860,7 @@
     },
     draw: function (g, clean) {
       var s = st.lunch, o = owner(), cx = W / 2, cy = 706, i, held = !clean && s && s.held, self = this;
-      function lit(key) { return !clean && s && (s.plate === key || held && held.over === key); }
+      function lit(key) { return !clean && s && (self.eating() === key || held && held.over === key); }
       for (var y = 0; y < H; y += 90) for (var x = 0; x < W; x += 90) { g.fillStyle = (x + y) / 90 % 2 ? '#F7F1DF' : '#8FD0C5'; g.fillRect(x, y, 90, 90); }
       g.fillStyle = '#D8344F'; g.fillRect(0, 0, W, 178); g.fillStyle = '#fff'; g.fillRect(0, 178, W, 10);
       text(g, 'The Lunch Table', W / 2, 98, { font: TAG, size: 96, color: '#fff', shadow: '#7C1230' });
@@ -892,18 +896,17 @@
       var s = st.lunch, p = s.sel != null && s.seats[s.sel], self = this;
       if (!s.seats.length) { el.innerHTML = '<div class="box"><p>No restacks, quotes or tags in these notes yet, so the table is empty.</p></div>'; return; }
       var sizes = [4, 6, 8, 10].filter(function (n) { return n <= me.list.length; });
-      var key = p ? p.id : s.plate, who = key && key !== 'me' && key !== 'mid' && s.seats.filter(function (x) { return x.id === key; })[0];
-      var menu = !key ? '' : '<div class="chips foods" role="group" aria-label="The menu">' + MENU.map(function (m) { return '<button type="button" data-food="' + m[0] + '" aria-label="' + esc(m[1]) + '" title="' + esc(m[1]) + '" aria-pressed="' + (self.foodOf(key)[0] === m[0]) + '">' + m[0] + '</button>'; }).join('') + '</div>';
-      el.innerHTML = '<div class="box tray">' + (p ? '<h3>' + esc(shortName(p.name)) + '</h3><p>Today’s tray: ' + this.foodOf(p.id)[1] + '. Known as the one who ' + tray(p).role + '.</p>' + menu + '<p class="small">' + why(p) + '. Tap someone else to swap their seats.</p>' + (p.sample ? '<p class="quote">' + esc(p.sample.text) + '</p>' : '')
-        : key ? '<h3>' + (key === 'mid' ? 'Middle of the table' : key === 'me' ? 'My lunch' : 'Lunch for ' + esc(shortName(who.name))) + '</h3><p>' + (key === 'mid' ? 'To share: ' : 'Today’s tray: ') + this.foodOf(key)[1] + '. Pick something else:</p>' + menu + '<div class="row"><button class="btn ghost" id="fed" type="button">Done</button></div>'
-        : '<h3>Who’s here</h3><p>Drag the food to trade lunches. Tap a lunch or a name to change what they’re having.</p><div class="row">' + chips([['me', 'Me']].concat(s.seats.map(function (x, i) { return [i, shortName(x.name)]; })), null, 'seat') + '</div>') + '</div>' +
+      var key = this.eating(), who = s.seats.filter(function (x) { return x.id === key; })[0];
+      var menu = '<div class="chips foods" role="group" aria-label="The menu">' + MENU.map(function (m) { return '<button type="button" data-food="' + m[0] + '" aria-pressed="' + (self.foodOf(key)[0] === m[0]) + '"><span aria-hidden="true">' + m[0] + '</span>' + FOODS[m[0]] + '</button>'; }).join('') + '</div>';
+      el.innerHTML = '<div class="box tray"><h3>' + (key === 'mid' ? 'Menu: the middle of the table' : key === 'me' ? 'Menu: my lunch' : 'Menu: lunch for ' + esc(shortName(who.name))) + '</h3><p>' + (key === 'mid' ? 'To share: ' : 'Today’s tray: ') + this.foodOf(key)[1] + '. Tap something else to change it.</p>' + menu + '</div>' +
+        '<div class="box"><h3>Who’s here</h3>' + (p ? '<p>' + esc(shortName(p.name)) + ' is the one who ' + tray(p).role + '.</p><p class="small">' + why(p) + '. Tap someone else to swap their seats.</p>' + (p.sample ? '<p class="quote">' + esc(p.sample.text) + '</p>' : '') + '<div class="row"></div>' : '') +
+        chips([['me', 'Me']].concat(s.seats.map(function (x, i) { return [i, shortName(x.name)]; })), p ? s.sel : key === 'me' ? 'me' : null, 'seat') + '</div>' +
         '<div class="box"><h3>Who gets a seat?</h3>' + chips([['score', 'Closest friends'], ['restacks', 'Most restacked'], ['quotes', 'Most quoted'], ['mentions', 'Most tagged'], ['new', 'Newest friends']], s.sort, 'sort') +
         (sizes.length > 1 ? '<h3 style="margin-top:14px">Seats</h3>' + chips(sizes.map(function (n) { return [n, String(n)]; }), s.n, 'n') : '') + '</div>';
       onChips(el, 'food', function (f) {
         var row = el.querySelector('.foods'), left = row.scrollLeft; self.serve(key, f); refresh();
         row = $('body').querySelector('.foods'); row.scrollLeft = left; row.querySelector('[aria-pressed=true]').focus({ preventScroll: true });
       });
-      on('fed', function () { s.plate = null; refresh(); });
       onChips(el, 'seat', function (i) { if (i === 'me') self.pickPlate('me'); else self.touch(+i); });
       onChips(el, 'sort', function (k) { s.sort = k; self.seat(); refresh(); });
       onChips(el, 'n', function (n) { s.n = +n; self.seat(); refresh(); });
