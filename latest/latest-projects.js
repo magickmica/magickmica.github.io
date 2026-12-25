@@ -18,8 +18,6 @@ var LATEST_PROJECTS = [
     blurb: 'Type a Substack handle and a date, then read that day as a cave wall, a papyrus, a jazz club or a 1995 desktop.' },
   { date: '2026-12-20', name: 'It Can See Now', kind: 'Recovered transmission', icon: '👁️', url: 'gpt-live.html', go: 'Tune in', pic: 'latest/gpt.webp', c1: '#6fc3ff', c2: '#ff6fd0',
     blurb: 'A studio cam broadcast about the day an AI looked at my sketchbook. Tap things. They glitch.' },
-  { date: '2026-12-19', name: 'Stop-Motion Collage', kind: 'Photo toy', icon: '🎞️', url: 'stop-motion-collage.html', go: 'Drop in photos', pic: 'latest/collage.webp', c1: '#ff8a5c', c2: '#ffd98a',
-    blurb: 'Drop in a handful of photos and get a jittery, handmade paper animation to save as a video or GIF.' },
   { date: '2026-12-16', name: 'My Word Butterfly', kind: 'Your words have wings', icon: '🦋', url: 'wonder-machine/my-word-butterfly/', go: 'Grow my wings', pic: 'latest/butterfly.webp', c1: '#b79cff', c2: '#6fc3ff',
     blurb: 'Bring your notes, a poem or a handful of words, and the ones you use most become a butterfly.' },
   { date: '2026-12-14', name: 'The Substack Christmas Tree', kind: 'A holiday gift exchange', icon: '🎄', url: 'https://substack-christmas-tree.vercel.app/', go: 'Hang an ornament', pic: 'latest/tree.webp', c1: '#5fe3a1', c2: '#ff6b7d',
