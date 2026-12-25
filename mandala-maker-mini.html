@@ -2682,7 +2682,7 @@ if (typeof module === "object" && typeof module.exports === "object") Object.ass
     <h2>Settings</h2>
     <div id="ctls"></div>
     <h2>Loop</h2>
-    <div class="row" id="lenrow"><span>Length</span><div class="seg" id="len"><button data-v="4">4s</button><button data-v="6" aria-pressed="true">6s</button><button data-v="8">8s</button></div></div>
+    <div class="row" id="lenrow"><span>Length</span><div class="seg" id="len"><button data-v="4" aria-pressed="true">4s</button></div></div>
     <div class="row" style="margin-top:8px"><span>Shape</span><div class="seg" id="shape"></div></div>
     <h2>Export</h2>
     <div class="row"><select id="mp4size" aria-label="MP4 size"><option value="720">MP4 · 720p</option><option value="1080" selected>MP4 · 1080p</option></select><button class="go" id="mp4">Make MP4</button></div>
@@ -4707,7 +4707,7 @@ const LAB = {
 
 
 // ---------- shell ----------
-const S = { images: [], len: 6, shape: LAB.shapes[0][0] };
+const S = { images: [], len: 4, shape: LAB.shapes[0][0] };
 LAB.controls.forEach(c => S[c.id] = c.value);
 // Mini: the deeper settings live in the full Kaleidoscope Lab; here they stay at the Mandala look.
 Object.assign(S, LAB.presets.Mandala);
@@ -4920,10 +4920,11 @@ buildCtls(); addImages(LAB.sample(S), true); requestAnimationFrame(tick);
   const ART = 'https://magickmicaart.substack.com/subscribe?utm_source=magickmica.github.io&utm_medium=site&utm_campaign=mandala-mini';
   const $ = s => document.querySelector(s);
   const lockA = (label, title) => `<a class="mini-lock" href="${ART}" target="_blank" rel="noopener" title="${title}"><span aria-hidden="true">🔒</span>${label}</a>`;
-  const presets = ['Crystal', 'Psychedelic', 'Slow Bloom'], shapes = ['4:5', '16:9'];
+  const presets = ['Crystal', 'Psychedelic', 'Slow Bloom'], shapes = ['4:5', '16:9'], lengths = ['6s', '8s'];
   const extras = ['Mirrors', 'Drift', 'Rainbow cycle', 'Frame', 'Still images (PNG, JPEG, WebP)'];
   $('#presets').insertAdjacentHTML('beforeend', presets.map(n => lockA(n, `${n} is in the full Kaleidoscope Lab on Magick Mica Art`)).join(''));
   $('#shape').insertAdjacentHTML('beforeend', shapes.map(n => lockA(n, `${n} is in the full Kaleidoscope Lab`)).join(''));
+  $('#len').insertAdjacentHTML('beforeend', lengths.map(n => lockA(n, `${n} loops are in the full Kaleidoscope Lab`)).join(''));
   $('#ctls').insertAdjacentHTML('afterend', `
     <a class="mini-more" href="${ART}" target="_blank" rel="noopener">
       <span class="mini-more-top"><span aria-hidden="true">🔮</span> <b>Want to design your own?</b></span>
