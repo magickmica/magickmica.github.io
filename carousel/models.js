@@ -266,40 +266,62 @@ function retro() {
   return { group, tick(t) { const n = Math.floor(t / 1.8) % eras.length; if (n !== shown) { shown = n; screen.material.map = eras[n]; } knobs[0].rotation.z += (-n * 1.2 - knobs[0].rotation.z) * .15; } };
 }
 
-/* ── a treasure chest that notes fly home to ── */
-function notes() {
-  const group = new T.Group(), wood = std('#8a3f7a', { roughness: .55 }), b = brass();
-  mesh(box(1.8, .85, 1.1), wood, group, 0, .43); mesh(box(1.6, .02, .9), glow('#ffdf8a'), group, 0, .86);
-  [-.62, .62].forEach((x) => mesh(box(.14, .88, 1.14), b, group, x, .44)); mesh(box(1.84, .1, 1.14), b, group, 0, .82); mesh(box(.3, .34, .08), b, group, 0, .68, .57);
-  const lid = new T.Group(); lid.position.set(0, .88, -.55); lid.rotation.x = -1.15; group.add(lid);
-  const arch = (r, len) => new T.CylinderGeometry(r, r, len, 24, 1, false, 0, Math.PI).rotateZ(Math.PI / 2).rotateX(-Math.PI / 2);
-  const top = mesh(arch(.55, 1.8), wood, lid, 0, 0, .55); top.material.side = T.DoubleSide;
-  [-.62, .62].forEach((x) => mesh(arch(.58, .14), b, lid, x, 0, .55));
-  halo('#ffd23f', 2.6, group, 0, 1.1, .1, .5);
-  const r = rng(5), geo = new T.PlaneGeometry(.42, .42), cols = ['#ffd84d', '#ff8fc0', '#7ee8d0', '#b79cff', '#ff9d6b'];
-  const mats = cols.map((c, i) => std('#fff', { side: T.DoubleSide, roughness: .8, map: canvasTex(128, 128, (g) => { g.fillStyle = c; g.fillRect(0, 0, 128, 128); g.strokeStyle = 'rgba(43,18,64,.75)'; g.lineWidth = 6; g.lineCap = 'round'; for (let k = 0; k < 4; k++) { g.beginPath(); g.moveTo(20, 32 + k * 22); g.lineTo(108 - (k * 29 + i * 13) % 46, 32 + k * 22); g.stroke(); } }) }));
-  const fl = Array.from({ length: 11 }, (_, i) => ({ m: mesh(geo, mats[i % 5], group), a: r() * TAU, o: i / 11, s: r() * 3 }));
-  return { group, tick(t) { fl.forEach((f) => { const k = (t * .13 + f.o) % 1, e = 1 - k, rad = .1 + e * 1.05, a = f.a + k * 4; f.m.position.set(Math.cos(a) * rad, .95 + e * 1.55, .15 + Math.sin(a) * rad * .6); f.m.rotation.set(Math.sin(t * 1.3 + f.s) * .7, Math.sin(t + f.s) * .8, Math.sin(t * .9 + f.s) * .5); f.m.scale.setScalar(Math.min(1, k * 8, e * 5 + .15)); }); } };
+/* ── a school locker: the door swings open on photos, books and stickers ── */
+function locker() {
+  const group = new T.Group(), b = brass(), teal = std('#25b3a6', { roughness: .4 }), deep = std('#14776f', { roughness: .6, side: T.DoubleSide }), W = 1.36, H = 2.4, D = .8;
+  /* the cabinet: a back, two sides, a top, a bottom and a shelf */
+  mesh(box(W, H, .06), deep, group, 0, H / 2 + .08, -D / 2);
+  [-1, 1].forEach((s) => mesh(box(.07, H, D), teal, group, s * (W / 2 - .035), H / 2 + .08));
+  [.115, H + .045].forEach((y) => mesh(box(W, .07, D), teal, group, 0, y)); mesh(box(W - .14, .05, D - .08), teal, group, 0, 1.72);
+  [-1, 1].forEach((x) => [-1, 1].forEach((z) => mesh(cyl(.06, .05, .1, 12), b, group, x * .54, .05, z * .3)));
+  /* framed friends on the shelf, photos on the back wall, books on the floor */
+  const face = (sky, coat, hair) => canvasTex(128, 128, (g) => { g.fillStyle = '#fffaf2'; g.fillRect(0, 0, 128, 128); g.fillStyle = sky; g.fillRect(10, 10, 108, 108); g.save(); g.beginPath(); g.rect(10, 10, 108, 108); g.clip(); g.fillStyle = coat; g.beginPath(); g.ellipse(64, 126, 42, 34, 0, 0, TAU); g.fill(); g.fillStyle = hair; g.beginPath(); g.arc(64, 60, 29, 0, TAU); g.fill(); g.fillStyle = '#ffd9b8'; g.beginPath(); g.arc(64, 66, 22, 0, TAU); g.fill(); g.restore(); });
+  const photo = (tex, size, x, y, z, turn, to = group) => { const m = mesh(box(size, size, .03), std('#fff', { map: tex, roughness: .5 }), to, x, y, z); m.rotation.z = turn; return m; };
+  const pals = [face('#ffd166', '#e9557f', '#4a2478'), face('#8fd8ff', '#7b4ba0', '#c2542c'), face('#ff9fc6', '#1fa59a', PLUM), face('#c9b0ff', '#f0572a', '#7f5944')];
+  photo(pals[0], .46, -.32, 1.99, .1, 0); photo(pals[1], .46, .3, 1.99, .1, 0);
+  photo(pals[2], .52, -.26, 1.33, -.32, .12); photo(pals[3], .5, .3, 1.2, -.32, -.1);
+  [['#e9557f', .62], ['#f5c044', .72], ['#7b4ba0', .56], ['#f0572a', .66], ['#2f6fd0', .6]].forEach(([c, h, ], i) => { const k = mesh(box(.15, h, .5), std(c), group, -.46 + i * .175, .15 + h / 2, .02); if (i === 4) { k.rotation.z = -.16; k.position.x += .07; } });
+  /* the door, hung on its left edge, with vents, a dial and stickers outside and a mirror and notes inside */
+  const door = new T.Group(); door.position.set(-W / 2, H / 2 + .08, D / 2 + .03); group.add(door);
+  mesh(box(W, H, .06), teal, door, W / 2);
+  [0, 1, 2].forEach((i) => mesh(box(.62, .045, .03), deep, door, W / 2, .98 - i * .11, .035));
+  mesh(cyl(.13, .13, .07, 28).rotateX(Math.PI / 2), std(PLUM, { roughness: .3 }), door, W - .22, .08, .06); mesh(cyl(.06, .06, .1, 20).rotateX(Math.PI / 2), b, door, W - .22, .08, .08); mesh(box(.07, .34, .08), b, door, W - .22, -.3, .06);
+  mesh(extrude(starShape(.24, .11), .03, .02), std('#ffd84d'), door, .4, .3, .06).rotation.z = .2; mesh(extrude(heart(.24), .03, .02), std('#ff6fae'), door, .5, -.5, .06).rotation.z = -.2;
+  mesh(box(.5, .66, .02), std('#dff3ff', { roughness: .05, metalness: .9 }), door, W / 2, .5, -.045); mesh(box(.58, .74, .015), b, door, W / 2, .5, -.036);
+  [['#ffd84d', .42, -.3, .1], ['#ff8fc0', .86, -.36, -.12], ['#a6dcf0', .62, -.8, .05]].forEach(([c, x, y, r]) => { mesh(box(.34, .34, .015), std(c), door, x, y, -.04).rotation.z = r; });
+  halo('#ffd98a', 1.5, group, 0, 1.4, .1, .35);
+  return { group, tick(t) { door.rotation.y = -2.25 + Math.sin(t * .8) * .3; } };
+}
+function heart(r) {
+  const s = new T.Shape();
+  s.moveTo(0, -r * 1.05); s.bezierCurveTo(-r * .5, -r * .55, -r * 1.15, -r * .1, -r * 1.05, r * .42); s.bezierCurveTo(-r * .95, r * .98, -r * .2, r * 1.02, 0, r * .48);
+  s.bezierCurveTo(r * .2, r * 1.02, r * .95, r * .98, r * 1.05, r * .42); s.bezierCurveTo(r * 1.15, -r * .1, r * .5, -r * .55, 0, -r * 1.05);
+  return s;
 }
 
-/* ── a bundle of newspapers tied with ribbon ── */
-function articles() {
-  const group = new T.Group();
-  const front = canvasTex(640, 512, (g, w, h) => {
-    g.fillStyle = '#fff3df'; g.fillRect(0, 0, w, h); g.fillStyle = PLUM; g.textAlign = 'center'; g.font = `92px ${HAND}`; g.fillText('The Daily You', w / 2, 92, 580);
-    g.fillRect(30, 112, w - 60, 6); g.fillRect(30, 124, w - 60, 2);
-    g.fillStyle = '#f0572a'; g.fillRect(30, 146, 270, 200); g.fillStyle = '#ffd166'; g.beginPath(); g.arc(210, 220, 46, 0, TAU); g.fill(); g.fillStyle = '#7b2e63'; g.beginPath(); g.moveTo(30, 346); g.lineTo(120, 230); g.lineTo(200, 346); g.fill(); g.beginPath(); g.moveTo(130, 346); g.lineTo(230, 262); g.lineTo(300, 346); g.fill();
-    g.fillStyle = PLUM; g.fillRect(324, 146, 286, 24); g.fillRect(324, 180, 210, 24); g.fillStyle = 'rgba(43,18,64,.55)';
-    for (let i = 0; i < 9; i++) g.fillRect(324, 226 + i * 28, 286 - (i * 53) % 90, 8); for (let i = 0; i < 4; i++) g.fillRect(30, 372 + i * 28, 268 - (i * 47) % 80, 8);
-  });
-  const edge = std('#e8d8c0', { roughness: .95 }), stack = new T.Group(); group.add(stack);
-  for (let i = 0; i < 7; i++) { const m = mesh(box(1.9, .15, 1.4), i % 2 ? edge : std('#fff3df', { roughness: .95 }), stack, Math.sin(i * 2.3) * .04, .08 + i * .16, Math.cos(i * 1.7) * .04); m.rotation.y = Math.sin(i * 5) * .05; }
-  const rib = std('#e9557f', { roughness: .35 }); mesh(box(.18, 1.17, 1.52), rib, stack, -.45, .58); 
-  /* the top copy lifts off and turns to show its front page */
-  const paper = new T.Group(); group.add(paper);
-  const side = std('#fff3df'); mesh(box(1.75, 1.4, .06), [side, side, side, side, std('#fff', { map: front, roughness: .8 }), std('#f3e4cb')], paper);
-  mesh(new T.TorusGeometry(.17, .05, 10, 24), rib, stack, -.6, 1.24, .35).rotation.set(1.2, .5, 0); mesh(new T.TorusGeometry(.17, .05, 10, 24), rib, stack, -.3, 1.24, .35).rotation.set(1.2, -.5, 0);
-  return { group, tick(t) { paper.position.set(.1, 1.86 + Math.sin(t * 1.3) * .07, .12); paper.rotation.set(-.2 + Math.sin(t * .9) * .05, Math.sin(t * .7) * .22, -.07 + Math.sin(t * 1.1) * .03); } };
+/* ── best friends necklace: two halves of a gold heart that keep finding each other ── */
+function necklace() {
+  const group = new T.Group(), b = brass(), gold = std('#ffc94d', { roughness: .3, metalness: .6 });
+  /* a velvet stand with an arm for the two chains */
+  mesh(cyl(.78, .9, .16, 40), std('#7b2e63', { roughness: .9 }), group, 0, .08); mesh(new T.TorusGeometry(.84, .035, 10, 48).rotateX(Math.PI / 2), b, group, 0, .15);
+  mesh(cyl(.05, .05, 2.42, 14), b, group, 0, 1.3, -.42); mesh(cyl(.045, .045, 1.5, 14).rotateZ(Math.PI / 2), b, group, 0, 2.5, -.42); [-.75, .75].forEach((x) => mesh(ball(.08), b, group, x, 2.5, -.42));
+  /* the break runs down the middle in a zigzag, the same line on both halves */
+  const Z = [[0, .432], [.13, .22], [-.13, 0], [.13, -.24], [-.1, -.5], [0, -.945]];
+  const half = (s, words) => {
+    const g = new T.Group(), k = .9, shape = new T.Shape(); shape.moveTo(...Z[0]);
+    shape.bezierCurveTo(s * k * .2, k * 1.02, s * k * .95, k * .98, s * k * 1.05, k * .42); shape.bezierCurveTo(s * k * 1.15, -k * .1, s * k * .5, -k * .55, 0, -k * 1.05);
+    for (let i = 4; i > 0; i--) shape.lineTo(...Z[i]); shape.closePath();
+    mesh(extrude(shape, .12, .025), gold, g);
+    const label = canvasTex(256, 256, (c) => { c.fillStyle = '#6b1240'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = `118px ${HAND}`; words.forEach((w, i) => c.fillText(w, 128, 74 + i * 108, 236)); });
+    mesh(new T.PlaneGeometry(.72, .72), std('#fff', { map: label, transparent: true, roughness: .5, polygonOffset: true, polygonOffsetFactor: -1 }), g, s * .47, .1, .1);
+    mesh(new T.TorusGeometry(.08, .025, 8, 20), b, g, s * .46, .92);
+    /* its chain, a string of little links up to the arm */
+    for (let i = 0; i < 9; i++) mesh(new T.TorusGeometry(.04, .013, 6, 12), b, g, s * .46, 1.03 + i * .075).rotation.y = i % 2 ? Math.PI / 2 : 0;
+    const swing = new T.Group(); swing.position.set(0, 2.5, -.12); g.position.y = -1.32; swing.add(g); group.add(swing); return swing;
+  };
+  mesh(cyl(.035, .035, .34, 10).rotateX(Math.PI / 2), b, group, -.46, 2.5, -.27); mesh(cyl(.035, .035, .34, 10).rotateX(Math.PI / 2), b, group, .46, 2.5, -.27);
+  const mine = half(-1, ['BE', 'FRI']), yours = half(1, ['ST', 'ENDS']), spark = halo('#ffb3d9', 3, group, 0, 1.2, -.3, .4);
+  return { group, tick(t) { const k = Math.pow(.5 + .5 * Math.sin(t * .9), 1.6), a = k * .24; mine.rotation.z = -a; yours.rotation.z = a; mine.position.x = -.02 - k * .05; yours.position.x = .02 + k * .05; mine.rotation.y = yours.rotation.y = Math.sin(t * .7) * .08; spark.material.opacity = .1 + (1 - k) * .45; } };
 }
 
 /* ── a chunky rainbow arrow with a star trail ── */
@@ -417,4 +439,4 @@ export function signTex(ride) {
   });
 }
 
-export const MODELS = { signatures, senior, galaxy, butterfly, constellation, time, retro, notes, articles, cursor, chocolate, tree };
+export const MODELS = { signatures, senior, galaxy, butterfly, constellation, time, retro, locker, necklace, cursor, chocolate, tree };
