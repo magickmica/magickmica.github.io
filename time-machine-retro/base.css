@@ -276,3 +276,56 @@ fieldset.field legend, .field label { display: flex; align-items: center; gap: 1
 @media (prefers-reduced-motion: no-preference) {
   .day.turning { animation: pop .34s ease-out; }
 }
+
+/* ---- the era rail: every edition beside the plates ---- */
+.plates-panel { container-type: inline-size; }
+.plates-body { display: grid; gap: 16px; }
+.plates.one { grid-template-columns: minmax(0, 1fr); }
+.era-rail { min-width: 0; }
+.rail-in { display: grid; grid-template-rows: auto minmax(0, 1fr); gap: 8px; min-height: 0; }
+.rail-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.rail-t { font: 600 11px/1.2 var(--f-display); letter-spacing: var(--label-track, .16em); text-transform: var(--label-case, uppercase); color: var(--muted); }
+.rail-btns { display: flex; gap: 6px; }
+.rail-btn { width: 32px; height: 32px; display: grid; place-items: center; padding: 0; border-radius: var(--r-pill); border: var(--chip-border); background: var(--chip); color: var(--chip-ink); font: 700 20px/1 system-ui, sans-serif; cursor: pointer; transition: background .15s, transform .15s; }
+.rail-btn span { display: block; line-height: 1; }
+.rail-btn:hover { background: var(--chip-hover); }
+.rail-btn:active { transform: scale(.92); }
+.rail { list-style: none; margin: 0; padding: 4px 2px 8px; display: flex; gap: 10px; overflow-x: auto; scroll-snap-type: x proximity; scrollbar-width: thin; overscroll-behavior: contain; }
+.rail li { flex: 0 0 auto; scroll-snap-align: start; }
+.rail a { display: block; width: 136px; text-decoration: none; color: var(--ink); border-radius: var(--r-sm); padding: 5px; border: 1px solid var(--line); background: var(--tile-bg); transition: transform .16s, border-color .16s; }
+.rail a:hover, .rail a:focus-visible { transform: translateY(-2px); border-color: var(--accent); }
+.rail img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 10; object-fit: cover; object-position: top left; border-radius: calc(var(--r-sm) * .7); background: rgba(0, 0, 0, .25); }
+.rail b { display: block; margin: 6px 3px 0; font: 600 13px/1.2 var(--f-sans); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rail small { display: block; margin: 1px 3px 2px; white-space: nowrap; font: 600 10px/1.2 var(--f-display); letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+.rail .here a { border: 2px solid var(--accent); box-shadow: 0 0 0 3px var(--chip-hover); }
+.rail .here small { color: var(--ink); font-weight: 700; }
+.rail-panel { padding: clamp(16px, 2.4vw, 22px); }
+/* wide enough: plates on the left, a tall rail on the right that scrolls up and down */
+/* beside the plates when there is room: always on a wide panel, and on a narrower one while there are only a few plates */
+@container (min-width: 380px) {
+  .plates-body.few .plates { grid-template-columns: repeat(auto-fill, minmax(min(108px, 100%), 1fr)); }
+  .plates-body.few .plates.one { grid-template-columns: minmax(0, 1fr); }
+  .plates-body.few { grid-template-columns: minmax(0, 1fr) 140px; align-items: stretch; }
+  .plates-body.few .era-rail { position: relative; min-height: 300px; contain: size; }
+  .plates-body.few .era-rail .rail-in { position: sticky; top: 12px; height: min(100%, 600px); max-height: 600px; }
+  .plates-body.few .era-rail .rail { flex-direction: column; overflow-x: hidden; overflow-y: auto; scroll-snap-type: y proximity; padding: 4px 6px 8px 2px; }
+  .plates-body.few .era-rail .rail a { width: auto; }
+  .plates-body.few .rail-head { flex-wrap: wrap; }
+  .plates-body.few .rail-t { flex: 1 1 100%; }
+  .plates-body.few .rail-btns { flex: 1 1 100%; }
+  .plates-body.few .rail-btn { flex: 1 1 0; width: auto; border-radius: var(--r-sm, 10px); }
+  .plates-body.few .rail-btn span { transform: rotate(90deg); }
+}
+@container (min-width: 600px) {
+  .plates-body { grid-template-columns: minmax(0, 1fr) 140px; align-items: stretch; }
+  .plates-body .era-rail { position: relative; min-height: 300px; contain: size; }
+  .plates-body .era-rail .rail-in { position: sticky; top: 12px; height: min(100%, 600px); max-height: 600px; }
+  .plates-body .era-rail .rail { flex-direction: column; overflow-x: hidden; overflow-y: auto; scroll-snap-type: y proximity; padding: 4px 6px 8px 2px; }
+  .plates-body .era-rail .rail a { width: auto; }
+  .plates-body .rail-head { flex-wrap: wrap; }
+  .plates-body .rail-t { flex: 1 1 100%; }
+  .plates-body .rail-btns { flex: 1 1 100%; }
+  .plates-body .rail-btn { flex: 1 1 0; width: auto; border-radius: var(--r-sm, 10px); }
+  .plates-body .rail-btn span { transform: rotate(90deg); }
+}
+@media (prefers-reduced-motion: reduce) { .rail a:hover { transform: none; } }
