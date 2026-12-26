@@ -6,9 +6,10 @@
 
    date   the day it went live, or the day of its last big update (then add  upd: 'what changed')
    pic    about 1100 x 690, .webp (pos: which part to keep if it gets cropped, like '0 50%' for the left)
+   clip   optional: a short silent .mp4 loop that plays on the big screen instead of the picture
    c1,c2  the two colours the section glows in while the project is on stage */
 var LATEST_PROJECTS = [
-  { date: '2026-12-26', name: 'Wobble Land', kind: 'Magick Mica Art perk', icon: '🖍️', url: 'https://magickmicaart.substack.com/perks/8e7093ff-46e3-412a-910a-4bae70cfc77e', go: 'Get the perk', pic: 'latest/wobble-land.webp', c1: '#6f7dff', c2: '#ffce5c',
+  { date: '2026-12-26', name: 'Wobble Land', kind: 'Magick Mica Art perk', icon: '🖍️', url: 'https://magickmicaart.substack.com/perks/8e7093ff-46e3-412a-910a-4bae70cfc77e', go: 'Get the perk', pic: 'latest/wobble-land.webp', clip: 'keepers/wobble-land.mp4', c1: '#6f7dff', c2: '#ffce5c',
     blurb: 'Turn any picture into a wobbly, hand-drawn cartoon loop. It comes with a paid Magick Mica Art membership.' },
   { date: '2026-12-22', name: 'The Cosmic Carousel', kind: '3D merry-go-round', icon: '🎠', url: 'carousel/', go: 'Climb on', pic: 'latest/carousel.webp', pos: '0 50%', c1: '#ff7ac8', c2: '#fca556',
     blurb: 'Every free tool, riding one carousel. Spin it, hop on, and put your own name in lights on the roof.' },
@@ -62,7 +63,9 @@ var LATEST_PROJECTS = [
   var cur = -1, layer = null, timer = 0, left = EVERY, began = 0, seen = false, over = false, stopped = reduce;
   function show(i) {
     cur = (i + list.length) % list.length; var p = list[cur];
-    var im = el('img'); im.alt = ''; im.src = p.pic; im.style.objectPosition = p.pos || ''; pics.insertBefore(im, badge);
+    var moving = p.clip && !reduce, im = el(moving ? 'video' : 'img');
+    if (moving) { im.muted = true; im.loop = true; im.playsInline = true; im.setAttribute('playsinline', ''); im.poster = p.pic; im.preload = 'none'; im.src = p.clip; } else { im.alt = ''; im.src = p.pic; }
+    im.style.objectPosition = p.pos || ''; pics.insertBefore(im, badge);
     var old = layer; layer = im; void im.offsetWidth; im.classList.add('on');
     if (old) { old.classList.remove('on'); setTimeout(function () { old.remove(); }, 900); }
     link(pics, p); link(go, p);
@@ -73,8 +76,10 @@ var LATEST_PROJECTS = [
     if (!reduce) { words.classList.remove('swap'); void words.offsetWidth; words.classList.add('swap'); }
     tabs.forEach(function (b, k) { if (k === cur) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current'); });
     var t = tabs[cur]; reel.scrollTo({ left: t.offsetLeft - (reel.clientWidth - t.offsetWidth) / 2, behavior: reduce ? 'auto' : 'smooth' });
-    left = EVERY; run();
+    left = EVERY; run(); clip();
   }
+  /* a moving picture only plays while it is on screen */
+  function clip() { if (layer && layer.play) { if (seen && !document.hidden) { var r = layer.play(); if (r) r.catch(function () {}); } else layer.pause(); } }
   /* it only turns while someone can see it and isn't reading or pointing at it */
   function run() {
     clearTimeout(timer); var on = seen && !over && !stopped && !document.hidden;
@@ -89,7 +94,7 @@ var LATEST_PROJECTS = [
   screen.addEventListener('pointerleave', function () { over = false; run(); });
   screen.addEventListener('focusin', function () { over = true; run(); });
   screen.addEventListener('focusout', function () { over = false; run(); });
-  document.addEventListener('visibilitychange', run);
+  document.addEventListener('visibilitychange', function () { run(); clip(); });
   /* swipe on phones */
   var x0 = null, y0 = 0;
   screen.addEventListener('touchstart', function (e) { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; }, { passive: true });
@@ -102,6 +107,6 @@ var LATEST_PROJECTS = [
   var first = 0;
   try { first = (+localStorage.getItem('mm_latest_v1') || 0) % list.length; localStorage.setItem('mm_latest_v1', (first + 1) % list.length); } catch (e) {}
   label(); show(first);
-  if ('IntersectionObserver' in window) new IntersectionObserver(function (es) { seen = es[es.length - 1].isIntersecting; run(); }, { threshold: .25 }).observe(screen);
-  else { seen = true; run(); }
+  if ('IntersectionObserver' in window) new IntersectionObserver(function (es) { seen = es[es.length - 1].isIntersecting; run(); clip(); }, { threshold: .25 }).observe(screen);
+  else { seen = true; run(); clip(); }
 })();
