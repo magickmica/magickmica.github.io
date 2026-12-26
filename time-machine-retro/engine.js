@@ -30,7 +30,45 @@
     { slug: 'win95', name: 'Desktop 95', era: '1995', blurb: 'Grey bevels, a teal desktop and a Start button.', icon: '💾' },
     { slug: 'y2k', name: 'Y2K Chrome', era: '2000', blurb: 'Bubbly chrome, baby blue and sparkles.', icon: '💿' }
   ];
-  window.TMRetro = { ERAS: ERAS };
+  /* ---- the era rail: every edition, right beside the plates, so the same day can be tried in any era ---- */
+  function railEsc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function rail(cur) {
+    var all = [{ slug: 'cosmic', name: 'Cosmic', era: 'The original', icon: '✨' }].concat(ERAS);
+    return '<aside class="era-rail" aria-label="See this day in another era"><div class="rail-in">' +
+      '<div class="rail-head"><span class="rail-t">See this day in…</span><span class="rail-btns">' +
+      '<button type="button" class="rail-btn" data-rail="-1" aria-label="Earlier eras"><span>&#8249;</span></button>' +
+      '<button type="button" class="rail-btn" data-rail="1" aria-label="Later eras"><span>&#8250;</span></button></span></div>' +
+      '<ul class="rail">' + all.map(function (x) {
+        var here = x.slug === cur, f = x.slug === 'cosmic' ? 'time-machine.html' : 'time-machine-retro-' + x.slug + '.html';
+        return '<li' + (here ? ' class="here"' : '') + '><a href="' + f + '" data-era' + (here ? ' aria-current="page"' : '') + ' title="' + railEsc(x.name + (x.blurb ? ': ' + x.blurb : '')) + '">' +
+          '<img src="time-machine-retro/thumbs/' + x.slug + '.jpg" alt="" loading="lazy" width="640" height="400">' +
+          '<b>' + x.icon + ' ' + railEsc(x.name) + '</b><small>' + (here ? 'You are here' : railEsc(x.era)) + '</small></a></li>';
+      }).join('') + '</ul></div></aside>';
+  }
+  /* after a day is drawn: bring the current era into view inside the rail (never scrolls the page) */
+  function railFocus(root) {
+    (root || document).querySelectorAll('.rail').forEach(function (r) {
+      var h = r.querySelector('.here'); if (!h) return;
+      if (r.scrollHeight > r.clientHeight + 2) r.scrollTop = Math.max(0, h.offsetTop - r.offsetTop - 8);
+      else r.scrollLeft = Math.max(0, h.offsetLeft - r.offsetLeft - 8);
+    });
+  }
+  if (!window.TMRetro) {
+    document.addEventListener('click', function (ev) {
+      var b = ev.target.closest && ev.target.closest('[data-rail]');
+      if (!b) return;
+      var r = b.closest('.era-rail').querySelector('.rail'), d = +b.getAttribute('data-rail');
+      if (r.scrollHeight > r.clientHeight + 2) r.scrollBy({ top: d * r.clientHeight * .8, behavior: 'smooth' });
+      else r.scrollBy({ left: d * r.clientWidth * .8, behavior: 'smooth' });
+    });
+    /* each era link takes the current trip (?u=&d=) along when it is used */
+    var carry = function (ev) {
+      var a = ev.target.closest && ev.target.closest('.rail a[data-era]');
+      if (a) a.href = a.getAttribute('href').split('?')[0] + location.search;
+    };
+    ['click', 'auxclick', 'contextmenu'].forEach(function (t) { document.addEventListener(t, carry, true); });
+  }
+  window.TMRetro = { ERAS: ERAS, rail: rail, railFocus: railFocus };
   var T0 = window.TM_THEME;
   if (!T0) return;   /* the picker page only wants the list */
 
@@ -278,14 +316,14 @@
 
     var left = '', right = '';
     if (plates.length) {
-      left += '<section class="panel plates-panel"><h2 class="label"><span class="tile" aria-hidden="true">' + I.plates + '</span>' + Wd.plates + '</h2><div class="plates">' + plates.map(function (n, i) {
+      left += '<section class="panel plates-panel"><h2 class="label"><span class="tile" aria-hidden="true">' + I.plates + '</span>' + Wd.plates + '</h2><div class="plates-body' + (plates.length <= 4 ? ' few' : '') + '"><div class="plates' + (plates.length === 1 ? ' one' : '') + '">' + plates.map(function (n, i) {
         var cap = n.text.trim();
         return '<figure class="plate"><a class="frame" href="' + esc(n.url) + '" target="_blank" rel="noopener" aria-label="Plate ' + ROMAN[i] + ', open on Substack">' +
           '<img src="' + esc(n.image) + '" alt="" loading="lazy" decoding="async"></a>' +
           '<button class="platesave" type="button" data-platesave="' + i + '" aria-label="Save plate ' + ROMAN[i] + ' as a picture">' + Wd.plateSave + '</button>' +
           '<figcaption><b>' + Wd.plate + ' ' + ROMAN[i] + '.</b>' + (cap ? esc(cap.length > 90 ? cap.slice(0, 88).replace(/\s+\S*$/, '') + '…' : cap) : (n.noTime ? 'a picture' : 'posted at ' + hm(n.date))) + '</figcaption></figure>';
-      }).join('') + '</div></section>';
-    }
+      }).join('') + '</div>' + rail(T.slug) + '</div></section>';
+    } else left += '<section class="panel rail-panel">' + rail(T.slug) + '</section>';
     var onward = '<nav class="onward" aria-label="Keep travelling"><span class="label"><span class="tile" aria-hidden="true">' + I.onward + '</span>' + Wd.onward + '</span>' +
       (yearBack(day) >= MIN ? '<button type="button" class="pill" data-go="' + yearBack(day) + '">⏪ Same day, a year earlier</button>' : '') +
       '<button type="button" class="pill" id="cp"><span>🔗 Copy a link to this day</span></button>' +
@@ -307,6 +345,7 @@
 
   function paint(h) {
     dayEl.innerHTML = h;
+    requestAnimationFrame(function () { railFocus(dayEl); });
     dayEl.querySelectorAll('img').forEach(function (im) {
       im.addEventListener('error', function () {
         if (im.closest('.frame')) { var e = document.createElement('div'); e.className = 'etched'; im.replaceWith(e); } else im.remove();
