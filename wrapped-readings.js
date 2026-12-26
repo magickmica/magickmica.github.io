@@ -263,8 +263,11 @@
 
   /* ── report card: the certificate as one image ── */
   function saveAcademy(ctx, seal) {
-    var D = academyData(ctx), W = 1080, H = 1350, cv = document.createElement('canvas'); cv.width = W; cv.height = H;
-    var g = cv.getContext('2d');
+    var D = academyData(ctx), W = 1080, cv = document.createElement('canvas'), g = cv.getContext('2d');
+    /* the comment decides how tall the card is */
+    var CF = 'italic 400 34px ' + BODY, lines = ['']; g.font = CF;
+    D.comment.split(' ').forEach(function (w) { var k = lines.length - 1, t = lines[k] ? lines[k] + ' ' + w : w; if (g.measureText(t).width > W - 270) lines.push(w); else lines[k] = t; });
+    var extra = 100 + lines.length * 42 + (D.sign ? 66 : 0), H = 1350 + extra; cv.width = W; cv.height = H;
     g.fillStyle = '#0B0417'; g.fillRect(0, 0, W, H);
     /* paper with a purple drop shadow, like on the page */
     var X = 60, Y = 50, PW = W - 130, PH = H - 120;
@@ -287,13 +290,27 @@
     var ty = y + 320, L0 = X + 70, R0 = X + PW - 70;
     D.courses.forEach(function (c, i) {
       var ry = ty + i * 82;
-      g.textAlign = 'left'; g.fillStyle = '#2B1240'; g.font = '400 34px ' + BODY; g.fillText(c[0], L0, ry + 36);
-      g.fillStyle = '#7A5C3A'; g.font = '400 20px ' + MONO; g.fillText(c[2], L0, ry + 64);
-      g.textAlign = 'right'; g.fillStyle = '#B8326A'; g.font = '700 40px ' + MONO; g.fillText(c[3], R0, ry + 50);
+      g.textAlign = 'left'; g.fillStyle = '#2B1240'; g.font = '400 34px ' + BODY; g.fillText(c.name, L0, ry + 36);
+      g.fillStyle = '#7A5C3A'; g.font = '400 20px ' + MONO; g.fillText(c.why, L0, ry + 64);
+      g.textAlign = 'right'; g.fillStyle = '#B8326A'; g.font = '700 40px ' + MONO; g.fillText(c.mark, R0, ry + 50);
+      if (c.was) {
+        var gx = R0 - g.measureText(c.mark).width - 22; g.font = '400 28px ' + MONO; g.fillStyle = 'rgba(122,92,58,.75)'; g.fillText(c.was, gx, ry + 48);
+        g.strokeStyle = '#B8326A'; g.lineWidth = 3; g.beginPath(); g.moveTo(gx - g.measureText(c.was).width - 5, ry + 42); g.lineTo(gx + 5, ry + 35); g.stroke();
+      }
       g.strokeStyle = '#B08A3E'; g.lineWidth = 2; g.setLineDash([3, 6]); g.beginPath(); g.moveTo(L0, ry + 80); g.lineTo(R0, ry + 80); g.stroke(); g.setLineDash([]);
     });
     /* footer: GPA, honors, the dean */
-    var fy = ty + D.courses.length * 82 + 80;
+    var ky = ty + D.courses.length * 82 + 40;
+    g.textAlign = 'left'; g.fillStyle = '#7A5C3A'; g.font = '400 18px ' + MONO; g.fillText('PROFESSOR’S COMMENT', L0, ky);
+    g.fillStyle = '#2B1240'; g.font = CF; lines.forEach(function (l, i) { g.fillText(l, L0, ky + 42 + i * 42); });
+    g.textAlign = 'right'; g.fillStyle = '#6B2FB3'; g.font = '400 20px ' + MONO; g.fillText(D.teacher, R0, ky + 40 + lines.length * 42);
+    if (D.sign) {
+      var py = ky + 106 + lines.length * 42;
+      g.textAlign = 'left'; g.fillStyle = '#7A5C3A'; g.font = '400 18px ' + MONO; g.fillText('PARENT SIGNATURE', L0, py);
+      g.strokeStyle = '#2B1240'; g.lineWidth = 2; g.beginPath(); g.moveTo(L0 + 220, py + 6); g.lineTo(R0, py + 6); g.stroke();
+      g.fillStyle = '#24408E'; fit(g, D.sign, 'italic 600', 42, BODY, 560); g.fillText(D.sign, L0 + 240, py - 4);
+    }
+    var fy = ty + D.courses.length * 82 + 80 + extra;
     g.textAlign = 'left'; g.fillStyle = '#2B1240'; g.font = '700 44px ' + MONO; g.fillText(D.gpa.toFixed(2), L0, fy);
     g.fillStyle = '#7A5C3A'; g.font = '400 18px ' + MONO; g.fillText('CRYSTAL GPA', L0, fy + 30);
     g.textAlign = 'center'; g.font = 'italic 600 32px ' + BODY;
@@ -425,9 +442,36 @@
   }
 
   /* ── 5 · Academy Report Card ────────────────────────── */
-  function grade(x) { return x >= .95 ? 'A+' : x >= .85 ? 'A' : x >= .75 ? 'A−' : x >= .65 ? 'B+' : x >= .55 ? 'B' : x >= .45 ? 'B−' : x >= .35 ? 'C+' : x >= .25 ? 'C' : 'Incomplete'; }
+  var MARKS = [['A+', .95], ['A', .85], ['A−', .75], ['B+', .65], ['B', .55], ['B−', .45], ['C+', .35], ['C', .25], ['Incomplete', 0]];
+  function markOf(x) { for (var i = 0; i < MARKS.length; i++) if (x >= MARKS[i][1]) return i; return MARKS.length - 1; }
+  /* The faculty. Each gets the year's facts (see academyFacts) and writes one comment. */
+  var FACULTY = [
+    ['Professor Prism, Crystalline Studies', function (f) { return 'I held ' + f.name + '’s year up to the light. ' + f.n + ' notes, and every one threw a rainbow on my ceiling.'; }],
+    ['Dr. Starling, Cosmic Astronomy', function (f) { return 'My telescope keeps finding ' + f.name + ' online at ' + f.late + '. I have named the constellation “' + f.word + '.”'; }],
+    ['Madame Tempo, Daily Practice', function (f) { return f.name + ' practiced on ' + f.days + '. The metronome has asked for a holiday.'; }],
+    ['The Prompt Librarian', function (f) { return '“' + f.word + '” has been checked out so often this year that the shelf now simply belongs to ' + f.name + '.'; }],
+    ['Professor Byte, Machine Magic', function (f) { return 'I asked the robot to summarize ' + f.name + '. It said “' + f.word + '” and began to glow. Full marks.'; }],
+    ['Sister Moonbeam, Dreamwork', function (f) { return f.name + ' handed in ' + f.n + ' dreams and labeled them notes. I accepted all of them, including the sticky one.'; }],
+    ['Coach Comet, Endurance Lab', function (f) { return f.streak + ' in a row! ' + f.name + ' lapped the moon twice and waved both times. Hydrate, champion.'; }],
+    ['The Potions Master', function (f) { return 'Recipe for ' + f.name + ': one cup of ' + f.best + ', a pinch of ' + f.worst + ', stir until ' + f.hour + '. Do not leave unattended.'; }],
+    ['Dame Quillfeather, Composition', function (f) { return 'I asked for a page. ' + f.name + ' gave me a year. The word “' + f.word + '” deserves its own office.'; }],
+    ['The Cafeteria Oracle', function (f) { return 'The tea leaves say ' + f.name + ' will post again shortly. The soup agrees. The soup is never wrong.'; }],
+    ['Professor Echo, Community Arts', function (f) { return f.name + ' started ' + f.replies + ' this year. My classroom has not been quiet since, and I would not change it.'; }],
+    ['The Night Custodian', function (f) { return 'Lights still on at ' + f.late + '. It was ' + f.name + ' again. I left a cookie and tiptoed out.'; }],
+    ['Dr. Abacus, Magical Mathematics', function (f) { return f.hearts + ' divided among ' + f.n + ' notes. I checked the sum twice, then drew a heart on it myself.'; }],
+    ['The Hall Ghost', function (f) { return 'I have haunted this Academy for 300 years and never seen a ' + f.month + ' like the one ' + f.name + ' had. Boo. Respectfully.'; }],
+    ['Professor Wick, Candle Theory', function (f) { return f.name + ' burns at both ends and in the middle. Brightest in ' + f.best + '. Please keep away from curtains.'; }],
+    ['The Substitute Wizard', function (f) { return 'I was only here on a ' + f.day + ', which turns out to be ' + f.name + '’s loudest day. Nobody warned me. Wonderful.'; }],
+    ['Señor Cometa, Portal Studies', function (f) { return f.name + ' opened ' + f.n + ' little doors this year and left every one ajar. There is a lovely draft.'; }],
+    ['The Guidance Crystal', function (f) { return 'Future path for ' + f.name + ': more ' + f.best + '. As for ' + f.worst + ', the crystal shrugged kindly.'; }]
+  ];
+  var PLEAS = ['The professor sighed and reached for the red quill.', 'A very convincing argument. Regraded.', 'You brought a slideshow. It worked.', 'The dragon really did eat it. Regraded.'];
+  /* what the visitor has changed on this card; it lasts as long as this year is on screen */
+  function academyState(ctx) {
+    return ctx._acad || (ctx._acad = { up: {}, t: hash(ctx.profile.handle + 'faculty') % FACULTY.length, sign: '' });
+  }
   function academyData(ctx) {
-    var s = ctx.s, a = analyse(ctx), t = a.topics.filter(function (x) { return x.n > 0; });
+    var s = ctx.s, a = analyse(ctx), st = academyState(ctx), t = a.topics.filter(function (x) { return x.n > 0; });
     var majors = t.slice(0, 2).map(function (x) { return x.name; }), minor = t[2] ? t[2].name : null;
     if (!majors.length) majors = ['Undeclared Wonder'];
     var courses = [
@@ -437,24 +481,70 @@
       ['Long-Form Composition', (s.posts || 0) / 40 + (a.postWords / 3000), fmt(s.posts || 0) + ' posts'],
       ['Endurance Lab', s.streak / 100, fmt(s.streak) + '-day streak'],
       ['Nocturnal Studies', s.notes ? s.night / s.notes * 2.2 : 0, Math.round(s.night / Math.max(1, s.notes) * 100) + '% after dark']
-    ];
-    var gpa = courses.reduce(function (acc, c) { return acc + clamp(c[1], 0, 1); }, 0) / courses.length * 4;
+    ].map(function (c, i) {
+      var v = clamp(c[1], 0, 1), m = markOf(v), was = null;
+      if (st.up[i] && m) { was = MARKS[m][0]; m--; v = MARKS[m][1]; }      /* one step up, and the GPA follows */
+      return { name: c[0], v: v, why: c[2], mark: MARKS[m][0], was: was };
+    });
+    var gpa = courses.reduce(function (acc, c) { return acc + c.v; }, 0) / courses.length * 4;
     var honors = gpa >= 3.6 ? 'Summa Cum Lumine' : gpa >= 3.2 ? 'Magna Cum Lumine' : gpa >= 2.6 ? 'Cum Lumine' : 'With Curiosity';
-    courses.forEach(function (c) { c[3] = grade(clamp(c[1], 0, 1)); });
-    return { majors: majors, minor: minor, courses: courses, gpa: gpa, honors: honors };
+    return { majors: majors, minor: minor, courses: courses, gpa: gpa, honors: honors, teacher: FACULTY[st.t][0], comment: FACULTY[st.t][1](academyFacts(ctx, courses)), sign: st.sign };
+  }
+  function academyFacts(ctx, courses) {
+    var s = ctx.s, top = analyse(ctx).topWords[0], L = courses.slice().sort(function (a, b) { return b.v - a.v; });
+    function many(n, w, ws) { return fmt(n) + ' ' + (n === 1 ? w : ws); }
+    var full = String(ctx.profile.name || ctx.profile.handle).normalize('NFKC').split(/\s+[|•·–—]\s+|\s*\|\s*/)[0].trim() || ctx.profile.handle;
+    function clock(h) { return (h % 12 || 12) + ' ' + (h < 12 ? 'AM' : 'PM'); }
+    var late = [21, 22, 23, 0, 1, 2, 3].reduce(function (m, h) { return s.hours[h] > s.hours[m] ? h : m; }, 21);
+    return { name: full, n: fmt(s.notes), days: many(s.activeDays, 'day', 'days'), streak: many(s.streak, 'day', 'days'),
+      hearts: many(s.likes, 'heart', 'hearts'), replies: many(s.replies, 'reply', 'replies'), hour: clock(s.topHour), late: clock(s.hours[late] ? late : s.topHour),
+      day: ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'][s.topDay], month: MONTHS[s.topMonth],
+      word: top ? top.w : 'wonder', best: L[0].name, worst: L[L.length - 1].name };
+  }
+  /* the three parts of the certificate that change when somebody plays with it */
+  function acGrades(D) {
+    return '<tbody>' + D.courses.map(function (c, i) {
+      return '<tr data-argue="' + i + '"><td>' + c.name + '</td><td class="ac-ev">' + c.why + '</td><td class="ac-g">' + (c.was ? '<s>' + c.was + '</s> ' : '') +
+        '<button type="button" aria-label="' + c.name + ': ' + c.mark + '. Argue for a better grade">' + c.mark + '</button></td></tr>';
+    }).join('') + '</tbody>';
+  }
+  function acComment(D) {
+    return '<b>Professor’s comment</b><p>' + esc(D.comment) + '</p><span>' + esc(D.teacher) + '</span>' + (D.sign ? '<div class="ac-parent"><b>Parent signature</b><i>' + esc(D.sign) + '</i></div>' : '');
+  }
+  function acFoot(D) {
+    return '<div><b>' + D.gpa.toFixed(2) + '</b><span>Crystal GPA</span></div><div class="ac-honors">' + D.honors + '</div><div><b class="ac-sig">Magick Mica</b><span>Dean of Wonder</span></div>';
   }
   function academy(ctx) {
-    var D = academyData(ctx), majors = D.majors, minor = D.minor, courses = D.courses, gpa = D.gpa, honors = D.honors;
-    return '<div class="rd-acad"><div class="ac-cert">' +
+    var D = academyData(ctx), majors = D.majors, minor = D.minor;
+    return '<div class="rd-acad"><p class="ac-hint">Tap a grade to argue for a better one ✦</p><div class="ac-cert">' +
       '<div class="ac-corner tl">✦</div><div class="ac-corner tr">✦</div><div class="ac-corner bl">✦</div><div class="ac-corner br">✦</div>' +
       '<img class="ac-seal" src="academy/crystal-scholar.svg" alt="">' +
       '<div class="ac-school">MAGICK MICA AI ACADEMY</div><div class="ac-kind">Official Report Card ✦ Class of ' + ctx.year + '</div>' +
       '<div class="ac-name">' + esc(ctx.profile.name || ctx.profile.handle) + '</div>' +
       '<div class="ac-major">Major' + (majors.length > 1 ? 's' : '') + ': <b>' + majors.map(esc).join(' &amp; ') + '</b>' + (minor ? '<br>Minor: <b>' + esc(minor) + '</b>' : '') + '</div>' +
-      '<table class="ac-grades"><tbody>' + courses.map(function (c) { return '<tr><td>' + c[0] + '</td><td class="ac-ev">' + c[2] + '</td><td class="ac-g">' + grade(clamp(c[1], 0, 1)) + '</td></tr>'; }).join('') + '</tbody></table>' +
-      '<div class="ac-foot"><div><b>' + gpa.toFixed(2) + '</b><span>Crystal GPA</span></div><div class="ac-honors">' + honors + '</div><div><b class="ac-sig">Magick Mica</b><span>Dean of Wonder</span></div></div>' +
-      '</div><div class="rd-acts"><button class="btn" type="button" data-save="academy">Save my report card ✦</button>' +
+      '<table class="ac-grades">' + acGrades(D) + '</table><p class="ac-msg" role="status"></p><div class="ac-comment">' + acComment(D) + '</div><div class="ac-foot">' + acFoot(D) + '</div></div>' +
+      '<div class="rd-acts"><button class="btn ghost" type="button" data-ac="teacher">Ask another professor</button>' +
+      '<label class="ac-forge">Forge a parent’s signature <input type="text" maxlength="28" placeholder="Mom" value="' + esc(D.sign) + '"></label></div>' +
+      '<div class="rd-acts"><button class="btn" type="button" data-save="academy">Save my report card ✦</button>' +
       '<a class="rd-link" href="academy/">Visit the AI Academy ↗</a></div></div>';
+  }
+  function playAcademy(ctx, el) {
+    var st = academyState(ctx), msg = el.querySelector('.ac-msg');
+    function paint() {
+      var D = academyData(ctx);
+      el.querySelector('.ac-grades').innerHTML = acGrades(D);
+      el.querySelector('.ac-comment').innerHTML = acComment(D);
+      el.querySelector('.ac-foot').innerHTML = acFoot(D);
+    }
+    el.querySelector('.ac-grades').onclick = function (e) {
+      var row = e.target.closest('[data-argue]'); if (!row) return;
+      var i = +row.getAttribute('data-argue'), c = academyData(ctx).courses[i];
+      if (c.was) msg.textContent = 'One regrade per course. Don’t push it.';
+      else if (c.mark === 'A+') msg.textContent = c.name + ' is already an A+. Sit down.';
+      else { st.up[i] = true; msg.textContent = PLEAS[i % PLEAS.length]; paint(); el.querySelector('[data-argue="' + i + '"] button').focus({ preventScroll: true }); }
+    };
+    el.querySelector('[data-ac="teacher"]').onclick = function () { st.t = (st.t + 1) % FACULTY.length; paint(); };
+    el.querySelector('.ac-forge input').oninput = function () { st.sign = this.value.trim(); paint(); };
   }
 
   /* ── 6 · Prize Case reveal ──────────────────────────── */
@@ -562,6 +652,7 @@
       var r = LIST.filter(function (x) { return x.key === key; })[0] || LIST[0];
       if (!ctx._crystal) ctx._crystal = rank(crystalScores(ctx.s, analyse(ctx)))[0];
       el.innerHTML = '<div class="rd-wrap rd-' + r.key + '-wrap">' + r.fn(ctx) + '</div>';
+      if (r.key === 'academy') playAcademy(ctx, el);
       el.querySelectorAll('img').forEach(function (im) { im.onerror = function () { im.remove(); }; });
       var b = el.querySelector('[data-save-crystal]'); if (b) b.onclick = function () { saveCrystal(ctx); };
       el.querySelectorAll('[data-save]').forEach(function (btn) {
