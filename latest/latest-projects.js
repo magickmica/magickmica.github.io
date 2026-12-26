@@ -8,6 +8,8 @@
    pic    about 1100 x 690, .webp (pos: which part to keep if it gets cropped, like '0 50%' for the left)
    c1,c2  the two colours the section glows in while the project is on stage */
 var LATEST_PROJECTS = [
+  { date: '2026-12-26', name: 'Wobble Land', kind: 'Magick Mica Art perk', icon: '🖍️', url: 'https://magickmicaart.substack.com/perks/8e7093ff-46e3-412a-910a-4bae70cfc77e', go: 'Get the perk', pic: 'latest/wobble-land.webp', c1: '#6f7dff', c2: '#ffce5c',
+    blurb: 'Turn any picture into a wobbly, hand-drawn cartoon loop. It comes with a paid Magick Mica Art membership.' },
   { date: '2026-12-22', name: 'The Cosmic Carousel', kind: '3D merry-go-round', icon: '🎠', url: 'carousel/', go: 'Climb on', pic: 'latest/carousel.webp', pos: '0 50%', c1: '#ff7ac8', c2: '#fca556',
     blurb: 'Every free tool, riding one carousel. Spin it, hop on, and put your own name in lights on the roof.' },
   { date: '2026-12-22', name: 'The Secret Christmas Lab', kind: 'Unlocked with Door 22', icon: '💋', url: 'https://cosmic-chocolate.vercel.app/secret-lab', go: 'Make a pinup', pic: 'latest/secret-lab.webp', c1: '#ff4d6d', c2: '#7ee8d0',
@@ -16,8 +18,6 @@ var LATEST_PROJECTS = [
     blurb: 'Your most-used words of the year become a spiral galaxy. Orbit it in 3D, or take the guided star tour.' },
   { date: '2026-12-20', name: 'Retro Time Machines', kind: 'Fifteen eras', icon: '📼', url: 'time-machine-retro.html', go: 'Pick an era', pic: 'latest/retro.webp', c1: '#ffb04d', c2: '#4fc9a8', upd: 'Dinosaurs and Egypt added',
     blurb: 'Type a Substack handle and a date, then read that day as a cave wall, a papyrus, a jazz club or a 1995 desktop.' },
-  { date: '2026-12-20', name: 'It Can See Now', kind: 'Recovered transmission', icon: '👁️', url: 'gpt-live.html', go: 'Tune in', pic: 'latest/gpt.webp', c1: '#6fc3ff', c2: '#ff6fd0',
-    blurb: 'A studio cam broadcast about the day an AI looked at my sketchbook. Tap things. They glitch.' },
   { date: '2026-12-16', name: 'My Word Butterfly', kind: 'Your words have wings', icon: '🦋', url: 'wonder-machine/my-word-butterfly/', go: 'Grow my wings', pic: 'latest/butterfly.webp', c1: '#b79cff', c2: '#6fc3ff',
     blurb: 'Bring your notes, a poem or a handful of words, and the ones you use most become a butterfly.' },
   { date: '2026-12-14', name: 'The Substack Christmas Tree', kind: 'A holiday gift exchange', icon: '🎄', url: 'https://substack-christmas-tree.vercel.app/', go: 'Hang an ornament', pic: 'latest/tree.webp', c1: '#5fe3a1', c2: '#ff6b7d',
