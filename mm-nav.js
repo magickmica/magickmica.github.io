@@ -51,6 +51,7 @@
       ['tv-notes.html', 'TV Notes']
     ]},
     { name: 'Play', items: [
+      ['tools.html', 'All Tools'],
       ['arcade.html', 'The Arcade'],
       ['carousel/', 'The Cosmic Carousel'],
       ['coffee/', 'The Two Cup Caf\u00e9'],
@@ -170,7 +171,7 @@
   // shown inline on wide screens; everything else lives in the drawer
   var PRIMARY = [
     ['index.html', 'Home'],
-    ['crystals.html', 'Crystals'],
+    ['tools.html', 'Tools'],
     ['notes.html', 'Notes'],
     ['minimags.html', 'Magazine'],
     ['articles.html', 'Articles'],
@@ -192,6 +193,7 @@
   // A 5th item 'wide' makes the tile span both columns.
   var FEATURED = [
     ['wonder-machine/articles-recap/', 'My Articles Recap', '\ud83d\udcda', 'New \u00b7 your year of posts, bound into one almanac', 'wide'],
+    ['tools.html', 'Tools', '\ud83e\uddf0', 'Every tool in one place, plus what members get', 'wide'],
     ['articles.html', 'Articles', '\ud83d\udcf0', 'Long reads'],
     ['notes.html', 'Notes', '\u2709\ufe0f', 'Every note'],
     ['minimags.html', 'Y3K Magazine', '\ud83d\udcd6', 'The mini mags'],
