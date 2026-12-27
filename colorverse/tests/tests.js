@@ -16,6 +16,7 @@ import { createStore, DRAFT_KEY, PROFILES_KEY } from '../model/collection-store.
 import { SAMPLE_PROFILE } from '../model/sample-profile.js';
 import { toMarkdown, toJSON, toJSONObject, testedPairs, EXPORT_FORMAT } from '../export/profile-export.js';
 import { parseImport } from '../export/profile-import.js';
+import { pixelAt, averageAt, extractPalette, photoPaletteId } from '../engine/image-palette.js';
 import { describeCharacter, explainPalette, pairMatrix, temperature } from '../engine/color-insight.js';
 
 export const tests = [];
@@ -512,6 +513,59 @@ test('insight on a large collection stays fast', () => {
   ok(e.pairCount > 40000, 'all pairs counted'); ok(ms < 1500, `took ${ms}ms`);
 });
 /** Run every test; returns { passed, failed, results }. */
+/* ── photo colors ────────────────────────────────────── */
+function fakeImage(w, h, paint) {
+  const d = new Uint8ClampedArray(w * h * 4);
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    const [r, g, b, a = 255] = paint(x, y); const i = (y * w + x) * 4;
+    d[i] = r; d[i + 1] = g; d[i + 2] = b; d[i + 3] = a;
+  }
+  return d;
+}
+test('pixelAt returns the exact pixel, null outside or see-through', () => {
+  const d = fakeImage(4, 3, (x, y) => x === 2 && y === 1 ? [81, 70, 162] : x === 3 ? [0, 0, 0, 0] : [255, 255, 255]);
+  eq(pixelAt(d, 4, 2, 1), '#5146A2');
+  eq(pixelAt(d, 4, 2.9, 1.7), '#5146A2');
+  eq(pixelAt(d, 4, 0, 0), '#FFFFFF');
+  eq(pixelAt(d, 4, 3, 0), null);
+  eq(pixelAt(d, 4, 4, 0), null);
+  eq(pixelAt(d, 4, 0, 3), null);
+  eq(pixelAt(d, 4, -1, 0), null);
+});
+test('averageAt smooths a checkerboard to its middle color', () => {
+  const d = fakeImage(5, 5, (x, y) => (x + y) % 2 ? [0, 0, 0] : [255, 255, 255]);
+  const hex = averageAt(d, 5, 5, 2, 2, 1);
+  ok(hex === '#717171' || hex === '#727272' || hex === '#8E8E8E', 'got ' + hex);
+  eq(averageAt(d, 5, 5, 2, 2, 0), '#FFFFFF');
+});
+test('extractPalette finds the blocks of a flat picture, biggest first', () => {
+  // 60% purple, 30% pink, 10% mint
+  const d = fakeImage(100, 10, x => x < 60 ? [81, 70, 162] : x < 90 ? [255, 92, 205] : [120, 240, 200]);
+  const p = extractPalette(d, { count: 3 });
+  eq(p.map(c => c.hex), ['#5146A2', '#FF5CCD', '#78F0C8']);
+  near(p[0].share, 0.6, 0.01); near(p[1].share, 0.3, 0.01); near(p[2].share, 0.1, 0.01);
+});
+test('extractPalette keeps a small bright accent next to a big background', () => {
+  const d = fakeImage(100, 100, (x, y) => x > 95 && y > 95 ? [255, 214, 0] : [20 + (x % 6), 22, 40 + (y % 6)]);
+  const p = extractPalette(d, { count: 4 });
+  const accent = p.find(c => U.deltaE(c.hex, '#FFD600') < 0.02);
+  ok(accent, 'accent missing: ' + p.map(c => c.hex));
+  ok(accent.share < 0.01 && p[p.length - 1] === accent, 'accent covers the least, so it comes last');
+});
+test('extractPalette is deterministic, skips see-through pixels, handles empty and one-color pictures', () => {
+  const rand2 = createRandom('photo');
+  const d = fakeImage(64, 64, () => [rand2.int(0, 255), rand2.int(0, 255), rand2.int(0, 255)]);
+  const a = extractPalette(d, { count: 6 }), b = extractPalette(d, { count: 6 });
+  eq(a, b); eq(a.length, 6);
+  near(a.reduce((s, c) => s + c.share, 0), 1, 1e-9, 'shares add to 1');
+  ok(a.every(c => U.normalizeHex(c.hex) === c.hex), 'valid HEX');
+  eq(extractPalette(fakeImage(8, 8, () => [0, 0, 0, 0])), []);
+  eq(extractPalette(new Uint8ClampedArray(0)), []);
+  eq(extractPalette(fakeImage(8, 8, () => [10, 200, 30])).map(c => c.hex), ['#0AC81E']);
+  eq(photoPaletteId(a), photoPaletteId(b));
+  ok(photoPaletteId(a) !== photoPaletteId(a.slice(1)));
+});
+
 export async function runAll() {
   const results = [];
   for (const t of tests) {

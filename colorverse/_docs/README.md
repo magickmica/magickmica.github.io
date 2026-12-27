@@ -26,9 +26,10 @@ colorverse/
     variation-engine.js Alternate Realities
     palette-engine.js   12 palette families, deterministic, versioned (PALETTE_VERSION)
     color-insight.js    plain-language color and palette facts, pair matrix (numbers only, no invented meaning)
+    image-palette.js    exact pixel and small-area colors, and a photo's main colors (Pick From a Photo)
   model/                                 profile shapes, the basket/profiles store, the sample profile
   export/                                Markdown/JSON export (profile-export.js) and import (profile-import.js)
-  ui/                                    page pieces (portal, realities, universe, contrast-lab, basket, library, transfer, helpers)
+  ui/                                    page pieces (portal, photo-picker, realities, universe, contrast-lab, basket, library, transfer, helpers)
   tests/index.html                       open in a browser to run the engine tests
   tests/run-node.mjs                     or: node colorverse/tests/run-node.mjs
   _docs/                                 these notes and the master spec (not published)
@@ -45,6 +46,7 @@ python3 -m http.server 8000
 ## Storage
 
 - `sessionStorage` `mm_colorverse_session_v1`: recent colors for this visit.
+- Photos in Pick From a Photo are never stored or sent anywhere; they live only in the page until it closes.
 - The current color is in the address (`?c=5146A2`), so refresh and shared links keep it.
 - `localStorage` `mm_colorverse_v1`: the basket (working profile). `mm_colorverse_profiles_v1`: saved profiles. Both `{ v: 1, … }`, re-validated on every load; unreadable data is copied to `<key>.recovered` instead of being deleted.
 

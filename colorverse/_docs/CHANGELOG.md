@@ -1,5 +1,15 @@
 # Magick Mica Colorverse · Changelog
 
+## Pick From a Photo (27 Dec 2026)
+
+**Added** (all inside `colorverse/`; no other file on the site changed)
+- A "Pick From a Photo" panel under the Color Portal (`ui/photo-picker.js`). Choose a photo, drop one in, or paste a screenshot. Tap or click anywhere on it to grab that exact pixel's color. On phones, dragging a finger shows a magnifier above it; on a computer the magnifier follows the mouse. Arrow keys move the crosshair (Shift for 10 px) and Enter picks, for keyboard users.
+- Optional "Average a tiny area" (3×3 pixels) to smooth photo grain.
+- Each pick can become the base color, go into the basket (with a note naming the photo), or be copied. Picks from the current photo gather in a row and can be added together as a palette.
+- "Main colors in this photo": 4, 6, 8 or 10 colors, biggest first, each labeled with how much of the photo it covers. Add the whole palette or single colors.
+- `engine/image-palette.js`: pure `pixelAt`, `averageAt`, `extractPalette` (OKLab clustering, deterministic) and `photoPaletteId`. 5 new tests (74 total).
+- The photo is drawn into a canvas on the page and never leaves the device: no upload, nothing stored. Very large photos are scaled to 2000 px on the longest side first.
+
 ## Phase 4: Contrast Checker, color insight and polish (14 Dec 2026)
 
 **Added** (all inside `colorverse/`; no other file on the site changed)

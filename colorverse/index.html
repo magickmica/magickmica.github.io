@@ -13,7 +13,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&family=Space+Grotesk:wght@400;500&family=Space+Mono:wght@400;700&family=Silkscreen&display=swap">
 <link rel="stylesheet" href="../wonder-machine/shared/tokens.css?v=1">
 <link rel="stylesheet" href="../wonder-machine/shared/components.css?v=1">
-<link rel="stylesheet" href="colorverse.css?v=4">
+<link rel="stylesheet" href="colorverse.css?v=5">
 </head>
 <body class="wm-body cv">
 <a class="wm-skip" href="#main">Skip to the studio</a>
@@ -39,7 +39,7 @@
     <p class="wm-kicker">Magick Mica TV · Color Lab</p>
     <h1 id="cv-title" class="cv-h1"><span class="wm-holo-text">Colorverse</span></h1>
     <p class="cv-tagline">Every color has another universe.</p>
-    <p class="cv-lede">Start with one color. See its exact values, step into its alternate realities, and open twelve palette families built from it. Everything is calculated here in your browser: no account, no upload.</p>
+    <p class="cv-lede">Start with one color. See its exact values, step into its alternate realities, and open twelve palette families built from it. Or bring a photo and pick colors straight from it. Everything is calculated here in your browser: no account, and your photos never leave your device.</p>
   </section>
 
   <!-- ── COLOR PORTAL ── -->
@@ -110,6 +110,57 @@
     </div>
   </section>
 
+  <!-- ── PICK FROM A PHOTO ── -->
+  <section class="wm-panel cv-photo" aria-labelledby="cv-photo-title">
+    <div class="cv-section-head">
+      <div>
+        <h2 id="cv-photo-title" class="wm-panel__title">Pick From a Photo</h2>
+        <p class="cv-sub">Bring a picture and tap anywhere on it to grab that exact color. Colorverse also pulls out the photo’s main colors as a palette. Your photo stays on your device: it is never uploaded or saved.</p>
+      </div>
+    </div>
+
+    <label class="cv-photo__drop" id="cv-photo-drop">
+      <input type="file" id="cv-photo-file" class="wm-sr-only" accept="image/*">
+      <span class="cv-photo__drop-icon" aria-hidden="true">◐</span>
+      <span class="wm-btn wm-btn--small" id="cv-photo-choose" tabindex="-1">Choose a photo</span>
+      <span class="cv-photo__drop-hint">or drop one here, or paste a screenshot. JPG, PNG, WebP or GIF.</span>
+    </label>
+
+    <div class="cv-photo__work" id="cv-photo-work" hidden>
+      <div class="cv-photo__stage" id="cv-photo-stage">
+        <canvas id="cv-photo-canvas" width="1" height="1" tabindex="0" role="img" aria-label="Your photo"></canvas>
+        <span class="cv-photo__marker" id="cv-photo-marker" aria-hidden="true"></span>
+        <canvas class="cv-photo__loupe" id="cv-photo-loupe" width="132" height="132" aria-hidden="true" hidden></canvas>
+      </div>
+      <div class="cv-photo__side">
+        <div class="cv-photo__picked" id="cv-photo-picked" aria-live="off"></div>
+        <label class="cv-photo__opt"><input type="checkbox" id="cv-photo-smooth"> Average a tiny area <span class="cv-range">smooths photo grain</span></label>
+        <div class="cv-photo__picks-wrap">
+          <h3 class="wm-label">Your picks <span class="cv-range">this photo</span></h3>
+          <div id="cv-photo-picks"></div>
+        </div>
+        <div class="cv-photo__btns">
+          <button type="button" class="cv-mini" id="cv-photo-change">Use a different photo</button>
+          <button type="button" class="cv-mini" id="cv-photo-remove">Remove photo</button>
+        </div>
+      </div>
+      <div class="cv-photo__main">
+        <div class="cv-photo__main-head">
+          <h3 class="wm-label">Main colors in this photo</h3>
+          <label class="cv-photo__count"><span class="cv-range">How many</span>
+            <select class="wm-input" id="cv-photo-count">
+              <option value="4">4</option>
+              <option value="6" selected>6</option>
+              <option value="8">8</option>
+              <option value="10">10</option>
+            </select>
+          </label>
+        </div>
+        <div id="cv-photo-palette"></div>
+      </div>
+    </div>
+  </section>
+
   <!-- ── ALTERNATE REALITIES ── -->
   <section class="wm-panel cv-realities" aria-labelledby="cv-real-title">
     <div class="cv-section-head">
@@ -157,7 +208,7 @@
   </section>
 
   <aside class="wm-privacy cv-privacy">
-    <p><b>Your colors stay with you.</b> Colorverse does all its math in this browser, and your basket and profiles are saved in this browser on this device only (not synced). Nothing you type is sent anywhere. Names are descriptive suggestions, not official color names, and CMYK is a screen approximation, not a print proof.</p>
+    <p><b>Your colors stay with you.</b> Colorverse does all its math in this browser, and your basket and profiles are saved in this browser on this device only (not synced). Nothing you type is sent anywhere, and photos you pick colors from stay on your device: they are never uploaded or saved. Names are descriptive suggestions, not official color names, and CMYK is a screen approximation, not a print proof.</p>
   </aside>
 </main>
 
@@ -221,7 +272,7 @@
   </div>
 </footer>
 
-<script type="module" src="app.js?v=4"></script>
+<script type="module" src="app.js?v=5"></script>
 <script src="../mm-nav.js?v=3" defer></script>
 </body>
 </html>
