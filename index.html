@@ -2138,72 +2138,171 @@ else{live.textContent='Every door is open now. Catch up on all of them'}})();</s
 
 <!-- ============ WONDER KEEPERS · paid membership feature ============ -->
 <style id="wk-css">
-.wk{position:relative;z-index:1;padding:clamp(34px,4vw,58px) 0 clamp(40px,5vw,66px);color:#fff;overflow:hidden;scroll-margin-top:108px;
-  background:radial-gradient(50% 60% at 12% 0%,rgba(180,140,255,.32),transparent 70%),radial-gradient(45% 60% at 92% 90%,rgba(255,122,217,.22),transparent 70%),linear-gradient(180deg,#1a0f30,#1a0620)}
-.wk-in{width:min(1080px,92vw);margin:0 auto;text-align:center}
-.wk-k{margin:0 0 12px;font:400 12px/1.4 Silkscreen,monospace;letter-spacing:.18em;text-transform:uppercase;color:#ffd36e}
-.wk-h{margin:0;font:700 clamp(27px,4vw,50px)/1.08 Orbitron,sans-serif;color:#ffd36e;text-shadow:0 0 26px rgba(255,211,110,.35);text-wrap:balance}
-.wk-sub{margin:14px auto 0;max-width:60ch;font:400 clamp(14px,1.2vw,16px)/1.6 "IBM Plex Mono",monospace;color:rgba(255,255,255,.86)}
+/* Wonder Keepers: holo glow-up. Motion is CSS only and stops for reduced motion. */
+@property --wk-a{syntax:"<angle>";inherits:false;initial-value:0deg}
+.wk{position:relative;z-index:1;isolation:isolate;padding:clamp(40px,5vw,72px) 0 clamp(44px,5.5vw,76px);color:#fff;overflow:hidden;scroll-margin-top:108px;
+  background:radial-gradient(50% 60% at 12% 0%,rgba(180,140,255,.34),transparent 70%),radial-gradient(45% 60% at 92% 90%,rgba(255,122,217,.24),transparent 70%),linear-gradient(180deg,#1a0f30,#1a0620)}
+.wk::before{content:"";position:absolute;inset:-30%;z-index:-1;pointer-events:none;opacity:.5;filter:blur(70px);
+  background:conic-gradient(from 0deg at 50% 50%,rgba(255,211,110,.0),rgba(255,154,224,.35),rgba(180,140,255,.0),rgba(126,232,208,.3),rgba(255,211,110,.0));animation:wk-drift 28s linear infinite}
+.wk::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;opacity:.55;
+  background:radial-gradient(1.5px 1.5px at 8% 18%,#fff,transparent),radial-gradient(1px 1px at 22% 62%,#ffd36e,transparent),radial-gradient(1.5px 1.5px at 41% 12%,#ff9ae0,transparent),radial-gradient(1px 1px at 63% 40%,#fff,transparent),radial-gradient(1.5px 1.5px at 78% 14%,#7ee8d0,transparent),radial-gradient(1px 1px at 90% 58%,#fff,transparent),radial-gradient(1.5px 1.5px at 33% 88%,#b48cff,transparent),radial-gradient(1px 1px at 70% 82%,#ffd36e,transparent);
+  animation:wk-twinkle 4.5s ease-in-out infinite alternate}
+@keyframes wk-drift{to{transform:rotate(360deg)}}
+@keyframes wk-twinkle{to{opacity:.2}}
+.wk-in{width:min(1120px,92vw);margin:0 auto;text-align:center}
+.wk-k{display:inline-block;margin:0 0 14px;padding:7px 14px;border-radius:999px;font:400 11.5px/1.2 Silkscreen,monospace;letter-spacing:.18em;text-transform:uppercase;color:#ffd36e;background:rgba(255,211,110,.1);box-shadow:inset 0 0 0 1px rgba(255,211,110,.45)}
+.wk-h{margin:0;font:700 clamp(30px,5vw,62px)/1.05 Orbitron,sans-serif;text-wrap:balance;color:#ffd36e;
+  background:linear-gradient(90deg,#ffd36e,#ff9ae0 25%,#c9a2ff 50%,#7ee8d0 75%,#ffd36e) 0 0/200% 100%;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;
+  filter:drop-shadow(0 0 22px rgba(255,154,224,.35));animation:wk-sheen 9s linear infinite}
+@keyframes wk-sheen{to{background-position:-200% 0}}
+.wk-sub{margin:16px auto 0;max-width:62ch;font:400 clamp(14px,1.2vw,16.5px)/1.6 "IBM Plex Mono",monospace;color:rgba(255,255,255,.88)}
+.wk-stats{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin:20px 0 0;padding:0;list-style:none}
+.wk-stats li{display:flex;align-items:baseline;gap:8px;padding:9px 16px;border-radius:14px;font:400 12.5px/1.2 "IBM Plex Mono",monospace;color:rgba(255,255,255,.82);background:rgba(255,255,255,.05);box-shadow:inset 0 0 0 1px rgba(255,255,255,.14)}
+.wk-stats b{font:700 20px/1 Orbitron,sans-serif;color:#fff}
 .wk-in2{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px 14px;margin:18px auto 0;padding:10px 12px 10px 18px;width:fit-content;max-width:100%;border-radius:999px;background:rgba(255,211,110,.08);box-shadow:inset 0 0 0 1.5px rgba(255,211,110,.5)}
 .wk-in2 span{font:400 13.5px/1.4 "IBM Plex Mono",monospace;color:rgba(255,255,255,.88)}
 .wk-login{display:inline-flex;align-items:center;gap:7px;padding:10px 18px;border-radius:999px;text-decoration:none;font:700 13.5px/1.2 "IBM Plex Mono",monospace;color:#1a0f30;background:#ffd36e;transition:transform .2s}
 .wk-login:hover{transform:translateY(-2px)}
 .wk-login:focus-visible{outline:3px solid #fff;outline-offset:3px}
 @media(max-width:480px){.wk-in2{border-radius:18px;padding:12px 14px}}
-.wk-perks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(12px,1.6vw,18px);margin:clamp(22px,2.8vw,32px) 0 0;padding:0;list-style:none;text-align:left}
-.wk-perk{position:relative;transition:transform .2s,box-shadow .2s;display:flex;flex-direction:column;border-radius:18px;overflow:hidden;background:#160b2a;box-shadow:0 0 0 1.5px rgba(180,140,255,.55),0 18px 40px -22px #000}
-.wk-perk img,.wk-perk video{display:block;width:100%;height:auto;aspect-ratio:3/2;object-fit:cover}
-.wk-perk div{padding:14px 16px 16px}
+/* shelf headings */
+.wk-shelf{display:flex;align-items:center;gap:14px;margin:clamp(30px,3.6vw,44px) 0 14px;text-align:left}
+.wk-shelf h3{margin:0;font:400 clamp(26px,3vw,36px)/1 "Sedgwick Ave Display",cursive;color:#fff;text-shadow:0 0 18px rgba(255,154,224,.55);white-space:nowrap}
+.wk-shelf p{margin:0;font:400 12.5px/1.4 "IBM Plex Mono",monospace;color:rgba(255,255,255,.7)}
+.wk-shelf::after{content:"";flex:1;height:2px;border-radius:2px;background:linear-gradient(90deg,#ff9ae0,rgba(180,140,255,.5),transparent)}
+/* cards */
+.wk-perks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(12px,1.6vw,18px);margin:0;padding:0;list-style:none;text-align:left}
+.wk-perks--all{grid-template-columns:repeat(4,minmax(0,1fr))}
+.wk-perk{position:relative;display:flex;flex-direction:column;border-radius:20px;overflow:hidden;background:#160b2a;box-shadow:0 0 0 1.5px rgba(180,140,255,.5),0 18px 40px -22px #000;transition:transform .25s ease,box-shadow .25s ease}
+.wk-pic{position:relative;display:block;overflow:hidden;aspect-ratio:3/2;background:#0e0620}
+.wk-pic img,.wk-pic video{display:block;width:100%;height:100%;object-fit:cover;transition:transform .5s cubic-bezier(.2,.8,.2,1)}
+.wk-pic::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(115deg,transparent 30%,rgba(255,255,255,.28) 45%,transparent 60%) 200% 0/250% 100% no-repeat}
+.wk-perk:hover .wk-pic img,.wk-perk:hover .wk-pic video,.wk-perk:focus-within .wk-pic img{transform:scale(1.06)}
+.wk-perk:hover .wk-pic::after{animation:wk-glint .9s ease-out}
+@keyframes wk-glint{from{background-position:200% 0}to{background-position:-100% 0}}
+.wk-perk:hover{transform:translateY(-5px) rotate(-.4deg);box-shadow:0 0 0 2px #ff9ae0,0 26px 50px -20px rgba(255,122,217,.65)}
+.wk-perk:nth-child(even):hover{transform:translateY(-5px) rotate(.4deg)}
+.wk-txt{display:flex;flex-direction:column;flex:1;padding:14px 16px 16px}
 .wk-perk b{display:block;font:700 16px/1.25 Orbitron,sans-serif}
 .wk-perk p{margin:7px 0 0;font:400 13.5px/1.55 "IBM Plex Mono",monospace;color:rgba(255,255,255,.8)}
-.wk-perk small{display:block;margin-top:9px;font:700 12px/1.3 "IBM Plex Mono",monospace;color:#ff9ae0}
 .wk-open{color:inherit;text-decoration:none}
 .wk-open i{font-style:normal;color:#ff9ae0}
-.wk-open::after{content:"";position:absolute;inset:0;border-radius:18px}
-.wk-perk:hover{transform:translateY(-3px);box-shadow:0 0 0 2px #ff9ae0,0 22px 44px -20px rgba(255,122,217,.6)}
+.wk-open::after{content:"";position:absolute;inset:0;border-radius:20px}
 .wk-open:focus-visible{outline:none}
-.wk-open:focus-visible::after{outline:3px solid #fff;outline-offset:3px}
-.wk-perk small a{position:relative;z-index:1;display:inline-block;padding:6px 4px;margin:-6px -4px;color:inherit;text-decoration:underline;text-underline-offset:3px}
-.wk-perk small a:focus-visible{outline:2px solid #fff}
-.wk-join{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(12px,1.6vw,18px);margin-top:clamp(14px,1.8vw,20px);text-align:left}
-.wk-plan{display:flex;flex-direction:column;gap:8px;padding:20px 22px 22px;border-radius:18px;background:rgba(255,255,255,.05);box-shadow:inset 0 0 0 1.5px var(--c)}
-.wk-plan h3{margin:0;font:700 19px/1.2 Orbitron,sans-serif;color:var(--c)}
+.wk-open:focus-visible::after{outline:3px solid #fff;outline-offset:-3px}
+.wk-tier{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:auto;padding-top:12px}
+.wk-tier a,.wk-tier span{position:relative;z-index:1;display:inline-block;padding:5px 10px;border-radius:999px;text-decoration:none;font:700 10.5px/1 Silkscreen,monospace;letter-spacing:.1em}
+.wk-tier .t-tv{color:#1a0f30;background:#ffd36e}
+.wk-tier .t-art{color:#1a0f30;background:#ff9ae0}
+.wk-tier a:hover{filter:brightness(1.12)}
+.wk-tier a:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.wk-tier .t-note{padding-left:2px;font:400 11.5px/1.2 "IBM Plex Mono",monospace;letter-spacing:0;color:rgba(255,255,255,.65)}
+/* stickers */
+.wk-new{position:absolute;top:10px;right:10px;z-index:1;padding:5px 10px 4px;border-radius:8px;font:400 15px/1 "Sedgwick Ave Display",cursive;color:#1a0620;background:#7ee8d0;box-shadow:0 4px 14px -4px rgba(0,0,0,.6);transform:rotate(-5deg)}
+.wk-new--beta{background:#c9a2ff}
+/* the big ones */
+.wk-perks--new .wk-hot{grid-column:span 2;grid-row:span 2}
+.wk-perks--new .wk-hot2{grid-column:2/span 2;grid-row:3/span 2}
+.wk-hot{border:2px solid transparent;box-shadow:0 30px 70px -30px rgba(255,122,217,.7);
+  background:linear-gradient(#160b2a,#160b2a) padding-box,conic-gradient(from var(--wk-a),#ffd36e,#ff9ae0,#c9a2ff,#7ee8d0,#ffd36e) border-box;animation:wk-spin 6s linear infinite}
+@keyframes wk-spin{to{--wk-a:360deg}}
+.wk-hot:hover,.wk-hot:nth-child(even):hover{transform:translateY(-5px);box-shadow:0 34px 80px -28px rgba(255,122,217,.9)}
+.wk-hot .wk-pic{flex:1;aspect-ratio:auto;min-height:0}
+.wk-hot .wk-txt{flex:none;padding:18px 22px 22px}
+.wk-hot b{font:400 clamp(34px,4vw,50px)/1 "Sedgwick Ave Display",cursive;letter-spacing:.01em;text-shadow:0 0 20px rgba(255,154,224,.55)}
+.wk-hot p{font-size:14.5px}
+.wk-hot .wk-new{top:16px;right:auto;left:16px;padding:8px 14px 6px;font-size:22px;animation:wk-wiggle 2.8s ease-in-out infinite}
+@keyframes wk-wiggle{0%,80%,100%{transform:rotate(-6deg)}85%{transform:rotate(4deg) scale(1.08)}90%{transform:rotate(-8deg)}95%{transform:rotate(2deg)}}
+.wk-chips{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 0;padding:0;list-style:none}
+.wk-chips li{padding:5px 10px;border-radius:999px;font:500 11.5px/1 "IBM Plex Mono",monospace;color:#ffe4f6;background:rgba(255,154,224,.12);box-shadow:inset 0 0 0 1px rgba(255,154,224,.4)}
+.wk-go{align-self:flex-start;margin-top:14px;padding:11px 18px;border-radius:999px;font:700 13px/1 "IBM Plex Mono",monospace;color:#1a0620;background:linear-gradient(90deg,#ff9ae0,#ffd36e)}
+/* the sealed next-drop tile */
+.wk-perks>li:not(.wk-perk){display:flex}
+.wk-seal{flex:1}
+.wk-seal{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:22px 16px;border-radius:20px;text-align:center;text-decoration:none;color:#fff;
+  background:repeating-linear-gradient(135deg,rgba(255,255,255,.04) 0 10px,transparent 10px 20px),#140924;box-shadow:inset 0 0 0 1.5px rgba(255,211,110,.45);transition:transform .25s,box-shadow .25s}
+.wk-seal:hover{transform:translateY(-5px);box-shadow:inset 0 0 0 2px #ffd36e,0 22px 44px -22px rgba(255,211,110,.6)}
+.wk-seal:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.wk-seal span{font-size:34px;animation:wk-bob 3s ease-in-out infinite}
+@keyframes wk-bob{50%{transform:translateY(-5px)}}
+.wk-seal b{font:700 15px/1.25 Orbitron,sans-serif;color:#ffd36e}
+.wk-seal small{font:400 12.5px/1.5 "IBM Plex Mono",monospace;color:rgba(255,255,255,.75)}
+/* plans */
+.wk-join{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(12px,1.6vw,18px);margin-top:clamp(30px,3.6vw,44px);text-align:left}
+.wk-plan{position:relative;display:flex;flex-direction:column;gap:10px;padding:24px 24px 24px;border-radius:22px;overflow:hidden;
+  background:radial-gradient(80% 100% at 100% 0%,color-mix(in srgb,var(--c) 18%,transparent),transparent 70%),rgba(255,255,255,.04);box-shadow:inset 0 0 0 1.5px var(--c)}
+.wk-plan h3{margin:0;font:700 21px/1.2 Orbitron,sans-serif;color:var(--c)}
 .wk-plan p{margin:0;font:400 14px/1.55 "IBM Plex Mono",monospace;color:rgba(255,255,255,.86)}
 .wk-plan strong{color:#fff}
-.wk-btn{display:block;margin-top:auto;padding:16px 18px;border-radius:999px;text-align:center;text-decoration:none;font:700 14px/1.25 "IBM Plex Mono",monospace;color:#1a0f30;background:var(--c);transition:transform .2s}
+.wk-plan ul{display:flex;flex-wrap:wrap;gap:6px;margin:0;padding:0;list-style:none}
+.wk-plan li{padding:5px 10px;border-radius:999px;font:500 11.5px/1 "IBM Plex Mono",monospace;color:#fff;background:color-mix(in srgb,var(--c) 14%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--c) 50%,transparent)}
+.wk-plan li a{color:inherit}
+.wk-best{position:absolute;top:16px;right:-38px;padding:6px 44px;transform:rotate(35deg);font:400 10px/1 Silkscreen,monospace;letter-spacing:.14em;color:#1a0620;background:var(--c)}
+.wk-btn{position:relative;display:block;overflow:hidden;margin-top:auto;padding:16px 18px;border-radius:999px;text-align:center;text-decoration:none;font:700 14px/1.25 "IBM Plex Mono",monospace;color:#1a0f30;background:var(--c);transition:transform .2s}
+.wk-btn::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 35%,rgba(255,255,255,.55) 48%,transparent 60%) -150% 0/250% 100% no-repeat;animation:wk-btn 4.5s ease-in-out infinite}
+@keyframes wk-btn{55%,100%{background-position:150% 0}}
 .wk-btn:hover{transform:translateY(-2px)}
 .wk-btn:focus-visible,.wk-foot a:focus-visible{outline:3px solid #fff;outline-offset:4px}
 .wk-foot{margin:18px 0 0;font:400 13.5px/1.9 "IBM Plex Mono",monospace;color:rgba(255,255,255,.8)}
 .wk-foot a{color:#ffd36e;text-underline-offset:3px}
-@media(max-width:1000px){.wk-perks{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:760px){
-  .wk-perks{grid-template-columns:1fr;gap:10px}
-  .wk-perk{flex-direction:row;align-items:center}
-  .wk-perk img,.wk-perk video{width:38%;flex:none;align-self:stretch;height:auto;aspect-ratio:auto;min-height:118px}
-  .wk-perk:nth-child(2) img,.wk-perk:nth-child(3) img{object-position:100% 50%}
-  .wk-perk div{padding:12px 14px}
-  .wk-perk b{font-size:14.5px}
-  .wk-perk p{font-size:13px;line-height:1.45}
+@supports not (color:color-mix(in srgb,red,blue)){.wk-plan{background:rgba(255,255,255,.05)}.wk-plan li{background:rgba(255,255,255,.08)}}
+@media(max-width:1000px){
+  .wk-perks,.wk-perks--all{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .wk-perks--new{grid-auto-flow:dense}
+  .wk-perks--new .wk-hot,.wk-perks--new .wk-hot2{grid-column:1/-1;grid-row:auto}
+  .wk-hot .wk-pic{flex:none;aspect-ratio:3/2}}
+@media(max-width:640px){
+  .wk-shelf{flex-wrap:wrap;gap:6px 12px}.wk-shelf::after{display:none}
+  .wk-perks,.wk-perks--all{grid-template-columns:1fr;gap:10px}
+  .wk-perk:not(.wk-hot){flex-direction:row;align-items:stretch}
+  .wk-perk:not(.wk-hot) .wk-pic{width:38%;flex:none;aspect-ratio:auto;min-height:124px}
+  .wk-perk:not(.wk-hot) .wk-txt{padding:12px 14px}
+  .wk-perk:not(.wk-hot) b{font-size:14.5px}
+  .wk-perk:not(.wk-hot) p{font-size:13px;line-height:1.45}
+  .wk-perk:not(.wk-hot) .wk-new{top:6px;right:auto;left:6px;font-size:13px}
+  .wk-hot .wk-txt{padding:16px 18px 18px}
+  .wk-seal{flex-direction:row;flex-wrap:wrap;text-align:left;justify-content:flex-start}
   .wk-join{grid-template-columns:1fr}}
-@media(prefers-reduced-motion:reduce){.wk-btn,.wk-perk{transition:none}.wk-perk:hover{transform:none}}
+@media(prefers-reduced-motion:reduce){
+  .wk::before,.wk::after,.wk-h,.wk-hot,.wk-hot .wk-new,.wk-seal span,.wk-btn::after{animation:none}
+  .wk-btn,.wk-perk,.wk-seal,.wk-pic img,.wk-pic video{transition:none}
+  .wk-perk:hover,.wk-perk:nth-child(even):hover,.wk-hot:hover,.wk-seal:hover{transform:none}
+  .wk-perk:hover .wk-pic img,.wk-perk:hover .wk-pic video,.wk-perk:focus-within .wk-pic img{transform:none}
+  .wk-perk:hover .wk-pic::after{animation:none}}
 </style>
 <section class="wk" id="wonder-keepers" aria-labelledby="wk-h">
 <div class="wk-in">
 <p class="wk-k">🗝️ Paid membership</p>
 <h2 class="wk-h" id="wk-h">Become a Wonder Keeper</h2>
-<p class="wk-sub">My paid members get their own creative labs, plus first look at new builds before anyone else. These six are open to members now.</p>
+<p class="wk-sub">My paid members get their own creative labs, plus first look at every new build before anyone else. Thirteen are open to members right now, and new ones land every week.</p>
+<ul class="wk-stats" aria-label="At a glance"><li><b>13</b> labs open now</li><li><b>6</b> new this week</li><li><b>MP4 · GIF · PNG</b> save what you make</li></ul>
 <p class="wk-in2"><span>Already a Wonder Keeper?</span><a class="wk-login" href="https://magickmica-members.vercel.app/login/">🗝️ Member login →</a></p>
-<ul class="wk-perks">
-<li class="wk-perk"><img src="keepers/kaleidoscope-lab.webp" width="800" height="533" alt="" decoding="async"><div><b><a class="wk-open" href="https://magickmica.substack.com/perks" target="_blank" rel="noopener">Kaleidoscope Lab <i aria-hidden="true">↗</i><span class="sr-only"> (opens in a new tab)</span></a></b><p>Turn any picture into a spinning, glowing mandala.</p><small>With <a href="https://magickmica.substack.com/perks" target="_blank" rel="noopener" aria-label="Magick Mica TV perks (opens in a new tab)">TV</a> or <a href="https://magickmicaart.substack.com/perks" target="_blank" rel="noopener" aria-label="Magick Mica Art perks (opens in a new tab)">Art</a></small></div></li>
-<li class="wk-perk"><img src="keepers/stop-motion-collage.webp" width="800" height="533" alt="" decoding="async"><div><b><a class="wk-open" href="https://magickmicaart.substack.com/perks" target="_blank" rel="noopener">Stop-Motion Collage <i aria-hidden="true">↗</i><span class="sr-only"> (opens in a new tab)</span></a></b><p>Drop in photos, get a jittery paper animation.</p><small>With <a href="https://magickmica.substack.com/perks" target="_blank" rel="noopener" aria-label="Magick Mica TV perks (opens in a new tab)">TV</a> or <a href="https://magickmicaart.substack.com/perks" target="_blank" rel="noopener" aria-label="Magick Mica Art perks (opens in a new tab)">Art</a></small></div></li>
-<li class="wk-perk"><img src="keepers/retro-filter-lab.webp" width="800" height="533" alt="" decoding="async"><div><b><a class="wk-open" href="https://magickmica.substack.com/perks" target="_blank" rel="noopener">Retro Filter Lab <i aria-hidden="true">↗</i><span class="sr-only"> (opens in a new tab)</span></a></b><p>Give any picture a moving VHS, Super 8 or 8-bit look.</p><small>With <a href="https://magickmica.substack.com/perks" target="_blank" rel="noopener" aria-label="Magick Mica TV perks (opens in a new tab)">TV</a> or <a href="https://magickmicaart.substack.com/perks" target="_blank" rel="noopener" aria-label="Magick Mica Art perks (opens in a new tab)">Art</a></small></div></li>
-<li class="wk-perk"><video id="wk-wobble" src="keepers/wobble-land.mp4" poster="keepers/wobble-land.webp" width="640" height="426" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video><div><b><a class="wk-open" href="https://magickmicaart.substack.com/perks" target="_blank" rel="noopener">Wobble Land <i aria-hidden="true">↗</i><span class="sr-only"> (opens in a new tab)</span></a></b><p>Turn any picture into a wobbly, hand-drawn cartoon loop.</p><small>With Art</small></div></li>
-<li class="wk-perk"><img src="keepers/get-notes.webp" width="800" height="533" alt="" decoding="async" loading="lazy"><div><b><a class="wk-open" href="get-notes.html">Get Notes!</a></b><p>Save every Substack note you ever posted.</p><small>New with Art</small></div></li>
-<li class="wk-perk"><img src="keepers/get-articles.webp" width="800" height="533" alt="" decoding="async" loading="lazy"><div><b><a class="wk-open" href="get-articles.html">Get Articles!</a></b><p>Back up every post you ever published.</p><small>New with Art</small></div></li>
+
+<div class="wk-shelf"><h3>Just dropped</h3><p>New for Wonder Keepers</p></div>
+<ul class="wk-perks wk-perks--new">
+<li class="wk-perk wk-hot"><span class="wk-pic"><img src="keepers/pop-stop.webp" width="1200" height="800" alt="" decoding="async" loading="lazy"></span><span class="wk-new" aria-hidden="true">Fresh paint!</span><div class="wk-txt"><b><a class="wk-open" href="https://magickmica-members.vercel.app/early/014/" target="_blank" rel="noopener">Pop Stop <i aria-hidden="true">↗</i><span class="sr-only"> (members only, opens in a new tab)</span></a></b><p>Turn any picture into pop art prints with comic dots, paint splatter and your own graffiti tag.</p><ul class="wk-chips" aria-label="Print styles"><li>Comic dots</li><li>Silkscreen</li><li>Stencil</li><li>Spray can</li><li>Nine prints</li></ul><span class="wk-tier"><a class="t-art" href="https://magickmicaart.substack.com/perks" target="_blank" rel="noopener" aria-label="Magick Mica Art perks (opens in a new tab)">ART</a><span class="t-note">Save it as a PNG or JPEG</span></span></div></li>
+<li class="wk-perk"><span class="wk-pic"><img src="keepers/note-search.webp" width="800" height="533" alt="" decoding="async" loading="lazy"></span><span class="wk-new" aria-hidden="true">New</span><div class="wk-txt"><b><a class="wk-open" href="https://magickmica-members.vercel.app/early/016/" target="_blank" rel="noopener">Note Search <i aria-hidden="true">↗</i><span class="sr-only"> (members only, opens in a new tab)</span></a></b><p>Search every Substack note you ever posted by word, phrase, year or picture.</p><span class="wk-tier"><a class="t-tv" href="https://magickmica.substack.com/perks" target="_blank" rel="noopener" aria-label="Magick Mica TV perks (opens in a new tab)">TV</a><a class="t-art" href="https://magickmicaart.substack.com/perks" target="_blank" rel="noopener" aria-label="Magick Mica Art perks (opens in a new tab)">ART</a></span></div></li>
+<li class="wk-perk"><span class="wk-pic"><img src="keepers/time-travel-studio.webp" width="800" height="533" alt="" decoding="async" loading="lazy"></span><span class="wk-new" aria-hidden="true">New</span><div class="wk-txt"><b><a class="wk-open" href="https://magickmica-members.vercel.app/early/011/" target="_blank" rel="noopener">Time Travel Photo Studio <i aria-hidden="true">↗</i><span class="sr-only"> (members only, opens in a new tab)</span></a></b><p>Send any photo back to 1920s sepia, a 1970s print or a 1990s camcorder.</p><span class="wk-tier"><a class="t-art" href="https://magickmicaart.substack.com/perks" target="_blank" rel="noopener" aria-label="Magick Mica Art perks (opens in a new tab)">ART</a></span></div></li>
+<li class="wk-perk"><span class="wk-pic"><img src="keepers/contrast-checker.webp" width="800" height="533" alt="" decoding="async" loading="lazy"></span><span class="wk-new" aria-hidden="true">New</span><div class="wk-txt"><b><a class="wk-open" href="https://magickmica-members.vercel.app/early/013/" target="_blank" rel="noopener">Contrast Checker <i aria-hidden="true">↗</i><span class="sr-only"> (members only, opens in a new tab)</span></a></b><p>See if people can read your text on any background, and get colors that work.</p><span class="wk-tier"><a class="t-art" href="https://magickmicaart.substack.com/perks" target="_blank" rel="noopener" aria-label="Magick Mica Art perks (opens in a new tab)">ART</a></span></div></li>
+<li class="wk-perk wk-hot wk-hot2"><span class="wk-pic"><img src="keepers/graffiti-font.webp" width="800" height="533" alt="" decoding="async" loading="lazy"></span><span class="wk-new" aria-hidden="true">Your own font!</span><div class="wk-txt"><b><a class="wk-open" href="https://magickmica-members.vercel.app/early/015/" target="_blank" rel="noopener">Graffiti Font Maker <i aria-hidden="true">↗</i><span class="sr-only"> (members only, opens in a new tab)</span></a></b><p>Draw or photograph your own letters, turn them into 3D graffiti, then save the picture or a real font.</p><ul class="wk-chips" aria-label="What you get"><li>Your handwriting</li><li>3D wall lettering</li><li>A real font file</li></ul><span class="wk-tier"><a class="t-art" href="https://magickmicaart.substack.com/perks" target="_blank" rel="noopener" aria-label="Magick Mica Art perks (opens in a new tab)">ART</a></span></div></li>
+<li class="wk-perk"><span class="wk-pic"><img src="keepers/tune-in-a-dream.webp" width="800" height="533" alt="" decoding="async" loading="lazy"></span><span class="wk-new wk-new--beta" aria-hidden="true">Beta</span><div class="wk-txt"><b><a class="wk-open" href="https://magickmica-members.vercel.app/early/010/" target="_blank" rel="noopener">Tune in a Dream <i aria-hidden="true">↗</i><span class="sr-only"> (members only, beta, opens in a new tab)</span></a></b><p>A 1990s TV that plays your prompt. Tap phrases to glitch it, then copy the prompt.</p><span class="wk-tier"><a class="t-art" href="https://magickmicaart.substack.com/perks" target="_blank" rel="noopener" aria-label="Magick Mica Art perks (opens in a new tab)">ART</a></span></div></li>
 </ul>
+
+<div class="wk-shelf"><h3>The labs</h3><p>Open to members now</p></div>
+<ul class="wk-perks wk-perks--all">
+<li class="wk-perk"><span class="wk-pic"><img src="keepers/kaleidoscope-lab.webp" width="800" height="533" alt="" decoding="async" loading="lazy"></span><div class="wk-txt"><b><a class="wk-open" href="https://magickmica.substack.com/perks" target="_blank" rel="noopener">Kaleidoscope Lab <i aria-hidden="true">↗</i><span class="sr-only"> (opens in a new tab)</span></a></b><p>Turn any picture into a spinning, glowing mandala.</p><span class="wk-tier"><a class="t-tv" href="https://magickmica.substack.com/perks" target="_blank" rel="noopener" aria-label="Magick Mica TV perks (opens in a new tab)">TV</a><a class="t-art" href="https://magickmicaart.substack.com/perks" target="_blank" rel="noopener" aria-label="Magick Mica Art perks (opens in a new tab)">ART</a></span></div></li>
+<li class="wk-perk"><span class="wk-pic"><img src="keepers/stop-motion-collage.webp" width="800" height="533" alt="" decoding="async" loading="lazy"></span><div class="wk-txt"><b><a class="wk-open" href="https://magickmicaart.substack.com/perks" target="_blank" rel="noopener">Stop-Motion Collage <i aria-hidden="true">↗</i><span class="sr-only"> (opens in a new tab)</span></a></b><p>Drop in photos, get a jittery paper animation.</p><span class="wk-tier"><a class="t-tv" href="https://magickmica.substack.com/perks" target="_blank" rel="noopener" aria-label="Magick Mica TV perks (opens in a new tab)">TV</a><a class="t-art" href="https://magickmicaart.substack.com/perks" target="_blank" rel="noopener" aria-label="Magick Mica Art perks (opens in a new tab)">ART</a></span></div></li>
+<li class="wk-perk"><span class="wk-pic"><img src="keepers/retro-filter-lab.webp" width="800" height="533" alt="" decoding="async" loading="lazy"></span><div class="wk-txt"><b><a class="wk-open" href="https://magickmica.substack.com/perks" target="_blank" rel="noopener">Retro Filter Lab <i aria-hidden="true">↗</i><span class="sr-only"> (opens in a new tab)</span></a></b><p>Give any picture a moving VHS, Super 8 or 8-bit look.</p><span class="wk-tier"><a class="t-tv" href="https://magickmica.substack.com/perks" target="_blank" rel="noopener" aria-label="Magick Mica TV perks (opens in a new tab)">TV</a><a class="t-art" href="https://magickmicaart.substack.com/perks" target="_blank" rel="noopener" aria-label="Magick Mica Art perks (opens in a new tab)">ART</a></span></div></li>
+<li class="wk-perk"><span class="wk-pic"><video id="wk-wobble" src="keepers/wobble-land.mp4" poster="keepers/wobble-land.webp" width="640" height="426" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video></span><div class="wk-txt"><b><a class="wk-open" href="https://magickmicaart.substack.com/perks" target="_blank" rel="noopener">Wobble Land <i aria-hidden="true">↗</i><span class="sr-only"> (opens in a new tab)</span></a></b><p>Turn any picture into a wobbly, hand-drawn cartoon loop.</p><span class="wk-tier"><a class="t-art" href="https://magickmicaart.substack.com/perks" target="_blank" rel="noopener" aria-label="Magick Mica Art perks (opens in a new tab)">ART</a></span></div></li>
+<li class="wk-perk"><span class="wk-pic"><img src="keepers/get-notes.webp" width="800" height="533" alt="" decoding="async" loading="lazy"></span><div class="wk-txt"><b><a class="wk-open" href="get-notes.html">Get Notes!</a></b><p>Save every Substack note you ever posted.</p><span class="wk-tier"><a class="t-art" href="https://magickmicaart.substack.com/perks" target="_blank" rel="noopener" aria-label="Magick Mica Art perks (opens in a new tab)">ART</a></span></div></li>
+<li class="wk-perk"><span class="wk-pic"><img src="keepers/get-articles.webp" width="800" height="533" alt="" decoding="async" loading="lazy"></span><div class="wk-txt"><b><a class="wk-open" href="get-articles.html">Get Articles!</a></b><p>Back up every post you ever published.</p><span class="wk-tier"><a class="t-art" href="https://magickmicaart.substack.com/perks" target="_blank" rel="noopener" aria-label="Magick Mica Art perks (opens in a new tab)">ART</a></span></div></li>
+<li class="wk-perk"><span class="wk-pic"><img src="keepers/type-transmission.webp" width="800" height="533" alt="" decoding="async" loading="lazy"></span><div class="wk-txt"><b><a class="wk-open" href="https://magickmica-members.vercel.app/early/007/" target="_blank" rel="noopener">Type Transmission <i aria-hidden="true">↗</i><span class="sr-only"> (members only, opens in a new tab)</span></a></b><p>Type a few lines and get looping animated words to save as an MP4 or GIF.</p><span class="wk-tier"><a class="t-art" href="https://magickmicaart.substack.com/perks" target="_blank" rel="noopener" aria-label="Magick Mica Art perks (opens in a new tab)">ART</a></span></div></li>
+<li><a class="wk-seal" href="wonder-keepers.html"><span aria-hidden="true">🔒</span><b>Next drop: sealed</b><small>Members see it first. Peek at what's coming →</small></a></li>
+</ul>
+
 <div class="wk-join">
-<div class="wk-plan" style="--c:#ffd36e"><h3>Magick Mica TV</h3><p>Kaleidoscope Lab, Stop-Motion Collage and Retro Filter Lab, plus the sealed TV builds. <strong>$7.77 a month or $77.77 a year.</strong></p><a class="wk-btn" href="https://magickmica.substack.com/subscribe?utm_source=site&amp;utm_medium=homepage&amp;utm_campaign=wonder-keepers" target="_blank" rel="noopener">Join on Magick Mica TV ↗<span class="sr-only"> (opens in a new tab)</span></a></div>
-<div class="wk-plan" style="--c:#ff9ae0"><h3>Magick Mica Art</h3><p>Everything in TV, plus Wobble Land, <a href="chromagick/" style="color:inherit">Chromagick</a>, Get Notes and Get Articles, plus the sealed Art builds.</p><a class="wk-btn" href="https://magickmicaart.substack.com/subscribe?utm_source=site&amp;utm_medium=homepage&amp;utm_campaign=wonder-keepers" target="_blank" rel="noopener">Join on Magick Mica Art ↗<span class="sr-only"> (opens in a new tab)</span></a></div>
+<div class="wk-plan" style="--c:#ffd36e"><h3>Magick Mica TV</h3><p><strong>$7.77 a month or $77.77 a year.</strong></p><ul aria-label="Included with TV"><li>Kaleidoscope Lab</li><li>Stop-Motion Collage</li><li>Retro Filter Lab</li><li>Note Search</li><li>The sealed TV builds</li></ul><a class="wk-btn" href="https://magickmica.substack.com/subscribe?utm_source=site&amp;utm_medium=homepage&amp;utm_campaign=wonder-keepers" target="_blank" rel="noopener">Join on Magick Mica TV ↗<span class="sr-only"> (opens in a new tab)</span></a></div>
+<div class="wk-plan" style="--c:#ff9ae0"><span class="wk-best" aria-hidden="true">Every lab</span><h3>Magick Mica Art</h3><p>Everything in TV, plus every Art lab:</p><ul aria-label="Included with Art"><li>Pop Stop</li><li>Graffiti Font Maker</li><li>Wobble Land</li><li>Time Travel Photo Studio</li><li>Type Transmission</li><li>Contrast Checker</li><li>Tune in a Dream</li><li><a href="chromagick/">Chromagick</a></li><li>Get Notes and Get Articles</li><li>The sealed Art builds</li></ul><a class="wk-btn" href="https://magickmicaart.substack.com/subscribe?utm_source=site&amp;utm_medium=homepage&amp;utm_campaign=wonder-keepers" target="_blank" rel="noopener">Join on Magick Mica Art ↗<span class="sr-only"> (opens in a new tab)</span></a></div>
 </div>
 <p class="wk-foot">Choose a paid plan on Substack to join. <a href="wonder-keepers.html">What's sealed?</a> · Already a member? <a href="https://magickmica-members.vercel.app/login/">Log in</a></p>
 <!-- ============ CRYSTALS CTA · the shop, now down here instead of in the top menu ============ -->
