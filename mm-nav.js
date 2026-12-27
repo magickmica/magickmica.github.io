@@ -186,6 +186,10 @@
   var SUBSCRIBE = 'https://magickmica.substack.com/subscribe?utm_source=magickmica.github.io'
     + '&utm_medium=site&utm_campaign=subscribe-box&utm_content=nav';
 
+  // Wonder Keepers (paid members) log in on the members site: a small key link
+  // in the bar on wide screens, and a row under the Subscribe card in the drawer
+  var LOGIN = 'https://magickmica-members.vercel.app/login/';
+
   // one highlighted call-to-action button beside Menu, on every screen size
   var CTA = ['academy/', 'AI Academy'];
 
@@ -305,6 +309,17 @@
     +   'letter-spacing:.12em;text-transform:uppercase;font-weight:700;color:#1a0820;'
     +   'background:linear-gradient(96deg,#ffd166,#ff9fd2);}'
     + '.mm-subcard:hover{border-color:#ffd166;box-shadow:0 0 22px rgba(255,209,102,.25)}'
+    + '.mm-login{display:none;align-items:center;gap:6px;white-space:nowrap;text-decoration:none;'
+    +   'font-size:11px;letter-spacing:.12em;text-transform:uppercase;font-weight:700;color:#e9e3ff;'
+    +   'border-radius:999px;padding:9px 10px;min-height:38px;box-sizing:border-box;}'
+    + '.mm-login:hover,.mm-login:focus-visible{color:#ffd166;background:rgba(255,209,102,.1);}'
+    + '@media(min-width:1100px){.mm-login{display:inline-flex}}'
+    + '@media(max-width:1299px){.mm-ride ~ .mm-login{display:none!important}}'
+    + '.mm-logrow{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:-8px 0 18px;padding:11px 14px;'
+    +   'border-radius:12px;text-decoration:none;font-size:12.5px;color:#d9d2ee;background:rgba(255,255,255,.04);'
+    +   'border:1px solid rgba(255,209,102,.3);}'
+    + '.mm-logrow b{color:#ffd166;font-weight:700;letter-spacing:.06em;white-space:nowrap}'
+    + '.mm-logrow:hover,.mm-logrow:focus-visible{border-color:#ffd166;background:rgba(255,209,102,.08);color:#fff}'
     + '@media(min-width:1100px){.mm-sub{display:inline-flex}}'
     + '@media(max-width:380px){.mm-bar{gap:7px;padding:9px 10px}.mm-cta,.mm-menu{padding:9px 11px}}'
 
@@ -460,6 +475,14 @@
       bar.appendChild(cta);
     }
 
+    var login = el('a', 'mm-login');
+    login.href = LOGIN;
+    login.setAttribute('aria-label', 'Member login');
+    var key = el('span', null, '\ud83d\udddd\ufe0f'); key.setAttribute('aria-hidden', 'true');
+    login.appendChild(key);
+    login.appendChild(el('span', null, 'Log in'));
+    bar.appendChild(login);
+
     var sub = el('a', 'mm-sub');
     sub.href = SUBSCRIBE; sub.target = '_blank'; sub.rel = 'noopener';
     sub.appendChild(el('span', null, '\u2726'));
@@ -507,6 +530,12 @@
     card.appendChild(el('small', null, 'Every new broadcast the moment it airs, plus subscriber-only transmissions.'));
     card.appendChild(el('span', null, 'Subscribe on Substack \u2197'));
     sheet.appendChild(card);
+
+    var logrow = el('a', 'mm-logrow');
+    logrow.href = LOGIN;
+    logrow.appendChild(el('span', null, 'Already a Wonder Keeper?'));
+    logrow.appendChild(el('b', null, '\ud83d\udddd\ufe0f Member login \u2192'));
+    sheet.appendChild(logrow);
 
     /* "Start here": the handful of pages most visitors want, as tiles */
     var featHrefs = {};
