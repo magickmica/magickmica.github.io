@@ -16,7 +16,7 @@
 <link rel="icon" href="favicon.ico">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;700&family=Silkscreen&family=Sedgwick+Ave+Display&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;700&family=Orbitron:wght@600;800&family=Silkscreen&family=Sedgwick+Ave+Display&display=swap" rel="stylesheet">
 <style>
 :root{--ink:#0d0418;--card:#1a0a2b;--line:rgba(255,255,255,.13);--txt:rgba(255,255,255,.86);--dim:rgba(255,255,255,.6);
   --pink:#ff7ac8;--gold:#ffce5c;--mint:#7ee8d0;--lav:#c9a2ff;--tv:#ffd36e;--art:#ff9ae0;--glow:var(--mint)}
@@ -153,25 +153,112 @@ h1{margin:0;font:400 clamp(64px,12vw,150px)/.86 "Sedgwick Ave Display",cursive;
 @media(max-width:760px){.decks{grid-template-columns:1fr}}
 .deck{display:flex;flex-direction:column;gap:16px;transition:transform .5s cubic-bezier(.3,1.4,.5,1)}
 .deck.on{transform:translateY(-6px)}
-.kc{--mx:50%;--my:30%;--rx:0deg;--ry:0deg;position:relative;aspect-ratio:1.7;border-radius:20px;overflow:hidden;padding:clamp(16px,2.4vw,24px);display:flex;flex-direction:column;justify-content:space-between;
-  transform:perspective(900px) rotateX(var(--rx)) rotateY(var(--ry));transition:transform .4s cubic-bezier(.2,.8,.3,1),box-shadow .5s;
-  background:linear-gradient(135deg,var(--c1),var(--c2));box-shadow:0 24px 50px -24px #000,inset 0 0 0 1px rgba(255,255,255,.25)}
-.deck.on .kc{box-shadow:0 30px 70px -20px color-mix(in srgb,var(--c) 70%,transparent),0 0 0 3px var(--c)}
-.kc::before{content:"";position:absolute;inset:0;mix-blend-mode:overlay;opacity:.9;
-  background:repeating-linear-gradient(115deg,rgba(255,255,255,0) 0 12px,rgba(255,255,255,.08) 12px 13px),
-             conic-gradient(from 200deg at var(--mx) var(--my),#ff7ac8,#ffce5c,#7ee8d0,#c9a2ff,#ff7ac8)}
-.kc::after{content:"";position:absolute;inset:0;background:radial-gradient(380px circle at var(--mx) var(--my),rgba(255,255,255,.5),transparent 40%);mix-blend-mode:soft-light}
-.kc>*{position:relative;z-index:1}
+/* 3000AD member keys: a dark holo card with a parallax scene, a foil frame and a thick 3D key that spins */
+@property --px{syntax:'<number>';inherits:true;initial-value:0}
+@property --py{syntax:'<number>';inherits:true;initial-value:0}
+@property --fa{syntax:'<angle>';inherits:false;initial-value:0deg}
+.kc-float{animation:kcfloat 7s ease-in-out infinite}
+.deck[data-plan="art"] .kc-float{animation-delay:-3.5s}
+@keyframes kcfloat{50%{transform:translateY(-7px)}}
+.kc{--mx:50%;--my:30%;--rx:0deg;--ry:0deg;--px:0;--py:0;position:relative;aspect-ratio:1.62;border-radius:22px;overflow:hidden;isolation:isolate;
+  padding:clamp(16px,2.6vw,28px);display:flex;flex-direction:column;justify-content:space-between;color:#fff;
+  transform:perspective(1000px) rotateX(var(--rx)) rotateY(var(--ry));transition:transform .45s cubic-bezier(.2,.8,.3,1),box-shadow .5s;
+  background:var(--bg);box-shadow:0 34px 70px -30px #000,0 0 50px -20px color-mix(in srgb,var(--c) 55%,transparent)}
+.kc:hover{transition:transform .12s linear,box-shadow .5s}
+.deck.on .kc{box-shadow:0 34px 80px -22px color-mix(in srgb,var(--c) 75%,transparent),0 0 0 2px var(--c),0 0 70px -10px var(--c)}
+.kc>*{position:relative;z-index:3}
+.kc>.kc-l{position:absolute;z-index:0;pointer-events:none}
+/* far stars */
+.kc-sky{inset:-10%;transform:translate(calc(var(--px)*-6px),calc(var(--py)*-5px));
+  background:radial-gradient(1.4px 1.4px at 12% 18%,#fff,transparent),radial-gradient(1px 1px at 33% 9%,#fff,transparent),radial-gradient(1.6px 1.6px at 58% 22%,#fff,transparent),
+    radial-gradient(1px 1px at 77% 12%,#fff,transparent),radial-gradient(1.2px 1.2px at 90% 30%,#fff,transparent),radial-gradient(1px 1px at 22% 40%,#fff,transparent),
+    radial-gradient(1.3px 1.3px at 47% 44%,#fff,transparent),radial-gradient(1px 1px at 67% 38%,#fff,transparent),radial-gradient(1.5px 1.5px at 6% 55%,#fff,transparent);
+  opacity:.8;animation:twinkle 3.4s ease-in-out infinite alternate}
+@keyframes twinkle{to{opacity:.35}}
+/* neon grid floor */
+.kc-grid{left:-30%;right:-30%;bottom:-4%;height:90%;transform-origin:50% 100%;
+  transform:translateX(calc(var(--px)*-20px)) perspective(320px) rotateX(72deg);
+  background:linear-gradient(var(--g) 0 0) 0 0/100% 2px,repeating-linear-gradient(90deg,var(--g) 0 2px,transparent 2px 46px),repeating-linear-gradient(0deg,var(--g) 0 2px,transparent 2px 34px);
+  -webkit-mask:linear-gradient(to top,#000 20%,transparent 75%);mask:linear-gradient(to top,#000 20%,transparent 75%);animation:gridrun 2.4s linear infinite}
+@keyframes gridrun{to{background-position:0 0,0 0,0 34px}}
+/* TV: a striped synthwave sun and CRT scanlines */
+.kc-sun{right:3%;top:16%;width:46%;aspect-ratio:1;border-radius:50%;transform:translate(calc(var(--px)*-12px),calc(var(--py)*-8px));
+  background:linear-gradient(#fff4b0,#ffce5c 32%,#ff8a5c 55%,#ff4fa8 78%,#9a1d8a);
+  -webkit-mask:linear-gradient(#000 50%,transparent 0 54%,#000 0 62%,transparent 0 67%,#000 0 74%,transparent 0 80%,#000 0 86%,transparent 0 93%,#000 0);
+  mask:linear-gradient(#000 50%,transparent 0 54%,#000 0 62%,transparent 0 67%,#000 0 74%,transparent 0 80%,#000 0 86%,transparent 0 93%,#000 0);
+  filter:drop-shadow(0 0 24px rgba(255,140,90,.65))}
+.kc-scan{inset:0;z-index:2 !important;background:repeating-linear-gradient(0deg,rgba(0,0,0,.22) 0 1px,transparent 1px 3px);mix-blend-mode:multiply;animation:flick 5s steps(1) infinite}
+@keyframes flick{0%,96%,100%{opacity:1}97%{opacity:.6}98%{opacity:.9}}
+/* Art: liquid paint blobs and glitter */
+.kc-blob{border-radius:42% 58% 63% 37%/45% 41% 59% 55%;filter:blur(2px);mix-blend-mode:screen;animation:morph 9s ease-in-out infinite alternate}
+.kc-blob.b1{right:4%;top:10%;width:40%;aspect-ratio:1;background:radial-gradient(circle at 30% 30%,#fff,#ff9ae0 30%,#c43aa8 75%);transform:translate(calc(var(--px)*-14px),calc(var(--py)*-10px))}
+.kc-blob.b2{right:30%;top:42%;width:24%;aspect-ratio:1;background:radial-gradient(circle at 35% 30%,#fff,#b7a2ff 35%,#5b2bd1 80%);transform:translate(calc(var(--px)*-24px),calc(var(--py)*-16px));animation-duration:7s;animation-delay:-2s}
+.kc-blob.b3{right:-4%;top:52%;width:22%;aspect-ratio:1;background:radial-gradient(circle at 35% 30%,#fff,#7ee8d0 35%,#138a83 80%);transform:translate(calc(var(--px)*-30px),calc(var(--py)*-20px));animation-duration:11s}
+@keyframes morph{50%{border-radius:60% 40% 35% 65%/55% 62% 38% 45%;rotate:40deg}100%{border-radius:38% 62% 50% 50%/40% 50% 50% 60%;rotate:-20deg}}
+.kc-dust{inset:-10%;transform:translate(calc(var(--px)*-34px),calc(var(--py)*-22px));opacity:.9;
+  background:radial-gradient(2px 2px at 18% 70%,#ffe680,transparent),radial-gradient(2px 2px at 41% 28%,#b7f5ff,transparent),radial-gradient(2.5px 2.5px at 62% 80%,#ffb0e6,transparent),
+    radial-gradient(2px 2px at 86% 20%,#ffe680,transparent),radial-gradient(1.6px 1.6px at 30% 88%,#fff,transparent),radial-gradient(2px 2px at 74% 56%,#b7f5ff,transparent)}
+/* holo foil that follows the pointer, plus a sheen that sweeps on its own */
+.kc-foil{inset:0;z-index:2 !important;mix-blend-mode:color-dodge;opacity:.35;
+  background:conic-gradient(from 200deg at var(--mx) var(--my),#ff7ac8,#ffce5c,#7ee8d0,#7ee8ff,#c9a2ff,#ff7ac8),
+    repeating-linear-gradient(115deg,transparent 0 10px,rgba(255,255,255,.18) 10px 11px)}
+.kc-shine{inset:0;z-index:2 !important;background:linear-gradient(105deg,transparent 35%,rgba(255,255,255,.28) 45%,rgba(255,255,255,.05) 52%,transparent 60%) -150% 0/250% 100% no-repeat;animation:sweep 6s ease-in-out infinite}
+.deck[data-plan="art"] .kc-shine{animation-delay:-3s}
+@keyframes sweep{0%,55%{background-position:150% 0}100%{background-position:-150% 0}}
+/* rainbow frame that runs around the edge */
+.kc-frame{inset:0;z-index:4 !important;border-radius:inherit;padding:2px;
+  background:conic-gradient(from var(--fa),var(--c),#7ee8ff,var(--c2),#ffe680,var(--c));
+  -webkit-mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);-webkit-mask-composite:xor;
+  mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);animation:frame 6s linear infinite}
+@keyframes frame{to{--fa:360deg}}
+/* the thick 3D key, stacked SVG slices */
+.kc-k3d{position:absolute !important;z-index:2 !important;right:5%;top:42%;width:46%;aspect-ratio:120/48;perspective:600px;pointer-events:none;
+  transform:translate(calc(var(--px)*22px),calc(var(--py)*14px))}
+.kc-k3d::before{content:"";position:absolute;inset:-30% -4%;border-radius:50%;background:radial-gradient(closest-side,color-mix(in srgb,var(--c) 60%,transparent),transparent);filter:blur(8px);animation:kcpulse 2.8s ease-in-out infinite}
+@keyframes kcpulse{50%{opacity:.55;transform:scale(.92)}}
+.kc-k3d svg{display:block;width:100%;height:100%;overflow:visible}
+.kc-turn{position:absolute;inset:0}
+.kc-spin{position:absolute;inset:0;transform-style:preserve-3d;animation:kcspin 7s linear infinite}
+.kc-spin i{position:absolute;inset:0;transform:translateZ(calc(var(--z)*1.4px))}
+.kc-spin i:first-child,.kc-spin i:last-child{filter:drop-shadow(0 0 5px rgba(255,240,200,.75))}
+@keyframes kcspin{from{transform:rotateX(12deg) rotateY(0)}to{transform:rotateX(12deg) rotateY(360deg)}}
+.kc:hover .kc-spin{animation-duration:2.2s}
+.kc:hover .kc-turn,.deck.turning .kc-turn{animation:kcunlock 1s cubic-bezier(.3,1.6,.5,1)}
+@keyframes kcunlock{30%{rotate:-26deg;scale:1.08}65%{rotate:12deg}}
+/* words */
 .kc-top{display:flex;justify-content:space-between;align-items:flex-start}
-.kc-brand{font:400 11px/1.3 Silkscreen,monospace;letter-spacing:.16em;color:rgba(20,5,31,.85)}
-.kc-brand b{display:block;font:400 clamp(26px,3.4vw,38px)/1 "Sedgwick Ave Display",cursive;letter-spacing:0;color:#14051f;margin-top:4px}
-.chipz{width:46px;height:34px;border-radius:7px;background:linear-gradient(135deg,#fff3c4,#d9a441);box-shadow:inset 0 0 0 1px rgba(90,52,16,.5);position:relative}
-.chipz::after{content:"";position:absolute;inset:8px 6px;border:1.5px solid rgba(90,52,16,.45);border-radius:3px}
-.kc-name{font:700 clamp(13px,1.6vw,16px)/1.2 "IBM Plex Mono",monospace;letter-spacing:.24em;color:#14051f;text-transform:uppercase}
-.kc-name small{display:block;font:400 10px/1.4 Silkscreen,monospace;letter-spacing:.14em;opacity:.7}
-.kc-key{position:absolute;right:18px;bottom:16px;width:84px}
-.kc-charms{display:flex;gap:8px}
-.kc-charms i{display:grid;place-items:center;width:clamp(34px,4.4vw,46px);height:clamp(34px,4.4vw,46px);border-radius:50%;font-style:normal;font-size:clamp(17px,2.2vw,23px);background:rgba(20,5,31,.82);box-shadow:0 0 0 2px rgba(255,255,255,.65),0 6px 16px rgba(20,5,31,.35)}
+.kc-brand{font:600 clamp(8.5px,1vw,10.5px)/1.3 Orbitron,monospace;letter-spacing:.32em;color:rgba(255,255,255,.78);text-transform:uppercase}
+.kc-brand b{position:relative;display:block;margin-top:2px;font:400 clamp(40px,5.6vw,68px)/1 "Sedgwick Ave Display",cursive;letter-spacing:0;text-transform:none;
+  background:linear-gradient(180deg,#fff 0%,#fff 38%,var(--c) 52%,#5a2a7a 56%,#fff 78%,var(--c) 100%);-webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 3px 0 rgba(0,0,0,.45)) drop-shadow(0 0 18px color-mix(in srgb,var(--c) 60%,transparent))}
+.kc-brand b::before,.kc-brand b::after{content:attr(data-t);position:absolute;left:0;top:0;-webkit-background-clip:text;background-clip:text;opacity:.0;animation:glitch 4.5s steps(1) infinite}
+.kc-brand b::before{color:#00f0ff;-webkit-text-fill-color:#00f0ff;transform:translate(-3px,0);mix-blend-mode:screen}
+.kc-brand b::after{color:#ff2fb0;-webkit-text-fill-color:#ff2fb0;transform:translate(3px,1px);mix-blend-mode:screen;animation-delay:.08s}
+@keyframes glitch{0%,90%,100%{opacity:0}91%,93%{opacity:.8;clip-path:inset(10% 0 55% 0)}94%{opacity:.8;clip-path:inset(60% 0 8% 0)}95%{opacity:0}}
+.kc-tag{display:inline-block;margin-top:6px;padding:3px 8px;border-radius:99px;font:600 8.5px/1.2 Orbitron,monospace;letter-spacing:.2em;color:#14051f;background:linear-gradient(90deg,var(--c),#b7f5ff)}
+.chipz{width:50px;height:38px;flex:none;border-radius:8px;position:relative;background:linear-gradient(135deg,#fff6cf,#e2ae4a 45%,#fff0b8 60%,#b07a22);
+  box-shadow:inset 0 0 0 1px rgba(90,52,16,.5),0 0 18px rgba(255,206,92,.45)}
+.chipz::before{content:"";position:absolute;inset:0;border-radius:inherit;background:linear-gradient(90deg,transparent 30%,rgba(90,52,16,.5) 30% 33%,transparent 33% 67%,rgba(90,52,16,.5) 67% 70%,transparent 70%),linear-gradient(transparent 46%,rgba(90,52,16,.5) 46% 54%,transparent 54%)}
+.chipz::after{content:"";position:absolute;inset:10px 15px;border:1.5px solid rgba(90,52,16,.55);border-radius:3px}
+.kc-unlocks{display:flex;flex-direction:column;gap:7px;max-width:56%}
+.kc-unlocks small{font:400 9.5px/1 Silkscreen,monospace;letter-spacing:.18em;color:rgba(255,255,255,.72)}
+.kc-unlocks small b{color:var(--c);font-weight:400}
+.kc-tiles{display:flex}
+.kc-tiles img,.kc-tiles .kc-seal{width:clamp(30px,3.7vw,44px);aspect-ratio:1;flex:none;border-radius:10px;object-fit:cover;margin-right:clamp(-12px,-.8vw,-6px);
+  box-shadow:0 0 0 1.5px rgba(255,255,255,.85),0 8px 18px -6px #000;transform:rotate(calc((var(--i) - 3)*4deg)) translateY(calc(var(--py)*-3px));transition:transform .35s cubic-bezier(.3,1.5,.5,1);background:#1a0a2b}
+.kc:hover .kc-tiles img,.kc:hover .kc-tiles .kc-seal{transform:rotate(0) translateY(-3px);margin-right:3px}
+.kc-tiles .kc-seal{display:grid;place-items:center;font:400 10px/1 Silkscreen,monospace;color:#14051f;background:conic-gradient(from 30deg,#ffe680,#ffb0e6,#b7f5ff,#c9a2ff,#ffe680)}
+.kc-bot{display:flex;justify-content:space-between;align-items:flex-end;gap:10px}
+.kc-name{font:800 clamp(12px,1.5vw,16px)/1.2 Orbitron,monospace;letter-spacing:.2em;text-transform:uppercase;
+  background:linear-gradient(90deg,#fff,var(--c) 60%,#b7f5ff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.kc-name small{display:block;font:400 9.5px/1.4 Silkscreen,monospace;letter-spacing:.18em;color:rgba(255,255,255,.65);-webkit-text-fill-color:rgba(255,255,255,.65)}
+.kc-no{font:400 9.5px/1.4 Silkscreen,monospace;letter-spacing:.14em;color:rgba(255,255,255,.6);text-align:right;white-space:nowrap}
+.kc-no b{display:block;font:600 clamp(11px,1.2vw,13px)/1.2 Orbitron,monospace;color:#fff;letter-spacing:.18em}
+/* phones have no pointer, so the card drifts on its own and the parallax still shows */
+@media(hover:none){.kc{animation:kcdrift 9s ease-in-out infinite}.deck[data-plan="art"] .kc{animation-delay:-4.5s}}
+@keyframes kcdrift{0%,100%{--px:-.7;--py:-.3;--rx:2deg;--ry:-5deg;--mx:25%;--my:20%}50%{--px:.7;--py:.4;--rx:-2deg;--ry:5deg;--mx:80%;--my:70%}}
+@media(max-width:520px){.kc-k3d{width:40%;top:36%;right:4%}.kc-unlocks{max-width:58%}.kc-tag,.kc-plus{display:none}.kc-brand b{font-size:38px}.chipz{width:40px;height:30px}.chipz::after{inset:8px 12px}
+  .kc-tiles img,.kc-tiles .kc-seal{width:25px;border-radius:7px;margin-right:-7px}}
 .perks{margin:0;padding:0;list-style:none;display:grid;gap:7px;font-size:13.5px;color:var(--txt)}
 .perks li{display:flex;gap:9px}.perks li::before{content:"✦";color:var(--c)}
 .price{margin:0;font-size:13px;color:var(--dim)}
@@ -187,7 +274,8 @@ h1{margin:0;font:400 clamp(64px,12vw,150px)/.86 "Sedgwick Ave Display",cursive;
 .ride b{display:block}.ride small{color:var(--dim);font-size:12.5px}
 footer{padding:50px 0 70px;text-align:center;font-size:12.5px;color:var(--dim)}
 footer a{color:var(--txt)}
-@media(prefers-reduced-motion:reduce){h1,.sealed .seal span,.sealed .seal i,.mem.unlocking{animation:none}.card,.frost,.padlock,.padlock .sh,.deck,.kc{transition:none}}
+@media(prefers-reduced-motion:reduce){h1,.sealed .seal span,.sealed .seal i,.mem.unlocking{animation:none}.card,.frost,.padlock,.padlock .sh,.deck,.kc{transition:none}
+  .kc,.kc-float,.kc-l,.kc-k3d::before,.kc-brand b::before,.kc-brand b::after,.kc-turn{animation:none !important}.kc-spin{animation:none !important;transform:rotateX(12deg) rotateY(-32deg)}.kc-shine{display:none}}
 </style>
 </head>
 <body class="k-free">
@@ -262,15 +350,22 @@ footer a{color:var(--txt)}
   <div class="join" id="join">
     <h2 class="join-h">Become a Wonder Keeper</h2>
     <p class="join-p">The Wonder Keepers are my paid members, on either newsletter. Pick your key, choose a paid plan on Substack, then step inside with the same email.</p>
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
+      <linearGradient id="kcf-tv" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff6c9"/><stop offset=".35" stop-color="#ffce5c"/><stop offset=".65" stop-color="#ff8a5c"/><stop offset="1" stop-color="#7ee8ff"/></linearGradient>
+      <linearGradient id="kcf-art" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff0fb"/><stop offset=".35" stop-color="#ff9ae0"/><stop offset=".65" stop-color="#c9a2ff"/><stop offset="1" stop-color="#7ee8d0"/></linearGradient>
+      <linearGradient id="kce-tv" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b86b1f"/><stop offset="1" stop-color="#6a1450"/></linearGradient>
+      <linearGradient id="kce-art" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a1206e"/><stop offset="1" stop-color="#3b1a7a"/></linearGradient>
+      <symbol id="kc-key" viewBox="0 0 120 48"><path d="M7 24a17 17 0 1 1 34 0a17 17 0 1 1-34 0ZM36 24a5 5 0 1 1 10 0a5 5 0 1 1-10 0ZM32.75 33.99a5 5 0 1 1 10 0a5 5 0 1 1-10 0ZM24.25 40.17a5 5 0 1 1 10 0a5 5 0 1 1-10 0ZM13.75 40.17a5 5 0 1 1 10 0a5 5 0 1 1-10 0ZM5.25 33.99a5 5 0 1 1 10 0a5 5 0 1 1-10 0ZM2 24a5 5 0 1 1 10 0a5 5 0 1 1-10 0ZM5.25 14.01a5 5 0 1 1 10 0a5 5 0 1 1-10 0ZM13.75 7.83a5 5 0 1 1 10 0a5 5 0 1 1-10 0ZM24.25 7.83a5 5 0 1 1 10 0a5 5 0 1 1-10 0ZM32.75 14.01a5 5 0 1 1 10 0a5 5 0 1 1-10 0ZM16.5 24a7.5 7.5 0 1 0 15 0a7.5 7.5 0 1 0-15 0ZM40 20.5h76v7h-76ZM41 15h4v18h-4ZM48 16.5h3v15h-3ZM94 27h7v13h-7ZM105 27h5v9h-5ZM111 27h5v15h-5Z"/></symbol>
+    </defs></svg>
     <div class="decks">
-      <div class="deck" data-plan="tv" style="--c:var(--tv);--c1:#ffe7a3;--c2:#ffb36e">
-        <div class="kc"><div class="kc-top"><span class="kc-brand">Magick Mica<b>TV</b></span><span class="chipz" aria-hidden="true"></span></div><span class="kc-charms" aria-hidden="true"><i>🔮</i><i>✂️</i><i>📺</i><i>🔎</i><i>🗝️</i></span><span class="kc-name"><small>Member key</small>Wonder Keeper</span><svg class="kc-key" viewBox="0 0 84 30" aria-hidden="true"><circle cx="14" cy="15" r="10" fill="none" stroke="#14051f" stroke-width="4" opacity=".5"/><path d="M24 15h57M66 15v10M76 15v8" stroke="#14051f" stroke-width="4" fill="none" opacity=".5"/></svg></div>
+      <div class="deck" data-plan="tv" style="--c:var(--tv);--c2:#ff7ac8;--g:rgba(126,232,255,.75);--bg:linear-gradient(180deg,#14052e 0%,#3b0d52 52%,#6a1450 66%,#12031f 100%)">
+        <div class="kc-float"><div class="kc"><span class="kc-l kc-sky"></span><span class="kc-l kc-sun"></span><span class="kc-l kc-scan"></span><span class="kc-l kc-grid"></span><span class="kc-l kc-foil"></span><span class="kc-l kc-shine"></span><span class="kc-l kc-frame"></span><span class="kc-k3d" aria-hidden="true"><span class="kc-turn"><svg><use href="#kc-key" fill="url(#kcf-tv)"/></svg></span></span><div class="kc-top"><span class="kc-brand">Magick Mica // 3000AD<b data-t="TV">TV</b><span class="kc-tag">Channel 07</span></span><span class="chipz" aria-hidden="true"></span></div><div class="kc-unlocks" aria-hidden="true"><small>Unlocks <b>04</b> <span class="kc-plus"> + sealed builds</span></small><span class="kc-tiles"><img src="keepers/kaleidoscope-lab.webp" alt="" loading="lazy" decoding="async" style="--i:0"><img src="keepers/stop-motion-collage.webp" alt="" loading="lazy" decoding="async" style="--i:1"><img src="keepers/retro-filter-lab.webp" alt="" loading="lazy" decoding="async" style="--i:2"><img src="keepers/note-search.webp" alt="" loading="lazy" decoding="async" style="--i:3"><span class="kc-seal" style="--i:4">+</span></span></div><div class="kc-bot"><span class="kc-name"><small>Member key</small>Wonder Keeper</span><span class="kc-no" aria-hidden="true">Nº<b>0777</b></span></div></div></div>
         <ul class="perks"><li>Kaleidoscope Lab</li><li>Stop-Motion Collage</li><li>Retro Filter Lab</li><li>Note Search</li><li>The sealed TV builds</li></ul>
         <p class="price">$7.77 a month or $77.77 a year</p>
         <a class="btn" href="https://magickmica.substack.com/subscribe?utm_source=site&amp;utm_medium=tools&amp;utm_campaign=wonder-keepers" target="_blank" rel="noopener">Join on Magick Mica TV ↗<span class="sr-only"> (opens in a new tab)</span></a>
       </div>
-      <div class="deck" data-plan="art" style="--c:var(--art);--c1:#ffc4ec;--c2:#c9a2ff">
-        <div class="kc"><div class="kc-top"><span class="kc-brand">Magick Mica<b>Art</b></span><span class="chipz" aria-hidden="true"></span></div><span class="kc-charms" aria-hidden="true"><i>🖍️</i><i>🔮</i><i>✂️</i><i>💌</i><i>🗂️</i><i>🔎</i><i>🗝️</i></span><span class="kc-name"><small>Member key</small>Wonder Keeper</span><svg class="kc-key" viewBox="0 0 84 30" aria-hidden="true"><circle cx="14" cy="15" r="10" fill="none" stroke="#14051f" stroke-width="4" opacity=".5"/><path d="M24 15h57M66 15v10M76 15v8" stroke="#14051f" stroke-width="4" fill="none" opacity=".5"/></svg></div>
+      <div class="deck" data-plan="art" style="--c:var(--art);--c2:#c9a2ff;--g:rgba(255,122,200,.7);--bg:radial-gradient(90% 80% at 85% 20%,#3d1260,transparent 60%),linear-gradient(160deg,#170a3a 0%,#2a0d4d 55%,#0e0522 100%)">
+        <div class="kc-float"><div class="kc"><span class="kc-l kc-sky"></span><span class="kc-l kc-blob b1"></span><span class="kc-l kc-blob b2"></span><span class="kc-l kc-blob b3"></span><span class="kc-l kc-dust"></span><span class="kc-l kc-grid"></span><span class="kc-l kc-foil"></span><span class="kc-l kc-shine"></span><span class="kc-l kc-frame"></span><span class="kc-k3d" aria-hidden="true"><span class="kc-turn"><svg><use href="#kc-key" fill="url(#kcf-art)"/></svg></span></span><div class="kc-top"><span class="kc-brand">Magick Mica // 3000AD<b data-t="Art">Art</b><span class="kc-tag">Studio key</span></span><span class="chipz" aria-hidden="true"></span></div><div class="kc-unlocks" aria-hidden="true"><small>Unlocks <b>07</b> <span class="kc-plus"> + sealed builds</span></small><span class="kc-tiles"><img src="keepers/wobble-land.webp" alt="" loading="lazy" decoding="async" style="--i:0"><img src="keepers/kaleidoscope-lab.webp" alt="" loading="lazy" decoding="async" style="--i:1"><img src="keepers/stop-motion-collage.webp" alt="" loading="lazy" decoding="async" style="--i:2"><img src="keepers/retro-filter-lab.webp" alt="" loading="lazy" decoding="async" style="--i:3"><img src="keepers/note-search.webp" alt="" loading="lazy" decoding="async" style="--i:4"><img src="keepers/get-notes.webp" alt="" loading="lazy" decoding="async" style="--i:5"><img src="keepers/get-articles.webp" alt="" loading="lazy" decoding="async" style="--i:6"><span class="kc-seal" style="--i:7">+</span></span></div><div class="kc-bot"><span class="kc-name"><small>Member key</small>Wonder Keeper</span><span class="kc-no" aria-hidden="true">Nº<b>0888</b></span></div></div></div>
         <ul class="perks"><li>Wobble Land</li><li>Kaleidoscope Lab</li><li>Stop-Motion Collage</li><li>Retro Filter Lab</li><li>Note Search</li><li>Get Notes! and Get Articles!</li><li>The sealed Art builds</li></ul>
         <p class="price">Paid plans on Substack</p>
         <a class="btn" href="https://magickmicaart.substack.com/subscribe?utm_source=site&amp;utm_medium=tools&amp;utm_campaign=wonder-keepers" target="_blank" rel="noopener">Join on Magick Mica Art ↗<span class="sr-only"> (opens in a new tab)</span></a>
@@ -295,6 +390,12 @@ footer a{color:var(--txt)}
   var cards = [].slice.call(document.querySelectorAll('.card[data-tool]'));
   var keys = [].slice.call(document.querySelectorAll('.key'));
   var decks = [].slice.call(document.querySelectorAll('.deck'));
+  // member keys: stack 11 slices of the key so it has real thickness when it spins
+  [].slice.call(document.querySelectorAll('.kc-turn')).forEach(function(k){
+    var svg = k.innerHTML, face = svg.match(/kcf-\w+/)[0], html = '';
+    for (var i = 0; i < 11; i++) html += '<i style="--z:' + (i - 5) + '">' + (i === 0 || i === 10 ? svg : svg.replace(face, face.replace('kcf', 'kce'))) + '</i>';
+    k.innerHTML = '<span class="kc-spin">' + html + '</span>';
+  });
   var nEl = document.getElementById('tally-n'), tEl = document.getElementById('tally-t'), say = document.getElementById('say');
   var SAY = {
     free: 'Every free tool is yours right now, no sign-up.',
@@ -325,7 +426,10 @@ footer a{color:var(--txt)}
     var changed = key !== current; current = key;
     document.body.className = 'k-' + key;
     keys.forEach(function(k){ k.setAttribute('aria-pressed', k.getAttribute('data-key') === key ? 'true' : 'false'); });
-    decks.forEach(function(d){ d.classList.toggle('on', d.getAttribute('data-plan') === key); });
+    decks.forEach(function(d){
+      var on = d.getAttribute('data-plan') === key; d.classList.toggle('on', on);
+      d.classList.remove('turning'); if (on && changed && !first && !reduce) { void d.offsetWidth; d.classList.add('turning'); }
+    });
     var n = 0, sealed = false, delay = 0;
     tools.forEach(function(t){
       var has = t.free || t.opens.indexOf(key) > -1;
@@ -371,10 +475,12 @@ footer a{color:var(--txt)}
       el.addEventListener('pointermove', function(e){
         var r = el.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
         el.style.setProperty('--mx', (x * 100) + '%'); el.style.setProperty('--my', (y * 100) + '%');
-        el.style.setProperty('--ry', ((x - .5) * 9) + 'deg'); el.style.setProperty('--rx', ((.5 - y) * 7) + 'deg');
+        var big = el.classList.contains('kc') ? 1.5 : 1;
+        el.style.setProperty('--ry', ((x - .5) * 9 * big) + 'deg'); el.style.setProperty('--rx', ((.5 - y) * 7 * big) + 'deg');
+        if (big > 1) { el.style.setProperty('--px', ((x - .5) * 2).toFixed(3)); el.style.setProperty('--py', ((y - .5) * 2).toFixed(3)); }
         el.style.setProperty('--a', Math.round(x * 360));
       });
-      el.addEventListener('pointerleave', function(){ el.style.setProperty('--rx','0deg'); el.style.setProperty('--ry','0deg'); });
+      el.addEventListener('pointerleave', function(){ el.style.setProperty('--rx','0deg'); el.style.setProperty('--ry','0deg'); el.style.setProperty('--px','0'); el.style.setProperty('--py','0'); });
     });
   }
 
