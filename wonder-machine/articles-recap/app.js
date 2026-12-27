@@ -7,7 +7,7 @@ import { saveBlob, canvasToPngBlob, safeFilename, EXPORT_MESSAGES } from '../sha
 import { buildShareUrl, readShareParams, copyText } from '../shared/share.js';
 import { readArticles, defaultYear, validYear } from './articles-source.js?v=5';
 import { analyze, titleIdeas, fmtHours, MONTHS, MONTHS_LONG, DAYS, BOOKS, READ_WPM } from './recap.js';
-import { drawCard, drawAwardsStrip, fontsReady } from './card.js?v=5';
+import { drawCard, drawAwardsStrip, fontsReady } from './card.js?v=6';
 
 const $ = (id) => document.getElementById(id);
 function node(tag, cls, text) { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; }
@@ -331,7 +331,7 @@ async function copyLink() {
 function init() {
   const params = readShareParams(location.search, { allow: SHARE_KEYS });
   const y = validYear(params.y); if (y) state.year = y;
-  if (params.c && ['aurora', 'sunset', 'mint'].includes(params.c)) { state.theme = params.c; document.querySelector('input[name="theme"][value="' + params.c + '"]').checked = true; }
+  if (params.c && ['aurora', 'sunset', 'mint', 'moonlit', 'nebula', 'starfall', 'crystal'].includes(params.c)) { state.theme = params.c; document.querySelector('input[name="theme"][value="' + params.c + '"]').checked = true; }
   drawYears();
   $('ar-form').addEventListener('submit', (e) => { e.preventDefault(); run($('ar-handle').value); });
   $('ar-sample').addEventListener('click', runSample);

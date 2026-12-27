@@ -8,7 +8,12 @@ import { MONTHS, DAYS, fmtHours } from './recap.js';
 export const THEMES = {
   aurora: { bg: ['#120c3a', '#070818', '#2a0f3c'], glowA: 'rgba(143,233,255,.30)', glowB: 'rgba(255,166,225,.30)', holo: ['#8fe9ff', '#c4a3e6', '#ffa6e1', '#ffd1a6'], accent: '#8fe9ff', cell: ['rgba(255,255,255,.07)', '#7d6be0', '#ffa6e1'] },
   sunset: { bg: ['#2b0b2e', '#12061a', '#3a1420'], glowA: 'rgba(255,170,120,.32)', glowB: 'rgba(255,92,170,.30)', holo: ['#ffd1a6', '#ff9fb2', '#ff6fb5', '#c49bff'], accent: '#ffc78f', cell: ['rgba(255,255,255,.07)', '#c4518f', '#ffc78f'] },
-  mint:   { bg: ['#06222a', '#050d14', '#0d1f3a'], glowA: 'rgba(111,245,230,.30)', glowB: 'rgba(160,200,255,.26)', holo: ['#6ff5e6', '#a8f0c6', '#9fd0ff', '#d5c2dc'], accent: '#6ff5e6', cell: ['rgba(255,255,255,.07)', '#2f9f9a', '#a8f0c6'] }
+  mint:   { bg: ['#06222a', '#050d14', '#0d1f3a'], glowA: 'rgba(111,245,230,.30)', glowB: 'rgba(160,200,255,.26)', holo: ['#6ff5e6', '#a8f0c6', '#9fd0ff', '#d5c2dc'], accent: '#6ff5e6', cell: ['rgba(255,255,255,.07)', '#2f9f9a', '#a8f0c6'] },
+  // the magical ones: each adds its own spell on top of the night sky
+  moonlit:  { bg: ['#10123a', '#06071a', '#1c1546'], glowA: 'rgba(206,196,255,.30)', glowB: 'rgba(150,170,255,.24)', holo: ['#fbf4ff', '#cdbcff', '#9fb4ff', '#efdcff'], accent: '#dcd0ff', cell: ['rgba(255,255,255,.07)', '#7a78de', '#f3e9ff'], moon: 'silver', spell: 'halo' },
+  nebula:   { bg: ['#1c0632', '#08041a', '#2e0a40'], glowA: 'rgba(255,92,200,.30)', glowB: 'rgba(90,200,255,.26)', holo: ['#ff7bd5', '#b57bff', '#6fd6ff', '#ffb3e8'], accent: '#ff9be0', cell: ['rgba(255,255,255,.07)', '#9a4ee8', '#ff7bd5'], spell: 'nebula' },
+  starfall: { bg: ['#0b1132', '#04061a', '#171038'], glowA: 'rgba(255,214,140,.22)', glowB: 'rgba(140,120,255,.26)', holo: ['#ffe9b0', '#ffc46b', '#f5a6ff', '#a6b8ff'], accent: '#ffd98a', cell: ['rgba(255,255,255,.07)', '#b98a3e', '#ffe08f'], moon: 'gold', spell: 'starfall' },
+  crystal:  { bg: ['#1b1537', '#0b0a20', '#251840'], glowA: 'rgba(191,244,255,.26)', glowB: 'rgba(245,208,255,.28)', holo: ['#bff4ff', '#f5d0ff', '#fff0c8', '#c8ffe9'], accent: '#c8f6ff', cell: ['rgba(255,255,255,.07)', '#8f8fe8', '#c8ffe9'], spell: 'prism' }
 };
 
 const W = 1080, H = 1350, PAD = 72;
@@ -97,6 +102,88 @@ function sky(ctx, T, W, H) {
   ctx.fillStyle = 'rgba(255,255,255,.025)';
   for (let y = 0; y < H; y += 4) ctx.fillRect(0, y, W, 1);
 }
+/** A four-point twinkle (shared by the card and the strip). */
+function twinkle(ctx, x, y, r, color) {
+  ctx.save(); ctx.translate(x, y); ctx.fillStyle = color; ctx.shadowColor = color; ctx.shadowBlur = r * 1.6;
+  ctx.beginPath();
+  for (let k = 0; k < 4; k++) { const a = k * Math.PI / 2; ctx.lineTo(Math.cos(a) * r, Math.sin(a) * r); ctx.lineTo(Math.cos(a + Math.PI / 4) * r * 0.22, Math.sin(a + Math.PI / 4) * r * 0.22); }
+  ctx.closePath(); ctx.fill(); ctx.restore();
+}
+const MOONS = {
+  pearl:  ['#fffaf0', '#f4e8ff', '#cdbbf0', '#a993de', 'rgba(232,214,255,'],
+  silver: ['#ffffff', '#eef0ff', '#c9cdf2', '#9aa3dc', 'rgba(214,222,255,'],
+  gold:   ['#fffbe8', '#ffeab0', '#f5c76b', '#d29a3c', 'rgba(255,222,150,']
+};
+/** A small glowing crescent moon, cut on its own canvas so the glow stays soft. */
+function moon(ctx, cx, cy, r, tone = 'pearl') {
+  const M = MOONS[tone] || MOONS.pearl;
+  const halo = ctx.createRadialGradient(cx, cy, r * 0.6, cx, cy, r * 3.2);
+  halo.addColorStop(0, M[4] + '.34)'); halo.addColorStop(0.45, M[4] + '.12)'); halo.addColorStop(1, M[4] + '0)');
+  ctx.fillStyle = halo; ctx.beginPath(); ctx.arc(cx, cy, r * 3.2, 0, 7); ctx.fill();
+  const S = Math.ceil(r * 2 + 4), c = document.createElement('canvas'); c.width = c.height = S;
+  const m = c.getContext('2d'), o = S / 2;
+  const g = m.createRadialGradient(o - r * 0.3, o - r * 0.32, r * 0.1, o, o, r);
+  g.addColorStop(0, M[0]); g.addColorStop(0.4, M[1]); g.addColorStop(0.75, M[2]); g.addColorStop(1, M[3]);
+  m.fillStyle = g; m.beginPath(); m.arc(o, o, r, 0, 7); m.fill();
+  m.globalCompositeOperation = 'destination-out';
+  m.beginPath(); m.arc(o + r * 0.48, o - r * 0.26, r * 0.82, 0, 7); m.fill();
+  ctx.save(); ctx.shadowColor = M[4] + '.9)'; ctx.shadowBlur = r * 0.9; ctx.drawImage(c, cx - o, cy - o); ctx.restore();
+}
+/** A shooting star: bright head, fading tail. */
+function shootingStar(ctx, x, y, len, angle, color) {
+  ctx.save(); ctx.translate(x, y); ctx.rotate(angle);
+  const g = ctx.createLinearGradient(0, 0, len, 0);
+  g.addColorStop(0, color); g.addColorStop(0.25, color.replace(/[\d.]+\)$/, '.45)')); g.addColorStop(1, 'rgba(255,255,255,0)');
+  ctx.strokeStyle = g; ctx.lineWidth = 2.4; ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(len, 0); ctx.stroke(); ctx.restore();
+  twinkle(ctx, x, y, 7, color);
+}
+/** Each magical theme's extra spell, drawn over the sky and under the words. */
+function spell(ctx, T, W, H) {
+  let s = 31;
+  const rnd = () => ((s = (s * 16807) % 2147483647) / 2147483647);
+  if (T.spell === 'nebula') {
+    const cloud = (x, y, rx, ry, rot, c) => {
+      ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.scale(1, ry / rx);
+      const g = ctx.createRadialGradient(0, 0, 0, 0, 0, rx); g.addColorStop(0, c); g.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 0, rx, 0, 7); ctx.fill(); ctx.restore();
+    };
+    cloud(W * 0.3, H * 0.28, 560, 170, -0.5, 'rgba(255,92,200,.22)');
+    cloud(W * 0.62, H * 0.5, 620, 160, -0.5, 'rgba(150,92,255,.22)');
+    cloud(W * 0.82, H * 0.78, 520, 150, -0.5, 'rgba(90,200,255,.18)');
+    ctx.fillStyle = '#fff';
+    for (let i = 0; i < 120; i++) { const t = rnd(), x = W * (0.05 + t * 0.95) + (rnd() - 0.5) * 220, y = H * (0.15 + t * 0.72) + (rnd() - 0.5) * 220; ctx.globalAlpha = 0.2 + rnd() * 0.6; ctx.beginPath(); ctx.arc(x, y, rnd() * 1.5 + 0.3, 0, 7); ctx.fill(); }
+    ctx.globalAlpha = 1;
+  } else if (T.spell === 'starfall') {
+    // streaks kept to the clear bands, so they never cross the words
+    [[W * 0.52, 60, 250, 0.97], [W - 64, 692, 170, 0.985], [W * 0.66, H - 112, 260, 0.975]]
+      .forEach(([x, y, l, a]) => shootingStar(ctx, x, y, l, Math.PI * a, 'rgba(255,233,176,.95)'));
+    // a little constellation tucked over the moon
+    const pts = [[W - 380, 62], [W - 330, 46], [W - 270, 70], [W - 222, 52], [W - 176, 66]];
+    ctx.strokeStyle = 'rgba(255,224,150,.3)'; ctx.lineWidth = 1.5; ctx.beginPath(); pts.forEach(([x, y], i) => i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)); ctx.stroke();
+    pts.forEach(([x, y]) => twinkle(ctx, x, y, 4.5, '#ffe9b0'));
+  } else if (T.spell === 'halo') {
+    // soft moon-mist drifting across the lower card
+    for (let i = 0; i < 3; i++) {
+      const y = H * (0.55 + i * 0.16), g = ctx.createLinearGradient(0, y - 60, 0, y + 60);
+      g.addColorStop(0, 'rgba(220,214,255,0)'); g.addColorStop(0.5, 'rgba(220,214,255,.06)'); g.addColorStop(1, 'rgba(220,214,255,0)');
+      ctx.fillStyle = g; ctx.fillRect(0, y - 60, W, 120);
+    }
+  } else if (T.spell === 'prism') {
+    // iridescent light beams falling from the top corner
+    const cols = ['rgba(191,244,255,.07)', 'rgba(245,208,255,.08)', 'rgba(255,240,200,.06)', 'rgba(200,255,233,.07)'];
+    cols.forEach((c, i) => {
+      ctx.save(); ctx.translate(W * 0.85, -40); ctx.rotate(0.42 + i * 0.13);
+      const g = ctx.createLinearGradient(0, 0, 0, H * 1.3); g.addColorStop(0, c); g.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(-14, 0); ctx.lineTo(14, 0); ctx.lineTo(110, H * 1.3); ctx.lineTo(-110, H * 1.3); ctx.fill(); ctx.restore();
+    });
+  }
+  // sparkles on every magical card
+  if (T.spell) {
+    [[W * 0.07, H * 0.33, 9], [W * 0.94, H * 0.52, 8], [W * 0.05, H * 0.79, 7], [W * 0.62, 52, 6], [W * 0.95, H * 0.92, 9]]
+      .forEach(([x, y, r]) => twinkle(ctx, x, y, r, T.holo[(x + y) % 4 | 0] || '#fff'));
+  }
+}
 function holoFrame(ctx, T, W, H) {
   ctx.lineWidth = 6; ctx.strokeStyle = grad(ctx, 0, 0, W, H, T.holo);
   rr(ctx, 22, 22, W - 44, H - 44, 38); ctx.stroke();
@@ -115,10 +202,17 @@ export function drawCard(canvas, data, { theme = 'aurora', name = '', handle = '
   }
 
   sky(ctx, T, W, H);
+  spell(ctx, T, W, H);
   if (!retro) holoFrame(ctx, T, W, H);
 
   const holo = grad(ctx, PAD, 0, W - PAD, 0, T.holo);
   let y = PAD + 40 + (retro ? 46 : 0);
+  // the little glowing moon, top right beside the name
+  moon(ctx, W - PAD - 34, y + 56, T.spell === 'halo' ? 38 : 34, T.moon);
+  if (T.spell === 'halo') {
+    ctx.strokeStyle = 'rgba(230,222,255,.22)'; ctx.lineWidth = 1.5;
+    [62, 84].forEach(r => { ctx.beginPath(); ctx.arc(W - PAD - 34, y + 56, r, 0, 7); ctx.stroke(); });
+  }
 
   // kicker
   ctx.textBaseline = 'alphabetic'; ctx.textAlign = 'left';
@@ -129,7 +223,7 @@ export function drawCard(canvas, data, { theme = 'aurora', name = '', handle = '
 
   // name
   y += 74;
-  const nm = fitText(ctx, name || 'A Substack writer', W - PAD * 2, '700 {s}px ' + F.display, 64, 34);
+  const nm = fitText(ctx, name || 'A Substack writer', W - PAD * 2 - 110, '700 {s}px ' + F.display, 64, 34);
   ctx.fillStyle = holo; ctx.fillText(nm, PAD, y);
   y += 46;
   ctx.font = '400 26px ' + F.body; ctx.fillStyle = 'rgba(244,238,251,.78)';
