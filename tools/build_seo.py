@@ -25,6 +25,7 @@ PRIORITY = [
     ("articles.html", "0.8", "weekly"),
     ("archive.html", "0.8", "weekly"),
     ("minimags.html", "0.8", "weekly"),
+    ("tools.html", "0.8", "monthly"),
     ("arcade.html", "0.7", "monthly"),
     ("six-in-one.html", "0.6", "monthly"),
 ]
