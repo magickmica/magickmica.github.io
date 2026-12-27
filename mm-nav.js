@@ -171,12 +171,14 @@
 
   // shown inline on wide screens; everything else lives in the drawer
   var PRIMARY = [
+    ['index.html', 'Home'],
     ['tools.html', 'Tools'],
     ['notes.html', 'Notes'],
     ['minimags.html', 'Magazine'],
     ['articles.html', 'Articles'],
     ['arcade.html', 'Arcade'],
-    ['emoji/', 'Emoji']
+    ['emoji/', 'Emoji'],
+    ['https://substack.com/@magickmica', 'Substack']
   ];
 
   // the free Substack sign-up: a gold "Subscribe" pill in the bar on wide
@@ -212,9 +214,13 @@
     +   'letter-spacing:.14em;text-decoration:none;color:transparent;white-space:nowrap;'
     +   'background:linear-gradient(96deg,#a020f0,#ff44cc 30%,#ffd166 60%,#22e0ff);'
     +   '-webkit-background-clip:text;background-clip:text;}'
-    + '.mm-links{display:none;gap:4px;flex:1;min-width:0;}'
+    + '.mm-bar{flex-wrap:wrap;row-gap:6px}'
+    + '.mm-links{display:flex;order:10;flex:0 0 100%;justify-content:center;gap:2px;min-width:0;overflow-x:auto;scrollbar-width:none;'
+    +   'margin:0 -14px -9px;padding:2px 14px 6px;border-top:1px solid rgba(255,68,204,.12);}'
+    + '.mm-links::-webkit-scrollbar{display:none}'
+    + '@media(max-width:760px){.mm-links{justify-content:flex-start;-webkit-mask:linear-gradient(90deg,#000 88%,transparent);mask:linear-gradient(90deg,#000 88%,transparent)}}'
     + '.mm-links a{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:#b8b0d4;'
-    +   'text-decoration:none;padding:8px 10px;border-radius:999px;white-space:nowrap;}'
+    +   'text-decoration:none;padding:6px 10px;border-radius:999px;white-space:nowrap;}'
     + '.mm-links a:hover{color:#ffd166;background:rgba(255,209,102,.1);}'
     + '.mm-links a[aria-current="page"]{color:#ffd166;background:rgba(255,209,102,.14);}'
     + '.mm-spacer{flex:1}'
@@ -304,7 +310,7 @@
 
     + '@media(min-width:1000px){.mm-cta .mm-cta-l{display:inline}}'
     /* search: a real box on wide screens, a magnifier button everywhere else */
-    + '.mm-find{display:flex;align-items:center;gap:8px;flex:1 1 auto;max-width:560px;min-width:0;height:40px;margin:0 auto;'
+    + '.mm-find{display:flex;align-items:center;gap:8px;flex:1 1 0;max-width:560px;min-width:0;height:40px;margin:0 auto;'
     +   'padding:0 6px 0 13px;border-radius:999px;background:rgba(255,255,255,.05);box-sizing:border-box;'
     +   'box-shadow:inset 0 0 0 1px rgba(208,107,255,.45);transition:box-shadow .18s,background .18s;}'
     + '.mm-find:focus-within{background:rgba(255,255,255,.08);box-shadow:inset 0 0 0 1.5px #ffd166,0 0 18px rgba(255,209,102,.25);}'
@@ -323,11 +329,6 @@
     +   'background:rgba(255,255,255,.05);box-shadow:inset 0 0 0 1px rgba(208,107,255,.45);}'
     + '.mm-sfind:focus-within{box-shadow:inset 0 0 0 1.5px #ffd166}'
     + '.mm-sfind svg{width:16px;height:16px;flex:none}'
-    + '.mm-quick{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 18px}'
-    + '.mm-quick a{padding:8px 12px;border-radius:999px;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:#d9d2ee;'
-    +   'text-decoration:none;background:rgba(255,255,255,.04);border:1px solid rgba(184,176,212,.2);}'
-    + '.mm-quick a:hover,.mm-quick a:focus-visible{border-color:#ffd166;color:#ffd166}'
-    + '.mm-quick a[aria-current="page"]{color:#ffd166;border-color:rgba(255,209,102,.6);background:rgba(255,209,102,.1)}'
     + '.mm-sfind input{flex:1;min-width:0;height:100%;border:0;outline:0;background:transparent;color:#fff;font:400 16px/1 "IBM Plex Mono",monospace;}'
     + '.mm-sfind input::placeholder{color:#8f88ad}'
     + '@media(prefers-reduced-motion:reduce){.mm-bar{backdrop-filter:none}}';
@@ -419,6 +420,9 @@
 
     /* "search first": the big box takes the middle of the bar and the page links live in Menu.
        The search page has its own big box, so there the bar just keeps a gap. */
+    var links = el('div', 'mm-links');
+    PRIMARY.forEach(function (p) { links.appendChild(link(p[0], p[1])); });
+    bar.appendChild(links);
     var onSearch = norm(new URL(SEARCH_PAGE, ROOT).pathname) === here;
     if (onSearch) bar.appendChild(el('div', 'mm-spacer'));
     else {
@@ -492,10 +496,9 @@
     sheet.appendChild(top);
 
     sheet.appendChild(finder('mm-sfind', 'Search everything…', false));
-    // the links that used to sit in the bar, as a row of quick pills
-    var quick = el('div', 'mm-quick');
-    [['index.html', 'Home']].concat(PRIMARY).forEach(function (p) { quick.appendChild(link(p[0], p[1])); });
-    sheet.appendChild(quick);
+    var home = el('div', 'mm-sec');
+    home.appendChild(link('index.html', 'Home'));
+    sheet.appendChild(home);
 
     var card = el('a', 'mm-subcard');
     card.href = SUBSCRIBE.replace('content=nav', 'content=menu'); card.target = '_blank'; card.rel = 'noopener';
