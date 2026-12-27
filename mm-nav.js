@@ -181,13 +181,20 @@
     ['https://substack.com/@magickmica', 'Substack']
   ];
 
-  // the free Substack sign-up: a gold "Subscribe" pill in the bar on wide
-  // screens, and a card at the top of the Menu drawer on every screen
-  var SUBSCRIBE = 'https://magickmica.substack.com/subscribe?utm_source=magickmica.github.io'
-    + '&utm_medium=site&utm_campaign=subscribe-box&utm_content=nav';
+  // One "Join" door for everybody: a gold pill in the bar on wide screens opens a
+  // little menu (TV, Art, or member login), and the same three choices sit at the
+  // top of the Menu drawer on every screen. There are two free newsletters, so the
+  // menu asks which one instead of guessing.
+  function subUrl(host, where) {
+    return 'https://' + host + '.substack.com/subscribe?utm_source=magickmica.github.io'
+      + '&utm_medium=site&utm_campaign=subscribe-box&utm_content=' + where;
+  }
+  var NEWSLETTERS = [
+    ['magickmica', '\ud83d\udcfa', 'Magick Mica TV', 'Cosmic broadcasts and stories', 'TV'],
+    ['magickmicaart', '\ud83c\udfa8', 'Magick Mica Art', 'Art, prompts and how-tos', 'Art']
+  ];
 
-  // Wonder Keepers (paid members) log in on the members site: a small key link
-  // in the bar on wide screens, and a row under the Subscribe card in the drawer
+  // Wonder Keepers (paid members) log in on the members site
   var LOGIN = 'https://magickmica-members.vercel.app/login/';
 
   // one highlighted call-to-action button beside Menu, on every screen size
@@ -295,32 +302,43 @@
     +   'font-size:14px;color:#d9d2ee;text-decoration:none;font-family:inherit;}'
     + '.mm-sec a:hover{background:rgba(255,68,204,.13);color:#fff}'
     + '.mm-sec a[aria-current="page"]{color:#ffd166;background:rgba(255,209,102,.12)}'
-    + '.mm-sub{display:none;align-items:center;gap:6px;white-space:nowrap;text-decoration:none;'
+    + '.mm-join{position:relative;display:none}'
+    + '@media(min-width:1100px){.mm-join{display:block}}'
+    + '.mm-sub{display:inline-flex;align-items:center;gap:6px;white-space:nowrap;text-decoration:none;cursor:pointer;'
+    +   'background:transparent;font-family:inherit;'
     +   'font-size:11px;letter-spacing:.12em;text-transform:uppercase;font-weight:700;color:#ffd166;'
     +   'border:1px solid rgba(255,209,102,.6);border-radius:999px;padding:9px 14px;min-height:38px;box-sizing:border-box;}'
-    + '.mm-sub:hover,.mm-sub:focus-visible{background:rgba(255,209,102,.12);box-shadow:0 0 18px rgba(255,209,102,.35);}'
+    + '.mm-sub:hover,.mm-sub:focus-visible,.mm-sub[aria-expanded="true"]{background:rgba(255,209,102,.12);box-shadow:0 0 18px rgba(255,209,102,.35);}'
+    + '.mm-sub .mm-car{font-size:9px;opacity:.8;transition:transform .15s}'
+    + '.mm-sub[aria-expanded="true"] .mm-car{transform:rotate(180deg)}'
+    + '.mm-pop{position:absolute;top:calc(100% + 10px);right:0;width:320px;padding:8px;border-radius:16px;z-index:9001;'
+    +   'background:radial-gradient(120% 120% at 0% 0%,rgba(208,107,255,.22),transparent 60%),#140a1f;'
+    +   'border:1px solid rgba(255,209,102,.45);box-shadow:0 18px 40px rgba(0,0,0,.55);}'
+    + '.mm-pop[hidden]{display:none}'
+    + '.mm-pop h4{margin:6px 10px 6px;font:700 9px/1.2 "IBM Plex Mono",monospace;letter-spacing:.24em;color:#ffd166;text-transform:uppercase}'
+    + '.mm-pop a{display:flex;align-items:center;gap:12px;padding:10px;border-radius:11px;text-decoration:none;color:#e9e3ff}'
+    + '.mm-pop a:hover,.mm-pop a:focus-visible{background:rgba(255,68,204,.14);outline:none}'
+    + '.mm-pop a i{font-style:normal;font-size:20px;width:26px;text-align:center;flex:none}'
+    + '.mm-pop a b{display:block;font-size:13px;color:#fff;letter-spacing:.02em}'
+    + '.mm-pop a small{display:block;font-size:11.5px;color:#9f97bf;margin-top:2px}'
+    + '.mm-pop a em{margin-left:auto;font-style:normal;font-size:10px;letter-spacing:.12em;text-transform:uppercase;font-weight:700;color:#ffd166;white-space:nowrap}'
+    + '.mm-pop hr{border:0;border-top:1px solid rgba(184,176,212,.16);margin:6px 8px}'
     + '.mm-subcard{display:block;margin:0 0 18px;padding:14px 16px;border-radius:14px;text-decoration:none;'
     +   'background:radial-gradient(120% 140% at 0% 0%,rgba(208,107,255,.3),transparent 60%),#1a0b26;'
     +   'border:1px solid rgba(255,209,102,.45);}'
     + '.mm-subcard b{display:block;font-family:"Orbitron","IBM Plex Mono",monospace;font-size:13px;letter-spacing:.06em;color:#fff;margin:4px 0}'
     + '.mm-subcard small{display:block;font-size:12px;line-height:1.5;color:#b8b0d4}'
     + '.mm-subcard em{display:block;font-style:normal;font-size:9px;letter-spacing:.24em;color:#ffd166}'
-    + '.mm-subcard span{display:inline-block;margin-top:10px;padding:8px 14px;border-radius:999px;font-size:11px;'
+    + '.mm-subcard .mm-two{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}'
+    + '.mm-subcard .mm-two a{display:inline-block;padding:8px 14px;border-radius:999px;font-size:11px;text-decoration:none;'
     +   'letter-spacing:.12em;text-transform:uppercase;font-weight:700;color:#1a0820;'
     +   'background:linear-gradient(96deg,#ffd166,#ff9fd2);}'
-    + '.mm-subcard:hover{border-color:#ffd166;box-shadow:0 0 22px rgba(255,209,102,.25)}'
-    + '.mm-login{display:none;align-items:center;gap:6px;white-space:nowrap;text-decoration:none;'
-    +   'font-size:11px;letter-spacing:.12em;text-transform:uppercase;font-weight:700;color:#e9e3ff;'
-    +   'border-radius:999px;padding:9px 10px;min-height:38px;box-sizing:border-box;}'
-    + '.mm-login:hover,.mm-login:focus-visible{color:#ffd166;background:rgba(255,209,102,.1);}'
-    + '@media(min-width:1100px){.mm-login{display:inline-flex}}'
-    + '@media(max-width:1299px){.mm-ride ~ .mm-login{display:none!important}}'
+    + '.mm-subcard .mm-two a:hover,.mm-subcard .mm-two a:focus-visible{box-shadow:0 0 16px rgba(255,209,102,.45)}'
     + '.mm-logrow{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:-8px 0 18px;padding:11px 14px;'
     +   'border-radius:12px;text-decoration:none;font-size:12.5px;color:#d9d2ee;background:rgba(255,255,255,.04);'
     +   'border:1px solid rgba(255,209,102,.3);}'
     + '.mm-logrow b{color:#ffd166;font-weight:700;letter-spacing:.06em;white-space:nowrap}'
     + '.mm-logrow:hover,.mm-logrow:focus-visible{border-color:#ffd166;background:rgba(255,209,102,.08);color:#fff}'
-    + '@media(min-width:1100px){.mm-sub{display:inline-flex}}'
     + '@media(max-width:380px){.mm-bar{gap:7px;padding:9px 10px}.mm-cta,.mm-menu{padding:9px 11px}}'
 
     + '@media(min-width:1000px){.mm-cta .mm-cta-l{display:inline}}'
@@ -475,19 +493,52 @@
       bar.appendChild(cta);
     }
 
-    var login = el('a', 'mm-login');
-    login.href = LOGIN;
-    login.setAttribute('aria-label', 'Member login');
-    var key = el('span', null, '\ud83d\udddd\ufe0f'); key.setAttribute('aria-hidden', 'true');
-    login.appendChild(key);
-    login.appendChild(el('span', null, 'Log in'));
-    bar.appendChild(login);
-
-    var sub = el('a', 'mm-sub');
-    sub.href = SUBSCRIBE; sub.target = '_blank'; sub.rel = 'noopener';
+    var join = el('div', 'mm-join');
+    var sub = el('button', 'mm-sub');
+    sub.type = 'button';
+    sub.setAttribute('aria-expanded', 'false');
+    sub.setAttribute('aria-controls', 'mm-joinpop');
+    sub.setAttribute('aria-haspopup', 'true');
     sub.appendChild(el('span', null, '\u2726'));
-    sub.appendChild(el('span', null, 'Subscribe'));
-    bar.appendChild(sub);
+    sub.appendChild(el('span', null, 'Join'));
+    var car = el('span', 'mm-car', '\u25be'); car.setAttribute('aria-hidden', 'true');
+    sub.appendChild(car);
+    var pop = el('div', 'mm-pop');
+    pop.id = 'mm-joinpop';
+    pop.hidden = true;
+    pop.appendChild(el('h4', null, 'Subscribe free'));
+    NEWSLETTERS.forEach(function (n) {
+      var a = el('a');
+      a.href = subUrl(n[0], 'nav'); a.target = '_blank'; a.rel = 'noopener';
+      var ic = el('i', null, n[1]); ic.setAttribute('aria-hidden', 'true');
+      var t = el('span'); t.appendChild(el('b', null, n[2])); t.appendChild(el('small', null, n[3]));
+      a.appendChild(ic); a.appendChild(t); a.appendChild(el('em', null, 'Subscribe \u2197'));
+      pop.appendChild(a);
+    });
+    pop.appendChild(el('hr'));
+    var lg = el('a');
+    lg.href = LOGIN;
+    var lic = el('i', null, '\ud83d\udddd\ufe0f'); lic.setAttribute('aria-hidden', 'true');
+    var lt = el('span'); lt.appendChild(el('b', null, 'Already a member?')); lt.appendChild(el('small', null, 'Wonder Keepers log in here'));
+    lg.appendChild(lic); lg.appendChild(lt); lg.appendChild(el('em', null, 'Log in \u2192'));
+    pop.appendChild(lg);
+    join.appendChild(sub); join.appendChild(pop);
+    bar.appendChild(join);
+
+    function joinShut(focusBtn) {
+      if (pop.hidden) return;
+      pop.hidden = true; sub.setAttribute('aria-expanded', 'false');
+      if (focusBtn) sub.focus();
+    }
+    sub.addEventListener('click', function (e) {
+      e.stopPropagation();
+      var opening = pop.hidden;
+      pop.hidden = !opening; sub.setAttribute('aria-expanded', String(opening));
+      if (opening) { var f = pop.querySelector('a'); if (f && e.detail === 0) f.focus(); }
+    });
+    document.addEventListener('click', function (e) { if (!join.contains(e.target)) joinShut(false); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') joinShut(true); });
+    join.addEventListener('focusout', function (e) { if (e.relatedTarget && !join.contains(e.relatedTarget)) joinShut(false); });
 
     var btn = el('button', 'mm-menu');
     btn.type = 'button';
@@ -523,12 +574,18 @@
     home.appendChild(link('index.html', 'Home'));
     sheet.appendChild(home);
 
-    var card = el('a', 'mm-subcard');
-    card.href = SUBSCRIBE.replace('content=nav', 'content=menu'); card.target = '_blank'; card.rel = 'noopener';
-    card.appendChild(el('em', null, '\u2726 JOIN THE SIGNAL \u00b7 FREE'));
+    var card = el('div', 'mm-subcard');
+    card.appendChild(el('em', null, '\u2726 JOIN \u00b7 FREE'));
     card.appendChild(el('b', null, 'Get new transmissions in your inbox'));
-    card.appendChild(el('small', null, 'Every new broadcast the moment it airs, plus subscriber-only transmissions.'));
-    card.appendChild(el('span', null, 'Subscribe on Substack \u2197'));
+    card.appendChild(el('small', null, 'Two free newsletters on Substack. Pick one, or both.'));
+    var two = el('div', 'mm-two');
+    NEWSLETTERS.forEach(function (n) {
+      var a = el('a', null, n[1] + ' ' + n[4] + ' \u2197');
+      a.href = subUrl(n[0], 'menu'); a.target = '_blank'; a.rel = 'noopener';
+      a.setAttribute('aria-label', 'Subscribe to ' + n[2]);
+      two.appendChild(a);
+    });
+    card.appendChild(two);
     sheet.appendChild(card);
 
     var logrow = el('a', 'mm-logrow');
