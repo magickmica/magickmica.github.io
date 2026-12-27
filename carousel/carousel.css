@@ -127,16 +127,98 @@ mark{--hi:#f6ff2e;color:inherit;padding:0 .32em;margin-left:-.32em;border-radius
 .sheet li:nth-child(5n+1) mark{--hi:#ff8ee6}.sheet li:nth-child(5n+2) mark{--hi:#6dffa8}.sheet li:nth-child(5n+3) mark{--hi:#ffbe3d}.sheet li:nth-child(5n+4) mark{--hi:#6fe9ff}.sheet li:nth-child(5n) mark{--hi:#f6ff2e}
 .swipe.done li:nth-child(1) mark{transition-delay:.15s}.swipe.done li:nth-child(2) mark{transition-delay:.3s}.swipe.done li:nth-child(3) mark{transition-delay:.45s}.swipe.done li:nth-child(4) mark{transition-delay:.6s}.swipe.done li:nth-child(5) mark{transition-delay:.75s}.swipe.done li:nth-child(6) mark{transition-delay:.9s}.swipe.done li:nth-child(7) mark{transition-delay:1.05s}
 
-.all{padding:56px max(24px,5vw) 40px;background:var(--brown);color:var(--lilac)}
-.all :focus-visible{outline-color:var(--butter)}
-.all>*{max-width:1240px;margin-inline:auto}
-.all h2{font:400 clamp(34px,4vw,48px)/1 var(--tag)}
-.groups{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:34px 40px;margin-top:26px}
-.all h3{font:600 23px/1.2 var(--body);color:var(--butter);padding-bottom:8px;border-bottom:2px solid var(--orange)}
-.all ul{list-style:none}
-.all li a{display:block;padding:12px 0;text-decoration:none;color:var(--lilac);border-bottom:1px solid rgba(235,224,240,.3)}
-.all li b{display:block;color:#fff;font-size:22px;line-height:1.15}
-.all li a:hover b{color:var(--butter);text-decoration:underline;text-underline-offset:4px}
+/* ══ All the rides · Magick Mica 3000AD ══
+   a deep-space index under the carousel: four parallax layers (stars, a ringed planet, near stars,
+   a neon grid floor) move with scroll and the pointer, glass cards tilt toward the pointer, and the
+   two member tools carry a thick 3D key made of stacked SVG slices. */
+.all{--sy:0;--mx:0;--my:0;position:relative;isolation:isolate;overflow:hidden;padding:84px max(20px,5vw) 56px;color:#efe4ff;
+  background:radial-gradient(120% 70% at 70% 0%,#3a1478 0%,#1a0838 45%,#0a0318 80%)}
+.all::before{content:"";position:absolute;left:0;right:0;top:0;height:2px;z-index:1;background:linear-gradient(90deg,transparent,#ff4fdc 20%,#7ee8ff 50%,#ffce5c 80%,transparent);box-shadow:0 0 18px #ff4fdc,0 0 40px rgba(126,232,255,.6)}
+.all :focus-visible{outline:3px solid #7ee8ff;outline-offset:3px}
+.all-in{position:relative;z-index:2;max-width:1240px;margin-inline:auto}
+.px,.px i{position:absolute;inset:0;pointer-events:none}
+.px{z-index:0}
+.px i{will-change:transform}
+.px-far{inset:-200px 0 !important;opacity:.8;transform:translate3d(calc(var(--mx)*-8px),calc(var(--sy)*.12px + var(--my)*-6px),0);
+  background:radial-gradient(1px 1px at 20px 30px,#fff,transparent 99%),radial-gradient(1px 1px at 90px 120px,#ffe9ff,transparent 99%),radial-gradient(1.4px 1.4px at 150px 60px,#bff4ff,transparent 99%),radial-gradient(1px 1px at 60px 170px,#fff,transparent 99%) 0 0/190px 190px}
+.px-near{inset:-300px 0 !important;transform:translate3d(calc(var(--mx)*-26px),calc(var(--sy)*.3px + var(--my)*-18px),0);animation:twinkle 4s ease-in-out infinite alternate;
+  background:radial-gradient(2px 2px at 40px 80px,#ff9ae0,transparent 99%),radial-gradient(2.4px 2.4px at 260px 210px,#7ee8ff,transparent 99%),radial-gradient(1.8px 1.8px at 180px 30px,#ffe680,transparent 99%) 0 0/340px 300px}
+@keyframes twinkle{to{opacity:.45}}
+.px-planet{inset:-70px max(-160px,-8vw) auto auto !important;width:min(420px,60vw);aspect-ratio:1;border-radius:50%;
+  transform:translate3d(calc(var(--mx)*-14px),calc(var(--sy)*.2px + var(--my)*-10px),0);
+  background:radial-gradient(circle at 32% 28%,#ffd6f5 0,#ff7ac8 18%,#8a3ce0 48%,#2a0b5c 72%,#12052a 100%);box-shadow:0 0 80px rgba(255,79,220,.35),inset -30px -40px 80px rgba(10,3,24,.85);opacity:.6}
+.px-planet b{position:absolute;left:-28%;right:-28%;top:42%;height:16%;border-radius:50%;border:3px solid rgba(126,232,255,.7);border-top-color:transparent;transform:rotate(-14deg);box-shadow:0 0 18px rgba(126,232,255,.5)}
+.px-grid{inset:auto 0 0 !important;height:46%;transform-origin:50% 100%;transform:perspective(420px) rotateX(64deg) translate3d(calc(var(--mx)*-40px),0,0) scale(2.2,1);opacity:.55;
+  background:linear-gradient(90deg,rgba(255,79,220,.55) 2px,transparent 2px) 50% 0/64px 64px,linear-gradient(rgba(126,232,255,.5) 2px,transparent 2px) 0 0/64px 64px;
+  -webkit-mask:linear-gradient(transparent,#000 60%);mask:linear-gradient(transparent,#000 60%);animation:floor 3s linear infinite}
+@keyframes floor{to{background-position:50% 64px,0 64px}}
+
+.kicker{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-bottom:10px;font:800 12px/1 Orbitron,var(--mono);letter-spacing:.32em;text-transform:uppercase;color:#7ee8ff;text-shadow:0 0 12px rgba(126,232,255,.8)}
+.kicker span{color:#ff9ae0;text-shadow:0 0 12px rgba(255,79,220,.8)}
+.kicker span+span::before{content:"//";margin-right:10px;color:#ffce5c}
+.all h2{position:relative;display:inline-block;font:400 clamp(48px,7vw,92px)/1 var(--tag);color:transparent;
+  background:linear-gradient(100deg,#fff 0 20%,#c9f7ff 30%,#ff9ae0 42%,#fff 50%,#ffe680 62%,#fff 75%) 0 0/250% 100%;-webkit-background-clip:text;background-clip:text;animation:chrome 6s linear infinite;
+  filter:drop-shadow(0 0 18px rgba(255,79,220,.55))}
+.all h2::before,.all h2::after{content:attr(data-t);position:absolute;inset:0;z-index:-1;-webkit-text-fill-color:currentColor;mix-blend-mode:screen}
+.all h2::before{color:#ff2bd6;transform:translate(-3px,2px);animation:glitch 4.5s steps(1) infinite}
+.all h2::after{color:#00e5ff;transform:translate(3px,-2px);animation:glitch 4.5s steps(1) infinite reverse}
+@keyframes chrome{to{background-position:-250% 0}}
+@keyframes glitch{0%,92%,100%{clip-path:inset(0)}94%{clip-path:inset(20% 0 55% 0);translate:6px 0}96%{clip-path:inset(62% 0 8% 0);translate:-5px 0}}
+
+.groups{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,265px),1fr));gap:40px 28px;margin-top:34px}
+.groups>div{--ac:#ff7ac8}
+.groups .g2{--ac:#7ee8ff}.groups .g3{--ac:#ffce5c}.groups .g4{--ac:#9dff7a}
+.all h3{display:flex;align-items:center;gap:10px;margin-bottom:16px;padding-bottom:10px;font:800 13px/1.3 Orbitron,var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--ac);
+  border-bottom:1px solid color-mix(in srgb,var(--ac),transparent 50%);text-shadow:0 0 12px color-mix(in srgb,var(--ac),transparent 30%)}
+.all h3::before{content:"";flex:none;width:9px;height:9px;border-radius:50%;background:var(--ac);box-shadow:0 0 10px var(--ac),0 0 22px var(--ac);animation:pulse 1.8s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.35;transform:scale(.7)}}
+.all ul{list-style:none;display:grid;gap:12px}
+.all li a{--rx:0deg;--ry:0deg;--gx:50%;--gy:0%;position:relative;display:block;padding:15px 18px 16px 60px;border-radius:18px;text-decoration:none;color:#d9cdf0;font-size:17px;line-height:1.3;
+  background:linear-gradient(160deg,rgba(255,255,255,.08),rgba(255,255,255,.02));border:1px solid rgba(255,255,255,.12);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);
+  transform:perspective(700px) rotateX(var(--rx)) rotateY(var(--ry));transition:transform .25s ease-out,border-color .25s,box-shadow .25s;transform-style:preserve-3d}
+.all li a::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0;transition:opacity .25s;
+  background:radial-gradient(240px circle at var(--gx) var(--gy),color-mix(in srgb,var(--ac),transparent 72%),transparent 70%)}
+.all li a:hover,.all li a:focus-visible{border-color:var(--ac);box-shadow:0 0 0 1px var(--ac),0 14px 40px -10px color-mix(in srgb,var(--ac),transparent 40%),inset 0 0 24px color-mix(in srgb,var(--ac),transparent 85%)}
+.all li a:hover::after,.all li a:focus-visible::after{opacity:1}
+.all li em{position:absolute;left:16px;top:17px;font:800 15px/1 Orbitron,var(--mono);font-style:normal;color:var(--ac);opacity:.85;text-shadow:0 0 10px var(--ac)}
+.all li b{display:block;margin-bottom:3px;color:#fff;font-size:22px;line-height:1.15;transform:translateZ(18px)}
+.all li a>span:not(.k3d){display:block;transform:translateZ(10px)}
+.all li a:hover b{color:#fff;text-shadow:0 0 14px color-mix(in srgb,var(--ac),transparent 20%)}
+
+/* the two member tools: a holographic frame and a thick, spinning 3D key */
+.all li.keyed a{padding-top:86px;border:1.5px solid transparent;
+  background:linear-gradient(160deg,#2a1150,#160830) padding-box,linear-gradient(var(--hue,90deg),#ffce5c,#ff7ac8,#7ee8ff,#c9a2ff,#ffce5c) border-box;animation:holo 5s linear infinite}
+@property --hue{syntax:"<angle>";inherits:false;initial-value:90deg}
+@keyframes holo{to{--hue:450deg}}
+.all li.keyed b{font-size:24px}
+.all li.keyed em{top:94px}
+.all li.keyed small{display:inline-flex;white-space:nowrap;align-items:center;gap:6px;margin-top:9px;padding:5px 10px;border-radius:99px;font:600 9.5px/1.2 Orbitron,var(--mono);letter-spacing:.12em;text-transform:uppercase;color:#1a0838;
+  background:linear-gradient(90deg,#ffe680,#ffb0e6,#b7f5ff);transform:translateZ(14px)}
+.k3d{position:absolute;left:50%;top:14px;width:150px;height:60px;margin-left:-75px;perspective:520px;transform:translateZ(36px);animation:bob 3.2s ease-in-out infinite}
+.k3d::before{content:"";position:absolute;inset:-14px -6px;border-radius:50%;background:radial-gradient(closest-side,rgba(255,206,92,.55),rgba(255,79,220,.25) 60%,transparent);filter:blur(6px);animation:pulse 2.6s ease-in-out infinite}
+.k3d svg{display:block;width:100%;height:100%;overflow:visible}
+.k3d-spin{position:absolute;inset:0;transform-style:preserve-3d;animation:keyspin 5.5s linear infinite}
+.k3d-spin i{position:absolute;inset:0;transform:translateZ(calc(var(--z)*1.05px))}
+.k3d-spin i:first-child,.k3d-spin i:last-child{filter:drop-shadow(0 0 4px rgba(255,230,160,.7))}
+@keyframes keyspin{from{transform:rotateX(14deg) rotateY(0)}to{transform:rotateX(14deg) rotateY(360deg)}}
+@keyframes bob{50%{translate:0 -6px}}
+.all li.keyed a:hover .k3d,.all li.keyed a:focus-visible .k3d{animation:bob 3.2s ease-in-out infinite,unlock .9s cubic-bezier(.3,1.6,.5,1)}
+@keyframes unlock{30%{rotate:-28deg}65%{rotate:12deg}}
+.all li.keyed a:hover .k3d-spin{animation-duration:1.6s}
+
+.all .foot{position:relative;z-index:2;max-width:760px;font-size:18px;color:#d9cdf0}
+.all .foot a{color:#ffe680}
+@media(max-width:480px){
+  .all{padding-top:64px}
+  .all li a{padding-left:52px}.all li em{left:14px}
+  
+  .px-planet{opacity:.55}
+}
+@media(prefers-reduced-motion:reduce){
+  .all h2,.all h2::before,.all h2::after,.all h3::before,.px-near,.px-grid,.all li.keyed a,.k3d,.k3d::before{animation:none !important}
+  .k3d-spin{animation:none !important;transform:rotateX(14deg) rotateY(-32deg)}
+  .all li a{transition:none}
+}
 .foot{padding-top:40px}
 
 /* no WebGL: the list is the page */
@@ -197,9 +279,3 @@ mark{--hi:#f6ff2e;color:inherit;padding:0 .32em;margin-left:-.32em;border-radius
 @media(max-width:700px){.riding #off,.riding .extra-tab{bottom:18px}.riding .extra-tab{padding:4px 34px 4px 30px}.riding .extra-tab mark{font-size:22px}.riding .extra-tab svg{right:8px}}
 
 /* where Get Notes and Get Articles went */
-.moved{display:flex;align-items:center;gap:20px;max-width:680px;margin:34px auto 0;padding:16px 24px 16px 18px;border-radius:22px;text-align:left;text-decoration:none;color:#fff6fb;background:linear-gradient(110deg,#43208a,#a32f86);font-size:18px;line-height:1.4}
-.moved img{flex:none;width:92px;height:auto}
-.moved b{display:block;font-size:20px;color:#ffd84d}
-.moved:hover u{text-decoration-thickness:3px}
-.moved:focus-visible{outline:3px solid #2b1240;outline-offset:3px}
-@media(max-width:480px){.moved{gap:12px;padding:14px}.moved img{width:70px}}
