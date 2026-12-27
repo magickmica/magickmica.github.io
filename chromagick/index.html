@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Magick Mica Chromagick · Every color has another universe</title>
+<meta name="description" content="A color discovery studio: start with one color, explore its alternate realities and twelve palette families, collect them into profiles, check contrast, and export for any project.">
+<!-- Not launched yet. Keep search engines out until Mica approves launch. -->
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#f6f2fb">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&family=Space+Grotesk:wght@400;500&family=Space+Mono:wght@400;700&family=Silkscreen&display=swap">
+<link rel="stylesheet" href="../wonder-machine/shared/tokens.css?v=1">
+<link rel="stylesheet" href="../wonder-machine/shared/components.css?v=1">
+<link rel="stylesheet" href="chromagick.css?v=5">
+</head>
+<body class="wm-body cv">
+<a class="wm-skip" href="#main">Skip to the studio</a>
+<div class="wm-stars" aria-hidden="true"></div>
+
+<header class="wm-header cv-top">
+  <div class="wm-wrap wm-header__in">
+    <a class="wm-brand" href="/" aria-label="Magick Mica, home">
+      <span class="wm-lens" aria-hidden="true"></span>
+      <span class="wm-brand__name">Magick Mica</span>
+    </a>
+    <div class="cv-top__actions">
+      <button type="button" class="wm-btn wm-btn--ghost wm-btn--small" id="cv-new" aria-label="New exploration">New<span class="cv-wide-only"> exploration</span></button>
+      <button type="button" class="wm-btn wm-btn--ghost wm-btn--small" data-open-library>Profiles</button>
+      <button type="button" class="wm-btn wm-btn--ghost wm-btn--small" data-open-export>Export</button>
+      <button type="button" class="wm-btn wm-btn--small cv-basket-btn" data-open-basket data-basket-label>Basket <span class="cv-count" data-basket-count>0</span></button>
+    </div>
+  </div>
+</header>
+
+<main id="main" class="wm-wrap cv-main">
+  <section class="cv-intro" aria-labelledby="cv-title">
+    <p class="wm-kicker">Magick Mica TV · Color Lab</p>
+    <h1 id="cv-title" class="cv-h1"><span class="wm-holo-text">Chromagick</span></h1>
+    <p class="cv-tagline">Every color has another universe.</p>
+    <p class="cv-lede">Start with one color. See its exact values, step into its alternate realities, and open twelve palette families built from it. Or bring a photo and pick colors straight from it. Everything is calculated here in your browser: no account, and your photos never leave your device.</p>
+  </section>
+
+  <!-- ── COLOR PORTAL ── -->
+  <section class="wm-panel wm-panel--strong cv-portal" aria-labelledby="cv-portal-title">
+    <div class="cv-section-head">
+      <h2 id="cv-portal-title" class="wm-panel__title">Color Portal</h2>
+      <p class="cv-sample" id="cv-sample-note" hidden>Starting example: Synthwave Purple from the Magick Mica palette. Type or pick your own.</p>
+    </div>
+
+    <div class="cv-portal__grid">
+      <div class="cv-preview-wrap">
+        <div class="cv-preview" id="cv-preview" role="img" aria-label="Current color"></div>
+        <p class="cv-preview__name"><span id="cv-name">—</span> <span class="cv-suggest">suggested name</span></p>
+        <p class="cv-character" id="cv-character"></p>
+        <div class="wm-inline cv-preview__actions">
+          <button type="button" class="wm-btn wm-btn--small" id="cv-add-base">Add to basket</button>
+          <button type="button" class="wm-btn wm-btn--ghost wm-btn--small" id="cv-copy-hex">Copy HEX</button>
+          <button type="button" class="wm-btn wm-btn--ghost wm-btn--small" id="cv-surprise">Surprise me</button>
+          <button type="button" class="wm-btn wm-btn--ghost wm-btn--small" id="cv-copy-link">Copy link to this color</button>
+        </div>
+      </div>
+
+      <form class="cv-inputs" id="cv-form" novalidate autocomplete="off">
+        <div class="wm-field" id="cv-hex-field">
+          <label class="wm-label" for="cv-hex">HEX</label>
+          <div class="wm-inline">
+            <input class="wm-input cv-hex-input" id="cv-hex" name="hex" inputmode="text" spellcheck="false" maxlength="9" aria-describedby="cv-hex-hint">
+            <label class="cv-native" title="Open the color picker">
+              <span class="wm-sr-only">Pick a color visually</span>
+              <input type="color" id="cv-native" value="#5146a2">
+            </label>
+          </div>
+          <p class="wm-hint" id="cv-hex-hint">#RRGGBB or short #RGB. Paste works too.</p>
+        </div>
+
+        <fieldset class="cv-triplet" id="cv-rgb-field">
+          <legend class="wm-label">RGB <span class="cv-range">0–255</span></legend>
+          <div class="cv-triplet__row">
+            <label><span>R</span><input class="wm-input" id="cv-r" type="number" min="0" max="255" step="1" inputmode="numeric"></label>
+            <label><span>G</span><input class="wm-input" id="cv-g" type="number" min="0" max="255" step="1" inputmode="numeric"></label>
+            <label><span>B</span><input class="wm-input" id="cv-b" type="number" min="0" max="255" step="1" inputmode="numeric"></label>
+          </div>
+          <p class="wm-hint" id="cv-rgb-hint" aria-live="polite"></p>
+        </fieldset>
+
+        <fieldset class="cv-triplet" id="cv-hsl-field">
+          <legend class="wm-label">HSL <span class="cv-range">H 0–360 · S, L 0–100</span></legend>
+          <div class="cv-triplet__row">
+            <label><span>H</span><input class="wm-input" id="cv-h" type="number" min="0" max="360" step="1" inputmode="numeric"></label>
+            <label><span>S</span><input class="wm-input" id="cv-s" type="number" min="0" max="100" step="1" inputmode="numeric"></label>
+            <label><span>L</span><input class="wm-input" id="cv-l" type="number" min="0" max="100" step="1" inputmode="numeric"></label>
+          </div>
+          <p class="wm-hint" id="cv-hsl-hint" aria-live="polite">HSL is rounded to whole numbers, so it can land one step away from the exact HEX.</p>
+        </fieldset>
+      </form>
+
+      <div class="cv-readout" aria-labelledby="cv-readout-title">
+        <h3 id="cv-readout-title" class="wm-label">Values</h3>
+        <dl class="cv-values" id="cv-values"></dl>
+        <h3 class="wm-label cv-readout__sub">Readability</h3>
+        <div class="cv-contrast" id="cv-contrast"></div>
+      </div>
+    </div>
+
+    <div class="cv-recent" aria-labelledby="cv-recent-title">
+      <h3 id="cv-recent-title" class="wm-label">Recent colors <span class="cv-range">this visit</span></h3>
+      <div class="cv-recent__list" id="cv-recent"></div>
+    </div>
+  </section>
+
+  <!-- ── PICK FROM A PHOTO ── -->
+  <section class="wm-panel cv-photo" aria-labelledby="cv-photo-title">
+    <div class="cv-section-head">
+      <div>
+        <h2 id="cv-photo-title" class="wm-panel__title">Pick From a Photo</h2>
+        <p class="cv-sub">Bring a picture and tap anywhere on it to grab that exact color. Chromagick also pulls out the photo’s main colors as a palette. Your photo stays on your device: it is never uploaded or saved.</p>
+      </div>
+    </div>
+
+    <label class="cv-photo__drop" id="cv-photo-drop">
+      <input type="file" id="cv-photo-file" class="wm-sr-only" accept="image/*">
+      <span class="cv-photo__drop-icon" aria-hidden="true">◐</span>
+      <span class="wm-btn wm-btn--small" id="cv-photo-choose" tabindex="-1">Choose a photo</span>
+      <span class="cv-photo__drop-hint">or drop one here, or paste a screenshot. JPG, PNG, WebP or GIF.</span>
+    </label>
+
+    <div class="cv-photo__work" id="cv-photo-work" hidden>
+      <div class="cv-photo__stage" id="cv-photo-stage">
+        <canvas id="cv-photo-canvas" width="1" height="1" tabindex="0" role="img" aria-label="Your photo"></canvas>
+        <span class="cv-photo__marker" id="cv-photo-marker" aria-hidden="true"></span>
+        <canvas class="cv-photo__loupe" id="cv-photo-loupe" width="132" height="132" aria-hidden="true" hidden></canvas>
+      </div>
+      <div class="cv-photo__side">
+        <div class="cv-photo__picked" id="cv-photo-picked" aria-live="off"></div>
+        <label class="cv-photo__opt"><input type="checkbox" id="cv-photo-smooth"> Average a tiny area <span class="cv-range">smooths photo grain</span></label>
+        <div class="cv-photo__picks-wrap">
+          <h3 class="wm-label">Your picks <span class="cv-range">this photo</span></h3>
+          <div id="cv-photo-picks"></div>
+        </div>
+        <div class="cv-photo__btns">
+          <button type="button" class="cv-mini" id="cv-photo-change">Use a different photo</button>
+          <button type="button" class="cv-mini" id="cv-photo-remove">Remove photo</button>
+        </div>
+      </div>
+      <div class="cv-photo__main">
+        <div class="cv-photo__main-head">
+          <h3 class="wm-label">Main colors in this photo</h3>
+          <label class="cv-photo__count"><span class="cv-range">How many</span>
+            <select class="wm-input" id="cv-photo-count">
+              <option value="4">4</option>
+              <option value="6" selected>6</option>
+              <option value="8">8</option>
+              <option value="10">10</option>
+            </select>
+          </label>
+        </div>
+        <div id="cv-photo-palette"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── ALTERNATE REALITIES ── -->
+  <section class="wm-panel cv-realities" aria-labelledby="cv-real-title">
+    <div class="cv-section-head">
+      <div>
+        <h2 id="cv-real-title" class="wm-panel__title">Alternate Realities</h2>
+        <p class="cv-sub">The same color, shifted on purpose. Each one is labeled with what changed.</p>
+      </div>
+      <div class="cv-controls">
+        <label class="cv-intensity">
+          <span class="wm-label">Shift</span>
+          <input type="range" id="cv-intensity" min="0" max="1" step="0.25" value="0.5" aria-valuetext="Medium">
+          <output id="cv-intensity-out" for="cv-intensity">Medium</output>
+        </label>
+        <button type="button" class="wm-btn wm-btn--ghost wm-btn--small" id="cv-explore">Explore more</button>
+      </div>
+    </div>
+    <div class="cv-pins" id="cv-pins" hidden>
+      <h3 class="wm-label">Pinned <span class="cv-range">this visit</span></h3>
+      <div class="cv-pins__list" id="cv-pins-list"></div>
+    </div>
+    <div class="cv-real-grid" id="cv-real-grid"></div>
+  </section>
+
+  <!-- ── PALETTE UNIVERSE ── -->
+  <section class="wm-panel cv-universe" aria-labelledby="cv-uni-title">
+    <div class="cv-section-head">
+      <div>
+        <h2 id="cv-uni-title" class="wm-panel__title">Palette Universe</h2>
+        <p class="cv-sub">Twelve families built from your color on the OKLCH wheel. Add a whole palette or single colors to your basket. Remix any palette; the original stays.</p>
+      </div>
+      <button type="button" class="wm-btn wm-btn--ghost wm-btn--small" id="cv-more">More palettes</button>
+    </div>
+    <div class="cv-uni-grid" id="cv-uni-grid"></div>
+  </section>
+
+  <!-- ── CONTRAST CHECKER ── -->
+  <section class="wm-panel cv-cl-panel" aria-labelledby="cv-cl-title">
+    <div class="cv-section-head">
+      <div>
+        <h2 id="cv-cl-title" class="wm-panel__title" tabindex="-1">Contrast Checker</h2>
+        <p class="cv-sub">Test any text color on any background against WCAG 2.2. Pick from your base color, your basket, or any HEX. If a pair falls short, Chromagick suggests the nearest colors that pass.</p>
+      </div>
+    </div>
+    <div class="cv-cl" id="cv-cl"></div>
+  </section>
+
+  <aside class="wm-privacy cv-privacy">
+    <p><b>Your colors stay with you.</b> Chromagick does all its math in this browser, and your basket and profiles are saved in this browser on this device only (not synced). Nothing you type is sent anywhere, and photos you pick colors from stay on your device: they are never uploaded or saved. Names are descriptive suggestions, not official color names, and CMYK is a screen approximation, not a print proof.</p>
+  </aside>
+</main>
+
+<!-- floating basket summary, always in reach (shown on phones and while scrolling) -->
+<button type="button" class="cv-pill" data-open-basket data-basket-label>Basket · <span data-basket-count>0</span></button>
+
+<!-- Palette Basket drawer -->
+<dialog class="cv-drawer" id="cv-basket" aria-labelledby="cv-basket-title">
+  <div class="cv-drawer__head">
+    <div>
+      <h2 id="cv-basket-title" class="wm-panel__title">Palette Basket</h2>
+      <p class="cv-range" id="cv-basket-count"></p>
+    </div>
+    <button type="button" class="wm-btn wm-btn--ghost wm-btn--small" id="cv-basket-close">Close</button>
+  </div>
+  <div class="cv-drawer__body" id="cv-basket-body"></div>
+</dialog>
+
+<!-- Saved profiles -->
+<dialog class="cv-drawer cv-drawer--wide" id="cv-library" aria-labelledby="cv-library-title">
+  <div class="cv-drawer__head">
+    <h2 id="cv-library-title" class="wm-panel__title">Saved profiles</h2>
+    <button type="button" class="wm-btn wm-btn--ghost wm-btn--small" id="cv-library-close">Close</button>
+  </div>
+  <div class="cv-drawer__body" id="cv-library-body"></div>
+</dialog>
+
+<!-- Export -->
+<dialog class="cv-drawer cv-drawer--wide" id="cv-export" aria-labelledby="cv-export-title">
+  <div class="cv-drawer__head">
+    <h2 id="cv-export-title" class="wm-panel__title">Export profile</h2>
+    <button type="button" class="wm-btn wm-btn--ghost wm-btn--small" id="cv-export-close">Close</button>
+  </div>
+  <div class="cv-drawer__body" id="cv-export-body"></div>
+</dialog>
+
+<!-- Import -->
+<dialog class="cv-drawer cv-drawer--wide" id="cv-import" aria-labelledby="cv-import-title">
+  <div class="cv-drawer__head">
+    <h2 id="cv-import-title" class="wm-panel__title">Import a profile</h2>
+    <button type="button" class="wm-btn wm-btn--ghost wm-btn--small" id="cv-import-close">Close</button>
+  </div>
+  <div class="cv-drawer__body" id="cv-import-body"></div>
+</dialog>
+
+<!-- confirmation for anything that can't be undone -->
+<dialog class="cv-confirm" id="cv-confirm" aria-labelledby="cv-confirm-title" aria-describedby="cv-confirm-text">
+  <h2 id="cv-confirm-title" class="cv-confirm__title" data-title></h2>
+  <p id="cv-confirm-text" data-text></p>
+  <div class="cv-confirm__btns">
+    <button type="button" class="wm-btn wm-btn--ghost wm-btn--small" data-no>Cancel</button>
+    <button type="button" class="wm-btn wm-btn--small" data-yes>Yes</button>
+  </div>
+</dialog>
+
+<div class="cv-toast" id="cv-toast"><span id="cv-live" role="status" aria-live="polite"></span><button type="button" class="cv-mini" id="cv-toast-action" hidden></button></div>
+
+<footer class="wm-footer">
+  <div class="wm-wrap">
+    <p>Chromagick is a <a href="/">Magick Mica TV</a> lab. Every color has another universe.</p>
+  </div>
+</footer>
+
+<script type="module" src="app.js?v=5"></script>
+<script src="../mm-nav.js?v=3" defer></script>
+</body>
+</html>
