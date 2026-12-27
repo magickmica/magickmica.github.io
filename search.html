@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Search · Magick Mica</title>
+<meta name="description" content="Search everything on Magick Mica: every note, article, tool, game and page, right in your browser.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Magick Mica">
+<meta property="og:title" content="Search · Magick Mica">
+<meta property="og:description" content="Search every note, article, tool, game and page on Magick Mica.">
+<meta property="og:url" content="https://magickmica.github.io/search.html">
+<meta property="og:image" content="https://magickmica.github.io/og-card.png">
+<link rel="canonical" href="https://magickmica.github.io/search.html">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700&family=IBM+Plex+Mono:wght@400;500;700&family=Silkscreen&family=Sedgwick+Ave+Display&display=swap" rel="stylesheet">
+<style>
+:root{--purple:#d06bff;--gold:#ffce5c;--cyan:#6fc3ff;--ink:#efe6ff;--surface:rgba(255,255,255,.035)}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;color:var(--ink);font:400 15px/1.6 "IBM Plex Mono",ui-monospace,monospace;
+  background:radial-gradient(60% 40% at 15% 0%,rgba(208,107,255,.22),transparent 70%),radial-gradient(50% 40% at 90% 5%,rgba(111,195,255,.14),transparent 70%),#0b0616}
+main{width:min(980px,92vw);margin:0 auto;padding:clamp(34px,6vw,70px) 0 80px}
+.k{margin:0 0 6px;font:400 11px/1 Silkscreen,monospace;letter-spacing:.22em;color:var(--gold)}
+h1{margin:0 0 8px;font:400 clamp(54px,9vw,96px)/.9 "Sedgwick Ave Display",cursive;
+  background:linear-gradient(92deg,#ff7ac8,#ffce5c 30%,#7ee8d0 60%,#c9a2ff);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 4px 0 #4a0f45)}
+.lede{margin:0 0 24px;color:#b8b0d4;max-width:560px}
+#mm-search{margin:0}
+#mm-search .mms-box{padding:8px 8px 8px 18px;border-radius:18px}
+#mm-search .mms-in{font-size:17px}
+.try{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 0}
+.try span{font:400 10px/30px Silkscreen,monospace;letter-spacing:.16em;color:#8e85ad;margin-right:4px}
+.try a{padding:7px 13px;border-radius:999px;font-size:12.5px;color:#efe6ff;text-decoration:none;background:rgba(255,255,255,.05);box-shadow:inset 0 0 0 1px rgba(208,107,255,.35)}
+.try a:hover,.try a:focus-visible{box-shadow:inset 0 0 0 1.5px var(--gold);color:#fff}
+.has-q .try{display:none}
+.mem{margin:26px 0 0;font-size:13px;color:#8e85ad}
+.mem a{color:var(--gold)}
+</style>
+</head>
+<body>
+<main>
+  <p class="k">✦ Search the whole site ✦</p>
+  <h1>Search</h1>
+  <p class="lede">Every note, article, tool, game and page on Magick Mica, searched right here in your browser.</p>
+  <div id="mm-search"></div>
+  <nav class="try" aria-label="Try a search"><span>TRY</span><a href="?q=moon">moon</a><a href="?q=crystal">crystal</a><a href="?q=time+machine">time machine</a><a href="?q=tarot">tarot</a><a href="?q=christmas">christmas</a><a href="?q=coffee">coffee</a></nav>
+  <p class="mem">🗝️ Paid member? <a href="https://magickmica-members.vercel.app/early/016/">Search your own Substack notes →</a></p>
+</main>
+<script>
+// show the try-these chips only until someone starts typing
+(function(){
+  function sync(){ var i = document.querySelector('#mm-search input'); document.body.classList.toggle('has-q', !!(i && i.value.trim())); return i; }
+  document.addEventListener('input', sync);
+  window.addEventListener('load', function(){
+    var i = sync();
+    if (i && !i.value && matchMedia('(hover:hover)').matches) i.focus();
+    setTimeout(sync, 300);
+  });
+})();
+</script>
+<script src="mm-search.js?v=1" defer></script>
+<script src="mm-nav.js?v=3" defer></script>
+</body>
+</html>
