@@ -53,7 +53,7 @@
     { name: 'Play', items: [
       ['arcade.html', 'The Arcade'],
       ['carousel/', 'The Cosmic Carousel'],
-      ['coffee/', 'The Two Cup Café'],
+      ['coffee/', 'The Two Cup Caf\u00e9'],
       ['time-capsule/', '2026 Time Capsule'],
       ['emoji/', 'Super Magick Emoji'],
       ['cosmic-clown-splash.html', 'Cosmic Clown Splash'],
@@ -191,6 +191,7 @@
   // These pages are left out of the folded groups below so nothing repeats.
   // A 5th item 'wide' makes the tile span both columns.
   var FEATURED = [
+    ['wonder-machine/articles-recap/', 'My Articles Recap', '\ud83d\udcda', 'New \u00b7 your year of posts, bound into one almanac', 'wide'],
     ['articles.html', 'Articles', '\ud83d\udcf0', 'Long reads'],
     ['notes.html', 'Notes', '\u2709\ufe0f', 'Every note'],
     ['minimags.html', 'Y3K Magazine', '\ud83d\udcd6', 'The mini mags'],
