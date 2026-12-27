@@ -1312,7 +1312,12 @@
       on('shuffle', function () { s.take++; s.sel = s.slot = null; s.touched = true; self.arrange(); refresh(); });
       on('shut', function () { self.swing(0); });
     },
-    caption: function () { var pals = st.locker.items.filter(function (i) { return i.k === 'pal'; }).map(function (i) { return at(i.p); }); var top = st.locker.shelf.filter(Boolean).map(at); return 'I decorated my Substack locker' + (top.length ? (st.locker.mine || !PAGES.locker.restacked().length ? '. On my top shelf: ' : '. On the top shelf, from my restacks: ') + top.join(', ') : '') + (pals.length ? '. On the magnets: ' + pals.join(', ') : '') + '.\n\nMy Locker: ' + link() + '\nOpen yours: ' + SITE + '?p=locker'; }
+    /* written so it reads right whoever copies it: the owner, or a friend sharing their locker */
+    caption: function () {
+      var s = st.locker, pals = s.items.filter(function (i) { return i.k === 'pal'; }).map(function (i) { return at(i.p); }), top = s.shelf.filter(Boolean).map(at), who = shortName(owner().name);
+      return who + '’s Substack locker 🔐' + (top.length ? '\nTop shelf: ' + top.join(', ') : '') + (pals.length ? '\nMagnets: ' + pals.join(', ') : '') +
+        '\n\nSee it: ' + SITE + '?p=locker' + (me ? '&u=' + encodeURIComponent(me.profile.handle) : '') + '\nMake yours: ' + SITE + '?p=locker';
+    }
   };
   (function () {      /* dragging things around the locker */
     var it = null, off = null, L = PAGES.locker;
