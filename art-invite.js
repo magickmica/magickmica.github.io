@@ -30,3 +30,17 @@
     if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, byHand); else byHand();
   });
 })();
+
+/* The Magick Post's front-page picture moves, unless the visitor asked for less motion. */
+(function () {
+  var v = document.querySelector('.moving video');
+  if (!v || !window.matchMedia) return;
+  var still = matchMedia('(prefers-reduced-motion: reduce)');
+  v.addEventListener('playing', function () { v.classList.add('on'); });
+  function set() {
+    if (still.matches) { v.pause(); v.classList.remove('on'); }
+    else { var p = v.play(); if (p) p.catch(function () {}); }
+  }
+  if (still.addEventListener) still.addEventListener('change', set);
+  set();
+})();
