@@ -1,0 +1,156 @@
+/* ==========================================================
+   mm-glow.css · the "glow up" openings for Notes, Y3K Magazine
+   and Articles, in the same language as the Tools page:
+   Sedgwick Ave Display titles, Silkscreen labels, Plex Mono body,
+   scenes drawn in code on a <canvas>, holo foil card edges.
+   Loaded after mm-chapterpage.css. Only adds classes that start
+   with gx-, plus a foil/tilt layer on each page's existing cards.
+   Ids the build tools and page scripts look for stay untouched.
+   ========================================================== */
+.gx{--gx-a:#ff7ac8;--gx-b:#7ee8d0;--gx-c:#ffce5c;--gx-d:#c9a2ff;
+  position:relative;z-index:2;isolation:isolate;overflow:hidden;margin:0 calc(50% - 50vw);width:100vw;max-width:none;
+  padding:clamp(26px,4.5vw,54px) 0 clamp(26px,4vw,44px);color:#fff;text-align:center;
+  font:400 15px/1.6 "IBM Plex Mono",ui-monospace,monospace;
+  background:radial-gradient(70% 60% at 50% 58%,#2a0f4a 0%,#14062a 55%,#0b0417 100%)}
+.gx::after{content:"";position:absolute;left:0;right:0;bottom:0;height:110px;z-index:0;pointer-events:none;background:linear-gradient(180deg,transparent,#0b0417)}
+.gx-cv{position:absolute;inset:0;width:100%;height:100%;display:block;z-index:0}
+.gx-in{position:relative;z-index:1;width:min(1180px,92vw);margin:0 auto;pointer-events:none}
+.gx-in a,.gx-in button,.gx-in input,.gx-stage{pointer-events:auto}
+.gx-k{margin:0 0 8px;font:400 11px/1.3 Silkscreen,monospace;letter-spacing:.22em;text-transform:uppercase;color:var(--gx-c);text-shadow:0 0 12px color-mix(in srgb,var(--gx-c) 60%,transparent)}
+.gx-h{margin:0;font:400 clamp(70px,13vw,160px)/.86 "Sedgwick Ave Display",cursive;letter-spacing:0;text-transform:none;
+  background:linear-gradient(92deg,var(--gx-a),var(--gx-c) 25%,var(--gx-b) 50%,var(--gx-d) 75%,var(--gx-a)) 0 0/200% 100%;
+  -webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;
+  filter:drop-shadow(0 5px 0 #3d0c42) drop-shadow(0 0 30px color-mix(in srgb,var(--gx-a) 45%,transparent));animation:gx-shine 9s linear infinite}
+.gx-h small{display:block;font-size:.34em;line-height:1;letter-spacing:.02em;margin-top:.08em}
+@keyframes gx-shine{to{background-position:200% 0}}
+.gx-lede{max-width:600px;margin:14px auto 0;font-size:14.5px;color:rgba(255,255,255,.86);text-shadow:0 2px 14px #0b0417}
+.gx-stage{position:relative;margin:0 auto}
+.gx-hint{margin:10px 0 0;font:400 10px/1.4 Silkscreen,monospace;letter-spacing:.18em;text-transform:uppercase;color:rgba(255,255,255,.5)}
+
+/* the dock: live numbers on the left, buttons on the right */
+.gx-dock{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px 22px;width:fit-content;max-width:100%;margin:18px auto 0;padding:10px 10px 10px 24px;border-radius:999px;
+  background:rgba(18,6,32,.82);-webkit-backdrop-filter:blur(14px) saturate(1.3);backdrop-filter:blur(14px) saturate(1.3);
+  box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--gx-b) 50%,transparent),0 20px 50px -20px #000,0 0 50px -18px var(--gx-b)}
+.gx-nums{display:flex;flex-wrap:wrap;gap:6px 22px;margin:0;padding:0;list-style:none;text-align:left}
+.gx-nums li{display:flex;align-items:baseline;gap:7px;white-space:nowrap}
+.gx-nums b{font:400 24px/1 Silkscreen,monospace;color:var(--gx-b);text-shadow:0 0 14px color-mix(in srgb,var(--gx-b) 70%,transparent)}
+.gx-nums li:nth-child(2) b{color:var(--gx-a);text-shadow:0 0 14px color-mix(in srgb,var(--gx-a) 70%,transparent)}
+.gx-nums li:nth-child(3) b{color:var(--gx-c);text-shadow:0 0 14px color-mix(in srgb,var(--gx-c) 70%,transparent)}
+.gx-nums span{font-size:11.5px;color:rgba(255,255,255,.62)}
+.gx-btns{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
+.gx-btn{display:inline-flex;align-items:center;gap:8px;appearance:none;border:0;cursor:pointer;padding:12px 18px;border-radius:999px;text-decoration:none;white-space:nowrap;
+  font:700 12.5px/1 "IBM Plex Mono",monospace;letter-spacing:.04em;color:#14051f;background:linear-gradient(90deg,var(--gx-b),#b7f5ff);
+  box-shadow:0 10px 26px -10px var(--gx-b);transition:transform .2s,box-shadow .2s}
+.gx-btn:hover{transform:translateY(-2px);box-shadow:0 14px 30px -10px var(--gx-b)}
+.gx-btn.alt{background:linear-gradient(90deg,var(--gx-a),var(--gx-d));box-shadow:0 10px 26px -10px var(--gx-a)}
+.gx-btn.ghost{color:#fff;background:rgba(255,255,255,.06);box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.28)}
+.gx-btn:focus-visible{outline:3px solid var(--gx-c);outline-offset:3px}
+@media(max-width:1100px){.gx-dock{border-radius:28px;padding:14px 16px}}
+@media(max-width:760px){
+  .gx-dock{border-radius:24px;padding:14px;flex-direction:column}
+  .gx-nums{justify-content:center;gap:6px 16px}
+  .gx-btns{margin:0;justify-content:center}
+  .gx-btn{padding:11px 14px;font-size:12px}}
+
+/* ================= NOTES · every note is a star ================= */
+.gx-notes{--gx-a:#ff7ac8;--gx-b:#7ee8d0;--gx-c:#ffce5c;--gx-d:#c9a2ff}
+.gx-notes .gx-stage{height:clamp(330px,46vh,470px);cursor:crosshair;touch-action:pan-y}
+.gx-notes .gx-stage:focus-visible{outline:2px dashed var(--gx-c);outline-offset:-8px;border-radius:30px}
+.gx-tip{position:absolute;left:0;top:0;z-index:3;width:250px;padding:10px;border-radius:16px;text-align:left;pointer-events:none;opacity:0;transform:translate(-50%,calc(-100% - 18px)) scale(.92);transform-origin:50% 100%;
+  background:linear-gradient(#1c0b30,#1c0b30) padding-box,linear-gradient(120deg,var(--gx-a),var(--gx-c),var(--gx-b),var(--gx-d),var(--gx-a)) border-box;border:1.5px solid transparent;
+  box-shadow:0 24px 50px -16px #000,0 0 40px -12px var(--gx-a);transition:opacity .2s,transform .25s cubic-bezier(.3,1.5,.5,1)}
+.gx-tip.on{opacity:1;transform:translate(-50%,calc(-100% - 18px)) scale(1)}
+.gx-tip.below{transform:translate(-50%,18px) scale(.92);transform-origin:50% 0}
+.gx-tip.below.on{transform:translate(-50%,18px) scale(1)}
+.gx-tip img{display:block;width:100%;height:120px;object-fit:cover;border-radius:10px;margin:0 0 8px;background:#2a1444}
+.gx-tip img[hidden]{display:none}
+.gx-tip p{margin:0;font:400 15px/1.35 "Cormorant Garamond",Georgia,serif;color:#fff6fb;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+.gx-tip small{display:flex;justify-content:space-between;gap:8px;margin-top:8px;font:400 9.5px/1 Silkscreen,monospace;letter-spacing:.1em;color:var(--gx-c)}
+.gx-tip small i{font-style:normal;color:var(--gx-a)}
+@media(max-width:600px){.gx-notes .gx-stage{height:330px}.gx-tip{width:200px;padding:8px}.gx-tip img{height:80px}.gx-tip p{font-size:14px;-webkit-line-clamp:3}}
+.gx-legend{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 16px;margin:6px 0 0;padding:0;list-style:none;font:400 9.5px/1.4 Silkscreen,monospace;letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,.55)}
+.gx-legend li::before{content:"";display:inline-block;width:7px;height:7px;margin-right:7px;border-radius:50%;background:var(--c);box-shadow:0 0 8px var(--c);vertical-align:1px}
+
+/* ================= Y3K MAGAZINE · the newsstand carousel ================= */
+.gx-mags{--gx-a:#ff4fd8;--gx-b:#66e8f2;--gx-c:#ffd36e;--gx-d:#9c7bff;background:radial-gradient(80% 60% at 50% 30%,#2b0d55 0%,#160733 55%,#0b0417 100%)}
+.gx-mags .gx-lede{width:fit-content;padding:10px 18px;border-radius:18px;background:rgba(22,7,51,.62);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.gx-mags .gx-k{color:var(--gx-b);text-shadow:0 0 12px rgba(102,232,242,.6)}
+.gx-ring{position:relative;height:clamp(300px,40vw,400px);margin:4px auto 0;perspective:1300px;perspective-origin:50% 40%;touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none}
+.gx-ring.drag{cursor:grabbing}
+.gx-ring-in{position:absolute;left:50%;top:50%;width:0;height:0;transform-style:preserve-3d}
+.gx-mag{--w:clamp(150px,17vw,200px);position:absolute;left:calc(var(--w) / -2);top:calc(var(--w) * -.66);width:var(--w);aspect-ratio:3/4;display:block;border-radius:6px 12px 12px 6px;text-decoration:none;color:#fff;
+  transform-style:preserve-3d;backface-visibility:hidden;-webkit-backface-visibility:hidden;background:#24103e;overflow:hidden;
+  box-shadow:0 30px 50px -22px #000,inset 0 0 0 1px rgba(255,255,255,.18);transition:filter .4s,box-shadow .4s}
+.gx-mag img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.gx-mag::before{content:"";position:absolute;left:0;top:0;bottom:0;width:9px;z-index:2;background:linear-gradient(90deg,rgba(0,0,0,.55),rgba(255,255,255,.18) 60%,rgba(0,0,0,.25))}
+.gx-mag::after{content:"";position:absolute;inset:-40%;z-index:3;pointer-events:none;background:linear-gradient(115deg,transparent 42%,rgba(255,255,255,.34) 50%,transparent 58%);transform:translateX(var(--sheen,-60%));transition:transform .9s}
+.gx-mag.front{box-shadow:0 40px 70px -24px #000,0 0 0 2px var(--gx-b),0 0 60px -6px var(--gx-b)}
+.gx-mag.front::after{--sheen:60%}
+.gx-mast{position:absolute;left:0;right:0;top:0;z-index:2;padding:9px 10px 22px 16px;text-align:left;background:linear-gradient(180deg,rgba(11,4,23,.82),transparent)}
+.gx-mast b{display:block;font:400 clamp(28px,3.2vw,38px)/.8 "Sedgwick Ave Display",cursive;color:#fff;text-shadow:0 0 14px var(--gx-a),0 2px 0 #3d0c42}
+.gx-mast span{display:block;margin-top:5px;font:400 7.5px/1 Silkscreen,monospace;letter-spacing:.18em;color:var(--gx-b)}
+.gx-foot{position:absolute;left:0;right:0;bottom:0;z-index:2;padding:26px 10px 9px 16px;text-align:left;background:linear-gradient(0deg,rgba(11,4,23,.9),transparent)}
+.gx-foot b{display:block;font:700 12px/1.25 "IBM Plex Mono",monospace;color:#fff}
+.gx-foot span{display:inline-block;margin-top:5px;padding:3px 7px;border-radius:999px;font:400 8px/1 Silkscreen,monospace;letter-spacing:.1em;color:#14051f;background:var(--gx-c)}
+.gx-shelf-ctrl{display:flex;justify-content:center;align-items:center;gap:14px;margin:0}
+.gx-arrow{appearance:none;width:42px;height:42px;border-radius:50%;border:0;cursor:pointer;font:700 18px/1 "IBM Plex Mono",monospace;color:#fff;background:rgba(255,255,255,.07);box-shadow:inset 0 0 0 1.5px rgba(102,232,242,.45);transition:background .2s,transform .2s}
+.gx-arrow:hover{background:rgba(102,232,242,.18);transform:scale(1.06)}
+.gx-arrow:focus-visible{outline:3px solid var(--gx-c);outline-offset:3px}
+.gx-now{min-width:16ch;font:400 10.5px/1.4 Silkscreen,monospace;letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,.7)}
+.gx-now b{display:block;font:700 13px/1.3 "IBM Plex Mono",monospace;letter-spacing:0;text-transform:none;color:#fff}
+
+/* ================= ARTICLES · the enchanted library ================= */
+.gx-arts{--gx-a:#ff9ae0;--gx-b:#ffce5c;--gx-c:#ffce5c;--gx-d:#c9a2ff;background:radial-gradient(70% 60% at 50% 40%,#2c1046 0%,#170828 55%,#0b0417 100%)}
+.gx-arts .gx-dock{box-shadow:inset 0 0 0 1.5px rgba(255,206,92,.45),0 20px 50px -20px #000,0 0 50px -18px #ffce5c}
+.gx-arts .gx-btn{background:linear-gradient(90deg,#ffce5c,#ffb36e);box-shadow:0 10px 26px -10px #ffce5c}
+.gx-arts .gx-nums li:first-child b{color:#ffce5c;text-shadow:0 0 14px rgba(255,206,92,.7)}
+.gx-arts .gx-nums li:nth-child(3) b{color:#7ee8d0;text-shadow:0 0 14px rgba(126,232,208,.7)}
+.gx-lib{position:relative;display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:26px;align-items:center;margin:22px auto 0;text-align:left}
+.gx-shelves{display:grid;gap:0}
+.gx-shelf{position:relative;display:flex;align-items:flex-end;gap:2px;height:150px;padding:0 14px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;
+  background:linear-gradient(180deg,rgba(0,0,0,.25),rgba(0,0,0,0) 30%)}
+.gx-shelf::-webkit-scrollbar{display:none}
+.gx-shelf::after{content:"";position:sticky;flex:none}
+.gx-plank{height:16px;margin:0 0 14px;border-radius:3px;background:linear-gradient(180deg,#8a5a36,#5a3520 55%,#3a2014);box-shadow:0 12px 20px -8px #000,inset 0 1px 0 rgba(255,220,170,.35),0 0 30px -10px rgba(255,206,92,.35)}
+.gx-book{--h:118px;--w:24px;--c1:#7a2d6e;--c2:#3d1240;--f:#ffce5c;position:relative;flex:none;width:var(--w);height:var(--h);display:block;border-radius:3px 3px 1px 1px;text-decoration:none;color:#fff;
+  background:linear-gradient(90deg,rgba(0,0,0,.35),rgba(255,255,255,.14) 30%,rgba(0,0,0,0) 55%,rgba(0,0,0,.4)),linear-gradient(180deg,var(--c1),var(--c2));
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.12),2px 0 0 rgba(0,0,0,.35);transform-origin:50% 100%;transition:transform .35s cubic-bezier(.3,1.5,.5,1),filter .35s;outline:0}
+.gx-book::before,.gx-book::after{content:"";position:absolute;left:3px;right:3px;height:3px;background:var(--f);opacity:.85;box-shadow:0 0 6px var(--f)}
+.gx-book::before{top:9px}.gx-book::after{bottom:9px}
+.gx-book span{position:absolute;left:50%;top:50%;width:calc(var(--h) - 34px);transform:translate(-50%,-50%) rotate(-90deg);overflow:hidden;white-space:nowrap;text-overflow:ellipsis;text-align:center;
+  font:700 9.5px/1 "IBM Plex Mono",monospace;letter-spacing:.02em;color:#fff6e8;text-shadow:0 1px 2px rgba(0,0,0,.7)}
+.gx-book.tv{--f:#ffce5c}.gx-book.art{--f:#ff9ae0}
+.gx-book:hover,.gx-book:focus-visible,.gx-book.lit{transform:translateY(-16px);filter:brightness(1.25) saturate(1.15);z-index:2}
+.gx-book:focus-visible{box-shadow:0 0 0 2px #fff,0 0 22px var(--f)}
+.gx-book.glint{animation:gx-glint 1.6s ease-out}
+@keyframes gx-glint{30%{filter:brightness(1.8) saturate(1.3);box-shadow:inset 0 0 0 1px rgba(255,255,255,.5),0 0 18px var(--f)}}
+.gx-read{position:relative;padding:12px;border-radius:20px;color:#fff;text-decoration:none;display:block;
+  background:linear-gradient(#1c0b30,#1c0b30) padding-box,linear-gradient(130deg,#ffce5c,#ff9ae0,#7ee8d0,#c9a2ff,#ffce5c) border-box;border:1.5px solid transparent;
+  box-shadow:0 30px 60px -24px #000,0 0 50px -16px var(--gx-a);animation:gx-bob 6s ease-in-out infinite;transition:box-shadow .3s}
+.gx-read:hover{box-shadow:0 30px 60px -24px #000,0 0 70px -10px var(--gx-a)}
+.gx-read:focus-visible{outline:3px solid #ffce5c;outline-offset:4px}
+@keyframes gx-bob{50%{transform:translateY(-8px) rotate(-.6deg)}}
+.gx-read-img{position:relative;aspect-ratio:16/10;border-radius:12px;overflow:hidden;background:radial-gradient(circle at 50% 40%,#5a2a7a,#1c0b30)}
+.gx-read-img img{width:100%;height:100%;object-fit:cover;display:block;transition:opacity .35s}
+.gx-read-k{display:block;margin:11px 0 5px;font:400 9.5px/1 Silkscreen,monospace;letter-spacing:.16em;text-transform:uppercase;color:#ffce5c}
+.gx-read-t{display:block;font:400 26px/1.02 "Sedgwick Ave Display",cursive;color:#fff;text-wrap:balance}
+.gx-read-s{display:block;margin-top:6px;font-size:12px;line-height:1.45;color:rgba(255,255,255,.7);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.gx-read-m{display:flex;justify-content:space-between;margin-top:10px;font:400 9.5px/1 Silkscreen,monospace;letter-spacing:.1em;color:rgba(255,255,255,.55)}
+.gx-read-m i{font-style:normal;color:#ff9ae0}
+@media(max-width:900px){
+  .gx-lib{grid-template-columns:1fr;gap:16px}
+  .gx-read{width:min(360px,100%);margin:0 auto;order:-1}
+  .gx-shelf{height:132px}.gx-book{--h:104px}}
+
+/* ================= foil + tilt on each page's existing cards ================= */
+.gx-foil.gx-foil{position:relative;border-radius:14px;transform:perspective(900px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg)) translateY(var(--ty,0px));transition:transform .25s ease-out,box-shadow .3s,border-color .3s}
+.gx-foil.gx-foil:hover{transform:perspective(900px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg)) translateY(-5px)}
+.gx-foil::after{content:"";position:absolute;inset:0;z-index:5;border-radius:inherit;pointer-events:none;padding:1.5px;opacity:0;transition:opacity .3s;
+  background:linear-gradient(calc(var(--fa,120deg)),#ff7ac8,#ffce5c,#7ee8d0,#c9a2ff,#ff7ac8);
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
+.gx-foil.gx-foil:hover{box-shadow:0 26px 50px -22px #000,0 0 40px -14px #ff7ac8}
+.gx-foil:hover::after,.gx-foil:focus-visible::after{opacity:1}
+@media(prefers-reduced-motion:reduce){
+  .gx-h,.gx-read{animation:none}
+  .gx-foil{transform:none!important}
+  .gx-book,.gx-mag,.gx-mag::after{transition:none}}
