@@ -301,30 +301,33 @@
     + '.mm-subcard:hover{border-color:#ffd166;box-shadow:0 0 22px rgba(255,209,102,.25)}'
     + '@media(min-width:1100px){.mm-sub{display:inline-flex}}'
     + '@media(max-width:380px){.mm-bar{gap:7px;padding:9px 10px}.mm-cta,.mm-menu{padding:9px 11px}}'
-    + '@media(min-width:900px){.mm-links{display:flex}.mm-spacer{display:none}}'
+
     + '@media(min-width:1000px){.mm-cta .mm-cta-l{display:inline}}'
     /* search: a real box on wide screens, a magnifier button everywhere else */
-    + '.mm-find{display:none;align-items:center;gap:8px;flex:0 1 250px;min-width:170px;height:38px;margin:0;'
+    + '.mm-find{display:flex;align-items:center;gap:8px;flex:1 1 auto;max-width:560px;min-width:0;height:40px;margin:0 auto;'
     +   'padding:0 6px 0 13px;border-radius:999px;background:rgba(255,255,255,.05);box-sizing:border-box;'
     +   'box-shadow:inset 0 0 0 1px rgba(208,107,255,.45);transition:box-shadow .18s,background .18s;}'
     + '.mm-find:focus-within{background:rgba(255,255,255,.08);box-shadow:inset 0 0 0 1.5px #ffd166,0 0 18px rgba(255,209,102,.25);}'
-    + '.mm-find svg,.mm-findbtn svg{width:15px;height:15px;flex:none}'
+    + '.mm-find svg{width:15px;height:15px;flex:none}'
+    + '.mm-find ~ .mm-menu{margin-left:0}'
     + '.mm-find input{flex:1;min-width:0;height:100%;border:0;outline:0;background:transparent;color:#fff;'
-    +   'font:400 12.5px/1 "IBM Plex Mono",ui-monospace,monospace;padding:0;}'
+    +   'font:400 13px/1 "IBM Plex Mono",ui-monospace,monospace;padding:0;}'
+    + '@media(max-width:700px){.mm-find kbd{display:none}.mm-find input{font-size:16px}}'
+    + '@media(max-width:599px){.mm-bar .mm-cta{display:none}.mm-find{height:38px}}'
     + '.mm-find input::placeholder{color:#8f88ad}'
     + '.mm-find input::-webkit-search-cancel-button{display:none}'
     + '.mm-find kbd{flex:none;font:400 10px/1 "IBM Plex Mono",monospace;color:#ffd166;border:1px solid rgba(255,209,102,.5);'
     +   'border-radius:6px;padding:4px 7px;}'
     + '.mm-find:focus-within kbd{display:none}'
-    + '.mm-findbtn{display:grid;place-items:center;flex:none;width:38px;height:38px;border-radius:50%;box-sizing:border-box;'
-    +   'box-shadow:inset 0 0 0 1px rgba(208,107,255,.55);text-decoration:none;}'
-    + '.mm-findbtn:hover,.mm-findbtn:focus-visible{box-shadow:inset 0 0 0 1.5px #ffd166,0 0 16px rgba(255,209,102,.35);}'
-    + '.mm-findbtn[aria-current="page"]{box-shadow:inset 0 0 0 2px #ffd166}'
-    + '@media(min-width:1240px){.mm-find{display:flex}.mm-findbtn{display:none}}'
     + '.mm-sfind{display:flex;align-items:center;gap:9px;margin:0 0 16px;height:46px;padding:0 6px 0 14px;border-radius:14px;'
     +   'background:rgba(255,255,255,.05);box-shadow:inset 0 0 0 1px rgba(208,107,255,.45);}'
     + '.mm-sfind:focus-within{box-shadow:inset 0 0 0 1.5px #ffd166}'
     + '.mm-sfind svg{width:16px;height:16px;flex:none}'
+    + '.mm-quick{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 18px}'
+    + '.mm-quick a{padding:8px 12px;border-radius:999px;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:#d9d2ee;'
+    +   'text-decoration:none;background:rgba(255,255,255,.04);border:1px solid rgba(184,176,212,.2);}'
+    + '.mm-quick a:hover,.mm-quick a:focus-visible{border-color:#ffd166;color:#ffd166}'
+    + '.mm-quick a[aria-current="page"]{color:#ffd166;border-color:rgba(255,209,102,.6);background:rgba(255,209,102,.1)}'
     + '.mm-sfind input{flex:1;min-width:0;height:100%;border:0;outline:0;background:transparent;color:#fff;font:400 16px/1 "IBM Plex Mono",monospace;}'
     + '.mm-sfind input::placeholder{color:#8f88ad}'
     + '@media(prefers-reduced-motion:reduce){.mm-bar{backdrop-filter:none}}';
@@ -414,17 +417,17 @@
     brand.href = abs('index.html');
     bar.appendChild(brand);
 
-    var links = el('div', 'mm-links');
-    PRIMARY.forEach(function (p) { links.appendChild(link(p[0], p[1])); });
-    bar.appendChild(links);
-    bar.appendChild(el('div', 'mm-spacer'));
-
-    // the search page has its own big box, so the bar's box would only repeat it
+    /* "search first": the big box takes the middle of the bar and the page links live in Menu.
+       The search page has its own big box, so there the bar just keeps a gap. */
     var onSearch = norm(new URL(SEARCH_PAGE, ROOT).pathname) === here;
-    if (!onSearch) bar.appendChild(finder('mm-find', 'Search the whole site', true));
-    var fbtn = link(SEARCH_PAGE, '');
-    fbtn.className = 'mm-findbtn'; fbtn.innerHTML = LOUPE; fbtn.setAttribute('aria-label', 'Search the whole site');
-    bar.appendChild(fbtn);
+    if (onSearch) bar.appendChild(el('div', 'mm-spacer'));
+    else {
+      var find = finder('mm-find', '', true), fin = find.querySelector('input');
+      var wide = window.matchMedia ? matchMedia('(min-width:760px)') : { matches: true };
+      var ph = function () { fin.placeholder = wide.matches ? 'Search notes, articles, tools and games\u2026' : 'Search\u2026'; };
+      ph(); if (wide.addEventListener) wide.addEventListener('change', ph);
+      bar.appendChild(find);
+    }
 
     if (rider()) {
       var ride = el('a', 'mm-ride');
@@ -489,9 +492,10 @@
     sheet.appendChild(top);
 
     sheet.appendChild(finder('mm-sfind', 'Search everything…', false));
-    var home = el('div', 'mm-sec');
-    home.appendChild(link('index.html', 'Home'));
-    sheet.appendChild(home);
+    // the links that used to sit in the bar, as a row of quick pills
+    var quick = el('div', 'mm-quick');
+    [['index.html', 'Home']].concat(PRIMARY).forEach(function (p) { quick.appendChild(link(p[0], p[1])); });
+    sheet.appendChild(quick);
 
     var card = el('a', 'mm-subcard');
     card.href = SUBSCRIBE.replace('content=nav', 'content=menu'); card.target = '_blank'; card.rel = 'noopener';
