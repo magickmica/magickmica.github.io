@@ -9,7 +9,7 @@ The door is the section `your-worlds` in `index.html`.
 | File | Job |
 |---|---|
 | `door.css`, `door.js` | The homepage door. The film loads and plays only while it is on screen. |
-| `flight.mp4`, `flight.webp` | The film (16 seconds, loops) and its still picture. |
+| `flight.mp4`, `flight.webp` | The film (16 seconds, loops, 1080 x 810) and its still picture. Filmed with `centre: true` in `flight.js`. |
 | `worlds.js` | The flight page: scrolling, the handle box, the buttons and the picture cards for browsers without WebGL. |
 | `flight.js` | The 3D scene. Uses `../carousel/vendor/three.js`. |
 | `worlds.css` | The look of the flight page and the cards. |
