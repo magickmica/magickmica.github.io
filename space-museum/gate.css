@@ -1,0 +1,81 @@
+/* The front gate of the Cosmic Museum. --u is one percent of the gate's width, so every part keeps its place at any size. */
+:root{--nav-h:57px;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:#12041f;color:#fff;font-family:"IBM Plex Mono",monospace}
+.gate-stage{--h:max(520px,calc(100svh - var(--nav-h)));--w:min(94vw,760px,calc((var(--h) - 74px) * 1.1));--u:calc(var(--w) / 100);position:relative;height:var(--h);overflow:hidden;background:#12041f;isolation:isolate}
+.gate-world{position:absolute;inset:0;transform-origin:50% 62%}
+.gate-sky{position:absolute;inset:-4%;width:108%;height:108%;object-fit:cover;object-position:20% 40%;filter:brightness(.8) saturate(1.1);animation:drift 40s ease-in-out infinite alternate}
+@keyframes drift{to{transform:translate(-1.6%,1.2%) scale(1.03)}}
+/* the checkered dance floor, seen from the front step */
+.gate-floor{position:absolute;left:0;right:0;bottom:0;height:130px;overflow:hidden;perspective:340px;perspective-origin:50% 0;-webkit-mask-image:linear-gradient(transparent,#000 26px);mask-image:linear-gradient(transparent,#000 26px)}
+.gate-floor i{position:absolute;left:-60%;right:-60%;top:0;height:520px;transform:rotateX(66deg);transform-origin:50% 0;background:conic-gradient(#3b1a4f 25%,#e6b3ec 0 50%,#3b1a4f 0 75%,#e6b3ec 0) 50% 0/150px 150px}
+.gate-floor::after{content:"";position:absolute;inset:0;background:radial-gradient(60% 120% at 50% 0,rgba(255,79,177,.35),rgba(18,4,31,.55))}
+.gate{position:absolute;left:50%;bottom:66px;width:var(--w);aspect-ratio:1000/900;transform:translateX(-50%)}
+.gate-frame{position:absolute;inset:0;width:100%;height:100%;overflow:visible;filter:drop-shadow(0 0 26px rgba(255,98,196,.35))}
+/* the opening: 660 x 690 of the 1000 x 900 drawing, starting at (170,190) */
+.gate-view,.gate-doors,.gate-glow{position:absolute;left:17%;top:21.11%;width:66%;height:76.67%;border-radius:calc(var(--u) * 33) calc(var(--u) * 33) 0 0}
+.gate-view{overflow:hidden;background:#2b0a52}
+.gate-view img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:58% 50%;opacity:0;transition:opacity .4s}
+.gate-view img.on{opacity:1}
+.gate-glow{background:radial-gradient(circle at 50% 60%,#fff6d8,rgba(255,212,94,.55) 35%,transparent 70%);opacity:0}
+.gate-doors{perspective:calc(var(--u) * 170);perspective-origin:50% 60%}
+.leaf{position:absolute;top:0;width:50%;height:100%;transition:transform 1.5s cubic-bezier(.5,.02,.25,1)}
+.leaf svg{display:block;width:100%;height:100%}
+.leaf-l{left:0;transform-origin:0 50%}.leaf-r{right:0;transform-origin:100% 50%}
+.gate:hover .leaf-l,.peek .leaf-l{transform:rotateY(9deg)}.gate:hover .leaf-r,.peek .leaf-r{transform:rotateY(-9deg)}
+.gate-sign{position:absolute;left:50%;top:18.2%;width:62%;transform:translateX(-50%);padding:calc(var(--u) * .9) 0 calc(var(--u) * 1.5);text-align:center;border:calc(var(--u) * .6) solid #ffd45e;border-radius:calc(var(--u) * 2.4);background:#1d0a3d;box-shadow:0 0 0 calc(var(--u) * .5) #2b0a52,0 calc(var(--u) * 1.4) calc(var(--u) * 3) rgba(18,4,31,.6)}
+.gate-sign img{display:block;width:34%;height:auto;margin:0 auto calc(var(--u) * .2);filter:drop-shadow(0 0 8px #ff4fb1)}
+.gate-sign h1{margin:0;font:800 calc(var(--u) * 4.25)/1.1 Unbounded,system-ui,sans-serif;letter-spacing:-.02em;white-space:nowrap;color:#ffe08a}
+.gate-step{position:absolute;left:3%;right:3%;bottom:0;height:3.6%;border-radius:calc(var(--u) * 1) calc(var(--u) * 1) 0 0;background:linear-gradient(#ffe08a,#c9852b 26%,#5a2488 27%,#36125c)}
+.bulbs circle{fill:#fff3c4;animation:bulb 2.4s infinite}
+.bulbs circle:nth-child(2n){animation-delay:-1.2s}
+@keyframes bulb{50%{fill:#ff9ad6}}
+.keeper{padding:0;border:0;background:none;cursor:pointer;position:absolute;left:calc(50% + var(--w) * .27);bottom:34px;height:calc(var(--w) * .55);aspect-ratio:244/699}
+.keeper img{position:absolute;bottom:0;left:50%;height:100%;width:auto;max-width:none;transform:translateX(-50%);filter:drop-shadow(0 0 10px rgba(18,4,31,.9))}
+.keeper::before{content:"";position:absolute;left:-14%;right:-14%;bottom:-2%;height:6%;border-radius:50%;background:rgba(18,4,31,.6)}
+.k-front{transform-origin:50% 100%;animation:breathe 4s ease-in-out infinite}
+@keyframes breathe{50%{transform:translateX(-50%) scaleY(1.008)}}
+.k-side{visibility:hidden}
+.turned .k-side{visibility:visible}.turned .k-front{visibility:hidden}
+.gate-enter{position:absolute;z-index:2;left:50%;bottom:18px;transform:translateX(-50%);display:flex;align-items:center;justify-content:center;min-height:60px;padding:0 34px;border:3px solid #2b0a52;border-radius:999px;background:#ffd45e;color:#2b0a52;font:800 18px/1.2 Unbounded,system-ui,sans-serif;text-decoration:none;white-space:nowrap;box-shadow:0 0 0 3px #ffd45e,0 12px 30px rgba(18,4,31,.7);transition:background .2s,opacity .3s}
+.gate-enter:hover{background:#fff0b8}
+a:focus-visible,button:focus-visible{outline:3px solid #fff;outline-offset:6px}
+.gate-veil{position:absolute;inset:0;z-index:3;background:#12041f;opacity:0;pointer-events:none}
+.say{position:absolute;z-index:1;left:calc(50% + var(--w) * .27 + var(--w) * .2);bottom:calc(34px + var(--w) * .4);display:flex;align-items:center;gap:14px;width:min(330px,calc(50% - var(--w) * .47 - 16px));padding:12px 18px 12px 12px;border:3px solid #ffd45e;border-radius:20px;background:#1d0a3d}
+.say i{flex:none;width:92px;height:92px;border-radius:12px;background:#8b3fc4 url(keeper-faces.webp) 0 100%/300% 100%}
+.say[data-face=stern] i{background-position:50% 100%}.say[data-face=wow] i{background-position:100% 100%}
+.say p{margin:0;font:600 16px/1.4 "IBM Plex Mono",monospace;color:#fff}
+.opening .say{opacity:0;transition:opacity .4s .6s}
+/* opening */
+.gate{cursor:pointer}
+.opening .leaf-l{transform:rotateY(108deg)}.opening .leaf-r{transform:rotateY(-108deg)}
+.opening .gate-glow{animation:glow 1.7s ease-out}
+@keyframes glow{35%{opacity:1}}
+.opening .gate-world{transform:scale(3.4);transition:transform 1.7s cubic-bezier(.6,0,.7,.6) .9s}
+.opening .gate-veil{opacity:1;transition:opacity .6s 2s}
+.opening .gate-enter{opacity:0;pointer-events:none}
+.gate-rooms{padding:clamp(44px,6vw,80px) max(20px,calc((100% - 1200px)/2)) clamp(50px,7vw,90px);background:#210a3d}
+.gate-rooms h2{margin:0 0 12px;font:800 clamp(25px,3.4vw,42px)/1.12 Unbounded,system-ui,sans-serif;letter-spacing:-.02em;text-wrap:balance}
+.gate-rooms p{max-width:62ch;margin:0 0 28px;font:600 16px/1.6 "IBM Plex Mono",monospace;color:#eadff5}
+.gate-rooms ul{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:12px;margin:0;padding:0;list-style:none}
+.gate-rooms li{display:flex}
+.gate-rooms li a{flex:1;display:flex;flex-direction:column;overflow:hidden;border:3px solid #ffd45e;border-radius:999px 999px 12px 12px;background:#12041f;color:#fff;text-decoration:none;transition:transform .2s,background .2s,color .2s}
+.gate-rooms li img{display:block;width:100%;height:auto;aspect-ratio:4/5;object-fit:cover}
+.gate-rooms li b{flex:1;display:flex;align-items:center;justify-content:center;min-height:58px;padding:6px 5px;text-align:center;font:600 14px/1.25 "IBM Plex Mono",monospace;text-wrap:balance}
+.gate-rooms li a:hover{transform:translateY(-4px);background:#ffd45e;color:#2b0a52}
+@media(max-width:1000px){.gate-rooms ul{grid-template-columns:repeat(5,minmax(0,1fr))}}
+@media(max-width:1240px){
+  /* no room beside the gate, so the keeper talks from the top of the sky and the gate moves down a little */
+  .gate-stage{--w:min(94vw,760px,calc((var(--h) - 74px - 122px) * 1.1))}
+  .say{left:50%;bottom:auto;top:14px;width:min(420px,calc(100% - 40px));transform:translateX(-50%)}
+}
+@media(max-width:600px){
+  .gate-stage{--h:clamp(540px,calc(100svh - var(--nav-h)),820px);--w:min(94vw,calc((var(--h) - 250px) * 1.1))}
+  .gate{bottom:calc((var(--h) - var(--w) * .9) * .44)}
+  .gate-floor{height:calc((var(--h) - var(--w) * .9) * .44 + 40px)}
+  .keeper{left:calc(50% + var(--w) * .2);bottom:calc((var(--h) - var(--w) * .9) * .44 - 34px);height:calc(var(--w) * .68)}
+  .gate-enter{left:20px;right:20px;transform:none;bottom:24px}
+  .gate-rooms ul{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+  .gate-rooms li b{font-size:13px}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
