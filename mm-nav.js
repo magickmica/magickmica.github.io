@@ -55,6 +55,7 @@
       ['tools.html', 'All Tools'],
       ['arcade.html', 'The Arcade'],
       ['carousel/', 'The Cosmic Carousel'],
+      ['space-museum/', 'The Cosmic Museum'],
       ['coffee/', 'The Two Cup Caf\u00e9'],
       ['time-capsule/', '2026 Time Capsule'],
       ['emoji/', 'Super Magick Emoji'],
