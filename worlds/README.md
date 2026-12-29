@@ -4,9 +4,7 @@ A 3D flight past four floating islands, one for each tool that stays all year. I
 `your-worlds/`, so the homepage never has to run it. The homepage gets a door: a short silent film of
 the flight, a handle box that opens the flight with that name in it, and links to the four tools.
 
-Both are on trial. `your-worlds/` is unlisted (noindex), and the door is only in `your-worlds-preview.html`,
-an unlisted copy of the homepage. To launch: move the door section, its chapter link and the `.wdr` entry
-of the chapter script into `index.html`, and take the noindex line out of `your-worlds/index.html`.
+The door is the section `your-worlds` in `index.html`.
 
 | File | Job |
 |---|---|
