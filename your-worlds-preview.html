@@ -1404,26 +1404,23 @@ if('IntersectionObserver' in window){
  new IntersectionObserver(function(e){seen=e[0].isIntersecting;run()},{threshold:.15}).observe(sec.querySelector('.cmz-hero'));
  new IntersectionObserver(function(e){vseen=e[0].isIntersecting;if(vseen&&!(stopped&&vid.paused&&vid.currentTime))play();else vid.pause()},{threshold:.2}).observe(vid.parentNode);}
 })();</script>
-<!-- ============ YOUR WORLDS · fly through four free toys with the visitor's own name inside, here all year (worlds/) ============ -->
-<link rel="stylesheet" href="worlds/worlds.css?v=1">
-<section class="wld" id="your-worlds" data-year="2026" aria-labelledby="wld-h">
-<div class="wld-stage">
-<canvas aria-hidden="true"></canvas>
-<div class="wld-in">
-<div class="wld-text">
-<div class="wld-p on"><h2 id="wld-h">Four worlds with <em>your name</em> in them</h2><p>Each one is a free toy made from your own Substack notes. Type your handle, then scroll to visit them all.</p></div>
-<article class="wld-p" style="--c:#ff9ad6"><img src="worlds/card-galaxy.webp" alt="" width="920" height="613" loading="lazy"><h3>My Word Galaxy</h3><p>The words you used most this year become a spiral galaxy. The brighter the star, the more you wrote it.</p><div class="wld-go"><a href="wonder-machine/word-galaxy/">Map my galaxy</a></div></article>
-<article class="wld-p" style="--c:#ffd45e"><img src="worlds/card-yearbook.webp" alt="" width="920" height="613" loading="lazy"><h3>My Senior Page + Yearbook Crew</h3><p>Your most-loved note becomes your senior quote, and the people you restacked, quoted and tagged become your crew.</p><div class="wld-go"><a href="senior.html">Senior page</a><a href="signatures.html">Meet my crew</a></div></article>
-<article class="wld-p" style="--c:#cdb0ff"><img src="worlds/card-constellation.webp" alt="" width="920" height="613" loading="lazy"><h3>My Word Constellation</h3><p>See the words you came back to all year, drawn as your own constellation. Save it as a card.</p><div class="wld-go"><a href="constellation.html">Draw my stars</a></div></article>
-<article class="wld-p" style="--c:#7ee8d0"><img src="worlds/card-time.webp" alt="" width="920" height="613" loading="lazy"><h3>The Substack Time Travel Machine</h3><p>Pick a date and read every note from that day, as a page from a book of days or in a retro era.</p><div class="wld-go"><a href="time-machine.html" data-day>Travel back</a><a href="time-machine-retro.html" data-day>15 retro eras</a></div></article>
+<!-- ============ YOUR WORLDS · the door to your-worlds/, a 3D flight through four free tools that stay all year (worlds/door.*) ============ -->
+<link rel="stylesheet" href="worlds/door.css?v=1">
+<section class="wdr" id="your-worlds" aria-labelledby="wdr-h">
+<div class="wdr-film" aria-hidden="true"><img src="worlds/flight.webp" alt="" width="1280" height="720" loading="lazy" decoding="async"><video data-src="worlds/flight.mp4" muted loop playsinline preload="none" tabindex="-1"></video></div>
+<div class="wdr-in">
+<div class="wdr-top"><h2 id="wdr-h">Four worlds with <em>your name</em> in them</h2><p>Type your Substack handle and fly through them in 3D. Each island is a free tool made from your own notes.</p>
+<form class="wdr-dial" action="your-worlds/" method="get" autocomplete="off"><span aria-hidden="true">@</span><input name="u" type="text" placeholder="yourhandle" aria-label="Your Substack handle" maxlength="120" autocapitalize="off" autocorrect="off" spellcheck="false"><button type="submit">Fly there</button></form></div>
+<ul class="wdr-four">
+<li style="--c:#ff9ad6"><b>My Word Galaxy</b><div><a href="wonder-machine/word-galaxy/">Map my galaxy</a></div></li>
+<li style="--c:#ffd45e"><b>My Senior Page + Yearbook Crew</b><div><a href="senior.html">Senior page</a><a href="signatures.html">My crew</a></div></li>
+<li style="--c:#cdb0ff"><b>My Word Constellation</b><div><a href="constellation.html">Draw my stars</a></div></li>
+<li style="--c:#7ee8d0"><b>The Substack Time Travel Machine</b><div><a href="time-machine.html">Travel back</a><a href="time-machine-retro.html">Retro eras</a></div></li>
+</ul>
 </div>
-<form class="wld-dial" autocomplete="off"><span aria-hidden="true">@</span><input type="text" placeholder="yourhandle" aria-label="Your Substack handle" maxlength="120" autocapitalize="off" autocorrect="off" spellcheck="false"><button type="submit">Light it up</button></form>
-<p class="wld-say" aria-live="polite">Free to play, and open all year.</p>
-<div class="wld-dock" role="group" aria-label="Fly to a world"><button type="button" data-i="1">Galaxy</button><button type="button" data-i="2">Yearbook</button><button type="button" data-i="3">Stars</button><button type="button" data-i="4">Time</button><button class="wld-play" type="button">Pause</button></div>
-</div>
-</div>
+<button class="wdr-pause" type="button" aria-label="Pause the film" hidden>❚❚</button>
 </section>
-<script src="worlds/worlds.js?v=1" defer></script>
+<script src="worlds/door.js?v=1" defer></script>
 
 <!-- ============ COSMIC CAROUSEL CTA · every free tool on one merry-go-round ============ -->
 <style>
@@ -2564,7 +2561,7 @@ for(var k in links){links[k].removeAttribute('aria-current')}
 var a=links[id];a.setAttribute('aria-current','true');nav.parentNode.style.setProperty('--cur',a.getAttribute('data-c'));
 var l=a.offsetLeft-nav.clientWidth/2+a.offsetWidth/2;if(nav.scrollTo)nav.scrollTo({left:l,behavior:reduce?'auto':'smooth'});}
 var spy=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting)mark(e.target.id)})},{rootMargin:'-45% 0px -54% 0px'});
-document.querySelectorAll('main>.ch[id],main>.wk[id],main>.cmz[id],main>.wld[id],main>.xev[id]').forEach(function(sec){spy.observe(sec)});
+document.querySelectorAll('main>.ch[id],main>.wk[id],main>.cmz[id],main>.wdr[id],main>.xev[id]').forEach(function(sec){spy.observe(sec)});
 mark(document.getElementById('cosmic-museum')?'cosmic-museum':'tune-in');
 })();</script><!-- /mm-chapters:js -->
 <script src="/mm-advent-eggs.js?v=2" defer></script>

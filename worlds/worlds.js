@@ -1,5 +1,5 @@
-/* MAGICKMICA · "Your worlds" on the homepage: scrolling, the name box and the buttons.
-   The 3D itself is in flight.js and is only fetched when someone gets near this section.
+/* MAGICKMICA · the "Your worlds" page (your-worlds/): scrolling, the name box and the buttons.
+   The 3D itself is in flight.js. A handle can arrive from the homepage as ?u=.
    Without WebGL (or on a very short screen) the four worlds stay a plain set of picture cards.
    A handle typed here is only drawn on screen and added to the links. The tools do the reading. */
 (function () {
@@ -35,6 +35,7 @@
   try { saved = localStorage.getItem(KEY); } catch (e) { /* private window */ }
   var motion = saved ? saved === 'on' : !calm;
   try { fly = 'noModule' in document.createElement('script') && 'IntersectionObserver' in window && 'ResizeObserver' in window && window.innerHeight >= 520 && !!document.createElement('canvas').getContext('webgl2'); } catch (e) { fly = false; }
+  try { input.value = clean(new URLSearchParams(location.search).get('u')); } catch (e) { /* very old browser */ }
   setName();
   if (!fly) return;
   sec.classList.add('fly');
@@ -61,7 +62,7 @@
 
   new IntersectionObserver(function (es, io) {
     if (!es[0].isIntersecting) return; io.disconnect();
-    import('./flight.js?v=1').then(function (m) {
+    import('./flight.js?v=2').then(function (m) {
       return m.flight(canvas, { motion: motion, year: +sec.getAttribute('data-year') || new Date().getFullYear(), place: place, lost: flat,
         pick: function (i) { if (cur === i + 1) panels[cur].querySelector('.wld-go a').click(); else goTo(i + 1); } });
     }).then(function (a) {

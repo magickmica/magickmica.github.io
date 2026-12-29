@@ -1,7 +1,7 @@
-/* MAGICKMICA · the 3D flight behind "Your worlds" on the homepage.
+/* MAGICKMICA · the 3D flight behind the "Your worlds" page (your-worlds/).
    Four floating islands, built like the rooms of the Cosmic Museum (checkerboard floor, candy
    columns, chocolate drips, rainbow bridges). Scrolling flies the camera from one to the next.
-   worlds.js loads this only when someone gets near, and hands it the place, the name and the motion. */
+   worlds.js loads this and hands it the place, the name and the motion. */
 import * as T from '../carousel/vendor/three.js';
 
 const TAU = Math.PI * 2, HERE = new URL('.', import.meta.url);
@@ -46,7 +46,7 @@ export async function flight(canvas, opts) {
   const touch = matchMedia('(pointer: coarse)').matches;
   const renderer = new T.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
   renderer.toneMapping = T.NeutralToneMapping; renderer.toneMappingExposure = 1.1;
-  let ratio = Math.min(devicePixelRatio || 1, touch ? 1.5 : 1.75);
+  let ratio = opts.ratio || Math.min(devicePixelRatio || 1, touch ? 1.25 : 1.5); /* opts.ratio: a fixed sharpness, for filming */
   const scene = new T.Scene(), camera = new T.PerspectiveCamera(45, 1, .1, 900);
   const glow = dotOf([[0, 1], [.25, .45], [.6, .1], [1, 0]]), spark = dotOf([[0, 1], [.12, .9], [.3, .25], [1, 0]]), foil = foilTex(), road = roadTex();
   const std = (o) => new T.MeshStandardMaterial({ roughness: .24, metalness: .08, ...o }), neon = (color) => new T.MeshBasicMaterial({ color, toneMapped: false });
@@ -215,8 +215,8 @@ export async function flight(canvas, opts) {
     planets.forEach((p, i) => { p.g.position.copy(p.at); p.g.position.x += (c.x - MID[0]) * p.f; p.g.position.y += c.y * p.f; p.g.position.z += (c.z - MID[2]) * p.f; p.ball.rotation.y = t * (.05 + i * .012); });
     isles.forEach((s, i) => { s.g.position.y = ISLES[i].y + Math.sin(t * .6 + i * 1.7) * .22; const w = Math.sin(t * 3 + i) > 0; s.bulbs[0].color.set(w ? '#fff3c4' : '#a8641e'); s.bulbs[1].color.set(w ? '#a02a7a' : '#ff9fe0'); s.shine.material.opacity = .42 + boost * .5; });
     guides.forEach(([s, y, i]) => { s.position.y = y + (i === 2 ? Math.sin(t * 1.6) * .3 : Math.abs(Math.sin(t * 1.5 + i)) * .07); });
-    hoops.forEach((m) => { m.offset.y = -t * .22; }); disc.rotation.y = t * .16; bk.position.y = 6.3 + Math.sin(t * .9) * .16; leaves.forEach((m) => turnPage(m, t * .11)); trace(motion ? (t - nameAt) * Math.max(16, segs.length / 2.2) : 1e4); starMat.color.setScalar(1 + .25 * Math.sin(t * 3)); signs.rotation.y = Math.sin(t * .4) * .16;
-    portal.uniforms.time.value = t + boost; cards.forEach((q) => { const z = (q.at + t * .05) % 1, a = q.a + z * 2.6, d = 1 + z * 4.6; q.g.position.set(Math.cos(a) * d * 1.25, 6.3 + Math.sin(a) * d * .82, -.9 + z * 7); q.g.rotation.set(-Math.sin(a) * .25 * z, Math.cos(a) * .4 * z, Math.sin(q.a * 3) * .16); q.g.scale.setScalar(Math.min(1, z * 5) * Math.min(1, (1 - z) * 7) * (.35 + z * .65) + 1e-4); }); setDial(motion ? t : 0);
+    hoops.forEach((m) => { m.offset.y = -t * .22; }); disc.rotation.y = t * .16; bk.position.y = 6.3 + Math.sin(t * .9) * .16; if (Math.abs(cam.p - 2) < 1.2) leaves.forEach((m) => turnPage(m, t * .11)); else leaves.forEach((m) => { m.visible = false; }); trace(motion ? (t - nameAt) * Math.max(16, segs.length / 2.2) : 1e4); starMat.color.setScalar(1 + .25 * Math.sin(t * 3)); signs.rotation.y = Math.sin(t * .4) * .16;
+    portal.uniforms.time.value = t + boost; cards.forEach((q) => { const z = (q.at + t * .05) % 1, a = q.a + z * 2.6, d = 1 + z * 4.6; q.g.position.set(Math.cos(a) * d * 1.25, 6.3 + Math.sin(a) * d * .82, -.9 + z * 7); q.g.rotation.set(-Math.sin(a) * .25 * z, Math.cos(a) * .4 * z, Math.sin(q.a * 3) * .16); q.g.scale.setScalar(Math.min(1, z * 5) * Math.min(1, (1 - z) * 7) * (.35 + z * .65) + 1e-4); }); if (!shown || cam.p > 2.6) setDial(motion ? t : 0); /* repainting the sign is slow, so only when it can be read */
     sweets.forEach(([o, y, ph, sp]) => { o.position.y = y + Math.sin(t * .5 + ph) * .7; if (dt) { o.rotation.y += dt * sp * 2; o.rotation.x += dt * sp; } });
   }
   function draw() { if (!stops.length) return; pose(0); renderer.render(scene, camera); }
@@ -224,7 +224,7 @@ export async function flight(canvas, opts) {
     raf = 0; if (!on || !motion) return; const dt = Math.min(.05, Math.max(0, now - last) / 1000); last = now; clock += dt * (1 + boost * 2.5); boost = Math.max(0, boost - dt * .6);
     cam.p += (opts.place() - cam.p) * (1 - Math.exp(-dt * 5.5)); if (touch) { cam.tx = Math.sin(clock * .5) * .5; cam.ty = Math.sin(clock * .37) * .25; } cam.x += (cam.tx - cam.x) * (1 - Math.exp(-dt * 4)); cam.y += (cam.ty - cam.y) * (1 - Math.exp(-dt * 4));
     pose(dt); renderer.render(scene, camera);
-    if (dt > .034) { if (++slow > 45 && ratio > .8) { ratio = Math.max(.8, ratio * .75); slow = 0; size(); } } else slow = Math.max(0, slow - 1);
+    if (dt > .024) { if (++slow > 24 && ratio > .7 && !opts.ratio) { ratio = Math.max(.7, ratio * .75); slow = 0; size(); } } else slow = Math.max(0, slow - 1); /* a slower machine gets a softer picture, not a jerky one */
     raf = requestAnimationFrame(loop);
   }
   const run = () => { if (on && motion && !raf) { last = performance.now(); raf = requestAnimationFrame(loop); } };
@@ -238,6 +238,7 @@ export async function flight(canvas, opts) {
   canvas.parentNode.addEventListener('pointermove', (e) => { if (e.pointerType !== 'mouse') return; cam.tx = e.clientX / innerWidth * 2 - 1; cam.ty = e.clientY / innerHeight * 2 - 1; canvas.style.cursor = at(e) >= 0 ? 'pointer' : ''; });
   canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); motion = false; opts.lost(); });
   new ResizeObserver(size).observe(canvas); size();
+  try { await renderer.compileAsync(scene, camera); } catch (e) { /* it compiles on the first frame instead */ }
   return {
     name, draw, burst() { boost = 1; nameAt = clock; signs.userData.drawn = -1; },
     seen(v) { on = v; run(); }, setMotion(v) { motion = v; if (v) run(); else { cam.x = cam.y = 0; cam.p = Math.round(cam.p); trace(1e4); draw(); } },
