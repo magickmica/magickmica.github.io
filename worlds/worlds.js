@@ -7,7 +7,7 @@
   var sec = document.getElementById('your-worlds'); if (!sec) return;
   var $ = function (q) { return sec.querySelector(q); }, all = function (q) { return [].slice.call(sec.querySelectorAll(q)); };
   var stage = $('.wld-stage'), canvas = $('canvas'), form = $('.wld-dial'), input = form.querySelector('input'), say = $('.wld-say'), play = $('.wld-play');
-  var panels = all('.wld-p'), dock = all('.wld-dock button[data-i]'), say0 = say.textContent, KEY = 'mm-worlds-motion', air = null, cur = 0, handle = '';
+  var panels = all('.wld-p'), NAMES = ['', 'Galaxy', 'Yearbook', 'Stars', 'Time'], dock = all('.wld-dock button[data-i]'), say0 = say.textContent, KEY = 'mm-worlds-motion', air = null, cur = 0, rename = false, handle = '';
 
   /* ---------- the handle ---------- */
   function clean(v) {
@@ -20,14 +20,27 @@
   function setName() {
     handle = clean(input.value);
     links.forEach(function (l) { l[0].href = handle ? l[1] + '?u=' + encodeURIComponent(handle) + (l[2] ? '&d=' + yearAgo() : '') : l[1]; });
-    say.textContent = handle ? 'Hello, @' + handle + '. Your name is in all four.' : say0;
+    say.textContent = say0;
+    all('.wld-who').forEach(function (w) { w.firstChild.nodeValue = handle ? 'Opens with @' + handle + ' filled in. ' : 'It will ask for your handle. '; w.lastChild.textContent = handle ? 'Change name' : 'Add my name here'; });
     if (air) air.name(handle || 'yourname');
   }
   input.addEventListener('input', setName);
   form.addEventListener('submit', function (e) {
     e.preventDefault(); setName();
     if (!handle) { say.textContent = 'Type your Substack handle first, like @magickmica.'; input.focus(); return; }
-    input.blur(); if (air) air.burst(); if (fly && cur === 0) goTo(1);
+    input.blur();
+    try { history.replaceState(null, '', '?u=' + encodeURIComponent(handle)); } catch (e) { /* the links still carry it */ }
+    if (fly) { if (air) air.burst(); goTo(1); } else { say.textContent = 'Hello, @' + handle + '. Now pick any of the four below.'; }
+  });
+
+  /* every stop: one main button (in the page), then what it does, then the way on */
+  panels.forEach(function (p, i) {
+    if (!i) return;
+    var who = document.createElement('p'), back = document.createElement('button'), next = document.createElement('button');
+    who.className = 'wld-who'; who.appendChild(document.createTextNode('')); back.type = next.type = 'button'; who.appendChild(back); p.appendChild(who);
+    back.addEventListener('click', function () { rename = true; goTo(0); });
+    next.className = 'wld-next'; next.textContent = i < 4 ? 'Next stop: ' + NAMES[i + 1] + ' →' : '↺ Back to the start'; p.appendChild(next);
+    next.addEventListener('click', function () { goTo(i < 4 ? i + 1 : 0); });
   });
 
   /* ---------- can we fly? ---------- */
@@ -50,6 +63,8 @@
     if (i === cur) return; cur = i;
     panels.forEach(function (p, k) { p.classList.toggle('on', k === i); });
     dock.forEach(function (b, k) { if (k + 1 === i) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current'); });
+    if (i === 0 && rename) setTimeout(function () { input.focus({ preventScroll: true }); input.select(); }, 150); /* the box is hidden until its panel shows */
+    if (i === 0) rename = false;
     if (air && !motion) { canvas.classList.add('cut'); setTimeout(function () { air.cut(cur); canvas.classList.remove('cut'); }, 180); }
   }
   var busy = false;
@@ -67,6 +82,9 @@
         pick: function (i) { if (cur === i + 1) panels[cur].querySelector('.wld-go a').click(); else goTo(i + 1); } });
     }).then(function (a) {
       air = a; a.name(handle || 'yourname'); show(Math.round(place())); if (!motion) a.cut(cur); sec.classList.add('ready');
+      /* a name typed on the homepage has already started the tour. Coming back with the Back button has not. */
+      var nav = performance.getEntriesByType && performance.getEntriesByType('navigation')[0];
+      if (handle && !(nav && nav.type !== 'navigate')) setTimeout(function () { if (cur === 0 && window.scrollY < 20 && document.activeElement !== input) goTo(1); }, 1400);
       new IntersectionObserver(function (e) { a.seen(e[e.length - 1].isIntersecting); }).observe(stage);
     }).catch(function (e) { if (window.console) console.warn('Your worlds: showing the cards instead.', e); flat(); });
   }, { rootMargin: '1200px' }).observe(sec);
