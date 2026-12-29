@@ -228,7 +228,7 @@ export async function flight(canvas, opts) {
     raf = requestAnimationFrame(loop);
   }
   const run = () => { if (on && motion && !raf) { last = performance.now(); raf = requestAnimationFrame(loop); } };
-  function size() { W = canvas.clientWidth || 1; Hh = canvas.clientHeight || 1; renderer.setPixelRatio(ratio); renderer.setSize(W, Hh, false); camera.aspect = W / Hh; plan(); if (tallView) camera.setViewOffset(W, Hh, 0, Hh * .23, W, Hh); else camera.setViewOffset(W, Hh, -W * .17, 0, W, Hh); camera.updateProjectionMatrix(); draw(); }
+  function size() { W = canvas.clientWidth || 1; Hh = canvas.clientHeight || 1; renderer.setPixelRatio(ratio); renderer.setSize(W, Hh, false); camera.aspect = W / Hh; plan(); if (tallView) camera.setViewOffset(W, Hh, 0, Hh * .23, W, Hh); else camera.setViewOffset(W, Hh, opts.centre ? 0 : -W * .17, 0, W, Hh); /* room for the words on the left, but not when filming */ camera.updateProjectionMatrix(); draw(); }
   /* a few big sweets right beside the flight path */
   { const r = rng(9), v = new T.Vector3(), w = new T.Vector3(); for (let i = 0; i < 4; i++) for (let j = 0; j < 7; j++) { const q = .1 + j * .13; v.copy(stops[i].p).lerp(stops[i + 1].p, q); w.copy(stops[i].t).lerp(stops[i + 1].t, q).sub(v).normalize(); v.addScaledVector(w, 8 + r() * 3); w.cross(UP).normalize(); const s = j % 2 ? 1 : -1; v.addScaledVector(w, s * (5 + r() * 2.5)); sweets.put(v.x, v.y + (r() - .5) * 5, v.z, .75 + r() * .6); } }
 
