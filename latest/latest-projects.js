@@ -7,6 +7,7 @@
    date   the day it went live, or the day of its last big update (then add  upd: 'what changed')
    pic    about 1100 x 690, .webp (pos: which part to keep if it gets cropped, like '0 50%' for the left)
    clip   optional: a short silent .mp4 loop that plays on the big screen instead of the picture
+   leaving  optional: true puts a red LEAVING tag on it and hides the date
    c1,c2  the two colours the section glows in while the project is on stage */
 var LATEST_PROJECTS = [
   { date: '2026-12-27', name: 'My Articles Recap', kind: 'Your year of posts', icon: '📚', url: 'wonder-machine/articles-recap/', go: 'Bind my year', pic: 'latest/articles-recap.webp', c1: '#7ee8d0', c2: '#ff9ad6',
@@ -15,7 +16,7 @@ var LATEST_PROJECTS = [
     blurb: 'Turn any picture into a wobbly, hand-drawn cartoon loop. It comes with a paid Magick Mica Art membership.' },
   { date: '2026-12-22', name: 'The Cosmic Carousel', kind: '3D merry-go-round', icon: '🎠', url: 'carousel/', go: 'Climb on', pic: 'latest/carousel.webp', pos: '0 50%', c1: '#ff7ac8', c2: '#fca556',
     blurb: 'Every free tool, riding one carousel. Spin it, hop on, and put your own name in lights on the roof.' },
-  { date: '2026-12-22', name: 'The Secret Christmas Lab', kind: 'Unlocked with Door 22', icon: '💋', url: 'https://cosmic-chocolate.vercel.app/secret-lab', go: 'Make a pinup', pic: 'latest/secret-lab.webp', c1: '#ff4d6d', c2: '#7ee8d0',
+  { date: '2026-12-22', name: 'The Secret Christmas Lab', leaving: true, kind: 'Unlocked with Door 22', icon: '💋', url: 'https://cosmic-chocolate.vercel.app/secret-lab', go: 'Make a pinup', pic: 'latest/secret-lab.webp', c1: '#ff4d6d', c2: '#7ee8d0',
     blurb: 'Build a 1950s Christmas pinup prompt: pick the lips, hair, outfit and scene, then copy it into any picture maker.' },
   { date: '2026-12-21', name: 'My Word Galaxy', kind: 'Your words, your universe', icon: '🌌', url: 'wonder-machine/word-galaxy/', go: 'Fly my galaxy', pic: 'latest/galaxy.webp', c1: '#9a7bff', c2: '#7ee8f2', upd: 'Now in 3D',
     blurb: 'Your most-used words of the year become a spiral galaxy. Orbit it in 3D, or take the guided star tour.' },
@@ -23,7 +24,7 @@ var LATEST_PROJECTS = [
     blurb: 'Type a Substack handle and a date, then read that day as a cave wall, a papyrus, a jazz club or a 1995 desktop.' },
   { date: '2026-12-16', name: 'My Word Butterfly', kind: 'Your words have wings', icon: '🦋', url: 'wonder-machine/my-word-butterfly/', go: 'Grow my wings', pic: 'latest/butterfly.webp', c1: '#b79cff', c2: '#6fc3ff',
     blurb: 'Bring your notes, a poem or a handful of words, and the ones you use most become a butterfly.' },
-  { date: '2026-12-14', name: 'The Substack Christmas Tree', kind: 'A holiday gift exchange', icon: '🎄', url: 'https://substack-christmas-tree.vercel.app/', go: 'Hang an ornament', pic: 'latest/tree.webp', c1: '#5fe3a1', c2: '#ff6b7d',
+  { date: '2026-12-14', name: 'The Substack Christmas Tree', leaving: true, kind: 'A holiday gift exchange', icon: '🎄', url: 'https://substack-christmas-tree.vercel.app/', go: 'Hang an ornament', pic: 'latest/tree.webp', c1: '#5fe3a1', c2: '#ff6b7d',
     blurb: 'Every twinkle is a newsletter. Hang yours, then tap the others to find your next favorite read.' }
 ];
 
@@ -56,6 +57,7 @@ var LATEST_PROJECTS = [
     var b = el('button', 'lp-tab'); b.type = 'button'; b.style.setProperty('--c', p.c1);
     var im = el('img'); im.src = p.pic; im.alt = ''; im.loading = 'lazy'; im.width = 110; im.style.objectPosition = p.pos || ''; im.height = 69;
     b.appendChild(im); b.appendChild(el('b', '', p.name)); b.appendChild(el('i'));
+    if (p.leaving) b.appendChild(el('span', 'lp-leave', 'LEAVING'));
     b.addEventListener('click', function () { show(i); hold(); });
     reel.appendChild(b); return b;
   });
@@ -71,9 +73,9 @@ var LATEST_PROJECTS = [
     var old = layer; layer = im; void im.offsetWidth; im.classList.add('on');
     if (old) { old.classList.remove('on'); setTimeout(function () { old.remove(); }, 900); }
     link(pics, p); link(go, p);
-    kind.textContent = p.icon + ' ' + p.kind; name.textContent = p.name; blurb.textContent = p.blurb; go.textContent = p.go + (go.target ? ' ↗' : ' →'); date.textContent = when(p);
+    kind.textContent = p.icon + ' ' + p.kind; name.textContent = p.name; blurb.textContent = p.blurb; go.textContent = p.go + (go.target ? ' ↗' : ' →'); date.textContent = p.leaving ? '' : when(p);
     if (!/^https?:/.test(p.url)) { go.removeAttribute('target'); pics.removeAttribute('target'); go.textContent = p.go + ' →'; }
-    badge.hidden = age(p) >= 14; badge.textContent = p.upd ? 'UPDATED' : 'NEW';
+    badge.hidden = !p.leaving && age(p) >= 14; badge.textContent = p.leaving ? 'LEAVING' : p.upd ? 'UPDATED' : 'NEW'; badge.classList.toggle('leaving', !!p.leaving);
     sec.style.setProperty('--acc', p.c1); sec.style.setProperty('--acc2', p.c2);
     if (!reduce) { words.classList.remove('swap'); void words.offsetWidth; words.classList.add('swap'); }
     tabs.forEach(function (b, k) { if (k === cur) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current'); });
