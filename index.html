@@ -1403,7 +1403,52 @@ if('IntersectionObserver' in window){
  new IntersectionObserver(function(e){vseen=e[0].isIntersecting;if(vseen&&!(stopped&&vid.paused&&vid.currentTime))play();else vid.pause()},{threshold:.2}).observe(vid.parentNode);}
 })();</script>
 <!-- ============ YOUR WORLDS · the door to your-worlds/, a 3D flight through four free tools that stay all year (worlds/door.*) ============ -->
-<link rel="stylesheet" href="worlds/door.css?v=3">
+<!-- The style and script are inside the page on purpose: a browser that keeps an older copy of the page then keeps the design that goes with it. -->
+<style id="wdr-css">
+/* MAGICKMICA · the homepage door to "Your worlds": a short silent film of the flight, a name box and the four tools.
+   No 3D here. The flight itself lives at your-worlds/. Times for the film are in door.js. */
+.wdr{position:relative;z-index:1;isolation:isolate;overflow:hidden;background:radial-gradient(60% 70% at 78% 34%,#4a1a78,transparent 75%),radial-gradient(50% 60% at 8% 96%,#3a0f4e,transparent 70%),#12041f;color:#fff;scroll-margin-top:calc(var(--nav-h) + var(--chn-h) - 1px)}
+.wdr-in{width:min(1240px,100% - clamp(36px,7vw,96px));margin:0 auto;padding:clamp(36px,4vw,60px) 0 clamp(28px,3vw,44px)}
+.wdr-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.32fr);align-items:center;gap:clamp(28px,4vw,60px)}
+/* the film stays beside the words, never wider than it was made (1080 x 810), so it is always sharp */
+.wdr-film{position:relative;width:100%;max-width:max(420px,min(680px,84vh));justify-self:end;aspect-ratio:4/3;border-radius:22px;overflow:hidden;background:#2a0d45;box-shadow:0 0 0 2px rgba(255,154,214,.55),0 30px 80px -24px rgba(255,79,177,.55)}
+.wdr-film img,.wdr-film video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.wdr-film video{opacity:0;transition:opacity .4s}
+.wdr-film video.on{opacity:1}
+.wdr h2{margin:0 0 16px;font:700 clamp(32px,3.9vw,54px)/1.05 Orbitron,system-ui,sans-serif;letter-spacing:-.01em;color:#fff;text-wrap:balance}
+.wdr h2 em{font-style:normal;color:#ff9ad6}
+.wdr-top p{margin:0;max-width:40ch;font:400 clamp(17px,1.4vw,19px)/1.5 Georgia,serif;color:#f3e8ff}
+.wdr-dial{display:flex;gap:6px;margin:24px 0 0;padding:6px;border:2px solid #ff9ad6;border-radius:999px;background:rgba(20,5,36,.92)}
+.wdr-dial:focus-within{border-color:#fff;box-shadow:0 0 0 2px #fff,0 0 40px -4px #ff7ac8}
+.wdr-dial span{align-self:center;padding-left:14px;font:700 19px/1 Orbitron,sans-serif;color:#ff9ad6}
+.wdr-dial input{flex:1;min-width:0;min-height:48px;padding:0 4px;border:0;outline:0;background:none;color:#fff;font:500 17px/1 "IBM Plex Mono",monospace}
+.wdr-dial input::placeholder{color:#c2aedd;opacity:1}
+.wdr-dial button{flex:none;min-height:48px;padding:0 22px;border:0;border-radius:999px;cursor:pointer;background:#ffd45e;color:#1c0524;font:700 15px/1 Orbitron,sans-serif}
+.wdr-dial button:hover{background:#ffe79f}
+.wdr-pause{position:absolute;right:12px;top:12px;width:44px;height:44px;border:2px solid rgba(255,255,255,.5);border-radius:50%;cursor:pointer;background:rgba(18,4,31,.8);color:#fff;font:14px/1 system-ui}
+.wdr-pause:hover{border-color:#fff}
+
+/* the four tools. The one on screen in the film is lit */
+.wdr-or{margin:36px 0 0;font:500 15px/1.4 "IBM Plex Mono",monospace;color:#f3e8ff}
+.wdr-four{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(14px,2vw,28px);margin:14px 0 0;padding:0;list-style:none}
+.wdr-four li{padding:16px 0 0;border-top:4px solid color-mix(in srgb,var(--c) 45%,transparent);transition:border-color .4s}
+.wdr-four li.lit{border-color:var(--c)}
+.wdr-four b{display:block;font:700 clamp(17px,1.5vw,21px)/1.2 Orbitron,system-ui,sans-serif;text-wrap:balance;transition:color .4s}
+.wdr-four li.lit b{color:var(--c)}
+.wdr-four div{display:flex;flex-wrap:wrap;gap:0 18px;margin-top:4px}
+.wdr-four a{display:inline-flex;align-items:center;min-height:44px;font:500 15px/1.2 "IBM Plex Mono",monospace;color:#fff;text-decoration:underline;text-decoration-color:var(--c);text-decoration-thickness:2px;text-underline-offset:5px}
+.wdr-four a:hover{color:var(--c)}
+.wdr a:focus-visible,.wdr button:focus-visible{outline:3px solid #fff;outline-offset:3px}
+
+@media(max-width:820px){
+  .wdr-in{padding-top:20px}
+  .wdr-row{grid-template-columns:minmax(0,1fr);gap:24px}
+  .wdr-film{order:-1;justify-self:center;max-width:680px}
+  .wdr-top{max-width:560px}
+  .wdr-four{grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 18px}
+}
+@media(prefers-reduced-motion:reduce){.wdr *{transition:none!important}}
+</style>
 <section class="wdr" id="your-worlds" aria-labelledby="wdr-h">
 <div class="wdr-in">
 <div class="wdr-row">
@@ -1420,7 +1465,27 @@ if('IntersectionObserver' in window){
 </ul>
 </div>
 </section>
-<script src="worlds/door.js?v=1" defer></script>
+<script>
+/* MAGICKMICA · the homepage door to "Your worlds". Plays the film only while it is on screen,
+   lights the tool that the film is visiting, and carries a typed handle to the flight. */
+(function () {
+  'use strict';
+  var sec = document.getElementById('your-worlds'); if (!sec) return;
+  var film = sec.querySelector('video'), pause = sec.querySelector('.wdr-pause'), four = [].slice.call(sec.querySelectorAll('.wdr-four li'));
+  var FIRST = 1.2, EACH = 3.8, LAST = 15.4; /* seconds: when the film nears the first tool, how long it gives each, when it starts over */
+  var net = navigator.connection || {}, seen = false, stopped = false;
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches || net.saveData || !('IntersectionObserver' in window)) return; /* the still picture stays */
+  function sync() {
+    if (seen && !stopped) { if (!film.src) film.src = film.getAttribute('data-src'); var p = film.play(); if (p && p.catch) p.catch(function () { /* the still picture stays */ }); }
+    else film.pause();
+    pause.textContent = stopped ? '▶' : '❚❚'; pause.setAttribute('aria-label', stopped ? 'Play the film' : 'Pause the film');
+  }
+  film.addEventListener('playing', function () { film.classList.add('on'); pause.hidden = false; });
+  film.addEventListener('timeupdate', function () { var t = film.currentTime, n = t < FIRST || t > LAST ? -1 : Math.min(3, Math.floor((t - FIRST) / EACH)); four.forEach(function (li, i) { li.classList.toggle('lit', i === n); }); });
+  pause.addEventListener('click', function () { stopped = !stopped; sync(); });
+  new IntersectionObserver(function (e) { seen = e[e.length - 1].isIntersecting; sync(); }, { threshold: .2 }).observe(film.parentNode);
+})();
+</script>
 
 <!-- ============ COSMIC CAROUSEL CTA · every free tool on one merry-go-round ============ -->
 <style>
