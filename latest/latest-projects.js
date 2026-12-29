@@ -61,8 +61,13 @@ var LATEST_PROJECTS = [
     b.addEventListener('click', function () { show(i); hold(); });
     reel.appendChild(b); return b;
   });
-  var play = el('button', 'lp-play'); play.type = 'button';
-  box.textContent = ''; box.appendChild(screen); box.appendChild(reel); box.appendChild(play);
+  /* previous, pause and next, like a remote control */
+  function key(cls, label, text) { var b = el('button', 'lp-key ' + cls, text); b.type = 'button'; b.setAttribute('aria-label', label); return b; }
+  var ctl = el('div', 'lp-ctl'), prev = key('lp-prev', 'Previous project', '\u2039'), play = key('lp-play', 'Pause the show'), next = key('lp-next', 'Next project', '\u203a');
+  ctl.setAttribute('role', 'group'); ctl.setAttribute('aria-label', 'Showcase controls');
+  [prev, play, next].forEach(function (b) { ctl.appendChild(b); }); screen.insertBefore(ctl, words);
+  prev.addEventListener('click', function () { show(cur - 1); hold(); }); next.addEventListener('click', function () { show(cur + 1); hold(); });
+  box.textContent = ''; box.appendChild(screen); box.appendChild(reel);
 
   var cur = -1, layer = null, timer = 0, left = EVERY, began = 0, seen = false, over = false, stopped = reduce;
   function show(i) {
@@ -91,7 +96,7 @@ var LATEST_PROJECTS = [
     box.classList.toggle('turning', on);
     if (on) { began = Date.now(); timer = setTimeout(function () { began = 0; show(cur + 1); }, left); }
   }
-  function label() { play.textContent = stopped ? '▶ Play the show' : '❚❚ Pause the show'; }
+  function label() { play.textContent = stopped ? 'Play' : 'Pause'; play.classList.toggle('off', stopped); play.setAttribute('aria-label', stopped ? 'Play the show' : 'Pause the show'); }
   function hold() { stopped = true; label(); run(); }
   play.addEventListener('click', function () { stopped = !stopped; label(); if (!stopped) { over = false; show(cur + 1); } else run(); });
   screen.addEventListener('pointerenter', function (e) { if (e.pointerType === 'mouse') { over = true; run(); } });
