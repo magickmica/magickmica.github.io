@@ -7,12 +7,13 @@
    date   the day it went live, or the day of its last big update (then add  upd: 'what changed')
    pic    about 1100 x 690, .webp (pos: which part to keep if it gets cropped, like '0 50%' for the left)
    clip   optional: a short silent .mp4 loop that plays on the big screen instead of the picture
+   stay   optional: how long it holds the screen, in milliseconds, so a longer clip can finish
    leaving  optional: true puts a red LEAVING tag on it and hides the date
    c1,c2  the two colours the section glows in while the project is on stage */
 var LATEST_PROJECTS = [
   { date: '2026-12-27', name: 'My Articles Recap', kind: 'Your year of posts', icon: '📚', url: 'wonder-machine/articles-recap/', go: 'Bind my year', pic: 'latest/articles-recap.webp', c1: '#7ee8d0', c2: '#ff9ad6',
     blurb: 'Type your Substack handle and get your posting calendar, best-post awards, headline DNA and a card to share.' },
-  { date: '2026-12-26', name: 'Wobble Land', kind: 'Magick Mica Art perk', icon: '🖍️', url: 'https://magickmicaart.substack.com/perks/8e7093ff-46e3-412a-910a-4bae70cfc77e', go: 'Get the perk', pic: 'latest/wobble-land.webp', clip: 'keepers/wobble-land.mp4', c1: '#6f7dff', c2: '#ffce5c',
+  { date: '2026-12-26', name: 'Wobble Land', kind: 'Magick Mica Art perk', icon: '🖍️', url: 'https://magickmicaart.substack.com/perks/8e7093ff-46e3-412a-910a-4bae70cfc77e', go: 'Get the perk', pic: 'latest/wobble-land-3000.webp', clip: 'latest/wobble-land-3000.mp4', stay: 11500, c1: '#6f7dff', c2: '#ffce5c',
     blurb: 'Turn any picture into a wobbly, hand-drawn cartoon loop. It comes with a paid Magick Mica Art membership.' },
   { date: '2026-12-22', name: 'The Cosmic Carousel', kind: '3D merry-go-round', icon: '🎠', url: 'carousel/', go: 'Climb on', pic: 'latest/carousel.webp', pos: '0 50%', c1: '#ff7ac8', c2: '#fca556',
     blurb: 'Every free tool, riding one carousel. Spin it, hop on, and put your own name in lights on the roof.' },
@@ -85,7 +86,7 @@ var LATEST_PROJECTS = [
     if (!reduce) { words.classList.remove('swap'); void words.offsetWidth; words.classList.add('swap'); }
     tabs.forEach(function (b, k) { if (k === cur) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current'); });
     var t = tabs[cur]; reel.scrollTo({ left: t.offsetLeft - (reel.clientWidth - t.offsetWidth) / 2, behavior: reduce ? 'auto' : 'smooth' });
-    left = EVERY; run(); clip();
+    left = !reduce && p.stay || EVERY; box.style.setProperty('--stay', left + 'ms'); run(); clip();
   }
   /* a moving picture only plays while it is on screen */
   function clip() { if (layer && layer.play) { if (seen && !document.hidden) { var r = layer.play(); if (r) r.catch(function () {}); } else layer.pause(); } }
