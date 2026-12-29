@@ -51,7 +51,7 @@ def entries(repo):
     # everything else at the repo root
     for f in sorted(glob.glob(os.path.join(repo, "*.html"))):
         n = os.path.basename(f)
-        if n in seen or n in ("404.html", "yearbook-lab.html"):   # the lab is an unlisted test page
+        if n in seen or n in ("404.html", "yearbook-lab.html", "your-worlds-preview.html"):   # the last two are unlisted test pages
             continue
         pri = "0.3" if VARIANT_RE.match(n) else "0.5"
         out.append((n, pri, "monthly", today))
