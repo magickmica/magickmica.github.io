@@ -317,9 +317,10 @@
 
   function prepare(f, imgs, meImg) {
     var r = seeded(f.profile.id + ':' + YEAR), portraits = [];
-    var stampers = f.friends.filter(function (p) { return imgs[p.id]; }).slice(0, 16);
+    var stampers = f.friends.filter(function (p) { return imgs[p.id]; }).slice(0, 16), solo = !stampers.length;
+    if (solo) { stampers = [f.profile]; imgs[f.profile.id] = meImg; }
     if (meImg) portraits.push({ p: f.profile, img: meImg });
-    stampers.slice(0, 8).forEach(function (p) { portraits.push({ p: p, img: imgs[p.id] }); });
+    if (!solo) stampers.slice(0, 8).forEach(function (p) { portraits.push({ p: p, img: imgs[p.id] }); });
     portraits.forEach(function (x) { x.cols = sample(x.img); });
     var tileK = new Uint8Array(T), r1 = new Float32Array(T), r2 = new Float32Array(T), r3 = new Float32Array(T), order = new Float32Array(T), i;
     var keys = new Float32Array(T), idx = new Array(T);
@@ -332,7 +333,7 @@
     var pos0 = new Uint16Array(T); for (i = 0; i < T; i++) pos0[i] = i;
     var L = [{ pos: pos0, col: portraits[0].cols.slice() }];
     for (i = 1; i < portraits.length; i++) L.push(nextLayout(L[i - 1], portraits[i].cols, 'm' + i + f.profile.id));
-    return { me: f.profile, friends: f.friends, portraits: portraits, stampers: stampers, atlas: buildAtlas(stampers.map(function (p) { return imgs[p.id]; })),
+    return { solo: solo, me: f.profile, friends: f.friends, portraits: portraits, stampers: stampers, atlas: buildAtlas(stampers.map(function (p) { return imgs[p.id]; })),
       tileK: tileK, r1: r1, r2: r2, r3: r3, order: order, L: L };
   }
 
@@ -396,7 +397,7 @@
     text(x, shortName(who.name || who.handle), W / 2, 110, { font: TAG, size: 76, color: '#FFF6FB', shadow: '#7B4BA0', max: 960 });
     if (who.handle) text(x, '@' + who.handle, W / 2, 158, { font: MONO, style: '700', size: 26, color: '#F5C044' });
     x.globalAlpha = 1;
-    text(x, fmt(T) + ' stamps from ' + show.stampers.length + ' friends of @' + (show.me.handle || 'you'), W / 2, OY + SIDE + 66, { font: MONO, style: '700', size: 24, color: '#5FE8D0' });
+    text(x, fmt(T) + (show.solo ? ' stamps of @' : ' stamps from ' + show.stampers.length + ' friends of @') + (show.me.handle || 'you'), W / 2, OY + SIDE + 66, { font: MONO, style: '700', size: 24, color: '#5FE8D0' });
     text(x, 'magickmica.github.io ✨ Magick Mica TV', W / 2, H - 40, { font: MONO, size: 22, color: 'rgba(255,246,251,.7)' });
     return ph;
   }
@@ -453,11 +454,12 @@
     try {
       var f = await loadFriends(input, function (p, s) { meter(p * 100); if (s) say(s); });
       var withPics = f.friends.filter(function (p) { return p.photo; }).slice(0, 24);
-      if (!withPics.length) { say('No friends with profile photos turned up for @' + (f.profile.handle || input) + ' in ' + YEAR + ' yet. Restacks and quotes are what count.', true); return; }
-      say('Fetching ' + withPics.length + ' faces…'); meter(88);
+      var solo = !withPics.length, at = '@' + (f.profile.handle || input);      /* nobody found: their own photo is every stamp and the portrait */
+      say(solo ? 'Fetching the photo of ' + at + '…' : 'Fetching ' + withPics.length + ' faces…'); meter(88);
       var got = await Promise.all([loadImg(f.profile.photo, 256)].concat(withPics.map(function (p) { return loadImg(p.photo, 256); })));
       var imgs = {}; withPics.forEach(function (p, i) { if (got[i + 1]) imgs[p.id] = got[i + 1]; });
-      if (!Object.keys(imgs).length) { say('The faces wouldn’t load just now. Try again in a minute.', true); return; }
+      if (solo && !got[0]) { say('No friends turned up for ' + at + ' in ' + YEAR + ' yet, and there’s no profile photo to stamp instead.', true); return; }
+      if (!solo && !Object.keys(imgs).length) { say('The faces wouldn’t load just now. Try again in a minute.', true); return; }
       if (document.fonts) await Promise.race([Promise.all(['76px ' + TAG, '700 26px ' + MONO, '400 22px ' + MONO].map(function (x) { return document.fonts.load(x); })), sleep(2500)]).catch(function () {});
       bg = bg || paintBackground();
       show = prepare(f, imgs, got[0]);
@@ -471,7 +473,8 @@
       });
       $('controls').hidden = false; $('savebox').hidden = false; options(); $('result').hidden = true;
       meter(null); $('handle').blur();
-      say(show.stampers.length + ' friends, stamped ' + fmt(T) + ' times. ' + (show.portraits.length > 1 ? 'Watch them become each other ✨' : ''));
+      $('next').hidden = show.portraits.length < 2;
+      say(show.solo ? 'No friends turned up for ' + at + ' in ' + YEAR + ' yet, so this one is all ' + at + ': one face, stamped ' + fmt(T) + ' times ✨' : show.stampers.length + ' friends, stamped ' + fmt(T) + ' times. ' + (show.portraits.length > 1 ? 'Watch them become each other ✨' : ''));
       if (!DEMO) try { var q = new URLSearchParams(location.search); q.set('u', show.me.handle || input); history.replaceState(null, '', '?' + q); } catch (e) {}
       if (!raf) raf = requestAnimationFrame(loop);
       if (cv.getBoundingClientRect().top > innerHeight * .6) cv.scrollIntoView({ behavior: REDUCED ? 'auto' : 'smooth', block: 'center' });
@@ -568,12 +571,12 @@
     $('savebox').querySelectorAll('.seg button').forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-kind') === k)); });
     if (k === 'video') {
       note = 'MP4 plays everywhere and stays much sharper than a GIF of the same size. Light is made for notes: small enough to start playing before people scroll past.';
-      html = chipRow('Size', VIDEO, 'video', function (t) { return t.w + ' × ' + t.h + ' · about ' + mb(videoEstimate(t, m)); }) + chipRow('Length', LENGTH, 'length', function (l) { return castLabel(l.m) + ' · ' + Math.round(gifLength(Math.min(l.m, show ? show.portraits.length : l.m))) + ' s'; });
+      html = chipRow('Size', VIDEO, 'video', function (t) { return t.w + ' × ' + t.h + ' · about ' + mb(videoEstimate(t, m)); }) + (show && show.portraits.length < 2 ? '' : chipRow('Length', LENGTH, 'length', function (l) { return castLabel(l.m) + ' · ' + Math.round(gifLength(Math.min(l.m, show ? show.portraits.length : l.m))) + ' s'; }));
     } else if (k === 'gif') {
       note = 'A GIF loops anywhere, but every frame is a full picture, so keep it small for notes. Small and Quick load fastest.';
-      html = chipRow('Size', GIF, 'gif', function (t) { return t.w + ' px · ' + t.fps + ' fps · about ' + mb(gifEstimate(t, m)); }) + chipRow('Length', LENGTH, 'length', function (l) { return castLabel(l.m) + ' · ' + Math.round(gifLength(Math.min(l.m, show ? show.portraits.length : l.m))) + ' s'; });
+      html = chipRow('Size', GIF, 'gif', function (t) { return t.w + ' px · ' + t.fps + ' fps · about ' + mb(gifEstimate(t, m)); }) + (show && show.portraits.length < 2 ? '' : chipRow('Length', LENGTH, 'length', function (l) { return castLabel(l.m) + ' · ' + Math.round(gifLength(Math.min(l.m, show ? show.portraits.length : l.m))) + ' s'; }));
     } else {
-      note = 'A still of the face on screen. Tap another face above first to save that one.';
+      note = 'A still of the face on screen.' + (show && show.portraits.length < 2 ? '' : ' Tap another face above first to save that one.');
       html = chipRow('Shape', PNG, 'png', function (x) { return x.why; }) + chipRow('File', FMT, 'fmt', function (x) { return x.why; });
     }
     $('kindnote').textContent = note; $('opts').innerHTML = html;
@@ -595,7 +598,7 @@
     var p = document.createElement('p'); p.textContent = detail + ' · ' + mb(blob.size); r.appendChild(p);
     var b = document.createElement('button'); b.className = 'btn'; b.type = 'button'; b.textContent = 'Save ' + name.split('.').pop().toUpperCase() + ' (' + mb(blob.size) + ')';
     b.onclick = function () {
-      saveBlob(made.blob, made.name).then(function () { toast('<h3>Saved ✓</h3><p class="small">Post it in a note and tag a few of the friends in it.</p>'); },
+      saveBlob(made.blob, made.name).then(function () { toast('<h3>Saved ✓</h3><p class="small">Post it in a note' + (show.solo ? '' : ' and tag a few of the friends in it') + '.</p>'); },
         function (e) { if (!e || e.name !== 'AbortError') toast('<p class="small">It didn’t save here. Long-press the preview to save it instead.</p>'); });
     };
     r.appendChild(b);
@@ -732,11 +735,11 @@
     var still = pick.kind === 'png', shown = still ? [show.portraits[faceNow()]] : show.portraits.slice(0, lengthM());
     var stars = shown.map(function (x) { return x.p; }).filter(function (p) { return p !== show.me; }), line = '';
     if (stars.length) line = 'Starring ' + tags(stars);
-    else {      /* only your own portrait: name a few of the friends it is stamped from */
+    else if (!show.solo) {      /* only your own portrait: name a few of the friends it is stamped from */
       var few = show.stampers.slice(0, 5), rest = show.stampers.length - few.length;
       line = 'Made of ' + tags(few) + (rest ? ' and ' + rest + ' more' : '');
     }
-    var s = 'My Substack friends, stamped ' + fmt(T) + ' times into one ' + (shown.length > 1 ? 'face after another' : 'portrait') + ' ✨\n\n' + line + '\n\nMake yours: ' + SITE;
+    var s = (show.solo ? 'One face, stamped ' : 'My Substack friends, stamped ') + fmt(T) + ' times into one ' + (shown.length > 1 ? 'face after another' : 'portrait') + ' ✨\n\n' + (line ? line + '\n\n' : '') + 'Make yours: ' + SITE;
     function showIt(ok) { toast('<h3>' + (ok ? 'Copied. Paste it in a note:' : 'Copy this into a note:') + '</h3><textarea rows="6" readonly aria-label="Caption"></textarea>'); var ta = $('toast').querySelector('textarea'); ta.value = s; ta.style.height = ta.scrollHeight + 4 + 'px'; }
     (navigator.clipboard ? navigator.clipboard.writeText(s) : Promise.reject()).then(function () { showIt(true); }, function () { showIt(false); });
   };
