@@ -338,16 +338,19 @@
 
   /* where the show is at time t. live: builds once, then loops through every portrait.
      gif: builds, visits the first m portraits, comes home, and un-stamps so it loops cleanly */
+  /* saved loops never spend more than this visiting faces: with more friends, each one gets a little less time */
+  var VISITS = 31.5;
+  function pace(m, gif) { return gif ? Math.min(1, VISITS / (m * (HOLD + MORPH))) : 1; }
   function phaseAt(t, m, gif) {
     if (t < BUILD) return { k: 'build', j: 0, u: t / BUILD };
-    var step = HOLD + MORPH, r = t - BUILD;
+    var pc = pace(m, gif), hold = HOLD * pc, step = (HOLD + MORPH) * pc, r = t - BUILD;
     if (m < 2) return gif && r > HOLD ? { k: 'unbuild', j: 0, u: clamp01((r - HOLD) / UNBUILD) } : { k: 'hold', j: 0 };
     if (gif && r >= m * step) { r -= m * step; return r < END_HOLD ? { k: 'hold', j: 0 } : { k: 'unbuild', j: 0, u: clamp01((r - END_HOLD) / UNBUILD) }; }
     r %= m * step;
     var j = Math.floor(r / step), w = r - j * step;
-    return w < HOLD ? { k: 'hold', j: j } : { k: 'morph', j: j, to: (j + 1) % m, u: (w - HOLD) / MORPH };
+    return w < hold ? { k: 'hold', j: j } : { k: 'morph', j: j, to: (j + 1) % m, u: (w - hold) / (step - hold) };
   }
-  function gifLength(m) { return BUILD + (m < 2 ? HOLD : m * (HOLD + MORPH) + END_HOLD) + UNBUILD; }
+  function gifLength(m) { return BUILD + (m < 2 ? HOLD : m * (HOLD + MORPH) * pace(m, true) + END_HOLD) + UNBUILD; }
 
   function stamp(x, i, col, cx, cy, s) {
     var b = col, sx = (b % 36) * S, sy = (((b / 36) | 0) + 6 * show.tileK[i]) * S, d = D * s;
@@ -554,7 +557,7 @@
   function videoEstimate(t, m) { return Math.max(t.mbps * 1e6 / 8 * gifLength(m), t.floor * t.w * t.h * t.fps * movingSeconds(m) + 1e5); }
   /* saved loops start on the finished portrait, so the first frame (the thumbnail people see) is a face */
   function loopT(t, m) { return (t + BUILD) % gifLength(m); }
-  function movingSeconds(m) { return BUILD * .8 + (m < 2 ? 0 : m * MORPH) + UNBUILD; }
+  function movingSeconds(m) { return BUILD * .8 + (m < 2 ? 0 : m * MORPH * pace(m, true)) + UNBUILD; }
   function chipRow(title, list, key, sub) {
     return '<div class="opt"><b>' + title + '</b><div class="chips">' + list.map(function (x) {
       return '<button type="button" data-' + key + '="' + x.id + '" aria-pressed="' + (pick[key] === x.id) + '">' + x.label + '<small>' + sub(x) + '</small></button>';
@@ -667,7 +670,7 @@
     var result = new Promise(function (res, rej) { w.onmessage = function (e) { res(e.data); }; w.onerror = rej; });
     try {
       var samples = [];
-      for (var k = 0; k < Math.max(1, m); k++) { drawShow(F.x, holdStart(k) + .1, m, true); samples.push(F.x.getImageData(0, 0, GW, GH).data.slice()); }
+      for (var k = 0; k < Math.max(1, m); k++) { drawShow(F.x, BUILD + k * (HOLD + MORPH) * pace(m, true) + .1, m, true); samples.push(F.x.getImageData(0, 0, GW, GH).data.slice()); }
       w.postMessage({ type: 'init', w: GW, h: GH, samples: samples, colors: t.colors });
       for (var f = 0; f < N; f++) {
         drawShow(F.x, loopT(f / fps, m), m, true);
