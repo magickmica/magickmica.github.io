@@ -713,8 +713,12 @@
     } finally { recording = null; drawnKey = ''; lock(false); bar(null); }
   };
   $('copy').onclick = function () {
-    var s = 'My Substack friends, stamped ' + fmt(T) + ' times into one face after another ✦ Make yours: ' + SITE;
-    function showIt(ok) { toast('<h3>' + (ok ? 'Copied. Paste it in a note:' : 'Copy this into a note:') + '</h3><textarea rows="3" readonly aria-label="Caption"></textarea>'); $('toast').querySelector('textarea').value = s; }
+    if (!show) return;
+    /* tag the friends whose portraits the mosaic becomes (up to 8), not everyone in the stamps */
+    var tags = show.portraits.filter(function (x) { return x.p !== show.me && x.p.handle; }).map(function (x) { return '@' + x.p.handle; });
+    var s = 'My Substack friends, stamped ' + fmt(T) + ' times into one face after another ✨\n\n' +
+      (tags.length ? 'Starring ' + tags.join(' ') + '\n\n' : '') + 'Make yours: ' + SITE;
+    function showIt(ok) { toast('<h3>' + (ok ? 'Copied. Paste it in a note:' : 'Copy this into a note:') + '</h3><textarea rows="6" readonly aria-label="Caption"></textarea>'); var ta = $('toast').querySelector('textarea'); ta.value = s; ta.style.height = ta.scrollHeight + 4 + 'px'; }
     (navigator.clipboard ? navigator.clipboard.writeText(s) : Promise.reject()).then(function () { showIt(true); }, function () { showIt(false); });
   };
 
