@@ -74,8 +74,11 @@ export async function inParallel(items, limit, worker, signal) {
   await Promise.all(Array.from({ length: Math.min(limit, items.length) }, (_, n) => lane(n)));
 }
 
+/** The year a plain link opens on: the last finished year, until December 1,
+    when the new year has enough posts to recap. (The address is printed on every
+    card, so people keep landing on it all year.) A ?y= link or a year button wins. */
 export function defaultYear(now = new Date()) {
-  return now.getMonth() === 0 && now.getDate() < 15 ? now.getFullYear() - 1 : now.getFullYear();
+  return now.getMonth() === 11 ? now.getFullYear() : now.getFullYear() - 1;
 }
 export function validYear(y, now = new Date()) {
   y = Number(y);
