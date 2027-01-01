@@ -31,17 +31,20 @@ const memory = new Map();
 
 /* ---------- the device's memory of finished recaps ----------
    Only the public post list a recap is drawn from. The current year is kept
-   for 12 hours (new posts keep arriving); a past year for a week. */
+   for 12 hours (new posts keep arriving); a past year for a week, but only if
+   it was read after that year ended: a recap read on December 27 must not
+   stand in for the whole year on January 1. */
 const SAVE_PREFIX = 'mm-articles-recap:v1:';
 const SAVE_MAX = 6;              // recaps kept on one device
-export const saveTtl = (year, now = new Date()) => (year >= now.getFullYear() ? 12 : 7 * 24) * 3600 * 1000;
+export const saveTtl = (year, now = new Date(), savedAt = now.getTime()) =>
+  (year >= now.getFullYear() || savedAt < new Date(year + 1, 0, 1).getTime() ? 12 : 7 * 24) * 3600 * 1000;
 function store() { try { return typeof localStorage !== 'undefined' ? localStorage : null; } catch (e) { return null; } }
 export function loadSaved(key, year, { storage = store(), now = Date.now() } = {}) {
   if (!storage) return null;
   try {
     const v = JSON.parse(storage.getItem(SAVE_PREFIX + key) || 'null');
     if (!v || !v.r || !Array.isArray(v.r.posts) || typeof v.at !== 'number') return null;
-    if (now - v.at > saveTtl(year, new Date(now)) || v.at > now + 60000) { storage.removeItem(SAVE_PREFIX + key); return null; }
+    if (now - v.at > saveTtl(year, new Date(now), v.at) || v.at > now + 60000) { storage.removeItem(SAVE_PREFIX + key); return null; }
     return { ...v.r, savedAt: v.at };
   } catch (e) { return null; }
 }
@@ -261,8 +264,18 @@ export async function readArticles(parsed, { year = defaultYear(), signal, onPro
         if (n === 0) ({ list, shape, cursor } = await firstPage(pub.sub, signal, fetchImpl));
         else if (cursor) {
           let j = null;
-          try { j = await relayGet(cursorUrl(pub.sub, cursor), signal, fetchImpl); }
-          catch (e) { if (e.kind === 'cancelled' || e.kind === 'rate-limited') throw e; }
+          // "Too many requests" here means wait and ask again: giving up on the cursor
+          // would fall back to the sitemap, which asks far more often.
+          for (let wait = 4000; ; wait *= 2) {
+            try { j = await relayGet(cursorUrl(pub.sub, cursor), signal, fetchImpl); break; }
+            catch (e) {
+              if (e.kind === 'cancelled') throw e;
+              if (e.kind !== 'rate-limited') break;
+              if (wait > 16000) throw e;
+              progress({ waiting: true });
+              await sleep(wait, signal);
+            }
+          }
           const next = j && cursorOf(j);
           if (j && (Array.isArray(j) || Array.isArray(j.posts)) && next !== cursor) { list = listOf(j); cursor = next; }
           else { cursor = undefined; list = listOf(await relayGet(archiveUrl(pub.sub, offset, shape), signal, fetchImpl)); }

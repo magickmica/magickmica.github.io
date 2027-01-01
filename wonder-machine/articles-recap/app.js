@@ -5,7 +5,7 @@ import { parseHandle } from '../shared/handle.js';
 import { FETCH_MESSAGES } from '../shared/fetch-guard.js';
 import { saveBlob, canvasToPngBlob, safeFilename, EXPORT_MESSAGES } from '../shared/export.js';
 import { buildShareUrl, readShareParams, copyText } from '../shared/share.js';
-import { readArticles, defaultYear, validYear } from './articles-source.js?v=5';
+import { readArticles, defaultYear, validYear } from './articles-source.js?v=6';
 import { analyze, titleIdeas, fmtHours, MONTHS, MONTHS_LONG, DAYS, BOOKS, READ_WPM } from './recap.js';
 import { drawCard, drawAwardsStrip, fontsReady } from './card.js?v=6';
 
@@ -83,7 +83,8 @@ async function run(input, { fresh = false } = {}) {
   try {
     const r = await readArticles(parsed, {
       year, signal: ctl.signal, fresh,
-      onProgress: ({ posts, newsletter, index, of, sitemap }) => showLoading('Reading ' + newsletter + (of > 1 ? ' (' + (index + 1) + ' of ' + of + ')' : '') + '… ' + plural(posts, 'post') + ' from ' + year + ' so far' +
+      onProgress: ({ posts, newsletter, index, of, sitemap, waiting }) => showLoading('Reading ' + newsletter + (of > 1 ? ' (' + (index + 1) + ' of ' + of + ')' : '') + '… ' + plural(posts, 'post') + ' from ' + year + ' so far' +
+        (waiting ? '\nSubstack asked the machine to slow down, so it’s waiting a few seconds…' : '') +
         (sitemap ? '\nSubstack’s list stopped early, so the rest are read from its sitemap, several at a time: ' + sitemap.done + ' of ' + sitemap.of : ''))
     });
     if (ctl !== state.ctl) return;
