@@ -5,7 +5,7 @@ import { parseHandle } from '../shared/handle.js';
 import { FETCH_MESSAGES } from '../shared/fetch-guard.js';
 import { saveBlob, canvasToPngBlob, safeFilename, EXPORT_MESSAGES } from '../shared/export.js';
 import { buildShareUrl, readShareParams, copyText } from '../shared/share.js';
-import { readArticles, defaultYear, validYear } from './articles-source.js?v=6';
+import { readArticles, defaultYear, validYear } from './articles-source.js?v=7';
 import { analyze, titleIdeas, fmtHours, MONTHS, MONTHS_LONG, DAYS, BOOKS, READ_WPM } from './recap.js';
 import { drawCard, drawAwardsStrip, fontsReady } from './card.js?v=6';
 
